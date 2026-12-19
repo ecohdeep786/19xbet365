@@ -13,7 +13,8 @@
 - Existing HttpOnly server sessions remain the API authorization mechanism. Firebase is the identity provider; it is not trusted to authorize wallet actions directly.
 - Firebase session restoration: if the server session expires but Firebase still has a valid user, the client silently exchanges a fresh ID token for a new server session.
 - Email-verification gate: unverified accounts can play with coins but cannot add coins or request withdrawals.
-- Seeded demo and staff accounts continue to use issued passwords. Firebase auto-linking is refused for staff roles.
+- Seeded demo and staff accounts continue to use issued passwords (seed is development/QA only; the production bootstrap creates one environment-provisioned Master Admin). Firebase auto-linking is refused for staff roles.
+- Sign-in order: local password accounts (staff/QA) authenticate against the API first, then normal player emails continue through Firebase. The API returns `200 {user:null, requiresFirebase:true}` for Firebase accounts without recording a failed password attempt.
 - Invalid, revoked or disabled Firebase identities are rejected server-side.
 - Firebase SDK is code-split and loaded only when a secure identity flow is used; public pages keep the original bundle profile.
 
@@ -83,7 +84,7 @@ The browser never supplies a balance, role, account ID, game outcome or settleme
 ## 6. Firebase console setup required
 
 1. **Authentication → Sign-in method:** Email/Password is enabled. Social providers are intentionally disabled; the product uses email and password only.
-2. **Authentication → Settings → Authorized domains:** add every production hostname (for example `19xbet365.com`, `www.19xbet365.com`). `localhost` is used for local verification links; `127.0.0.1` is not an authorized domain.
+2. **Authentication → Settings → Authorized domains:** add every production hostname (for example `play.19xbet365.com`, `www.19xbet365.com`). The web `authDomain` is `xbet365-ab8fb.firebaseapp.com`; verification and reset action links use the authorized production domain. The app no longer special-cases localhost: run browser-based Firebase QA on an authorized development hostname, and use the production hostname for live traffic.
 3. **Authentication → Templates:** customise verification and password-reset emails with the production sender and support address.
 4. **Authentication → Settings:** enable email-enumeration protection and a password policy.
 5. **Google Cloud Console → API credentials:** restrict the Firebase browser key by HTTP referrer to the production domains.

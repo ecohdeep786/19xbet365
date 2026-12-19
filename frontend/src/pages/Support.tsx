@@ -3,12 +3,11 @@ import { Link } from "react-router-dom";
 import {
   ArrowRight, BookOpen, CheckCircle2, Clock3, MessageSquare, Plus, Send, ShieldCheck, Ticket
 } from "lucide-react";
-import { api, isOfflineError } from "../lib/api";
-import { demoMessages, demoTickets } from "../lib/demo";
+import { api } from "../lib/api";
 import type { SupportMessage, SupportTicket } from "../types";
 import { useAuth } from "../state/AuthContext";
 import { useToast } from "../state/ToastContext";
-import { Badge, Button, EmptyState, Field, Input, Segmented, Select, Skeleton, Textarea } from "../components/UI";
+import { Badge, Button, EmptyState, ErrorState, Field, Input, Segmented, Select, Skeleton, Textarea } from "../components/UI";
 import { classNames, dateTime, relative } from "../lib/format";
 
 const CATEGORIES = [
@@ -21,12 +20,15 @@ const CATEGORIES = [
 ];
 
 export function SupportPage() {
-  const { user, offline } = useAuth();
+  const { user } = useAuth();
   const { push } = useToast();
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [threadError, setThreadError] = useState<string | null>(null);
+  const [threadVersion, setThreadVersion] = useState(0);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [composer, setComposer] = useState({ subject: "", category: "general", body: "" });
   const [reply, setReply] = useState("");
@@ -36,45 +38,35 @@ export function SupportPage() {
   const loadTickets = async () => {
     setLoading(true);
     try {
-      if (offline) { setTickets(demoTickets); setLoading(false); return; }
       const data = await api.supportTickets();
       setTickets(data.tickets);
-      if (!selectedId && data.tickets[0]) setSelectedId(data.tickets[0].id);
+      setError(null);
+      setSelectedId((current) => current || data.tickets[0]?.id || null);
     } catch (err) {
-      if (isOfflineError(err)) setTickets(demoTickets);
+      setError(err instanceof Error ? err.message : "Could not load your support tickets.");
     } finally { setLoading(false); }
   };
 
-  useEffect(() => { loadTickets(); }, [offline]);
+  useEffect(() => { loadTickets(); }, []);
 
   useEffect(() => {
-    if (!selectedId) { setMessages([]); return; }
+    if (!selectedId) { setMessages([]); setThreadError(null); return; }
     (async () => {
       setMessagesLoading(true);
       try {
-        if (offline) { setMessages(demoMessages); return; }
         const data = await api.supportTicket(selectedId);
         setMessages(data.messages);
+        setThreadError(null);
       } catch (err) {
-        if (isOfflineError(err)) setMessages(demoMessages);
+        setThreadError(err instanceof Error ? err.message : "Could not load this conversation.");
       } finally { setMessagesLoading(false); }
     })();
-  }, [selectedId, offline]);
+  }, [selectedId, threadVersion]);
 
   const createTicket = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true);
     try {
-      if (offline) {
-        const ticket: SupportTicket = { id: `demo-${Date.now()}`, account_id: user?.id || "demo", subject: composer.subject, category: composer.category, priority: "normal", status: "open", assigned_to: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), message_count: 1 };
-        setTickets((current) => [ticket, ...current]);
-        setSelectedId(ticket.id);
-        setMessages([{ id: `m-${Date.now()}`, body: composer.body, is_internal: false, created_at: new Date().toISOString(), sender_id: user?.id || null, sender_name: user?.displayName || "You" }]);
-        setComposer({ subject: "", category: "general", body: "" });
-        setTab("tickets");
-        push("Browser preview: ticket created.", "success");
-        return;
-      }
       const data = await api.createTicket(composer);
       push(data.message, "success", "Ticket opened");
       setComposer({ subject: "", category: "general", body: "" });
@@ -91,12 +83,6 @@ export function SupportPage() {
     if (!selectedId || !reply.trim()) return;
     setBusy(true);
     try {
-      if (offline) {
-        setMessages((current) => [...current, { id: `m-${Date.now()}`, body: reply, is_internal: false, created_at: new Date().toISOString(), sender_id: user?.id || null, sender_name: user?.displayName || "You" }]);
-        setReply("");
-        push("Browser preview: reply added.", "success");
-        return;
-      }
       await api.replyTicket(selectedId, reply);
       setReply("");
       const data = await api.supportTicket(selectedId);
@@ -131,7 +117,7 @@ export function SupportPage() {
             <div className="panel-head"><span><Ticket size={15} /> My tickets</span><Badge tone="outline">{tickets.length}</Badge></div>
             <Segmented size="sm" value={tab} onChange={setTab} options={[{ value: "tickets", label: "Conversations" }, { value: "new", label: "New ticket" }]} />
             {tab === "tickets" ? (
-              loading ? <div className="table-loading"><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div> : !tickets.length ? <EmptyState icon={<MessageSquare size={22} />} title="No tickets yet" body="Open a ticket and our team will reply in this centre." /> : (
+              loading ? <div className="table-loading"><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div> : error ? <ErrorState message={error} onRetry={loadTickets} /> : !tickets.length ? <EmptyState icon={<MessageSquare size={22} />} title="No tickets yet" body="Open a ticket and our team will reply in this centre." /> : (
                 <div className="ticket-list">
                   {tickets.map((ticket) => (
                     <button key={ticket.id} className={classNames("ticket-item", selectedId === ticket.id && "active")} onClick={() => setSelectedId(ticket.id)}>
@@ -161,7 +147,7 @@ export function SupportPage() {
                   <Badge tone={selected?.status === "open" ? "lime" : "outline"}>{selected?.status || "open"}</Badge>
                 </div>
                 <div className="thread-messages">
-                  {messagesLoading ? <Skeleton className="sk-line" /> : messages.length === 0 ? <EmptyState title="No messages yet" body="Write the first message below." /> : messages.map((message) => (
+                  {messagesLoading ? <Skeleton className="sk-line" /> : threadError ? <ErrorState message={threadError} onRetry={() => setThreadVersion((v) => v + 1)} /> : messages.length === 0 ? <EmptyState title="No messages yet" body="Write the first message below." /> : messages.map((message) => (
                     <div className={classNames("thread-message", message.sender_id === user?.id ? "mine" : "theirs")} key={message.id}>
                       <div className="thread-message-meta"><strong>{message.sender_name || "Support"}</strong><span>{dateTime(message.created_at)}</span></div>
                       <p>{message.body}</p>

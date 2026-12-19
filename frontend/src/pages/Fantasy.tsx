@@ -80,7 +80,7 @@ export function FantasyPage() {
 
         <div className="section-heading">
           <div><span className="eyebrow">Live lobby</span><h2>Open contests</h2><p>Entries lock five minutes before the first ball. Prizes are paid into your coin wallet after settlement.</p></div>
-          <Badge tone="lime">Sandbox coin contests</Badge>
+          <Badge tone="lime">Coin contests</Badge>
         </div>
 
         {loading ? (
@@ -145,7 +145,7 @@ export function FantasyPage() {
             <div><strong>Captain &amp; vice</strong><span>Captain scores 2×, vice-captain 1.5×. They must be in your XI.</span></div>
             <div><strong>Settlement</strong><span>Leaderboard is ordered by points; earlier entry wins an exact score tie.</span></div>
             <div><strong>Cancellation</strong><span>If a contest is cancelled before settlement, every entry is refunded.</span></div>
-            <div><strong>Sandbox note</strong><span>Coin contests are currently sandbox-only. Real-money entry stays gated until KYC, licensing and payment onboarding are approved.</span></div>
+            <div><strong>Coins only</strong><span>Coin contests only. Real-money entry is not available and would require KYC, licensing and payment onboarding.</span></div>
           </div>
         </section>
       </div>

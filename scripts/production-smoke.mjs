@@ -1,0 +1,82 @@
+/**
+ * Production deployment smoke test.
+ *
+ * Usage:
+ *   SMOKE_BASE_URL=https://play.example.com \
+ *   SMOKE_ADMIN_EMAIL=owner@example.com \
+ *   SMOKE_ADMIN_PASSWORD='...' \
+ *   node scripts/production-smoke.mjs
+ *
+ * It verifies transport security headers, health/readiness, origin rejection,
+ * admin authentication and the storefront bundle without touching game data.
+ */
+const base = (process.env.SMOKE_BASE_URL || "").replace(/\/$/, "");
+if (!base) {
+  console.error("SMOKE_BASE_URL is required, for example https://play.example.com");
+  process.exit(1);
+}
+
+const results = [];
+let cookie = "";
+function check(name, pass, detail = "") {
+  results.push({ name, pass: Boolean(pass), detail: String(detail).slice(0, 240) });
+  console.log(`${pass ? "PASS" : "FAIL"} ${name}${detail ? ` - ${detail}` : ""}`);
+}
+
+async function request(path, options = {}) {
+  const response = await fetch(base + path, {
+    redirect: "manual",
+    ...options,
+    headers: {
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...(cookie ? { Cookie: cookie } : {}),
+      ...(options.headers || {})
+    }
+  });
+  for (const line of response.headers.getSetCookie?.() || []) cookie = line.split(";")[0];
+  const text = await response.text();
+  let data = text;
+  try { data = JSON.parse(text); } catch { /* html or plain text */ }
+  return { status: response.status, headers: response.headers, data, text };
+}
+
+const health = await request("/healthz");
+check("healthz responds 200", health.status === 200 && health.data?.status === "ok", `status ${health.status}`);
+
+const ready = await request("/readyz");
+check("readyz confirms database connectivity", ready.status === 200 && ready.data?.status === "ready", `status ${ready.status}`);
+
+const home = await request("/");
+check("storefront HTML is served", home.status === 200 && /<div id="root">/.test(home.text), `status ${home.status}`);
+const csp = home.headers.get("content-security-policy") || "";
+check("Content-Security-Policy is enforced", csp.includes("default-src 'self'") && csp.includes("script-src 'self'"), csp.slice(0, 80));
+check("HSTS is enabled on HTTPS", !base.startsWith("https://") || (home.headers.get("strict-transport-security") || "").includes("max-age="), home.headers.get("strict-transport-security") || "missing");
+check("Clickjacking protection header present", home.headers.get("x-frame-options") === "SAMEORIGIN" || /frame-ancestors 'self'/.test(csp), home.headers.get("x-frame-options") || "frame-ancestors");
+check("Server fingerprint hidden", !home.headers.get("x-powered-by"), home.headers.get("x-powered-by") || "none");
+
+const bootstrap = await request("/api/bootstrap");
+check("Public bootstrap loads", bootstrap.status === 200 && Array.isArray(bootstrap.data?.games) && bootstrap.data.games.length >= 55, `games ${bootstrap.data?.games?.length || 0}`);
+
+const evilBody = JSON.stringify({ email: process.env.SMOKE_ADMIN_EMAIL || "nobody@example.com", password: "not-a-real-password" });
+const evil = await request("/api/auth/login", { method: "POST", body: evilBody, headers: { Origin: "https://evil.example" } });
+check("Cross-origin state change is rejected", evil.status === 403 && evil.data?.error === "origin_not_allowed", `status ${evil.status}`);
+
+const email = process.env.SMOKE_ADMIN_EMAIL;
+const password = process.env.SMOKE_ADMIN_PASSWORD;
+if (email && password) {
+  const login = await request("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+  check("Production admin sign-in succeeds", login.status === 200 && login.data?.user?.role === "master_admin", `status ${login.status} role ${login.data?.user?.role || "n/a"}`);
+  if (login.status === 200) {
+    const overview = await request("/api/admin/overview");
+    check("Control room API is reachable for Master Admin", overview.status === 200 && overview.data?.scope?.global === true, `status ${overview.status}`);
+    const audit = await request("/api/admin/audit?limit=1");
+    check("Audit chain verifies", audit.status === 200 && audit.data?.chain?.intact === true, JSON.stringify(audit.data?.chain || {}).slice(0, 100));
+    await request("/api/auth/logout", { method: "POST" });
+  }
+} else {
+  console.log("SKIP admin login checks (set SMOKE_ADMIN_EMAIL and SMOKE_ADMIN_PASSWORD).");
+}
+
+const failed = results.filter((item) => !item.pass);
+console.log(JSON.stringify({ base, passed: results.length - failed.length, total: results.length, pass: failed.length === 0 }, null, 2));
+if (failed.length) process.exitCode = 1;

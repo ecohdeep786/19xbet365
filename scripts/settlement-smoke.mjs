@@ -1,7 +1,16 @@
-import { query, pool } from "../backend/src/db.js";
-import { runDemoSettlementCycle } from "../backend/src/services/sportsbook.js";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
-const base = "http://127.0.0.1:4000";
+// The settlement worker is exercised directly, so load the backend environment
+// when the script is run outside CI (CI provides DATABASE_URL directly).
+if (!process.env.DATABASE_URL) {
+  const envFile = fileURLToPath(new URL("../backend/.env", import.meta.url));
+  if (existsSync(envFile)) process.loadEnvFile(envFile);
+}
+const { query, pool } = await import("../backend/src/db.js");
+const { runDemoSettlementCycle } = await import("../backend/src/services/sportsbook.js");
+
+const base = process.env.SMOKE_BASE_URL || "http://127.0.0.1:4000";
 let cookie = "";
 
 async function request(path, options = {}) {

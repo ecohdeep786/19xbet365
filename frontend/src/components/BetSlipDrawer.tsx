@@ -109,7 +109,7 @@ export function BetSlipDrawer() {
               <Button variant="lime" size="lg" loading={busy} onClick={placeBet} className="slip-place" disabled={Boolean(user && stake > user.balance)}>
                 {user && stake > user.balance ? "Add coins to place bet" : "Place coin bet"} <ArrowRight size={17} />
               </Button>
-              <p className="slip-disclaimer">Demo fixtures only. All stakes and returns are non-redeemable coins. No real-money wagering.</p>
+              <p className="slip-disclaimer">Simulated fixtures only. All stakes and returns are non-redeemable coins. No real-money wagering.</p>
             </>
           )}
         </div>

@@ -41,7 +41,7 @@ export function Home() {
               <span className="live-pulse" />
               <span>19X Originals · server-recorded rounds</span>
               <span className="hero-kicker-divider" />
-              <span>Sandbox coin play</span>
+              <span>Coin play</span>
             </div>
             <h1>Play beyond<br />the <em>ordinary.</em></h1>
             <p className="hero-lede">
@@ -53,7 +53,7 @@ export function Home() {
               <Link to="/live" className="btn btn-ghost btn-lg"><span className="live-pulse" /> View live odds</Link>
             </div>
             <div className="hero-trust">
-              <span><ShieldCheck size={15} /> Sandbox mode</span>
+              <span><ShieldCheck size={15} /> Coins only</span>
               <span><ServerCog size={15} /> Server-authoritative</span>
               <span><Eye size={15} /> Transparent limits</span>
             </div>
@@ -92,7 +92,7 @@ export function Home() {
         <div className="hero-metrics">
           <div><strong>{number(games.length)}</strong><span>catalogue titles</span></div>
           <div><strong>{number(games.filter((game) => game.playable).length)}</strong><span>playable originals</span></div>
-          <div><strong>{number(matches.length)}</strong><span>demo fixtures</span></div>
+          <div><strong>{number(matches.length)}</strong><span>simulated fixtures</span></div>
           <div><strong>100%</strong><span>server-settled rounds</span></div>
         </div>
       </section>
@@ -112,7 +112,7 @@ export function Home() {
           <SectionHeading
             kicker="In the arena"
             title={liveMatches.length ? "Live right now" : "Tonight's fixtures"}
-            body="Server-generated demo fixtures with transparent prices. Add a selection to your coin bet slip."
+            body="Server-generated simulated fixtures with transparent prices. Add a selection to your coin bet slip."
             action={<Link to={liveMatches.length ? "/live" : "/sports"} className="section-link">All {liveMatches.length ? "live" : "fixtures"} <ArrowRight size={15} /></Link>}
           />
           <div className="home-sports-grid">
@@ -126,12 +126,12 @@ export function Home() {
                   <em>{sport.count}</em>
                 </Link>
               ))}
-              <div className="sidebar-note"><ShieldCheck size={15} /><div><strong>Illustrative prices</strong><span>Demo fixtures only. Sandbox coins have no cash value.</span></div></div>
+              <div className="sidebar-note"><ShieldCheck size={15} /><div><strong>Illustrative prices</strong><span>Simulated fixtures only. Coins have no cash value.</span></div></div>
             </aside>
             <div className="panel match-panel">
               <div className="panel-head">
                 <span><Radio size={15} /> {liveMatches.length ? "Live feed" : "Featured card"}</span>
-                <Badge tone="outline">Demo fixtures</Badge>
+                <Badge tone="outline">Simulated fixtures</Badge>
               </div>
               {showcase.map((match, index) => (
                 <div key={match.id} className="stagger-row" style={{ animationDelay: `${index * 55}ms` }}>
@@ -207,7 +207,7 @@ export function Home() {
           <SectionHeading
             kicker="Rewards & competition"
             title="More ways to make the board"
-            body="Coin promotions and leaderboards. Sandbox coins, no cash value, no wagering requirements."
+            body="Coin promotions and leaderboards. Coins only, no cash value, no wagering requirements."
             action={<Link to="/promotions" className="section-link">All promotions <ArrowRight size={15} /></Link>}
           />
           <div className="promo-grid">
@@ -261,7 +261,7 @@ export function Home() {
         </section>
 
         <section className="trust-band">
-          <div><span className="trust-icon"><ShieldCheck size={19} /></span><div><strong>Sandbox coins only</strong><p>No live cash deposits, withdrawals, redemption, or real-money wagering until operator activation.</p></div></div>
+          <div><span className="trust-icon"><ShieldCheck size={19} /></span><div><strong>Coins only</strong><p>No cash deposits, withdrawals, redemption, or real-money wagering. Coins have no cash value.</p></div></div>
           <div><span className="trust-icon"><ServerCog size={19} /></span><div><strong>Server-authoritative play</strong><p>Rounds are generated and stored by the 19X game engine — never in the browser.</p></div></div>
           <div><span className="trust-icon"><BadgeCheck size={19} /></span><div><strong>Immutable audit trail</strong><p>Settled rounds and staff actions are hash-chained and append-only.</p></div></div>
           <div><span className="trust-icon"><Eye size={19} /></span><div><strong>Responsible by design</strong><p>Daily limits, reality checks, cool-offs, and self-exclusion are built in.</p></div></div>

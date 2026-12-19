@@ -105,7 +105,7 @@ Additional controls:
 | --- | --- | --- |
 | Medium | No CSRF token; SameSite=Lax protects most cross-site POSTs but is not a complete CSRF strategy | Add CSRF tokens/origin checks before production |
 | Medium | Rate limits are in-memory and single-process | Use Redis-backed limiter across instances |
-| Medium | No MFA challenge; 2FA is only a preference | Add TOTP/WebAuthn challenge and recovery codes |
+| Medium | No MFA challenge (the non-functional preference toggle was removed) | Add TOTP/WebAuthn challenge and recovery codes for staff accounts |
 | Medium | Password reset is notification-only for legacy seeded accounts; Firebase accounts use secure email reset | Keep the legacy fallback limited to demo/staff accounts; add transactional mail for staff recovery |
 | Medium | Firebase token revocation checks require optional Admin credentials | Configure `FIREBASE_SERVICE_ACCOUNT_JSON` and enforce revocation checks before high-risk money flows |
 | Medium | Fixed Firebase web API key configuration relies on console restrictions, not secrecy | Restrict by HTTP referrer, configure authorized domains and App Check; monitor Identity Toolkit quotas |

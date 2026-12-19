@@ -1,47 +1,45 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { AlertTriangle, Clock3, HeartHandshake, ShieldCheck, Timer, UserCheck } from "lucide-react";
-import { api, isOfflineError } from "../../lib/api";
+import { api } from "../../lib/api";
 import { useAuth } from "../../state/AuthContext";
 import { useToast } from "../../state/ToastContext";
 import type { Limits } from "../../types";
-import { Badge, Button, Field, Input, Select, Skeleton } from "../../components/UI";
+import { Badge, Button, ErrorState, Field, Input, Select, Skeleton } from "../../components/UI";
 import { dateTime, vc } from "../../lib/format";
 
-const DEMO_LIMITS: Limits = {
-  daily_bet_limit: 5000,
-  session_limit_minutes: 120,
-  reality_check_minutes: 60,
-  cool_off_until: null,
-  self_exclusion_until: null
-};
+const DEFAULT_FORM = { dailyBetLimit: 5000, sessionLimitMinutes: 120, realityCheckMinutes: 60, coolOffHours: 0, selfExcludeDays: 0 };
 
 export function AccountResponsible() {
-  const { user, offline } = useAuth();
+  const { user } = useAuth();
   const { push } = useToast();
   const [limits, setLimits] = useState<Limits | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({ dailyBetLimit: 5000, sessionLimitMinutes: 120, realityCheckMinutes: 60, coolOffHours: 0, selfExcludeDays: 0 });
+  const [form, setForm] = useState(DEFAULT_FORM);
   const [confirmExclusion, setConfirmExclusion] = useState(false);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        if (offline) { setLimits(DEMO_LIMITS); return; }
-        const data = await api.responsible();
-        setLimits(data.limits || DEMO_LIMITS);
-        if (data.limits) setForm({
+  const load = async () => {
+    setLoading(true);
+    try {
+      const data = await api.responsible();
+      setLimits(data.limits || null);
+      if (data.limits) {
+        setForm({
           dailyBetLimit: Number(data.limits.daily_bet_limit || 0),
           sessionLimitMinutes: Number(data.limits.session_limit_minutes || 0),
           realityCheckMinutes: Number(data.limits.reality_check_minutes || 60),
           coolOffHours: 0,
           selfExcludeDays: 0
         });
-      } catch (err) {
-        if (isOfflineError(err)) setLimits(DEMO_LIMITS);
-      } finally { setLoading(false); }
-    })();
-  }, [offline]);
+      }
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load your responsible-play settings.");
+    } finally { setLoading(false); }
+  };
+
+  useEffect(() => { load(); }, []);
 
   const activeExclusion = limits?.self_exclusion_until && new Date(limits.self_exclusion_until).getTime() > Date.now();
   const activeCoolOff = limits?.cool_off_until && new Date(limits.cool_off_until).getTime() > Date.now();
@@ -54,11 +52,6 @@ export function AccountResponsible() {
     }
     setBusy(true);
     try {
-      if (offline) {
-        setLimits({ ...DEMO_LIMITS, daily_bet_limit: form.dailyBetLimit, session_limit_minutes: form.sessionLimitMinutes, reality_check_minutes: form.realityCheckMinutes });
-        push("Responsible-play settings saved in browser preview mode.", "success");
-        return;
-      }
       const data = await api.updateResponsible({
         dailyBetLimit: form.dailyBetLimit || null,
         sessionLimitMinutes: form.sessionLimitMinutes || null,
@@ -91,7 +84,7 @@ export function AccountResponsible() {
       <div className="responsible-grid">
         <form className="panel responsible-form" onSubmit={submit}>
           <div className="panel-head"><span><ShieldCheck size={15} /> Play limits</span><Badge tone="outline">Coins only</Badge></div>
-          {loading ? <Skeleton className="sk-line" /> : (
+          {loading ? <Skeleton className="sk-line" /> : error ? <ErrorState message={error} onRetry={load} /> : (
             <>
               <Field label="Daily coin bet limit" hint="The maximum total stake you can place in a day across games and sports.">
                 <div className="input-suffix"><Input type="number" min={0} step={100} value={form.dailyBetLimit} onChange={(event) => setForm({ ...form, dailyBetLimit: Number(event.target.value) })} /><span>coins</span></div>

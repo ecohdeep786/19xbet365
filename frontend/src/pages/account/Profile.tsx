@@ -7,7 +7,7 @@ import { Avatar, Badge, Button, CopyButton, Field, Input, Select } from "../../c
 import { dateShort } from "../../lib/format";
 
 export function AccountProfile() {
-  const { user, offline, updateUser } = useAuth();
+  const { user, updateUser } = useAuth();
   const { push } = useToast();
   const [form, setForm] = useState({
     displayName: user?.displayName || "",
@@ -24,12 +24,6 @@ export function AccountProfile() {
     event.preventDefault();
     setBusy(true); setSaved(false);
     try {
-      if (offline) {
-        updateUser(form);
-        push("Profile updated in browser preview mode.", "success");
-        setSaved(true);
-        return;
-      }
       const data = await api.updateProfile(form);
       updateUser(data.user);
       push("Profile saved.", "success");

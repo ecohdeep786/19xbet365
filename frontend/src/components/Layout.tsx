@@ -189,7 +189,7 @@ export function Header() {
             ))}
           </nav>
           <div className="header-actions">
-            <span className="header-locale" title="English interface · sandbox coin play">EN · COINS</span>
+            <span className="header-locale" title="English interface · coin play">EN · COINS</span>
             <button className="icon-btn header-search-btn" onClick={() => setSearchOpen((open) => !open)} aria-label="Search games and fixtures" aria-expanded={searchOpen} aria-controls="header-search">
               <Search size={19} />
             </button>
@@ -297,7 +297,7 @@ export function Header() {
           <div className="ticker-track">
             <span><Zap size={12} /> Server-authoritative coin play</span>
             <span><Gift size={12} /> New player haul: 10,500 coins</span>
-            <span><ShieldCheck size={12} /> Sandbox play · no real-money wagering</span>
+            <span><ShieldCheck size={12} /> Coin play · no real-money wagering</span>
             <span><Trophy size={12} /> Altitude Week is live</span>
             <span><Gamepad2 size={12} /> 55 playable 19X Originals</span>
             <span><Zap size={12} /> Server-authoritative coin play</span>
@@ -433,7 +433,7 @@ export function Footer() {
         </div>
       </div>
       <div className="footer-bottom">
-        <span>© 2026 19xbet365. Demonstration environment. All balances are non-redeemable coins.</span>
+        <span>© 2026 19xbet365. Coin entertainment only. All balances are non-redeemable coins.</span>
         <span className="footer-status"><span className={`status-dot ${liveConnected ? "status-active" : "status-pending"}`} /> {liveConnected ? "Live channel connected" : "API + game engine online"}</span>
       </div>
     </footer>

@@ -16,13 +16,13 @@ function AuthShell({ children, title, kicker, body }: { children: ReactNode; tit
         <div className="auth-art-copy">
           <span className="eyebrow"><Sparkles size={13} /> 19xbet365</span>
           <h2>Your next board<br />starts here.</h2>
-          <p>Sportsbook, originals, and a fully recorded coin wallet. No cash value. Sandbox balance. No real-money risk.</p>
+          <p>Sportsbook, originals, and a fully recorded coin wallet. No cash value. Coins only. No real-money risk.</p>
           <div className="auth-perks">
             <span><ShieldCheck size={15} /> Server-authoritative play</span>
             <span><Gift size={15} /> 10,500 coin welcome allocation</span>
           </div>
         </div>
-        <div className="auth-art-foot"><span className="age-badge">18+</span> Sandbox coin play · Play responsibly</div>
+        <div className="auth-art-foot"><span className="age-badge">18+</span> Coin play · Play responsibly</div>
       </div>
       <div className="auth-panel">
         <div className="auth-panel-inner">
@@ -33,7 +33,7 @@ function AuthShell({ children, title, kicker, body }: { children: ReactNode; tit
             <p>{body}</p>
           </div>
           {children}
-          <div className="auth-legal">By continuing you confirm you are 18 or older and accept our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>. Coins have no cash value in this sandbox.</div>
+          <div className="auth-legal">By continuing you confirm you are 18 or older and accept our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>. Coins have no cash value.</div>
         </div>
       </div>
     </main>
@@ -64,11 +64,6 @@ export function Login() {
     } finally { setBusy(false); }
   };
 
-  const fillDemo = (kind: "player" | "admin") => {
-    setEmail(kind === "player" ? "player@19xbet365.test" : "admin@19xbet365.test");
-    setPassword("19X#2026");
-  };
-
   return (
     <AuthShell kicker="Welcome back" title="Sign in to 19XBET365." body="Your wallet, bets, saved games, and activity are waiting.">
       <form className="auth-form" onSubmit={submit}>
@@ -78,15 +73,10 @@ export function Login() {
         <Field label="Password" required>
           <div className="input-with-icon"><LockKeyhole size={16} /><Input type={show ? "text" : "password"} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Your password" required /><button type="button" className="input-action" onClick={() => setShow((value) => !value)} aria-label={show ? "Hide password" : "Show password"}>{show ? <EyeOff size={16} /> : <Eye size={16} />}</button></div>
         </Field>
-        <div className="auth-form-row"><label className="checkline"><input type="checkbox" defaultChecked /> Remember this browser</label><Link to="/forgot-password" className="text-btn">Forgot password?</Link></div>
+        <div className="auth-form-row" style={{ justifyContent: "flex-end" }}><Link to="/forgot-password" className="text-btn">Forgot password?</Link></div>
         {error && <div className="form-error">{error}</div>}
         <Button variant="primary" size="lg" loading={busy} type="submit" className="full-btn">Sign in <ArrowRight size={17} /></Button>
       </form>
-      <div className="demo-login">
-        <span>Demo access</span>
-        <button onClick={() => fillDemo("player")}><UserRound size={15} /> Player</button>
-        <button onClick={() => fillDemo("admin")}><ShieldCheck size={15} /> Master Admin</button>
-      </div>
       <p className="auth-switch">New to 19X? <Link to="/register">Create an account <ArrowRight size={14} /></Link></p>
     </AuthShell>
   );
@@ -172,7 +162,7 @@ export function ForgotPassword() {
     } finally { setBusy(false); }
   };
   return (
-    <AuthShell kicker="Account recovery" title="Reset your access." body="Enter the email on your account. Firebase accounts receive a secure reset link; seeded demo accounts receive an in-app notification.">
+    <AuthShell kicker="Account recovery" title="Reset your access." body="Enter the email on your account. Verified email accounts receive a secure reset link; other accounts are handled by support.">
       {sent ? (
         <div className="success-panel">
           <span className="success-icon"><Check size={22} /></span>

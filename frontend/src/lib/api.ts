@@ -18,7 +18,7 @@ export class ApiError extends Error {
   }
 }
 
-export function isOfflineError(error: unknown) {
+export function isNetworkError(error: unknown) {
   return error instanceof ApiError && error.status === 0;
 }
 
@@ -34,7 +34,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
       }
     });
   } catch {
-    throw new ApiError("The 19X API is unreachable. Browser preview is running in demo mode.", 0, "offline");
+    throw new ApiError("We can't reach 19xbet365 right now. Check your connection and try again.", 0, "network_error");
   }
   const text = await response.text();
   let data: unknown = null;
@@ -56,7 +56,7 @@ const json = (body: unknown) => JSON.stringify(body);
 export const api = {
   me: () => request<{ user: Account | null }>("/auth/me"),
   login: (email: string, password: string) =>
-    request<{ user: Account }>("/auth/login", { method: "POST", body: json({ email, password }) }),
+    request<{ user: Account | null; requiresFirebase?: boolean }>("/auth/login", { method: "POST", body: json({ email, password }) }),
   register: (payload: {
     email: string; password: string; displayName: string; username?: string;
     referralCode?: string; marketingOptIn?: boolean;
@@ -70,8 +70,6 @@ export const api = {
     request<{ ok: boolean; message: string }>("/auth/forgot-password", { method: "POST", body: json({ email }) }),
   changePassword: (currentPassword: string, newPassword: string) =>
     request<{ ok: boolean; message: string }>("/auth/change-password", { method: "POST", body: json({ currentPassword, newPassword }) }),
-  setTwoFactor: (enabled: boolean) =>
-    request<{ ok: boolean; enabled: boolean }>("/auth/2fa", { method: "POST", body: json({ enabled }) }),
   sessions: () => request<{ sessions: SessionInfo[] }>("/auth/sessions"),
   revokeSession: (id: string) => request<{ ok: boolean }>(`/auth/sessions/${id}`, { method: "DELETE" }),
   updateProfile: (payload: { displayName: string; country: string; phone?: string; marketingOptIn?: boolean }) =>

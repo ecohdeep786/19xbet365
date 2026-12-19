@@ -217,4 +217,4 @@ These are not needed for the current coin product, but must be addressed before 
 - responsible-limit and odds history are populated;
 - migrations are recorded.
 
-Latest run: all checks passed, **30/30 accounts balanced**, **42 odds snapshots**, **1 migration applied**, and mutation attempts rejected by the database.
+Latest run: all checks passed, **30/30 accounts balanced**, **42 odds snapshots**, **2 migrations applied** (`002_database_v2.sql`, `003_production_hardening.sql`), and mutation attempts rejected by the database.

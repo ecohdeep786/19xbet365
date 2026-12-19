@@ -1,37 +1,36 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Coins, Gift, Share2, ShieldCheck, Users } from "lucide-react";
-import { api, isOfflineError } from "../../lib/api";
+import { api } from "../../lib/api";
 import { useAuth } from "../../state/AuthContext";
 import { useToast } from "../../state/ToastContext";
-import { Badge, CopyButton, EmptyState, Skeleton } from "../../components/UI";
+import { Badge, CopyButton, EmptyState, ErrorState, Skeleton } from "../../components/UI";
 import { dateShort } from "../../lib/format";
 
 interface Referral { id: string; status: string; created_at: string; display_name: string; joined_at: string }
 
 export function AccountReferrals() {
-  const { user, offline } = useAuth();
+  const { user } = useAuth();
   const { push } = useToast();
-  const [code, setCode] = useState(user?.referralCode || "19X-DEMO");
+  const [code, setCode] = useState(user?.referralCode || "");
   const [referrals, setReferrals] = useState<Referral[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        if (offline) {
-          setReferrals([{ id: "r1", status: "rewarded", created_at: new Date(Date.now() - 86400000).toISOString(), display_name: "Theo M.", joined_at: new Date(Date.now() - 86400000).toISOString() }]);
-          return;
-        }
-        const data = await api.referrals();
-        setCode(data.code);
-        setReferrals(data.referrals);
-      } catch (err) {
-        if (isOfflineError(err)) setReferrals([{ id: "r1", status: "rewarded", created_at: new Date().toISOString(), display_name: "Theo M.", joined_at: new Date().toISOString() }]);
-      } finally { setLoading(false); }
-    })();
-  }, [offline]);
+  const load = async () => {
+    setLoading(true);
+    try {
+      const data = await api.referrals();
+      setCode(data.code);
+      setReferrals(data.referrals);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load your referrals.");
+    } finally { setLoading(false); }
+  };
 
-  const shareLink = `${window.location.origin}${window.location.pathname}#/register?ref=${code}`;
+  useEffect(() => { load(); }, []);
+
+  const shareLink = code ? `${window.location.origin}${window.location.pathname}#/register?ref=${code}` : "";
   const share = async () => {
     try {
       if (navigator.share) await navigator.share({ title: "Join 19xbet365", text: "Try 19xbet365 with coins.", url: shareLink });
@@ -63,7 +62,7 @@ export function AccountReferrals() {
       </div>
       <div className="panel referrals-panel">
         <div className="panel-head"><span><Users size={15} /> Referred players</span><Badge tone="outline">No admin rights</Badge></div>
-        {loading ? <div className="table-loading"><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div> : referrals.length === 0 ? (
+        {loading ? <div className="table-loading"><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div> : error ? <ErrorState message={error} onRetry={load} /> : referrals.length === 0 ? (
           <EmptyState icon={<Users size={22} />} title="No referrals yet" body="Share your code or link. When a friend joins and completes a round, the coin reward appears here." />
         ) : (
           <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Player</th><th>Joined</th><th>Status</th><th>Reward</th></tr></thead><tbody>

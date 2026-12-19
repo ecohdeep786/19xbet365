@@ -22,7 +22,7 @@
 13. **The wallet is a single-entry player ledger with reconciliation.** An operator-side double-entry treasury journal, multi-currency wallets and PSP reconciliation are required for a regulated real-money deployment.
 14. **Registration is email/password only.** Social sign-in, SMS/phone authentication and staff Firebase linking are not implemented by design. Firebase email/password is the only player identity method.
 15. **Legacy seeded-account password reset is manual.** Firebase player accounts receive secure reset links; seeded demo/staff accounts use the existing notification/support path. No transactional email delivery for legacy accounts.
-16. **2FA is only a stored preference.** No authenticator/SMS challenge is provisioned.
+16. **Two-factor authentication is not implemented.** The earlier preference-only toggle was removed so no non-functional security control is shown. Staff and local accounts rely on long unique passwords, HttpOnly/Secure session cookies and durable per-account/IP lockout. TOTP/WebAuthn and transactional email should be added before requiring 2FA.
 17. **KYC is a manual workflow.** Document metadata is submitted and reviewed by Master Admin; there is no integrated identity provider, sanctions/PEP screening, liveness check, or encrypted document-vault service.
 18. **Game art is CSS/SVG**, not licensed provider artwork; this is deliberate to avoid unauthorized assets.
 19. **No live chat provider.** Support is ticket/thread based.
@@ -33,19 +33,19 @@
 
 20. **HashRouter** keeps static preview deep links working but is not ideal for SEO. A production web deployment should consider BrowserRouter plus server rewrites.
 21. **Single-process rate limiting** (in-memory). Use Redis for multi-instance deployments.
-22. **No CSRF token**; SameSite=Lax and JSON requests are the current mitigation. Add origin checks/tokens.
-23. **CSP is disabled** for the SPA build. Configure a production CSP with asset hashes/nonces.
+22. **Origin allow-list CSRF defence, no per-form CSRF tokens.** State-changing API requests are checked against `APP_ORIGIN`/same origin and cookies are SameSite=Lax, Secure and HttpOnly in production. A per-session CSRF token can be added if the API is ever exposed cross-origin.
+23. **CSP is enforced in production** via Helmet (scripts self-hosted, styles allow inline style attributes required by React, Firebase identity endpoints allowed). Review the policy whenever new third-party scripts or media are introduced.
 24. **No automated visual regression suite** (Percy/Chromatic). Browser QA was manual plus controlled iframe measurement.
 25. **No real-device touch/landscape QA.** The responsive harness covers widths, not physical gestures.
 26. **No full WCAG audit** with screen readers; skip links, focus rings, labels, and reduced motion are implemented.
 27. **No external penetration test.**
 28. **No PITR/backup automation** in the repo; recommendations are documented.
 29. **No image generation/stock assets** were used; artwork is hand-built CSS/SVG. Some promotional compositions are intentionally simpler than a licensed art team would deliver.
-30. **Seeded demo data is reset by `backend/db/seed.js`.** There is no admin data-reset UI.
+30. **Development seed data is created by `backend/db/seed.js` and refused in production.** Production uses `backend/db/bootstrap.js` (one Master Admin from environment variables, reference catalogue only). There is no admin data-reset UI.
 
 ## External dependencies
 
-- PostgreSQL 16 at `127.0.0.1:5433` for the default development configuration.
+- PostgreSQL 16 reachable through `DATABASE_URL`. There is no implicit local database; production refuses a loopback host.
 - No npm on PATH in the build environment; commands used `tools/package/bin/npm-cli.js`.
 - Image-generation tool unavailable (insufficient balance), so no generated raster assets.
 - Reference login/account/wallet/ticket pages were gated; no restricted access was bypassed.

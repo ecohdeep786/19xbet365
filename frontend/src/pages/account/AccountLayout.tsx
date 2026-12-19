@@ -84,7 +84,7 @@ export function AccountLayout() {
             <span>Support is open for account, game, and responsible-play questions.</span>
             <Link to="/support" className="text-btn">Contact support <ArrowRight size={13} /></Link>
           </div>
-          <div className="account-nav-note"><ShieldCheck size={15} /> Sandbox coin top-ups. Live cash-out is disabled.</div>
+          <div className="account-nav-note"><ShieldCheck size={15} /> Coin top-ups. Live cash-out is disabled.</div>
         </aside>
         <main className="account-main"><EmailVerificationBanner /><Outlet /></main>
       </div>

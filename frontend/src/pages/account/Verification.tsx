@@ -84,7 +84,7 @@ export function AccountVerification() {
           </div>
           <Field label="Residential address" required><Textarea rows={3} value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} required /></Field>
           <Field label="Document reference" hint="Enter the document number or reference. Do not upload or paste a full identity document here." required><Input value={form.documentReference} onChange={(event) => setForm({ ...form, documentReference: event.target.value })} required minLength={4} /></Field>
-          <p className="form-note">This is a sandbox review record. Production KYC must use an approved identity provider with encrypted document handling, sanctions screening and retention controls.</p>
+          <p className="form-note">Verification is reviewed manually by the compliance team. Provide the requested reference only — never send passwords or original identity documents by email.</p>
           <Button variant="lime" type="submit" loading={busy}>Submit verification</Button>
         </form>
       ) : null}

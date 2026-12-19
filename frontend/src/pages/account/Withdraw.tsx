@@ -85,7 +85,7 @@ export function AccountWithdraw() {
 
       {config.enabled && kycApproved ? (
         <form className="panel account-panel" onSubmit={submit}>
-          <div className="panel-head"><span><ArrowUpFromLine size={15} /> New withdrawal request</span><Badge tone="outline">Sandbox review</Badge></div>
+          <div className="panel-head"><span><ArrowUpFromLine size={15} /> New withdrawal request</span><Badge tone="outline">Manual review</Badge></div>
           <div className="form-grid">
             <Field label="Amount" required hint={`${vc(config.min)} minimum, ${vc(config.max)} maximum.`}><Input type="number" min={config.min} max={config.max} value={form.amount} onChange={(event) => setForm({ ...form, amount: Number(event.target.value) })} required /></Field>
             <Field label="Method" required><Select value={form.method} onChange={(event) => setForm({ ...form, method: event.target.value })}><option value="upi">UPI</option><option value="bank">Bank transfer</option></Select></Field>

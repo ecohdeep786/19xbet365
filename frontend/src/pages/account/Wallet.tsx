@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDownLeft, ArrowUpRight, Coins, Download, Info, ShieldCheck, WalletCards } from "lucide-react";
-import { api, isOfflineError } from "../../lib/api";
-import { demoTransactions } from "../../lib/demo";
+import { api } from "../../lib/api";
 import type { Transaction } from "../../types";
 import { useAuth } from "../../state/AuthContext";
 import { Badge, Button, EmptyState, ErrorState, Segmented, Skeleton } from "../../components/UI";
@@ -33,7 +32,7 @@ const FILTERS = [
 ];
 
 export function AccountWallet() {
-  const { user, offline } = useAuth();
+  const { user } = useAuth();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [total, setTotal] = useState(0);
   const [filter, setFilter] = useState("all");
@@ -45,30 +44,12 @@ export function AccountWallet() {
   const load = async (nextPage = 0, append = false) => {
     if (append) setLoadingMore(true); else setLoading(true);
     try {
-      if (offline) {
-        const filtered = filter === "all" ? demoTransactions : demoTransactions.filter((txn) => {
-          if (filter === "game") return txn.type.startsWith("game_");
-          if (filter === "sports") return txn.type.startsWith("bet_");
-          if (filter === "bonus") return ["welcome_bonus", "promo_credit", "referral_reward", "deposit_bonus"].includes(txn.type);
-          return txn.type.startsWith("admin_");
-        });
-        setTransactions(append ? [...transactions, ...filtered] : filtered);
-        setTotal(filtered.length);
-        setError(null);
-        return;
-      }
       const data = await api.transactions(25, nextPage * 25);
       setTransactions(append ? [...transactions, ...data.transactions] : data.transactions);
       setTotal(data.total);
       setError(null);
     } catch (err) {
-      if (isOfflineError(err)) {
-        setTransactions(demoTransactions);
-        setTotal(demoTransactions.length);
-        setError(null);
-      } else {
-        setError(err instanceof Error ? err.message : "Could not load wallet activity.");
-      }
+      setError(err instanceof Error ? err.message : "Could not load wallet activity.");
     } finally { setLoading(false); setLoadingMore(false); }
   };
 
@@ -93,7 +74,7 @@ export function AccountWallet() {
       <div className="subpage-head">
         <span className="eyebrow">Wallet</span>
         <h2>Coin wallet</h2>
-        <p>A complete ledger of sandbox coin top-ups, stakes, wins, and platform adjustments. Live cash-out remains disabled.</p>
+        <p>A complete ledger of coin top-ups, stakes, wins, and platform adjustments. Live cash-out remains disabled.</p>
       </div>
 
       <div className="wallet-hero panel">

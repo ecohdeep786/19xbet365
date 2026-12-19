@@ -7,6 +7,5 @@ export interface GameProps {
   balance: number;
   onBalance: (value: number) => void;
   onSettled: (message: string, round?: GameRound) => void;
-  offline: boolean;
   onBusyChange?: (busy: boolean) => void;
 }

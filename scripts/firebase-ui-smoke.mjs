@@ -9,6 +9,8 @@ let firebaseUser = null;
 const checks = [];
 const consoleErrors = [];
 const pageErrors = [];
+const httpErrors = [];
+const trackHttp = (p) => p.on("response", (r) => { if (r.status() >= 400) httpErrors.push(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`); });
 const evidenceDir = "capture/firebase-audit";
 mkdirSync(evidenceDir, { recursive: true });
 const browser = await chromium.launch({ channel: "msedge", headless: true, args: ["--no-sandbox"] });
@@ -27,12 +29,23 @@ try {
   firebaseUser = await res.json();
   check("Firebase UI test identity created", res.status === 200, res.status);
 
+  // Provision the local player record from the new Firebase identity (first-time
+  // exchange is covered by firebase-smoke.mjs). The browser journey below then
+  // exercises the returning-player sign-in path without an expected 401 probe.
+  const provision = await fetch("http://127.0.0.1:4000/api/auth/firebase", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ idToken: firebaseUser.idToken })
+  });
+  check("Firebase identity provisioned for returning sign-in", provision.status === 201, provision.status);
+
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   page.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text()); });
   page.on("pageerror", (error) => pageErrors.push(error.message));
+  trackHttp(page);
 
-  await page.goto("http://127.0.0.1:4000/#/login", { waitUntil: "networkidle" });
+  await page.goto("http://localhost:4000/#/login", { waitUntil: "networkidle" });
   await page.getByPlaceholder("you@example.com").fill(email);
   await page.getByPlaceholder("Your password").fill(password);
   await page.getByRole("button", { name: /^Sign in/i }).click();
@@ -55,7 +68,7 @@ try {
   check("Verification check reports pending state", /not verified yet/i.test(await page.locator(".verify-banner").innerText()), "pending");
   await page.screenshot({ path: `${evidenceDir}/02-firebase-verification-pending.jpeg`, type: "jpeg", quality: 86 });
 
-  await page.goto("http://127.0.0.1:4000/#/account/deposit", { waitUntil: "networkidle" });
+  await page.goto("http://localhost:4000/#/account/deposit", { waitUntil: "networkidle" });
   await page.waitForTimeout(500);
   const depositText = await page.locator("body").innerText();
   check("Deposit page keeps the verification banner", /Verify your email to unlock money flows/.test(depositText), "deposit banner");
@@ -68,7 +81,8 @@ try {
   const signupPage = await signupContext.newPage();
   signupPage.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text()); });
   signupPage.on("pageerror", (error) => pageErrors.push(error.message));
-  await signupPage.goto("http://127.0.0.1:4000/#/register", { waitUntil: "networkidle" });
+  trackHttp(signupPage);
+  await signupPage.goto("http://localhost:4000/#/register", { waitUntil: "networkidle" });
   await signupPage.getByPlaceholder("How should we call you?").fill("Firebase Signup QA");
   await signupPage.getByPlaceholder("you@example.com").fill(signupEmail);
   await signupPage.getByPlaceholder("Create password").fill(signupPassword);
@@ -100,7 +114,8 @@ try {
   const legacyPage = await legacy.newPage();
   legacyPage.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text()); });
   legacyPage.on("pageerror", (error) => pageErrors.push(error.message));
-  await legacyPage.goto("http://127.0.0.1:4000/#/login", { waitUntil: "networkidle" });
+  trackHttp(legacyPage);
+  await legacyPage.goto("http://localhost:4000/#/login", { waitUntil: "networkidle" });
   await legacyPage.getByPlaceholder("you@example.com").fill("player@19xbet365.test");
   await legacyPage.getByPlaceholder("Your password").fill("19X#2026");
   await legacyPage.getByRole("button", { name: /^Sign in/i }).click();
@@ -112,10 +127,10 @@ try {
   await legacy.close();
 
   const pass = checks.every((item) => item.pass) && consoleErrors.length === 0 && pageErrors.length === 0;
-  console.log(JSON.stringify({ checks, consoleErrors, pageErrors, pass }, null, 2));
+  console.log(JSON.stringify({ checks, consoleErrors, pageErrors, httpErrors, pass }, null, 2));
   if (!pass) process.exitCode = 1;
 } catch (error) {
-  console.log(JSON.stringify({ checks, consoleErrors, pageErrors, pass: false, error: String(error) }, null, 2));
+  console.log(JSON.stringify({ checks, consoleErrors, pageErrors, httpErrors, pass: false, error: String(error) }, null, 2));
   process.exitCode = 1;
 } finally {
   await browser.close();

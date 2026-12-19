@@ -4,8 +4,7 @@ import {
   Activity, ArrowRight, Bell, Coins, HeartHandshake, ShieldCheck, Sparkles, Ticket,
   TrendingUp, Trophy, Users, WalletCards
 } from "lucide-react";
-import { api, isOfflineError } from "../../lib/api";
-import { demoOverview } from "../../lib/demo";
+import { api } from "../../lib/api";
 import type { PlayerOverview } from "../../types";
 import { useAuth } from "../../state/AuthContext";
 import { useData } from "../../state/DataContext";
@@ -13,7 +12,7 @@ import { Badge, EmptyState, ErrorState, Skeleton, Stat } from "../../components/
 import { classNames, relative, vc } from "../../lib/format";
 
 export function AccountOverview() {
-  const { user, offline, updateUser } = useAuth();
+  const { user, updateUser } = useAuth();
   const { notifications, unreadCount } = useData();
   const [data, setData] = useState<PlayerOverview | null>(null);
   const [loading, setLoading] = useState(true);
@@ -27,12 +26,7 @@ export function AccountOverview() {
       if (overview.user) updateUser({ balance: overview.user.balance, xp: overview.user.xp, level: overview.user.level });
       setError(null);
     } catch (err) {
-      if (isOfflineError(err) || offline) {
-        setData({ ...demoOverview, user: user || demoOverview.user });
-        setError(null);
-      } else {
-        setError(err instanceof Error ? err.message : "Could not load your dashboard.");
-      }
+      setError(err instanceof Error ? err.message : "Could not load your dashboard.");
     } finally { setLoading(false); }
   };
 
@@ -58,7 +52,7 @@ export function AccountOverview() {
       </div>
 
       <div className="stat-grid">
-        <Stat label="Coin balance" value={vc(user?.balance || 0)} hint="Sandbox coin balance" tone="lime" icon={<Coins size={16} />} />
+        <Stat label="Coin balance" value={vc(user?.balance || 0)} hint="Coin balance" tone="lime" icon={<Coins size={16} />} />
         <Stat label="Open bets" value={stats.openBets} hint={`${stats.settledBets} settled`} tone="cyan" icon={<Ticket size={16} />} />
         <Stat label="Rounds played" value={stats.totalRounds} hint={`${vc(stats.totalWagered, { compact: true })} wagered`} icon={<Activity size={16} />} />
         <Stat label="Total returned" value={vc(stats.totalReturned, { compact: true })} hint={`${vc(stats.totalStaked, { compact: true })} staked`} tone="coral" icon={<TrendingUp size={16} />} />

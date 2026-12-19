@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowDownToLine, CheckCircle2, Clock3, Coins, Info, QrCode, RefreshCcw, ShieldCheck, XCircle
 } from "lucide-react";
-import { api, isOfflineError } from "../../lib/api";
+import { api } from "../../lib/api";
 import type { DepositConfig, DepositRequest } from "../../types";
 import { useAuth } from "../../state/AuthContext";
 import { useToast } from "../../state/ToastContext";
@@ -21,7 +21,7 @@ const STATUS_TONE: Record<string, "lime" | "amber" | "coral" | "outline"> = {
 };
 
 export function AccountDeposit() {
-  const { user, offline } = useAuth();
+  const { user } = useAuth();
   const { push } = useToast();
   const [config, setConfig] = useState<DepositConfig | null>(null);
   const [deposits, setDeposits] = useState<DepositRequest[]>([]);
@@ -41,11 +41,7 @@ export function AccountDeposit() {
       setAmount((current) => Math.min(Math.max(current, configData.min), configData.max));
       setError(null);
     } catch (err) {
-      if (isOfflineError(err)) {
-        setError("Deposit verification requires the 19X API. Reconnect to continue.");
-      } else {
-        setError(err instanceof Error ? err.message : "Could not load deposit information.");
-      }
+      setError(err instanceof Error ? err.message : "Could not load deposit information.");
     } finally {
       setLoading(false);
     }

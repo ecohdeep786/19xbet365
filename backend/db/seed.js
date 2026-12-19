@@ -6,10 +6,17 @@ import { pool } from "../src/db.js";
 import { hashPassword, randomInt, randomReferral, randomToken, sha256, randomFloat } from "../src/lib/crypto.js";
 import { appendAudit } from "../src/lib/audit.js";
 import { applyMigrations } from "./applyMigrations.js";
+import { CONTENT_PAGES } from "./content.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const catalog = JSON.parse(readFileSync(join(__dirname, "..", "..", "shared", "catalog.json"), "utf8"));
 const schema = readFileSync(join(__dirname, "schema.sql"), "utf8");
+
+if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_SEED !== "true") {
+  console.error("Refusing to run the development seed with NODE_ENV=production.");
+  console.error("Use `npm run bootstrap` to initialize a clean production database with a single Master Admin.");
+  process.exit(1);
+}
 
 const PASSWORD = "19X#2026";
 
@@ -333,17 +340,7 @@ async function main() {
     }
 
     // Content pages -----------------------------------------------------------
-    const pages = [
-      ["about", "About 19xbet365", "Company", "19xbet365 is an independent, coin entertainment platform built as a complete foundation for future licensed operations. Our sportsbook, casino lobby, live dealer lobby, and original instant games are presented with clear labels about what is active and what requires a licensed provider.\n\nEvery 19X Originals round is generated on our server and recorded. Real-money wagering, deposits, withdrawals, cash redemption, and financial commission systems are disabled."],
-      ["terms", "Terms and Conditions", "Legal", "These terms govern use of the 19xbet365 demonstration platform. Access is limited to users aged 18 or older. All balances are coins with no cash value and cannot be purchased, transferred, redeemed, or withdrawn.\n\nPlayable original games are provided for entertainment only. Third-party game pages are integration-ready interfaces and do not represent active provider services. 19xbet365 may suspend or close accounts that breach these terms or attempt to interfere with platform integrity.\n\nCompleted rounds and audit records are retained in an append-only ledger. Platform staff cannot alter settled game outcomes or erase audit history."],
-      ["privacy", "Privacy Policy", "Legal", "We collect account details, session metadata, gameplay activity, coin transactions, support communications, and security events to operate and protect the platform. We do not sell personal data. Data is retained according to the audit-retention policy and applicable law.\n\nYou can review and update your profile and security settings from your account. For data requests in this demonstration environment, contact support."],
-      ["responsible-gaming", "Responsible Gaming", "Safety", "19xbet365 is entertainment, not income. Use coin limits, reality checks, cool-off periods, and self-exclusion to stay in control. Our account tools let you set a daily wager limit and short session reminders.\n\nIf you feel that play is affecting your wellbeing, take a break and seek independent support in your region. This platform does not offer real-money wagering."],
-      ["bonus-terms", "Bonus Terms", "Legal", "All bonuses on 19xbet365 are coin gameplay allocations. They have no cash value, cannot be withdrawn, and do not create a debt or ownership interest. Tournament prize pools are coins. One welcome allocation is available per verified player. Where a bonus has an expiry, the expiration is shown on the promotion card."],
-      ["cookies", "Cookie Policy", "Legal", "19xbet365 uses a strictly necessary session cookie to authenticate your account. We do not use advertising cookies. The cookie is HttpOnly and SameSite-protected. Clearing it signs you out."],
-      ["aml", "AML & KYC Policy", "Legal", "Real-money operations are disabled. In a future licensed deployment, identity verification, source-of-funds checks, sanctions screening, and transaction monitoring would be mandatory before any deposit, withdrawal, or real-money wager. No financial services are provided in this build."],
-      ["affiliates", "Affiliate Programme", "Company", "19xbet365's affiliate programme is not open for real-money commissions. In this foundation build, referral links award coins to both parties after a referred player completes their first round. Referring a player never grants administrative access or staff permissions."]
-    ];
-    for (const [slug, title, category, body] of pages) {
+    for (const [slug, title, category, body] of CONTENT_PAGES) {
       await client.query("INSERT INTO content_pages (slug, title, category, body, status) VALUES ($1,$2,$3,$4,'published')", [slug, title, category, body]);
     }
 

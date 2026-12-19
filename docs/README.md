@@ -28,6 +28,7 @@
 - [Security Test Report](SECURITY_TEST_REPORT.md)
 - [Known Limitations](KNOWN_LIMITATIONS.md)
 - [Production Readiness](PRODUCTION_READINESS.md)
+- [Deployment and Go-Live Guide](DEPLOYMENT.md)
 - [19xbet365 Handoff](19XBET365_HANDOFF.md)
 - [Architecture (earlier technical note)](ARCHITECTURE.md)
 - [Reference Inventory (earlier research note)](REFERENCE_INVENTORY.md)

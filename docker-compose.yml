@@ -1,0 +1,84 @@
+name: xbet365
+
+# Production-shaped stack: managed-style PostgreSQL, one-time idempotent
+# bootstrap, and the application image. Copy .env.production.example to
+# .env.production and fill in real values before running.
+#
+#   docker compose up -d --build
+#   docker compose --profile tls up -d --build   # with Caddy automatic HTTPS
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-astra_play}
+      POSTGRES_USER: ${POSTGRES_USER:-xbet}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env.production}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-xbet} -d ${POSTGRES_DB:-astra_play}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    # The database is only reachable on the private compose network.
+
+  bootstrap:
+    build: .
+    image: 19xbet365:latest
+    env_file: .env.production
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://${POSTGRES_USER:-xbet}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-astra_play}
+    command: ["node", "db/bootstrap.js"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    image: 19xbet365:latest
+    build: .
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 4000
+      DATABASE_URL: postgres://${POSTGRES_USER:-xbet}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-astra_play}
+    depends_on:
+      db:
+        condition: service_healthy
+      bootstrap:
+        condition: service_completed_successfully
+    ports:
+      - "${APP_BIND:-0.0.0.0}:${APP_PORT:-4000}:4000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["tls"]
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?SITE_ADDRESS is required for the tls profile}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

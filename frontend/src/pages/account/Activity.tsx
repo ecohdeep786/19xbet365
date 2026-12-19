@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Activity, ArrowRight, Coins, RefreshCcw, Sparkles, Trophy } from "lucide-react";
-import { api, isOfflineError } from "../../lib/api";
-import { demoRounds } from "../../lib/demo";
+import { api } from "../../lib/api";
 import type { GameRound } from "../../types";
 import { useData } from "../../state/DataContext";
 import { Badge, EmptyState, ErrorState, Select, Skeleton, Stat } from "../../components/UI";
@@ -23,8 +22,7 @@ export function AccountActivity() {
       setRounds(data.rounds);
       setError(null);
     } catch (err) {
-      if (isOfflineError(err)) { setRounds(demoRounds); setError(null); }
-      else setError(err instanceof Error ? err.message : "Could not load game activity.");
+      setError(err instanceof Error ? err.message : "Could not load game activity.");
     } finally { setLoading(false); }
   };
 

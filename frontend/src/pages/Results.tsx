@@ -29,7 +29,7 @@ export function ResultsPage() {
     <div className="page-shell results-page">
       <div className="page-hero compact-hero">
         <div className="page-hero-inner">
-          <div><span className="eyebrow"><ListChecks size={13} /> Results</span><h1>Settled fixtures, final scores, no ambiguity.</h1><p>Completed demo events and their final scores. Every settlement is recorded by the server.</p></div>
+          <div><span className="eyebrow"><ListChecks size={13} /> Results</span><h1>Settled fixtures, final scores, no ambiguity.</h1><p>Completed simulated events and their final scores. Every settlement is recorded by the server.</p></div>
           <div className="hero-stat-panel"><span>Finished events</span><strong>{source.length}</strong><small>recorded results</small></div>
         </div>
       </div>
@@ -39,7 +39,7 @@ export function ResultsPage() {
       </div>
       {error && <ErrorState message={error} />}
       {!rows && !error ? <div className="panel"><Skeleton className="sk-line" /><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div> : null}
-      {rows && filtered.length === 0 ? <EmptyState icon={<CalendarDays size={22} />} title="No finished events yet" body="The demo settlement worker will publish final scores here as fixtures complete." /> : null}
+      {rows && filtered.length === 0 ? <EmptyState icon={<CalendarDays size={22} />} title="No finished events yet" body="The settlement worker publishes final scores here as fixtures complete." /> : null}
       <div className="results-list">
         {filtered.map((match) => {
           const home = match.resultHome ?? match.scoreHome;

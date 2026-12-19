@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Match } from "../types";
-import { api, isOfflineError } from "../lib/api";
+import { api } from "../lib/api";
 import { round2 } from "./betUtils";
 import { useAuth } from "./AuthContext";
 import { useToast } from "./ToastContext";
@@ -67,7 +67,7 @@ interface BetSlipValue {
 const BetSlipContext = createContext<BetSlipValue | null>(null);
 
 export function BetSlipProvider({ children }: { children: ReactNode }) {
-  const { user, offline, updateUser } = useAuth();
+  const { user, updateUser } = useAuth();
   const { push } = useToast();
   const [selections, setSelections] = useState<SlipSelection[]>([]);
   const [stake, setStakeState] = useState(100);
@@ -141,14 +141,6 @@ export function BetSlipProvider({ children }: { children: ReactNode }) {
     }
     setBusy(true);
     try {
-      if (offline) {
-        const balance = Math.max(0, round2(user.balance - stake));
-        updateUser({ balance });
-        push(`Demo bet placed at ${totalOdds.toFixed(2)} total odds. Browser preview only.`, "success", "Bet placed");
-        setSelections([]);
-        setOpen(false);
-        return true;
-      }
       const data = await api.placeBet({
         selections: selections.map((item) => ({ matchId: item.matchId, selection: item.selection })),
         stake,
@@ -161,19 +153,12 @@ export function BetSlipProvider({ children }: { children: ReactNode }) {
       setOpen(false);
       return true;
     } catch (error) {
-      if (isOfflineError(error)) {
-        const balance = Math.max(0, round2(user.balance - stake));
-        updateUser({ balance });
-        push("API unreachable — demo bet simulated in browser preview.", "info", "Preview mode");
-        setSelections([]);
-        return true;
-      }
       push(error instanceof Error ? error.message : "Could not place the bet.", "error");
       return false;
     } finally {
       setBusy(false);
     }
-  }, [user, selections, stake, offline, totalOdds, effectiveMode, updateUser, push]);
+  }, [user, selections, stake, totalOdds, effectiveMode, updateUser, push]);
 
   const value = useMemo<BetSlipValue>(() => ({
     selections, stake, setStake, mode: effectiveMode, setMode, open, setOpen,

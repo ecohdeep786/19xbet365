@@ -1,8 +1,10 @@
 # 19xbet365
 
-19xbet365 is an independent gaming platform with a real-money-ready coin wallet and sandbox financial rails. It includes a sportsbook, casino lobby, live-casino tables, virtual sports, 55 playable 19X Originals, player accounts, deposit/QR review, support, legal pages, and a protected Master Admin control room.
+19xbet365 is an independent gaming platform with a production-shaped coin wallet. It includes a sportsbook, casino lobby, RNG tables, virtual sports, 55 playable 19X Originals, player accounts, referral rewards, support, legal pages, and a protected Master Admin control room.
 
-**Important:** 19xbet365 currently runs a **sandbox coin economy**. The production deposit path is implemented: players can submit a QR payment reference, Master Admin can verify it, and a configurable deposit bonus is credited with ledger and audit records. Real cash collection remains hard-gated behind licensing, KYC/AML, payment onboarding and `PAYMENTS_LIVE_ENABLED=true`; withdrawals, cash redemption and real-money wagering are disabled. Every catalogue title is an original 19X server-RNG game; no certified third-party provider or live-dealer session is connected.
+**Important:** 19xbet365 runs a **coin-only economy**. The deposit review path is implemented for sandbox coin top-ups: players can submit a reference, Master Admin can verify it, and a configurable coin bonus is credited with ledger and audit records. Real cash collection remains hard-gated behind licensing, KYC/AML, payment onboarding and `PAYMENTS_LIVE_ENABLED=true`; cash redemption and real-money wagering are disabled. Every catalogue title is an original 19X server-RNG game; no certified third-party provider or live-dealer session is connected.
+
+The application is API-authoritative: it never falls back to local demo data, simulated browser logins or loopback services. When the API is unreachable the UI fails closed with an error state. The deployable image and production bootstrap are described in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## Design system
 
@@ -44,40 +46,43 @@ The two applications are connected through the `/api` surface. In development Vi
 
 - **Frontend:** React 18, TypeScript, Vite, React Router (HashRouter), Lucide controls, self-hosted Roboto/Roboto Condensed, original sport glyphs, club/provider monograms and hand-built CSS/SVG artwork.
 - **Backend:** Node.js ESM, Express, `pg`, `ws`, `helmet`, `compression`, `cookie-parser`.
-- **Database:** PostgreSQL 16. Default local database `astra_play`, port `5433`.
-- **Auth:** Firebase Authentication for player email/password identities, verified server-side; existing PostgreSQL sessions and role-based authorization; scrypt password hashes for seeded/demo/staff accounts; rate-limited login.
+- **Database:** PostgreSQL 16 (`DATABASE_URL` is required; there is no built-in local fallback).
+- **Auth:** Firebase Authentication (email/password only) for player identities, verified server-side; PostgreSQL sessions and RBAC; scrypt password hashes for staff and admin-created local accounts; durable per-account/IP sign-in lockout.
 - **Realtime:** WebSocket channel at `/ws` broadcasting bet/game/admin activity.
 - **Audit:** append-only, hash-chained `audit_events`; database trigger rejects UPDATE/DELETE.
 - **Game integrity:** server-generated outcomes; settled rounds protected by an immutability trigger.
 
 ## Quick start
 
-### 1. PostgreSQL
+### 1. Environment and PostgreSQL
 
-The foundation was developed against PostgreSQL 16 on `127.0.0.1:5433`. Create the database if it does not exist:
+`DATABASE_URL` is required in every environment. Create a PostgreSQL 16 database and copy the backend template:
 
-```sql
-CREATE DATABASE astra_play;
+```bash
+cp backend/.env.example backend/.env
 ```
 
-The default connection string is:
+Set `DATABASE_URL` in `backend/.env` (for example `postgresql://USER:PASSWORD@DB_HOST:5432/astra_play`). Production refuses a loopback database host unless `ALLOW_LOOPBACK_DATABASE=true` is set deliberately for a rehearsal. Optional simulated-fixture settlement controls are `DEMO_MATCH_MINUTES` (default `90`), `DEMO_SETTLEMENT_INTERVAL_MS` (default `60000`) and `DEMO_SETTLEMENT=off`.
 
-```text
-postgres://postgres@127.0.0.1:5433/astra_play
-```
-
-Override it with `DATABASE_URL` in `backend/.env` (use `.env.example` as a template). The backend scripts load `.env` automatically when it is present. Optional demo settlement controls are `DEMO_MATCH_MINUTES` (default `90`), `DEMO_SETTLEMENT_INTERVAL_MS` (default `60000`) and `DEMO_SETTLEMENT=off`.
-
-### 2. Backend
+### 2. Backend (local development)
 
 ```bash
 cd backend
 npm install
-npm run seed
+npm run migrate      # initialises a fresh database and applies versioned migrations
+npm run seed         # development/QA fixtures only; refused when NODE_ENV=production
 npm start
 ```
 
-The API starts on `http://127.0.0.1:4000` and serves the built frontend from `frontend/dist` when present.
+The API listens on `HOST:PORT` (default `0.0.0.0:4000`) and serves the built frontend from `frontend/dist` when present.
+
+For a clean **production** database, use the idempotent bootstrap instead of the seed:
+
+```bash
+NODE_ENV=production npm run bootstrap   # requires BOOTSTRAP_ADMIN_EMAIL + BOOTSTRAP_ADMIN_PASSWORD
+```
+
+It installs the schema, migrations, roles, reference catalogue and settings, and creates exactly one Master Admin. It never creates demo players or fixed QA passwords.
 
 ### 3. Frontend
 
@@ -87,18 +92,36 @@ npm install
 npm run build
 ```
 
-For live development:
+For local UI development:
 
 ```bash
 npm run dev
 ```
 
-Then open `http://localhost:5173`. Vite proxies API and WebSocket traffic to port 4000.
+Vite proxies `/api` and `/ws` to `VITE_API_PROXY_TARGET` (default `http://localhost:4000`).
 
-### 4. Root convenience scripts
+### 4. Production deployment
+
+The repository ships a production Docker image, a Compose stack with PostgreSQL and optional automatic HTTPS through Caddy, and a production smoke test. See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for the full runbook.
+
+```bash
+cp .env.production.example .env.production
+# edit APP_ORIGIN, SITE_ADDRESS, POSTGRES_PASSWORD, BOOTSTRAP_ADMIN_* ...
+docker compose --profile tls up -d --build
+
+SMOKE_BASE_URL=https://play.example.com \
+SMOKE_ADMIN_EMAIL=owner@your-domain.example \
+SMOKE_ADMIN_PASSWORD='<bootstrap password>' \
+node scripts/production-smoke.mjs
+```
+
+Production hard-fails at startup if `DATABASE_URL` is missing or points at a loopback host, if `APP_ORIGIN` is missing or not HTTPS, or if secure cookies are disabled. The container serves strict CSP/HSTS headers, validates request origins on state-changing calls, and refuses the development seed.
+
+### 5. Root convenience scripts
 
 ```bash
 npm run install:all
+npm run db:bootstrap
 npm run db:seed
 npm run db:migrate
 npm run db:audit
@@ -108,20 +131,21 @@ npm run build
 npm start
 ```
 
-### 5. Firebase Authentication
+### 6. Firebase Authentication
 
-Player email/password authentication uses Firebase project `xbet365-ab8fb`. The frontend loads the Firebase SDK only when a secure identity flow starts; public pages keep their original bundle profile.
+Player email/password authentication uses Firebase project `xbet365-ab8fb`. Only email/password is enabled; social sign-in is not exposed. The frontend loads the Firebase SDK only when a secure identity flow starts; public pages keep their original bundle profile.
 
 - Backend: set `FIREBASE_PROJECT_ID` (default `xbet365-ab8fb`). `FIREBASE_SERVICE_ACCOUNT_JSON` is optional and only needed for token-revocation checks or future Admin SDK writes.
 - Frontend: copy `frontend/.env.example` values into your environment. The provided Firebase web identifiers are public, not server secrets.
 - Firebase console: keep Email/Password enabled, add every production domain under **Authentication → Authorized domains**, and configure verification/reset email templates.
-- Unverified accounts can play with coins but cannot deposit or withdraw. Seeded demo/staff accounts continue to use issued passwords.
+- Unverified accounts can play with coins but cannot deposit or withdraw. Staff and admin-created local accounts continue to use issued passwords.
+- In production, the legacy local registration endpoint is disabled; all new players use verified Firebase email/password sign-up. Staff sign in with local passwords issued by Master Admin.
 
 See [`docs/FIREBASE_AUTH_AND_DATA.md`](docs/FIREBASE_AUTH_AND_DATA.md) for the full identity flow, security model and production checklist.
 
-## Demo access
+## Development and QA access
 
-All seeded accounts use the password **`19X#2026`**.
+These accounts exist **only** in the development/QA seed (`npm run db:seed`). The production bootstrap creates one Master Admin from environment variables and no demo players. All QA-seeded accounts use the password **`19X#2026`**.
 
 | Role | Email | Notes |
 | --- | --- | --- |
@@ -182,14 +206,15 @@ The seven live-casino titles are RNG tables built in-house, **not live-dealer fe
 
 - **Sandbox financial rails.** Deposit requests, QR configuration, Master Admin verification and percentage bonuses are implemented and tested. Live collection is rejected unless `PAYMENTS_LIVE_ENABLED=true` and the operator has completed licensing, KYC/AML and payment onboarding. Firebase Authentication does not collect money; a PSP merchant account and signed webhooks are still required. Withdrawals are manual-review only: a Master Admin approves the request and records an external payment reference; automated payout execution is not implemented and `realMoneyEnabled` remains hard-locked.
 - **Manual KYC.** Identity verification is a manual review workflow. A production launch requires an approved KYC provider, encrypted document handling, sanctions/PEP screening and geo eligibility.
-- **Demo fantasy data.** Player pools, salaries and scoring lines are seeded demonstration data. Paid contests require an authorized player-stat feed and jurisdiction-specific fantasy rules.
+- **Simulated fantasy data.** Player pools, salaries and scoring lines are seeded simulated data. Paid contests require an authorized player-stat feed and jurisdiction-specific fantasy rules.
 - **Single-entry player ledger.** The wallet is append-only and reconciled, but an operator-side double-entry treasury journal, multi-currency wallets and PSP reconciliation are still required for regulated real-money scale. See `docs/DATABASE_DESIGN_V2.md`.
 - **Firebase identity, PostgreSQL ledger.** Firebase Authentication is the player identity provider; PostgreSQL remains the authoritative ledger for balances, bets, rounds, deposits, withdrawals, KYC and audit. Firestore is intentionally not used for money. See `docs/FIREBASE_AUTH_AND_DATA.md`.
 - **No certified third-party provider games.** All 55 catalogue titles are original 19X RNG games. Certified 1xBet/provider parity, live-dealer feeds and independently tested game maths require provider contracts and certification; none are connected.
 - **Simplified table rules.** Blackjack offers hit/stand only (no double or split). Baccarat uses standard third-card rules with no commission on the banker bet. Hold'em is a player-vs-dealer RNG table, not a multiplayer poker room.
-- **Demo fixtures and demo settlement.** Sports fixtures and odds are seeded demonstration data. A server-side worker starts upcoming fixtures, finishes live fixtures after a simulated period, and settles 1X2 singles/accumulators with generated final scores. There is no real sports feed, live-market suspension, cash-out, or multi-market settlement.
-- **Sandbox coins.** All balances and prizes are non-redeemable and have no cash value.
-- **Demonstration security controls.** Two-factor preference is stored, but no authenticator is provisioned.
+- **Simulated fixtures and settlement.** Sports fixtures and odds are seeded simulated data and labelled as such. A server-side worker starts upcoming fixtures, finishes live fixtures after a simulated period, and settles 1X2 singles/accumulators with generated final scores. There is no real sports feed, live-market suspension, cash-out, or multi-market settlement.
+- **Coins only.** All balances and prizes are non-redeemable coins with no cash value.
+- **No two-factor authentication.** The earlier preference-only toggle was removed rather than shipping a non-functional security claim. Staff accounts must use long unique passwords; sessions are HttpOnly/Secure with per-account and per-IP lockout, and privileged actions are audit-logged. TOTP/WebAuthn and transactional email are required before requiring 2FA.
+- **No local or browser-preview fallback.** The SPA and API fail closed when the service is unreachable. Demo data, simulated local outcomes and local login shortcuts are not included in the production bundle.
 - **No image assets from third parties.** All artwork is CSS/SVG built for this project.
 
 ## Verification
@@ -212,11 +237,21 @@ node scripts/security-smoke.mjs
 node scripts/settlement-smoke.mjs
 node scripts/deposit-smoke.mjs
 node scripts/fantasy-smoke.mjs
+node scripts/fail-closed-smoke.mjs
 ```
 
-`api-smoke.mjs` exercises public bootstrap, login, player overview, wallet, game activity, dice, Mines start/cash-out, admin overview, network, accounts, audit, security, and system health. `firebase-smoke.mjs` creates a real Firebase test identity, exchanges its ID token for a server session, verifies welcome coins, re-login idempotency, unverified deposit blocking, existing-account takeover protection and invalid-token rejection; `firebase-ui-smoke.mjs` covers browser sign-in, registration, session restoration and the verification gate. `all-games-smoke.mjs` plays all 55 catalogue games through the API and verifies settlement for each; `all-games-ui-smoke.mjs` loads every game page and plays a representative sample across every game family, including multi-step blackjack and video poker; `special-games-smoke.mjs` verifies bingo cards, Toto 15 picks/results, Lotto draws, WheelBet colours, elemental picks, reef/hunt targets and video-poker hold/draw state; `categories-ui-smoke.mjs` loads every new game-category, Results and Statistics page; `blackjack-smoke.mjs` checks deal, hit, stand, stale-hand refunds and double-settle rejection; `responsive-game-audit.mjs` checks all 55 game pages and the main lobby routes at five widths for horizontal overflow and console errors. `game-smoke.mjs` covers the original 11 titles; `security-smoke.mjs` verifies anonymous/player/agent/master boundaries, the real-money lock, invalid-game/stake responses, and suspended login. `settlement-smoke.mjs` places singles and a two-fold accumulator, forces demo fixtures to completion, and verifies selection results, payouts and wallet balances. `deposit-smoke.mjs` submits a sandbox QR request, approves it as Master Admin, verifies the tiered deposit bonus and both ledger entries, then tests player cancellation, admin rejection and the live-collection activation gate. `fantasy-smoke.mjs` covers lineup entry, scoring and settlement. `referral-smoke.mjs <referral-code>` registers a referred player, completes a first round, and verifies the coin reward flow.
+For a deployed environment, run the header/auth/database/smoke check against the public origin:
 
-The demo settlement worker runs every 60 seconds by default and is controlled by `DEMO_MATCH_MINUTES` (default 90), `DEMO_SETTLEMENT_INTERVAL_MS` (default 60000) and `DEMO_SETTLEMENT=off` in `backend/.env`.
+```bash
+SMOKE_BASE_URL=https://play.example.com \
+SMOKE_ADMIN_EMAIL=owner@your-domain.example \
+SMOKE_ADMIN_PASSWORD='<bootstrap password>' \
+node scripts/production-smoke.mjs
+```
+
+`api-smoke.mjs` exercises public bootstrap, login, player overview, wallet, game activity, dice, Mines start/cash-out, admin overview, network, accounts, audit, security, and system health. `firebase-smoke.mjs` creates a real Firebase test identity, exchanges its ID token for a server session, verifies welcome coins, re-login idempotency, unverified deposit blocking, existing-account takeover protection and invalid-token rejection; `firebase-ui-smoke.mjs` covers browser sign-in, registration, session restoration and the verification gate. `all-games-smoke.mjs` plays all 55 catalogue games through the API and verifies settlement for each; `all-games-ui-smoke.mjs` loads every game page and plays a representative sample across every game family, including multi-step blackjack and video poker; `special-games-smoke.mjs` verifies bingo cards, Toto 15 picks/results, Lotto draws, WheelBet colours, elemental picks, reef/hunt targets and video-poker hold/draw state; `categories-ui-smoke.mjs` loads every new game-category, Results and Statistics page; `blackjack-smoke.mjs` checks deal, hit, stand, stale-hand refunds and double-settle rejection; `responsive-game-audit.mjs` checks all 55 game pages and the main lobby routes at five widths for horizontal overflow and console errors. `game-smoke.mjs` covers the original 11 titles; `security-smoke.mjs` verifies anonymous/player/agent/master boundaries, the real-money lock, invalid-game/stake responses, and suspended login. `settlement-smoke.mjs` places singles and a two-fold accumulator, forces simulated fixtures to completion, and verifies selection results, payouts and wallet balances. `deposit-smoke.mjs` submits a sandbox QR request, approves it as Master Admin, verifies the tiered deposit bonus and both ledger entries, then tests player cancellation, admin rejection and the live-collection activation gate. `fantasy-smoke.mjs` covers lineup entry, scoring and settlement. `referral-smoke.mjs <referral-code>` registers a referred player, completes a first round, and verifies the coin reward flow. `fail-closed-smoke.mjs` blocks `/api/**` in the browser and confirms the UI shows outage states instead of local data or simulated logins.
+
+The settlement worker runs every 60 seconds by default and is controlled by `DEMO_MATCH_MINUTES` (default 90), `DEMO_SETTLEMENT_INTERVAL_MS` (default 60000) and `DEMO_SETTLEMENT=off` in `backend/.env`.
 
 Final desktop Lighthouse audits returned **100 accessibility / 100 best practices / 100 SEO** on the public, player and control-room pages listed in `docs/UI_UX_AUDIT.md`. A Playwright/Edge real-user journey passed registration, bet placement, Dice Roll, wallet, bet history, support, mobile dialog keyboard behaviour, player login and Master Admin access.
 
@@ -230,6 +265,7 @@ The complete handoff set is indexed in [`docs/README.md`](docs/README.md), inclu
 - 1xBet navigation coverage for sports, casino, bingo, poker, TV games, Toto, Lotto, scratch cards and fishing;
 - database design v2 with ERD, invariants, migrations and reconciliation;
 - API specification;
+- deployment and go-live runbook (`docs/DEPLOYMENT.md`);
 - UI/UX audit, responsive, visual, end-to-end and security test reports;
 - known limitations, production readiness and the 19xbet365 handoff.
 

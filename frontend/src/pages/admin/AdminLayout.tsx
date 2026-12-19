@@ -105,7 +105,7 @@ export function AdminLayout() {
           <button className="icon-btn admin-menu-btn" onClick={() => setOpen(true)} aria-label="Open control room navigation"><Menu size={20} /></button>
           <div className="admin-topbar-copy">
             <span className="admin-live"><span className="status-dot status-active" /> Platform operational</span>
-            <span className="admin-env">DEMO ENVIRONMENT</span>
+            <span className="admin-env">COIN PLATFORM</span>
           </div>
           <div className="admin-topbar-actions">
             <Link to="/support" className="icon-btn" aria-label="Support"><CircleHelp size={18} /></Link>

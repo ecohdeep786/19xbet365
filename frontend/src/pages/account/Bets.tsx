@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Clock3, ReceiptText, Ticket, Trophy, XCircle } from "lucide-react";
-import { api, isOfflineError } from "../../lib/api";
-import { demoBets } from "../../lib/demo";
+import { api } from "../../lib/api";
 import type { Bet } from "../../types";
 import { Badge, EmptyState, ErrorState, Segmented, Skeleton } from "../../components/UI";
 import { classNames, dateTime, vc } from "../../lib/format";
@@ -27,8 +26,7 @@ export function AccountBets() {
       setBets(data.bets);
       setError(null);
     } catch (err) {
-      if (isOfflineError(err)) { setBets(demoBets); setError(null); }
-      else setError(err instanceof Error ? err.message : "Could not load your bets.");
+      setError(err instanceof Error ? err.message : "Could not load your bets.");
     } finally { setLoading(false); }
   };
 
@@ -79,7 +77,7 @@ export function AccountBets() {
                   {bet.selections.map((selection) => (
                     <div className="bet-selection" key={selection.id || `${selection.matchId}-${selection.selection}`}>
                       <div>
-                        <span className="selection-league">{selection.league || selection.sport || "Demo fixture"}</span>
+                        <span className="selection-league">{selection.league || selection.sport || "Simulated fixture"}</span>
                         <strong>{selection.selectionLabel || `${selection.homeTeam} vs ${selection.awayTeam}`}</strong>
                         <span className="selection-match">{selection.homeTeam && selection.awayTeam ? `${selection.homeTeam} vs ${selection.awayTeam}` : selection.matchId}</span>
                       </div>
@@ -92,7 +90,7 @@ export function AccountBets() {
                   ))}
                 </div>
                 <div className="bet-card-foot">
-                  <span>{bet.status === "open" ? "Settlement will be applied when the demo fixture is resolved. No real-money settlement is involved." : bet.status === "won" ? `Paid ${vc(bet.payout)} to your coin wallet.` : "This coin bet returned no credits."}</span>
+                  <span>{bet.status === "open" ? "Settlement will be applied when the simulated fixture is resolved. No real-money settlement is involved." : bet.status === "won" ? `Paid ${vc(bet.payout)} to your coin wallet.` : "This coin bet returned no credits."}</span>
                   <span className="bet-id">Ref {bet.id.slice(0, 8).toUpperCase()}</span>
                 </div>
               </article>
@@ -100,7 +98,7 @@ export function AccountBets() {
           </div>
         )}
       </div>
-      <div className="account-fineprint">All fixtures and prices are illustrative demo data. No real-money wagering is offered.</div>
+      <div className="account-fineprint">All fixtures and prices are illustrative simulated data. No real-money wagering is offered.</div>
     </div>
   );
 }

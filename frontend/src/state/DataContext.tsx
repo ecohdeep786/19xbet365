@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { BootstrapData, Game, Match, Notification } from "../types";
-import { api, isOfflineError } from "../lib/api";
-import { demoBootstrap, demoGames, demoMatches, demoNotifications } from "../lib/demo";
+import { api } from "../lib/api";
 import { useAuth } from "./AuthContext";
 import { useToast } from "./ToastContext";
 
@@ -9,7 +8,6 @@ interface DataValue {
   bootstrap: BootstrapData | null;
   loading: boolean;
   error: string | null;
-  demoMode: boolean;
   games: Game[];
   matches: Match[];
   gamesById: Map<string, Game>;
@@ -29,19 +27,17 @@ interface DataValue {
 const DataContext = createContext<DataValue | null>(null);
 
 export function DataProvider({ children }: { children: ReactNode }) {
-  const { user, offline } = useAuth();
+  const { user } = useAuth();
   const { push } = useToast();
   const [bootstrap, setBootstrap] = useState<BootstrapData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [demoMode, setDemoMode] = useState(false);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [recentGames, setRecentGames] = useState<Game[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [liveConnected, setLiveConnected] = useState(false);
 
   useEffect(() => {
-    if (offline) { setLiveConnected(false); return; }
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     let socket: WebSocket | null = null;
     let retry: number | undefined;
@@ -71,7 +67,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       if (retry) window.clearTimeout(retry);
       socket?.close();
     };
-  }, [offline]);
+  }, []);
 
   const loadBootstrap = useCallback(async () => {
     setLoading(true);
@@ -79,15 +75,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
       const data = await api.bootstrap();
       setBootstrap(data);
       setError(null);
-      setDemoMode(false);
     } catch (err) {
-      if (isOfflineError(err)) {
-        setBootstrap(demoBootstrap);
-        setDemoMode(true);
-        setError(null);
-      } else {
-        setError(err instanceof Error ? err.message : "Could not load the platform.");
-      }
+      setError(err instanceof Error ? err.message : "Could not load the platform.");
     } finally {
       setLoading(false);
     }
@@ -97,14 +86,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const refreshNotifications = useCallback(async () => {
     if (!user) { setNotifications([]); return; }
-    if (offline) { setNotifications(demoNotifications); return; }
     try {
       const data = await api.notifications();
       setNotifications(data.notifications);
-    } catch (err) {
-      if (isOfflineError(err)) setNotifications(demoNotifications);
+    } catch {
+      // Keep the current notification list; transient errors must not wipe it.
     }
-  }, [user, offline]);
+  }, [user]);
 
   useEffect(() => {
     (async () => {
@@ -114,12 +102,6 @@ export function DataProvider({ children }: { children: ReactNode }) {
         setNotifications([]);
         return;
       }
-      if (offline) {
-        setFavorites(new Set(["crash-orbit", "mines-vault", "nova-fruits", "velocity-derby"]));
-        setRecentGames(demoGames.filter((game) => ["crash-orbit", "nova-fruits", "mines-vault", "wheel-of-astra"].includes(game.id)));
-        setNotifications(demoNotifications);
-        return;
-      }
       try {
         const [fav, recent] = await Promise.all([api.favorites(), api.recent()]);
         setFavorites(new Set(fav.games.map((game) => game.id)));
@@ -127,7 +109,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       } catch { /* empty states remain */ }
       refreshNotifications();
     })();
-  }, [user, offline, refreshNotifications]);
+  }, [user, refreshNotifications]);
 
   useEffect(() => {
     const onSettled = (event: Event) => {
@@ -157,10 +139,6 @@ export function DataProvider({ children }: { children: ReactNode }) {
       if (isFav) next.delete(gameId); else next.add(gameId);
       return next;
     });
-    if (offline) {
-      push(isFav ? "Removed from favourites." : "Saved to favourites.", "success");
-      return;
-    }
     try {
       if (isFav) await api.removeFavorite(gameId);
       else await api.addFavorite(gameId);
@@ -173,20 +151,20 @@ export function DataProvider({ children }: { children: ReactNode }) {
       });
       push(err instanceof Error ? err.message : "Could not update favourites.", "error");
     }
-  }, [user, favorites, offline, push]);
+  }, [user, favorites, push]);
 
   const markNotificationRead = useCallback(async (id: string) => {
     setNotifications((current) => current.map((item) => item.id === id ? { ...item, read_at: new Date().toISOString() } : item));
-    if (!offline) await api.readNotification(id).catch(() => {});
-  }, [offline]);
+    await api.readNotification(id).catch(() => {});
+  }, []);
 
   const markAllRead = useCallback(async () => {
     setNotifications((current) => current.map((item) => ({ ...item, read_at: item.read_at || new Date().toISOString() })));
-    if (!offline) await api.readAllNotifications().catch(() => {});
-  }, [offline]);
+    await api.readAllNotifications().catch(() => {});
+  }, []);
 
   const addRecent = useCallback((gameId: string) => {
-    const game = demoGames.find((item) => item.id === gameId) || bootstrap?.games.find((item) => item.id === gameId);
+    const game = bootstrap?.games.find((item) => item.id === gameId);
     if (!game) return;
     setRecentGames((current) => [game, ...current.filter((item) => item.id !== gameId)].slice(0, 12));
   }, [bootstrap]);
@@ -197,11 +175,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const unreadCount = notifications.filter((item) => !item.read_at).length;
 
   const value = useMemo<DataValue>(() => ({
-    bootstrap, loading, error, demoMode: demoMode || offline, games, matches, gamesById,
+    bootstrap, loading, error, games, matches, gamesById,
     favorites, recentGames, notifications, unreadCount, liveConnected,
     refresh: loadBootstrap, toggleFavorite, markNotificationRead, markAllRead,
     refreshNotifications, addRecent
-  }), [bootstrap, loading, error, demoMode, offline, games, matches, gamesById, favorites, recentGames, notifications, unreadCount, liveConnected, loadBootstrap, toggleFavorite, markNotificationRead, markAllRead, refreshNotifications, addRecent]);
+  }), [bootstrap, loading, error, games, matches, gamesById, favorites, recentGames, notifications, unreadCount, liveConnected, loadBootstrap, toggleFavorite, markNotificationRead, markAllRead, refreshNotifications, addRecent]);
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
@@ -211,5 +189,3 @@ export function useData() {
   if (!ctx) throw new Error("useData must be used inside DataProvider");
   return ctx;
 }
-
-export const fallbackMatches = demoMatches;

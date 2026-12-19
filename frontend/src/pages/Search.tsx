@@ -48,7 +48,7 @@ export function SearchPage() {
       </div>
       <div className="page-shell">
         {loading ? <Skeleton className="sk-match-block" /> : !active ? (
-          <EmptyState icon={<SearchIcon size={22} />} title="Start typing to search" body="Search the full game catalogue, demo fixtures, and help centre. Try a game name, a team, or a provider." />
+          <EmptyState icon={<SearchIcon size={22} />} title="Start typing to search" body="Search the full game catalogue, simulated fixtures, and help centre. Try a game name, a team, or a provider." />
         ) : total === 0 ? (
           <EmptyState icon={<SearchIcon size={22} />} title={`No results for “${params.get("q")}”`} body="Check the spelling or try a broader term. You can also browse the casino lobby and sportsbook directly." action={<Link to="/casino" className="btn btn-secondary btn-sm">Open casino <ArrowRight size={15} /></Link>} />
         ) : (

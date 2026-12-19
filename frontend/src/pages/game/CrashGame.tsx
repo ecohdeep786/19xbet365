@@ -11,7 +11,7 @@ function localMultiplier(startedAt: number) {
   return Math.max(1, Math.floor(Math.exp(elapsed / 5200) * 100) / 100);
 }
 
-export function CrashGame({ game, stake, setStake, balance, onBalance, onSettled, offline }: GameProps) {
+export function CrashGame({ game, stake, setStake, balance, onBalance, onSettled }: GameProps) {
   const [phase, setPhase] = useState<"idle" | "running" | "settled">("idle");
   const [roundId, setRoundId] = useState<string | null>(null);
   const [startedAt, setStartedAt] = useState(0);
@@ -22,7 +22,6 @@ export function CrashGame({ game, stake, setStake, balance, onBalance, onSettled
   const [history, setHistory] = useState<{ multiplier: number; win: boolean }[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const localCrash = useRef(1);
   const settledRef = useRef(false);
   const multiplierRef = useRef(1);
 
@@ -46,17 +45,6 @@ export function CrashGame({ game, stake, setStake, balance, onBalance, onSettled
     settledRef.current = false;
     setBusy(true);
     try {
-      if (offline) {
-        const point = Math.max(1.01, Math.floor((0.98 / Math.max(0.01, 1 - Math.random())) * 100) / 100);
-        localCrash.current = Math.min(120, point);
-        onBalance(balance - stake);
-        setStartedAt(Date.now());
-        setMultiplier(1);
-        setRoundId(`preview-${Date.now()}`);
-        setPhase("running");
-        onSettled(`${game.name} launched in browser preview mode.`);
-        return;
-      }
       const data = await api.crashStart(game.id, stake, autoCashout ? Number(autoCashout) : null);
       onBalance(data.balance);
       setStartedAt(new Date(data.startedAt).getTime());
@@ -75,18 +63,6 @@ export function CrashGame({ game, stake, setStake, balance, onBalance, onSettled
     if (phase !== "running") return;
     setBusy(true);
     try {
-      if (offline) {
-        if (multiplier >= localCrash.current) {
-          finish(false, 0, `Crashed at ${localCrash.current.toFixed(2)}x`, localCrash.current);
-          setError("Too late — the curve broke before your cash-out.");
-          return;
-        }
-        const payout = Math.round(stake * multiplier * 100) / 100;
-        onBalance(balance + payout);
-        finish(true, payout, `Cashed out at ${multiplier.toFixed(2)}x`, localCrash.current);
-        onSettled(`Browser preview: cashed out at ${multiplier.toFixed(2)}x for ${vc(payout)}.`);
-        return;
-      }
       if (!roundId) return;
       const data = await api.crashCashout(game.id, roundId);
       onBalance(data.balance);
@@ -110,16 +86,6 @@ export function CrashGame({ game, stake, setStake, balance, onBalance, onSettled
       setMultiplier((current) => Math.max(current, Math.min(1000, localMultiplier(startedAt))));
     }, 70);
     const poll = window.setInterval(async () => {
-      if (offline) {
-        const current = localMultiplier(startedAt);
-        if (current >= localCrash.current && !settledRef.current) {
-          setMultiplier(localCrash.current);
-          finish(false, 0, `Crashed at ${localCrash.current.toFixed(2)}x`, localCrash.current);
-          onSettled(`${game.name} broke at ${localCrash.current.toFixed(2)}x. No win this round.`);
-          window.clearInterval(poll);
-        }
-        return;
-      }
       if (!roundId || settledRef.current) return;
       try {
         const data = await api.crashStatus(game.id, roundId);
@@ -135,7 +101,7 @@ export function CrashGame({ game, stake, setStake, balance, onBalance, onSettled
       }
     }, 750);
     return () => { window.clearInterval(animation); window.clearInterval(poll); };
-  }, [phase, roundId, startedAt, offline, onBalance, onSettled, finish]);
+  }, [phase, roundId, startedAt, onBalance, onSettled, finish, game.name]);
 
   const progress = Math.min(1, Math.log(Math.max(1, multiplier)) / Math.log(100));
   const points = Array.from({ length: 34 }, (_, index) => {

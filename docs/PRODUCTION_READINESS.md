@@ -1,7 +1,7 @@
 # Production Readiness
 
-**Status: production-oriented foundation — NOT approved for real-money launch.**
-This is a sandbox coin release with deliberate legal, provider, and operational blockers.
+**Status: coin-only public launch is deployable (19 Dec 2026); NOT approved for real-money launch.**
+This is a coin entertainment release with deliberate legal, provider, and operational blockers. The deployment runbook is in [`DEPLOYMENT.md`](DEPLOYMENT.md).
 
 ## Acceptance checklist
 
@@ -33,14 +33,22 @@ This is a sandbox coin release with deliberate legal, provider, and operational 
 | Performance | PARTIAL | ~196 KB gzip initial JS after new game families; Firebase loaded lazily; no load test; illustrated SVG covers add no image payloads |
 | Critical defects | NONE KNOWN | recent bug fixes covered in E2E report |
 | Restricted functionality disabled | PASS | money locked; no certified provider session claimed |
-| Legal/licensing satisfied | FAIL / BLOCKED | no licence; no real-money operation |
+| No local/demo runtime fallback | PASS | demo/preview bundle removed; SPA fails closed; API requires `DATABASE_URL`; production refuses loopback DB, non-HTTPS origin and insecure cookies |
+| Production configuration guardrails | PASS | `backend/src/config.js` fail-fast validation; production-mode server boot and smoke passed 12/12 |
+| Security headers and transport | PASS | strict CSP, HSTS (non-rehearsal), frame protection, referrer policy, hidden `X-Powered-By`; `scripts/production-smoke.mjs` |
+| CSRF/origin protection | PASS | origin allow-list on every state-changing `/api` request + SameSite cookies + HTTPS-only production origins |
+| Durable sign-in protection | PASS | PostgreSQL-backed lockout (8/account, 50/IP per 15 min) + in-memory request limits |
+| Production bootstrap | PASS | idempotent `db/bootstrap.js`; schema + migrations + catalogue + one Master Admin; no demo players or fixed passwords; demo seed refused when `NODE_ENV=production` |
+| Production image and CI | PASS (authored) | multi-stage non-root Dockerfile, compose + Caddy TLS profile, GitHub Actions API/flows/audit pipeline. Docker build not executed in this workspace (no daemon); run `docker compose up --build` on the host |
+| Live Firebase console configuration | ACTION REQUIRED | add the production hostname to Authorized domains and test verification/reset templates in the Firebase console |
+| Legal/licensing satisfied | FAIL / BLOCKED | no licence; no real-money operation; coin-only public launch |
 
 ## Go/no-go by capability
 
 | Capability | Decision |
 | --- | --- |
-| Sandbox coin demo/public preview | **GO** |
-| Player account + coin wallet | **GO** (with security hardening) |
+| Coin-only public launch | **GO** after deploying with `docs/DEPLOYMENT.md` and adding the production domain to Firebase Authorized domains |
+| Player account + coin wallet | **GO** (with deploy-time TLS and security checklist) |
 | Firebase player authentication | **GO** for player identity; PostgreSQL remains the wallet authority. Add authorized domains and App Check before public traffic. |
 | 19X Originals | **GO** for demo; all 55 catalogue titles playable; independent certification not done |
 | 1X2 demo sportsbook settlement | **GO** for demo; results are server-generated demonstration data |
@@ -55,20 +63,32 @@ This is a sandbox coin release with deliberate legal, provider, and operational 
 
 ## Required before production exposure
 
-1. TLS + HSTS + CSP + secure headers.
-2. CSRF/origin checks and Redis rate limiting.
-3. Central secrets and restricted DB role.
-4. Backup/PITR and restore drill.
-5. Email/SMS provider for verification/reset.
-6. MFA challenge, not just preference.
-7. Monitoring, error tracking, audit alerting, uptime checks.
-8. Load/performance test and bundle budget.
-9. Independent WCAG 2.2 AA audit; automated Lighthouse and responsive checks pass.
-10. External penetration test and legal review.
-11. Multi-market sports model and settlement worker if claiming that parity.
-12. Provider adapter/certification if certified or live-dealer parity is claimed; the current catalogue is explicitly 19X Originals.
-13. Firebase authorized domains, API-key referrer restrictions, email templates, enumeration protection and App Check for added Firebase surfaces.
-14. Payment service provider (PSP) merchant account with signed webhooks, reconciliation, KYC/AML and jurisdiction-specific gambling approval before any live money.
+Done in code (verified by production-mode smoke):
+
+- [x] Strict CSP, HSTS (outside local rehearsal), frame/referrer protections and hidden server fingerprint.
+- [x] Origin allow-list on state-changing API requests; secure, HttpOnly, SameSite session cookies in production.
+- [x] Production config validation: required `DATABASE_URL`, refusal of loopback DB/non-HTTPS origin/insecure cookie defaults.
+- [x] Durable PostgreSQL-backed sign-in lockout and in-memory request rate limits.
+- [x] Production bootstrap with one environment-provisioned Master Admin; development seed refused in production; legacy registration disabled.
+- [x] No local/demo/preview browser fallback; API-only SPA.
+- [x] Container image, Compose stack with bundled PostgreSQL and optional Caddy TLS, CI pipeline, deployment runbook.
+
+Still required before real public traffic (operational / external):
+
+1. **Hosting:** deploy the image to a reachable host with domain + TLS (see `DEPLOYMENT.md`); configure managed PostgreSQL, backups/PITR and a restore drill.
+2. **Central secrets and restricted DB role:** move `.env.production` into a secret manager; do not run the app as the database superuser/owner where a managed provider allows a least-privilege role.
+3. **Firebase console:** add the production hostname to Authorized domains, customise verification/reset templates, restrict the web API key and enable App Check.
+4. **Email/SMS provider:** transactional delivery for staff password recovery and future 2FA; players use Firebase emails.
+5. **MFA challenge:** TOTP/WebAuthn for staff (the non-functional preference toggle was removed).
+6. **Monitoring:** uptime checks on `/healthz` and `/readyz`, log aggregation, error tracking, audit-chain alerting and wallet reconciliation alerts.
+7. **Load/performance test** and bundle budget; shared edge rate limiting/Redis if running multiple replicas.
+8. **Independent WCAG 2.2 AA audit** and external penetration test before material traffic.
+9. **Legal review** of terms, privacy, responsible-gaming and jurisdiction eligibility.
+10. **Real-money activation only after:** PSP merchant account with signed webhooks, reconciliation, KYC/AML provider, licensing and legal sign-off. Until then keep `PAYMENTS_LIVE_ENABLED=false`.
+11. **Sports market expansion:** multi-market model and licensed live feed if claiming that parity.
+12. **Provider adapter/certification:** if certified or live-dealer parity is claimed; the current catalogue is explicitly 19X Originals.
+
+> Docker build was authored and statically reviewed in this workspace, but no Docker daemon was available to execute `docker compose build`; the GitHub Actions pipeline and the image build must be run on the deployment host or CI before go-live.
 
 ## Metrics and SLO recommendations
 

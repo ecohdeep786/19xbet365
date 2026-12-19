@@ -15,17 +15,17 @@ const COPY: Record<Mode, { kicker: string; title: string; body: string }> = {
   all: {
     kicker: "The sportsbook",
     title: "Every fixture. One clean board.",
-    body: "Browse demo fixtures across 12 sports. Odds are illustrative, every selection settles into a transparent coin record."
+    body: "Browse simulated fixtures across 12 sports. Odds are illustrative, every selection settles into a transparent coin record."
   },
   live: {
     kicker: "In-play",
     title: "Live betting, without the noise.",
-    body: "Follow the demo feed, see the score, and build a coin bet slip while the action is moving."
+    body: "Follow the simulated feed, see the score, and build a coin bet slip while the action is moving."
   },
   esports: {
     kicker: "Competitive gaming",
     title: "Esports with a sharper edge.",
-    body: "Demo esports fixtures with clean markets. No fabricated live feeds — status and scores come from the seeded match record."
+    body: "Simulated esports fixtures with clean markets. No live provider feed — status and scores come from the recorded match state."
   },
   virtuals: {
     kicker: "Virtual sports",
@@ -124,7 +124,7 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
           })}
           <div className="sidebar-note">
             <ShieldCheck size={16} />
-            <div><strong>Illustrative prices</strong><span>All fixtures and odds are demo data. No real-money markets.</span></div>
+            <div><strong>Illustrative prices</strong><span>All fixtures and odds are simulated. No real-money markets.</span></div>
           </div>
         </aside>
 
@@ -157,7 +157,7 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
             <div className="league-list">
               {!grouped.length && (
                 <div className="panel">
-                  <EmptyState icon={<Search size={22} />} title="No fixtures match those filters" body="Clear the search or choose another sport. New demo events are seeded regularly." action={<Button variant="secondary" size="sm" onClick={() => { setQuery(""); setStatus("all"); params.delete("sport"); setParams(params); }}>Reset filters</Button>} />
+                  <EmptyState icon={<Search size={22} />} title="No fixtures match those filters" body="Clear the search or choose another sport. New simulated events are seeded regularly." action={<Button variant="secondary" size="sm" onClick={() => { setQuery(""); setStatus("all"); params.delete("sport"); setParams(params); }}>Reset filters</Button>} />
                 </div>
               )}
               {grouped.map(([key, rows]) => {
@@ -183,7 +183,7 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
 
           <div className="sports-footnote">
             <ShieldCheck size={16} />
-            <span>All prices are illustrative demo data. Coin stakes are settled in your account ledger. No real-money wagering is offered.</span>
+            <span>All prices are illustrative simulated data. Coin stakes are settled in your account ledger. No real-money wagering is offered.</span>
           </div>
         </main>
 
@@ -285,7 +285,7 @@ function VirtualsContent({ games, matches }: { games: ReturnType<typeof useData>
       <section className="league-block panel">
         <div className="league-head">
           <div><span className="league-icon"><SportIcon sport="horse-racing" size={17} /></span><strong>Virtual racing schedule</strong><span className="league-sport">simulated</span></div>
-          <Badge tone="outline">Demo</Badge>
+          <Badge tone="outline">Simulated</Badge>
         </div>
         {matches.map((match) => <MatchRow key={match.id} match={match} showLeague />)}
       </section>

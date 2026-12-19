@@ -1,5 +1,6 @@
 ﻿import express from "express";
 import { query, withTransaction } from "../db.js";
+import { config } from "../config.js";
 import { hashPassword, verifyPassword } from "../lib/crypto.js";
 import { ACCOUNT_FIELDS, serializeAccount } from "../lib/account.js";
 import { clearSession, loadSession, requireAuth, setSession } from "../middleware/auth.js";
@@ -17,6 +18,12 @@ function publicAuth(account) {
 
 router.post("/register", loginRateLimit(), async (req, res, next) => {
   try {
+    if (!config.legacyRegistrationEnabled) {
+      throw Object.assign(
+        new Error("New player accounts are created with verified email sign-up. Password registration is disabled on this server."),
+        { status: 403, code: "registration_via_firebase_required" }
+      );
+    }
     const { email, password, displayName, username, referralCode, marketingOptIn } = req.body || {};
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email))) {
       throw Object.assign(new Error("Enter a valid email address."), { status: 400, code: "invalid_email" });
@@ -47,6 +54,25 @@ router.post("/login", loginRateLimit(), async (req, res, next) => {
   const password = String(req.body?.password || "");
   try {
     if (!email || !password) throw Object.assign(new Error("Enter your email and password."), { status: 400, code: "missing_credentials" });
+
+    // Durable brute-force protection: survives process restarts and spans
+    // multiple instances. Per-account failures lock after 8 attempts in 15
+    // minutes; an IP-wide ceiling protects against password spraying.
+    const attempts = await query(
+      `SELECT
+         COUNT(*) FILTER (WHERE lower(email) = lower($1))::int AS email_failures,
+         COUNT(*) FILTER (WHERE ip = $2)::int AS ip_failures
+       FROM login_history
+       WHERE success = false AND created_at > now() - interval '15 minutes'`,
+      [email.slice(0, 120), meta.ip]
+    );
+    if (attempts.rows[0].email_failures >= 8 || attempts.rows[0].ip_failures >= 50) {
+      throw Object.assign(new Error("Too many sign-in attempts. Wait 15 minutes before trying again."), {
+        status: 429,
+        code: "login_rate_limited"
+      });
+    }
+
     const result = await query(
       `SELECT a.password_hash, a.status, a.id, ${ACCOUNT_FIELDS}
        FROM accounts a JOIN roles r ON r.code = a.role_code
@@ -55,6 +81,12 @@ router.post("/login", loginRateLimit(), async (req, res, next) => {
       [email]
     );
     const row = result.rows[0];
+    if (row && row.auth_provider === "firebase") {
+      // Player identities live in Firebase. Tell the client to continue with
+      // secure sign-in; this is a normal hand-off (not a failed login), so no
+      // session is issued and no failed attempt is recorded.
+      return res.json({ user: null, requiresFirebase: true });
+    }
     if (!row || !verifyPassword(password, row.password_hash)) {
       req.recordFailedLogin?.();
       await query(
@@ -89,7 +121,7 @@ router.post("/login", loginRateLimit(), async (req, res, next) => {
 
 router.post("/firebase", rateLimit({
   windowMs: 60_000,
-  max: 60,
+  max: 120,
   message: "Too many secure sign-in attempts. Wait a minute and try again."
 }), async (req, res, next) => {
   const meta = requestMeta(req);
@@ -226,7 +258,7 @@ router.post("/forgot-password", loginRateLimit(), async (req, res, next) => {
     if (email) {
       await query(
         `INSERT INTO notifications (account_id, title, body, type)
-         SELECT id, 'Password reset requested', 'A password reset was requested for your account. For this demonstration environment, contact support to verify ownership. Your existing password remains active.', 'security'
+         SELECT id, 'Password reset requested', 'A password reset was requested for your account. Contact support to verify ownership. Your existing password remains active until the reset is completed.', 'security'
          FROM accounts WHERE lower(email) = lower($1)`,
         [email]
       );
@@ -253,20 +285,6 @@ router.post("/change-password", requireAuth, async (req, res, next) => {
     await query("UPDATE accounts SET password_hash = $1, updated_at = now() WHERE id = $2", [hashPassword(newPassword), req.account.id]);
     await query("UPDATE sessions SET revoked_at = now() WHERE account_id = $1 AND id <> $2", [req.account.id, req.account.session?.id]);
     res.json({ ok: true, message: "Password updated. Other sessions have been signed out." });
-  } catch (error) {
-    next(error);
-  }
-});
-
-router.post("/2fa", requireAuth, async (req, res, next) => {
-  try {
-    const enabled = !!req.body?.enabled;
-    await query("UPDATE accounts SET two_factor_enabled = $1, updated_at = now() WHERE id = $2", [enabled, req.account.id]);
-    await query(
-      `INSERT INTO notifications (account_id, title, body, type, link) VALUES ($1,$2,$3,'security','/account/security')`,
-      [req.account.id, enabled ? "Two-factor authentication enabled" : "Two-factor authentication disabled", "This is a demonstration security control; no authenticator is provisioned in the foundation build."]
-    );
-    res.json({ ok: true, enabled });
   } catch (error) {
     next(error);
   }

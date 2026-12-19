@@ -1,27 +1,23 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { Check, KeyRound, Laptop, LockKeyhole, LogOut, ShieldCheck, Smartphone, X } from "lucide-react";
-import { api, isOfflineError } from "../../lib/api";
+import { KeyRound, Laptop, LockKeyhole, LogOut, ShieldCheck, Smartphone } from "lucide-react";
+import { api } from "../../lib/api";
 import type { SessionInfo } from "../../types";
 import { useAuth } from "../../state/AuthContext";
 import { useToast } from "../../state/ToastContext";
-import { Badge, Button, EmptyState, Field, Input, Skeleton } from "../../components/UI";
+import { Badge, Button, EmptyState, ErrorState, Field, Input, Skeleton } from "../../components/UI";
 import { classNames, dateTime, relative } from "../../lib/format";
 
-const DEMO_SESSIONS: SessionInfo[] = [
-  { id: "s1", ip: "127.0.0.1", user_agent: "Chrome on Windows · current browser", created_at: new Date(Date.now() - 3600000).toISOString(), last_seen_at: new Date().toISOString(), expires_at: new Date(Date.now() + 604800000).toISOString(), current: true }
-];
-
 export function AccountSecurity() {
-  const { user, updateUser, offline } = useAuth();
+  const { user } = useAuth();
   const { push } = useToast();
   const [sessions, setSessions] = useState<SessionInfo[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
-  const [twoFactorBusy, setTwoFactorBusy] = useState(false);
   const [showForm, setShowForm] = useState(false);
 
   const loadSessions = async () => {
@@ -29,8 +25,9 @@ export function AccountSecurity() {
     try {
       const data = await api.sessions();
       setSessions(data.sessions);
+      setError(null);
     } catch (err) {
-      if (isOfflineError(err) || offline) setSessions(DEMO_SESSIONS);
+      setError(err instanceof Error ? err.message : "Could not load your active sessions.");
     } finally { setLoading(false); }
   };
 
@@ -41,10 +38,6 @@ export function AccountSecurity() {
     if (next !== confirm) { push("New passwords do not match.", "error"); return; }
     setBusy(true);
     try {
-      if (offline) {
-        push("Password change is unavailable in browser preview mode.", "info");
-        return;
-      }
       const data = await api.changePassword(current, next);
       push(data.message, "success", "Password updated");
       setCurrent(""); setNext(""); setConfirm(""); setShowForm(false);
@@ -54,27 +47,10 @@ export function AccountSecurity() {
     } finally { setBusy(false); }
   };
 
-  const toggleTwoFactor = async () => {
-    if (!user) return;
-    setTwoFactorBusy(true);
-    try {
-      if (offline) {
-        updateUser({ twoFactorEnabled: !user.twoFactorEnabled });
-        push("Two-factor preference updated in browser preview mode.", "info");
-        return;
-      }
-      const data = await api.setTwoFactor(!user.twoFactorEnabled);
-      updateUser({ twoFactorEnabled: data.enabled });
-      push(data.enabled ? "Two-factor authentication enabled." : "Two-factor authentication disabled.", "success");
-    } catch (err) {
-      push(err instanceof Error ? err.message : "Could not update two-factor authentication.", "error");
-    } finally { setTwoFactorBusy(false); }
-  };
-
   const revoke = async (id: string) => {
     try {
-      if (!offline) await api.revokeSession(id);
-      setSessions((current) => current.filter((session) => session.id !== id));
+      await api.revokeSession(id);
+      setSessions((items) => items.filter((session) => session.id !== id));
       push("Session signed out.", "success");
     } catch (err) {
       push(err instanceof Error ? err.message : "Could not revoke that session.", "error");
@@ -86,7 +62,7 @@ export function AccountSecurity() {
       <div className="subpage-head">
         <span className="eyebrow">Protection</span>
         <h2>Security & sessions</h2>
-        <p>Manage your password, two-factor preference, and every browser signed in to your account.</p>
+        <p>Manage your password and review every browser signed in to your account.</p>
       </div>
       <div className="security-grid">
         <section className="panel security-card">
@@ -107,13 +83,16 @@ export function AccountSecurity() {
           )}
         </section>
         <section className="panel security-card">
-          <div className="security-card-head"><span className="security-icon"><ShieldCheck size={19} /></span><div><h3>Two-factor authentication</h3><span>Add a second check when signing in.</span></div><Badge tone={user?.twoFactorEnabled ? "lime" : "outline"}>{user?.twoFactorEnabled ? "Enabled" : "Off"}</Badge></div>
-          <div className="security-card-body"><p>This foundation records your two-factor preference. A future production deployment would provision an authenticator or hardware key.</p><Button variant={user?.twoFactorEnabled ? "ghost" : "secondary"} size="sm" loading={twoFactorBusy} onClick={toggleTwoFactor}>{user?.twoFactorEnabled ? <><X size={14} /> Disable</> : <><Check size={14} /> Enable preference</>}</Button></div>
+          <div className="security-card-head"><span className="security-icon"><ShieldCheck size={19} /></span><div><h3>Sign-in protection</h3><span>How 19xbet365 protects this account.</span></div><Badge tone="lime">Active</Badge></div>
+          <div className="security-card-body">
+            <p>Passwords are stored as salted scrypt hashes. Sessions use an HttpOnly, SameSite cookie and repeated failed sign-ins are rate limited by account and IP.</p>
+            <Badge tone="outline">Email {user?.emailVerified ? "verified" : "not yet verified"}</Badge>
+          </div>
         </section>
       </div>
       <section className="panel sessions-panel">
         <div className="panel-head"><span><Laptop size={15} /> Active sessions</span><Badge tone="outline">Signed-in browsers</Badge></div>
-        {loading ? <div className="table-loading"><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div> : !sessions.length ? (
+        {loading ? <div className="table-loading"><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div> : error ? <ErrorState message={error} onRetry={loadSessions} /> : !sessions.length ? (
           <EmptyState icon={<Laptop size={22} />} title="No active sessions" body="Sign in again to create a new session." />
         ) : (
           <div className="session-list">

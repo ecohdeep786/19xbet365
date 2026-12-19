@@ -1,4 +1,5 @@
 import { query } from "../db.js";
+import { config } from "../config.js";
 import { ACCOUNT_FIELDS, serializeAccount } from "../lib/account.js";
 import { randomToken, sha256 } from "../lib/crypto.js";
 
@@ -7,11 +8,20 @@ const SESSION_DAYS = 7;
 
 export { COOKIE_NAME, SESSION_DAYS };
 
+function cookieOptions() {
+  return {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: config.sessionCookieSecure,
+    path: "/"
+  };
+}
+
 export async function setSession(res, accountId, req) {
   const token = randomToken(32);
   const tokenHash = sha256(token);
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
-  const ip = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket.remoteAddress;
+  const ip = req.ip || req.socket.remoteAddress || null;
   const ua = String(req.headers["user-agent"] || "").slice(0, 300);
   await query(
     `INSERT INTO sessions (account_id, token_hash, ip, user_agent, expires_at)
@@ -19,11 +29,8 @@ export async function setSession(res, accountId, req) {
     [accountId, tokenHash, ip, ua, expiresAt]
   );
   res.cookie(COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000,
-    path: "/"
+    ...cookieOptions(),
+    maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000
   });
   return { expiresAt };
 }
@@ -33,7 +40,7 @@ export async function clearSession(req, res) {
   if (token) {
     await query("UPDATE sessions SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL", [sha256(token)]);
   }
-  res.clearCookie(COOKIE_NAME, { path: "/" });
+  res.clearCookie(COOKIE_NAME, cookieOptions());
 }
 
 export async function loadSession(req) {
@@ -61,6 +68,20 @@ export async function loadSession(req) {
   };
   query("UPDATE sessions SET last_seen_at = now() WHERE id = $1", [row.session_id]).catch(() => {});
   return { account };
+}
+
+/** Resolve the account that owns a raw session token (used by the live channel). */
+export async function accountIdForSessionToken(token) {
+  if (!token || typeof token !== "string" || token.length < 32) return null;
+  const result = await query(
+    `SELECT s.account_id
+     FROM sessions s
+     JOIN accounts a ON a.id = s.account_id
+     WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > now() AND a.status = 'active'
+     LIMIT 1`,
+    [sha256(token)]
+  );
+  return result.rows[0]?.account_id || null;
 }
 
 export async function requireAuth(req, res, next) {

@@ -164,7 +164,7 @@ export async function runDemoSettlementCycle() {
         action: "sportsbook.fixture_settled",
         entityType: "match",
         entityId: match.id,
-        summary: `Demo fixture settled ${home}–${away} (${outcomeFor(home, away)}) · ${bets.length} bet${bets.length === 1 ? "" : "s"}`,
+        summary: `Simulated fixture settled ${home}–${away} (${outcomeFor(home, away)}) · ${bets.length} bet${bets.length === 1 ? "" : "s"}`,
         after: { home, away, outcome: outcomeFor(home, away), bets: bets.length },
         ip: "demo-settlement-worker"
       });
@@ -194,10 +194,10 @@ export function startDemoSettlementWorker() {
     runDemoSettlementCycle()
       .then((result) => {
         if (result.finished || result.started || result.settled.length) {
-          console.log(`[sportsbook] demo settlement: ${result.finished} fixture(s) finished, ${result.settled.length} bet(s) settled`);
+          console.log(`[sportsbook] settlement: ${result.finished} fixture(s) finished, ${result.settled.length} bet(s) settled`);
         }
       })
-      .catch((error) => console.error("[sportsbook] demo settlement failed", error.message))
+      .catch((error) => console.error("[sportsbook] settlement failed", error.message))
       .finally(() => { workerRunning = false; });
   };
   const initial = setTimeout(run, 3000);

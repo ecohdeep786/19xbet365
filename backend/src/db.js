@@ -1,9 +1,23 @@
 import pg from "pg";
+import { config } from "./config.js";
 
 const { Pool } = pg;
 
+if (!config.databaseUrl) {
+  throw new Error("DATABASE_URL is required. Configure a PostgreSQL connection string in the environment.");
+}
+
+function databaseSsl() {
+  if (["require", "true", "1"].includes(config.databaseSsl)) return { rejectUnauthorized: false };
+  if (["verify", "verify-full"].includes(config.databaseSsl)) return { rejectUnauthorized: true };
+  return undefined;
+}
+
+const ssl = databaseSsl();
+
 export const pool = new Pool({
-  connectionString: process.env.DATABASE_URL || "postgres://postgres@127.0.0.1:5433/astra_play",
+  connectionString: config.databaseUrl,
+  ...(ssl ? { ssl } : {}),
   max: Number(process.env.PG_POOL_MAX || 10),
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 5000,

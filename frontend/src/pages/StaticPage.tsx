@@ -1,10 +1,18 @@
-import { useEffect, useState } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Check, HeartHandshake, Scale, ShieldCheck, Sparkles } from "lucide-react";
-import { api, isOfflineError } from "../lib/api";
-import { CONTENT, getStaticContent, type ContentPage } from "../lib/content";
-import { Badge, Skeleton } from "../components/UI";
+import { api } from "../lib/api";
+import { Badge, ErrorState, Skeleton } from "../components/UI";
 import { classNames, dateShort } from "../lib/format";
+
+interface ContentPage {
+  slug: string;
+  title: string;
+  category: string;
+  body: string;
+  status: string;
+  updated_at: string;
+}
 
 const NAV = [
   { slug: "about", label: "About 19X" },
@@ -29,21 +37,25 @@ const KICKERS: Record<string, string> = {
 };
 
 export function StaticPage({ slug }: { slug: string }) {
-  const [page, setPage] = useState<ContentPage | null>(getStaticContent(slug));
+  const [page, setPage] = useState<ContentPage | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     let active = true;
-    setPage(getStaticContent(slug));
     setLoading(true);
+    setError(null);
     api.contentPage(slug)
-      .then((data) => { if (active) setPage({ ...data.page, updated_at: data.page.updated_at }); })
-      .catch((err) => { if (active && isOfflineError(err)) setPage(getStaticContent(slug)); })
+      .then((data) => { if (active) setPage(data.page); })
+      .catch((err) => { if (active) { setPage(null); setError(err instanceof Error ? err.message : "Could not load this page."); } })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [slug]);
 
+  useEffect(() => load(), [load]);
+
   if (!page && !loading) {
+    if (error) return <div className="page-shell" style={{ paddingTop: 80 }}><ErrorState message={error} onRetry={load} /></div>;
     return <div className="page-shell"><div className="empty-state" style={{ marginTop: 80 }}><h3>Page not found</h3><p>That content page does not exist.</p><Link to="/help" className="btn btn-secondary btn-sm">Open help centre</Link></div></div>;
   }
 
@@ -51,10 +63,10 @@ export function StaticPage({ slug }: { slug: string }) {
     <div className={classNames("static-page", slug === "responsible-gaming" && "safety-page")}>
       <div className="page-hero compact-hero static-hero">
         <div className="page-shell">
-          <span className="eyebrow">{KICKERS[slug] || "19xbet365"}{page?.category && page.category.toLowerCase() !== (KICKERS[slug] || "").toLowerCase() ? ` · ${page.category}` : ""}</span>
+          <span className="eyebrow">{KICKERS[slug] || "19xbet365"}{page?.category && page.category.toLowerCase() !== (KICKERS[slug] || "").toLowerCase() ? ` Â· ${page.category}` : ""}</span>
           <h1>{page?.title || "19xbet365"}</h1>
           <p>{slug === "responsible-gaming" ? "Tools, limits, and support for keeping play in its place." : "Clear, plain-language information about how 19xbet365 works and what is enabled."}</p>
-          <div className="static-hero-meta"><Badge tone="outline">Demonstration environment</Badge><span><ShieldCheck size={14} /> Coins only</span>{page?.updated_at && <span>Updated {dateShort(page.updated_at)}</span>}</div>
+          <div className="static-hero-meta"><Badge tone="outline">Coin entertainment</Badge><span><ShieldCheck size={14} /> Coins only</span>{page?.updated_at && <span>Updated {dateShort(page.updated_at)}</span>}</div>
         </div>
       </div>
       <div className="page-shell static-shell">
@@ -74,7 +86,7 @@ export function StaticPage({ slug }: { slug: string }) {
                 <div className="about-values">
                   <div><span><ShieldCheck size={18} /></span><strong>Coin play by design</strong><p>No real-money wagering, deposits, or withdrawals. Coins cannot be redeemed.</p></div>
                   <div><span><Check size={18} /></span><strong>Server-recorded</strong><p>Every playable round is generated and stored by the game engine, with immutable settlement.</p></div>
-                  <div><span><Sparkles size={18} /></span><strong>Honest catalogue</strong><p>Provider-required titles are labelled and never presented as live certified products.</p></div>
+                  <div><span><Sparkles size={18} /></span><strong>Honest catalogue</strong><p>Every title is labelled with its real engine and RTP. No title is presented as a certified third-party product.</p></div>
                 </div>
               )}
               {slug === "responsible-gaming" && (
@@ -83,7 +95,7 @@ export function StaticPage({ slug }: { slug: string }) {
                   <div><h3>If play stops feeling like entertainment</h3><p>Take a break, use self-exclusion, or contact our support team. Independent gambling-support services can provide confidential help in your region.</p><div className="safety-callout-actions"><Link to="/account/responsible" className="btn btn-lime btn-sm">Open my controls</Link><a href="https://www.begambleaware.org/" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">Independent support <ArrowRight size={14} /></a></div></div>
                 </div>
               )}
-              <div className="static-legal-note"><ShieldCheck size={16} /><span>This document is part of a demonstration foundation and does not constitute legal advice. A licensed production deployment would require jurisdiction-specific review.</span></div>
+              <div className="static-legal-note"><ShieldCheck size={16} /><span>This document explains how the coin platform operates. It is not legal advice; any future real-money deployment would require jurisdiction-specific review.</span></div>
             </article>
           )}
           <div className="static-footer-links">

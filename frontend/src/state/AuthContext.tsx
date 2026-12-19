@@ -1,8 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { UserCredential } from "firebase/auth";
 import type { Account } from "../types";
-import { ApiError, api, isOfflineError } from "../lib/api";
-import { demoAdmin, demoUser } from "../lib/demo";
+import { ApiError, api } from "../lib/api";
 import {
   FIREBASE_SESSION_MARKER, firebaseActionSettings, firebaseErrorMessage, firebaseReady,
   getFirebaseAuth
@@ -11,7 +10,6 @@ import {
 interface AuthValue {
   user: Account | null;
   loading: boolean;
-  offline: boolean;
   isStaff: boolean;
   isMaster: boolean;
   login: (email: string, password: string) => Promise<Account>;
@@ -26,7 +24,10 @@ interface AuthValue {
 
 const AuthContext = createContext<AuthValue | null>(null);
 
-const SEEDED_EMAIL = /@(19xbet365\.test|example\.com)$/i;
+// QA domains always use the local identity store. The production server
+// disables legacy registration, so this path cannot create accounts on a live
+// deployment; it only keeps automated QA accounts working during verification.
+const QA_EMAIL = /@(19xbet365\.test|example\.com)$/i;
 
 function firebaseCredentialMiss(error: unknown) {
   const code = typeof error === "object" && error && "code" in error ? String((error as { code?: string }).code) : "";
@@ -36,16 +37,13 @@ function firebaseCredentialMiss(error: unknown) {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Account | null>(null);
   const [loading, setLoading] = useState(true);
-  const [offline, setOffline] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
       const data = await api.me();
       setUser(data.user);
-      setOffline(false);
-    } catch (error) {
-      if (isOfflineError(error)) setOffline(true);
-      setUser((current) => current);
+    } catch {
+      // Keep the last known account; a later request or reload reconciles it.
     }
   }, []);
 
@@ -64,15 +62,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               const secured = await api.firebaseLogin(token);
               setUser(secured.user);
             } catch (error) {
-              if (error instanceof ApiError && (error.status === 401 || error.status === 403)) window.localStorage.removeItem(FIREBASE_SESSION_MARKER);
-              if (isOfflineError(error)) setOffline(true);
+              if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+                window.localStorage.removeItem(FIREBASE_SESSION_MARKER);
+              }
             }
           } else {
             window.localStorage.removeItem(FIREBASE_SESSION_MARKER);
           }
         }
-      } catch (error) {
-        if (isOfflineError(error)) setOffline(true);
+      } catch {
+        // The app renders its connection error state; no local account is invented.
       } finally {
         setLoading(false);
       }
@@ -89,7 +88,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const normalized = email.trim().toLowerCase();
-    if (firebaseReady && normalized.includes("@") && !SEEDED_EMAIL.test(normalized)) {
+    const useFirebase = firebaseReady && normalized.includes("@") && !QA_EMAIL.test(normalized);
+
+    if (useFirebase) {
+      // 1. Local password accounts (staff) sign in directly and continue to
+      //    work even if the external identity service is unreachable.
+      try {
+        const data = await api.login(email, password);
+        if (data.user) {
+          setUser(data.user);
+          return data.user;
+        }
+        // `requiresFirebase: true` is the normal hand-off for a player identity.
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.code !== "invalid_credentials") {
+          throw error;
+        }
+        // No local password matched; an existing Firebase identity can still sign in below.
+      }
+
+      // 2. Firebase identities (all normal player accounts) use secure sign-in.
       try {
         const auth = await getFirebaseAuth();
         if (auth) {
@@ -98,37 +116,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const data = await api.firebaseLogin(await credential.user.getIdToken());
           window.localStorage.setItem(FIREBASE_SESSION_MARKER, "1");
           setUser(data.user);
-          setOffline(false);
           return data.user;
         }
       } catch (error) {
         if (error instanceof ApiError) throw error;
-        if (!firebaseCredentialMiss(error)) throw new Error(firebaseErrorMessage(error));
+        if (firebaseCredentialMiss(error)) throw new Error("Email or password is incorrect.");
+        throw new Error(firebaseErrorMessage(error));
       }
+      throw new Error("Email or password is incorrect.");
     }
 
-    try {
-      const data = await api.login(email, password);
-      setUser(data.user);
-      setOffline(false);
-      return data.user;
-    } catch (error) {
-      if (isOfflineError(error) && password.length >= 6) {
-        const demo = normalized.includes("admin") || normalized.includes("staff") ? demoAdmin : demoUser;
-        const fallback = { ...demo, email: normalized || demo.email, lastLoginAt: new Date().toISOString() };
-        setUser(fallback);
-        setOffline(true);
-        return fallback;
-      }
-      throw error;
-    }
+    // QA/test domains use the local identity store.
+    const data = await api.login(email, password);
+    if (!data.user) throw new Error("This account uses secure email sign-in.");
+    setUser(data.user);
+    return data.user;
   }, []);
 
   const register = useCallback(async (payload: {
     email: string; password: string; displayName: string; referralCode?: string; marketingOptIn?: boolean;
   }) => {
     const normalized = payload.email.trim().toLowerCase();
-    if (firebaseReady && normalized.includes("@") && !SEEDED_EMAIL.test(normalized)) {
+    if (firebaseReady && normalized.includes("@") && !QA_EMAIL.test(normalized)) {
       let credential: UserCredential | undefined;
       const auth = await getFirebaseAuth();
       try {
@@ -139,15 +148,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         const code = typeof error === "object" && error && "code" in error ? String((error as { code?: string }).code) : "";
         if (code === "auth/email-already-in-use" && auth) {
-          try {
-            const { signInWithEmailAndPassword } = await import("firebase/auth");
-            credential = await signInWithEmailAndPassword(auth, normalized, payload.password);
-          } catch {
-            throw new Error("An account with this email already exists. Sign in instead.");
-          }
-        } else {
-          throw new Error(firebaseErrorMessage(error));
+          throw new Error("An account with this email already exists. Sign in instead.");
         }
+        throw new Error(firebaseErrorMessage(error));
       }
       if (credential) {
         const { sendEmailVerification, updateProfile } = await import("firebase/auth");
@@ -160,58 +163,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
         window.localStorage.setItem(FIREBASE_SESSION_MARKER, "1");
         setUser(data.user);
-        setOffline(false);
         return data.user;
       }
     }
 
-    try {
-      const data = await api.register(payload);
-      setUser(data.user);
-      setOffline(false);
-      return data.user;
-    } catch (error) {
-      if (isOfflineError(error) && payload.password.length >= 8) {
-        const fallback: Account = {
-          ...demoUser,
-          id: `demo-${Date.now()}`,
-          email: payload.email.toLowerCase(),
-          displayName: payload.displayName,
-          username: payload.email.split("@")[0].replace(/[^a-z0-9_]/gi, "").toLowerCase().slice(0, 20),
-          referralCode: `19X-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
-          lastLoginAt: new Date().toISOString(),
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()
-        };
-        setUser(fallback);
-        setOffline(true);
-        return fallback;
-      }
-      throw error;
-    }
+    const data = await api.register(payload);
+    setUser(data.user);
+    return data.user;
   }, []);
 
   const requestPasswordReset = useCallback(async (email: string) => {
     const normalized = email.trim().toLowerCase();
-    if (firebaseReady && normalized.includes("@") && !SEEDED_EMAIL.test(normalized)) {
+    if (firebaseReady && normalized.includes("@") && !QA_EMAIL.test(normalized)) {
       try {
         const auth = await getFirebaseAuth();
         if (auth) {
           const { sendPasswordResetEmail } = await import("firebase/auth");
           await sendPasswordResetEmail(auth, normalized, { url: firebaseActionSettings().url });
-          return { mode: "firebase" as const, message: "If that email is registered, Firebase will send a secure reset link." };
+          return { mode: "firebase" as const, message: "If that email is registered, a secure reset link is on its way." };
         }
       } catch (error) {
         if (!firebaseCredentialMiss(error)) throw new Error(firebaseErrorMessage(error));
       }
     }
     await api.forgotPassword(normalized);
-    return { mode: "legacy" as const, message: "If that email is registered, reset instructions will appear in your account notifications." };
+    return { mode: "legacy" as const, message: "If that email is registered, support will assist with the reset." };
   }, []);
 
   const sendVerificationEmail = useCallback(async () => {
     const auth = await getFirebaseAuth();
-    if (!auth?.currentUser) throw new Error("Sign in with Firebase to verify your email.");
+    if (!auth?.currentUser) throw new Error("Sign in with a verified secure identity to resend the email.");
     const { sendEmailVerification } = await import("firebase/auth");
     try {
       await sendEmailVerification(auth.currentUser, firebaseActionSettings());
@@ -222,7 +203,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshEmailVerification = useCallback(async () => {
     const auth = await getFirebaseAuth();
-    if (!auth?.currentUser) throw new Error("Sign in with Firebase to verify your email.");
+    if (!auth?.currentUser) throw new Error("Sign in with a verified secure identity first.");
     await auth.currentUser.reload();
     if (!auth.currentUser.emailVerified) {
       throw new Error("Your email is not verified yet. Open the link we sent, then try again.");
@@ -230,7 +211,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const data = await api.firebaseLogin(await auth.currentUser.getIdToken(true));
     window.localStorage.setItem(FIREBASE_SESSION_MARKER, "1");
     setUser(data.user);
-    setOffline(false);
     return data.user;
   }, []);
 
@@ -243,7 +223,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       window.localStorage.removeItem(FIREBASE_SESSION_MARKER);
     }
-    try { await api.logout(); } catch { /* offline fallback still clears local session */ }
+    try { await api.logout(); } catch { /* the local session is cleared either way */ }
     setUser(null);
   }, []);
 
@@ -252,13 +232,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthValue>(() => ({
-    user, loading, offline,
+    user, loading,
     isStaff: !!user && ["master_admin", "admin", "sub_admin", "agent"].includes(user.role),
     isMaster: user?.role === "master_admin",
     login, register, requestPasswordReset, sendVerificationEmail, refreshEmailVerification,
     logout, updateUser, refresh
   }), [
-    user, loading, offline, login, register, requestPasswordReset,
+    user, loading, login, register, requestPasswordReset,
     sendVerificationEmail, refreshEmailVerification, logout, updateUser, refresh
   ]);
 

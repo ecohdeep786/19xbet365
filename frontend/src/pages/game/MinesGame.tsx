@@ -6,19 +6,7 @@ import { Button } from "../../components/UI";
 import type { GameProps } from "./types";
 import { StakeBox } from "./StakeBox";
 
-function minesMultiplierClient(mines: number, revealed: number) {
-  if (revealed <= 0) return 1;
-  const combination = (n: number, k: number) => {
-    let result = 1;
-    for (let i = 1; i <= k; i += 1) result = (result * (n - k + i)) / i;
-    return result;
-  };
-  const safeWays = combination(25 - mines, revealed);
-  const totalWays = combination(25, revealed);
-  return Math.max(1, Math.round((totalWays / safeWays) * 0.97 * 100) / 100);
-}
-
-export function MinesGame({ game, stake, setStake, balance, onBalance, onSettled, offline }: GameProps) {
+export function MinesGame({ game, stake, setStake, balance, onBalance, onSettled }: GameProps) {
   const [minesCount, setMinesCount] = useState(3);
   const [roundId, setRoundId] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "open" | "settled">("idle");
@@ -35,16 +23,6 @@ export function MinesGame({ game, stake, setStake, balance, onBalance, onSettled
     if (stake > balance) { setError("Your coin balance is too low for that stake."); return; }
     setBusy(true); setError(null); setRevealed([]); setMinePositions([]); setPayout(0); setHitTile(null); setMultiplier(1);
     try {
-      if (offline) {
-        const positions = new Set<number>();
-        while (positions.size < minesCount) positions.add(Math.floor(Math.random() * 25));
-        setMinePositions([...positions]);
-        setRoundId(`preview-${Date.now()}`);
-        setStatus("open");
-        onBalance(balance - stake);
-        onSettled("Mines Vault armed in browser preview mode.");
-        return;
-      }
       const data = await api.minesStart(stake, minesCount);
       setRoundId(data.roundId);
       setStatus("open");
@@ -59,27 +37,6 @@ export function MinesGame({ game, stake, setStake, balance, onBalance, onSettled
     if (status !== "open" || revealed.includes(tile) || busy) return;
     setBusy(true); setError(null);
     try {
-      if (offline) {
-        if (minePositions.includes(tile)) {
-          setHitTile(tile);
-          setStatus("settled");
-          setMultiplier(0);
-          setPayout(0);
-          setRevealed((current) => [...current, tile]);
-          onSettled("Browser preview: mine hit. Round over.");
-          return;
-        }
-        const next = [...revealed, tile].sort((a, b) => a - b);
-        setRevealed(next);
-        const nextMultiplier = minesMultiplierClient(minesCount, next.length);
-        setMultiplier(nextMultiplier);
-        if (next.length === 25 - minesCount) {
-          const win = Math.round(stake * nextMultiplier * 100) / 100;
-          setStatus("settled"); setPayout(win); onBalance(balance + win);
-          onSettled(`Vault cleared in browser preview for ${vc(win)}.`);
-        }
-        return;
-      }
       if (!roundId) return;
       const data = await api.minesReveal(roundId, tile);
       setRevealed(data.revealed);
@@ -100,12 +57,6 @@ export function MinesGame({ game, stake, setStake, balance, onBalance, onSettled
     if (status !== "open" || !revealed.length) return;
     setBusy(true); setError(null);
     try {
-      if (offline) {
-        const win = Math.round(stake * multiplier * 100) / 100;
-        setStatus("settled"); setPayout(win); onBalance(balance + win);
-        onSettled(`Cashed out in browser preview at ${multiplier.toFixed(2)}x for ${vc(win)}.`);
-        return;
-      }
       if (!roundId) return;
       const data = await api.minesCashout(roundId);
       setStatus("settled"); setPayout(data.payout); setMultiplier(data.multiplier); setMinePositions(data.mines || []); onBalance(data.balance);
@@ -183,7 +134,7 @@ export function MinesGame({ game, stake, setStake, balance, onBalance, onSettled
           <div><span>Max win</span><strong>{game.maxWin}</strong></div>
           <div><span>Volatility</span><strong>{game.volatility}</strong></div>
           <div><span>Target RTP</span><strong>{game.rtp ? `${game.rtp}%` : "—"}</strong></div>
-          <div><span>Engine</span><strong>19X demo</strong></div>
+          <div><span>Engine</span><strong>19X server RNG</strong></div>
           <div className="fact-note"><Bomb size={14} /> The mine layout is fixed at round start and stays server-side until settlement.</div>
         </div>
       </div>

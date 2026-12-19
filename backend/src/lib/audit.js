@@ -50,7 +50,7 @@ export async function verifyAuditChain(client, limit = 200) {
 
 export function requestMeta(req) {
   return {
-    ip: req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket.remoteAddress || null,
+    ip: req.ip || req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket.remoteAddress || null,
     userAgent: String(req.headers["user-agent"] || "").slice(0, 300)
   };
 }

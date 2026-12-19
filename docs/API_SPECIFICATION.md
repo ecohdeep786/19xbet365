@@ -1,9 +1,12 @@
 # API Specification
 
-Base URL: `http://127.0.0.1:4000/api`  
-Authentication: HttpOnly cookie `xbet_session`, established by login/register.  
-Content type: `application/json` except static assets.  
+Base URL: same-origin `/api` (in production, `https://<your-domain>/api`). Dev only: the Vite proxy points at the API target configured by `VITE_API_PROXY_TARGET`.
+Authentication: HttpOnly, SameSite=Lax cookie `xbet_session` (Secure in production), established by login/Firebase exchange.
+CSRF: state-changing requests carrying an `Origin`/`Referer` must match `APP_ORIGIN` or the serving host; a mismatch returns `403 origin_not_allowed`.
+Content type: `application/json` except static assets.
 Errors: `{ "error": "code", "message": "human-readable" }`.
+
+Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{status:"ok"}`, `GET /readyz` → `{status:"ready",db}` or `503`.
 
 ## Public
 
@@ -24,14 +27,13 @@ Errors: `{ "error": "code", "message": "human-readable" }`.
 
 | Method | Path | Auth | Body / effect |
 | --- | --- | --- | --- |
-| POST | `/auth/register` | none | `{email,password,displayName,username?,referralCode?,marketingOptIn}`; creates player + 10,500 coins welcome allocation + session |
-| POST | `/auth/login` | none | `{email,password}`; session cookie |
+| POST | `/auth/register` | none | `{email,password,displayName,username?,referralCode?,marketingOptIn}`; development/QA only — returns `403 registration_via_firebase_required` when legacy registration is disabled (production default). Creates player + 10,500 coins + session. |
+| POST | `/auth/login` | none | `{email,password}` for local/staff accounts; session cookie. Firebase player accounts return `200 {user:null,requiresFirebase:true}` so the client continues with secure sign-in (no failed-password record). Failed attempts are locked after 8 per account or 50 per IP in 15 minutes (`429 login_rate_limited`). |
 | POST | `/auth/firebase` | none | `{idToken,displayName?,referralCode?,marketingOptIn?}`; verifies Firebase ID token, creates/links a player and issues the server session |
 | POST | `/auth/logout` | session | revokes current session |
 | GET | `/auth/me` | optional | current user or null |
-| POST | `/auth/forgot-password` | none | `{email}`; records notification request (no mail provider) |
+| POST | `/auth/forgot-password` | none | `{email}`; for Firebase players the secure reset is handled client-side; local accounts record a support-assisted reset request (no staff mail provider) |
 | POST | `/auth/change-password` | session | `{currentPassword,newPassword}`; revokes other sessions |
-| POST | `/auth/2fa` | session | `{enabled}` preference |
 | GET | `/auth/sessions` | session | active sessions |
 | DELETE | `/auth/sessions/:id` | session | revoke own session |
 | PATCH | `/auth/profile` | session | `{displayName,country,phone?,marketingOptIn?}` |

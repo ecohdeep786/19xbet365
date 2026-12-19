@@ -152,5 +152,5 @@ All playable outcomes are produced server-side. Instant outcomes use cryptograph
 
 - No payment processor, KYC provider, live dealer provider, or certified RNG integration.
 - Sports fixtures are demo data. A worker auto-settles 1X2 singles/accumulators after a simulated match duration; there is no real feed or multi-market settlement.
-- Two-factor preference is stored but no authenticator challenge is provisioned.
+- Two-factor authentication is not implemented; the non-functional preference toggle was removed. Staff accounts rely on long unique passwords, HttpOnly/Secure sessions, durable lockout and audit logging.
 - The offline demo fallback is intentionally limited to browsing/login simulation; live API data is authoritative.

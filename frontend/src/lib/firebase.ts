@@ -32,9 +32,8 @@ export async function getFirebaseAuth(): Promise<Auth | null> {
 }
 
 export function firebaseActionSettings() {
-  const host = window.location.hostname === "127.0.0.1" ? "localhost" : window.location.hostname;
   return {
-    url: `${window.location.protocol}//${host}${window.location.port ? `:${window.location.port}` : ""}/?emailVerified=1#/login`,
+    url: `${window.location.origin}/?emailVerified=1#/login`,
     handleCodeInApp: false
   };
 }

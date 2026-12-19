@@ -26,8 +26,8 @@ import {
 
 export function GamePage() {
   const { id } = useParams();
-  const { games, gamesById, loading, error, refresh, favorites, toggleFavorite, addRecent, demoMode } = useData();
-  const { user, offline, updateUser } = useAuth();
+  const { games, gamesById, loading, error, refresh, favorites, toggleFavorite, addRecent } = useData();
+  const { user, updateUser } = useAuth();
   const { push } = useToast();
   const navigate = useNavigate();
   const [stake, setStake] = useState(50);
@@ -167,7 +167,6 @@ export function GamePage() {
                   <span className="stage-balance"><span>{user ? "Coin balance" : "Player session"}</span><strong>{user ? vc(user.balance) : "Sign in required"}</strong></span>
                 </div>
                 <div className="stage-toolbar-right">
-                  {demoMode && <Badge tone="amber">Browser preview</Badge>}
                   <Badge tone="outline"><ShieldCheck size={12} /> Server records</Badge>
                 </div>
               </div>
@@ -190,7 +189,6 @@ export function GamePage() {
                     balance={user.balance}
                     onBalance={onBalance}
                     onSettled={onSettled}
-                    offline={offline}
                   />
                 ) : (
                   <GameSignIn gameName={game.name} />
@@ -236,7 +234,7 @@ export function GamePage() {
                 <div><span>Target RTP</span><strong>{game.rtp ? `${game.rtp}%` : "Not disclosed"}</strong></div>
                 <div><span>Volatility</span><strong>{game.volatility}</strong></div>
                 <div><span>Max win</span><strong>{game.maxWin}</strong></div>
-                <div><span>Integration</span><strong className={game.playable ? "lime-text" : "amber-text"}>{game.playable ? "Playable demo" : "Provider required"}</strong></div>
+                <div><span>Integration</span><strong className={game.playable ? "lime-text" : "amber-text"}>{game.playable ? "19X server RNG" : "Provider required"}</strong></div>
                 <div><span>Last verified</span><strong>Today</strong></div>
               </div>
               <div className="fact-panel-note"><BadgeCheck size={15} /><span>{game.playable ? "Settled rounds are immutable and recorded in your activity." : "Catalogue details only. A certified provider must be connected before play."}</span></div>

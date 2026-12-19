@@ -1,5 +1,7 @@
 # 19xbet365 — Final Handoff
 
+> **Update 19 Dec 2026:** The product now ships with a production Docker/Compose deployment, a production-safe bootstrap (no demo accounts), strict CSP/HSTS/origin checks, durable sign-in lockout, and an API-authoritative frontend with no local/demo fallback. See [DEPLOYMENT.md](DEPLOYMENT.md). The run commands and "demo accounts" below apply to local development/QA only; production uses environment-provided credentials.
+
 ## What was delivered
 
 A complete, independently branded coin-based gaming foundation with:
@@ -31,26 +33,23 @@ capture/       reference research and product screenshots
 
 ## Run instructions
 
-```bash
-# PostgreSQL 16, database astra_play on port 5433
-cd backend
-npm install
-npm run seed
-npm start            # http://127.0.0.1:4000
+Local development/QA:
 
-# second terminal, only for Vite development
-cd frontend
-npm install
-npm run dev          # http://localhost:5173
+```bash
+cp backend/.env.example backend/.env   # set DATABASE_URL
+cd backend && npm install && npm run migrate && npm run seed && npm start
+
+# second terminal, only for Vite UI development
+cd frontend && npm install && npm run dev
 ```
 
-Production build:
+Production: copy `.env.production.example` to `.env.production`, set the public origin, database, bootstrap admin and Firebase project, then run `docker compose --profile tls up -d --build`. See [DEPLOYMENT.md](DEPLOYMENT.md) for the full runbook, backups and smoke check.
+
+Production build without Docker:
 
 ```bash
-cd frontend
-npm run build
-cd ../backend
-npm start            # serves frontend/dist + API
+cd frontend && npm run build
+cd ../backend && NODE_ENV=production npm start   # serves frontend/dist + API
 ```
 
 In this environment npm is not on PATH; use:

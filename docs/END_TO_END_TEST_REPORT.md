@@ -1,7 +1,7 @@
 # End-to-End Test Report
 
-**Date:** 27 November 2026  
-**Environment:** production Vite build served by Express at `http://127.0.0.1:4000`; PostgreSQL 16 `astra_play`; headless Edge 1440×900 and 390×844 for evidence capture; in-app browser for interactive checks.
+**Date:** 19 December 2026
+**Environment:** production Vite build served by Express; PostgreSQL 16 `astra_play` for the QA-seeded suite and a freshly bootstrapped `astra_play_prodtest` database for production-mode checks (`NODE_ENV=production`, CSP/HSTS class headers, local HTTPS/cookie overrides for the HTTP rehearsal); headless Edge 1440×900 and 390×844 for evidence capture; in-app browser for interactive checks.
 
 ## Automated smoke tests
 
@@ -28,14 +28,28 @@
 | `scripts/fantasy-ui-audit.mjs` | Passed: fantasy lobby, lineup builder, captain/vice selection, entry and balance debit | `capture/fantasy-audit/` |
 | `scripts/compliance-ui-audit.mjs` | Passed: KYC submission, Master approval, withdrawal request, approval and mark-paid | `capture/compliance-audit/` |
 | `scripts/referral-smoke.mjs <code>` | Passed: referral registration starts 10,500; referred player's first dice round receives 1,000 coins; referee balance reflects reward | console output |
+| `scripts/production-smoke.mjs` | Passed **12/12** against the production-mode server on a freshly bootstrapped database: health/readyz, storefront HTML, CSP, frame/fingerprint headers, 55-game bootstrap, cross-origin 403, Master Admin sign-in, control-room API and intact audit chain | console output |
+| `backend/db/bootstrap.js` | Passed on an empty database: base schema + migrations `002`/`003`, one environment-provisioned Master Admin, 55 games, 42 fixtures, 12 sports; second run preserved existing accounts; zero demo players. `db:seed` refuses `NODE_ENV=production` | console output |
+| Production configuration guard | Passed: production validation rejected loopback `DATABASE_URL`, non-HTTPS `APP_ORIGIN` and disabled secure cookies with actionable errors | console output |
+| Production-mode CSP UI check | Passed: home, Master Admin login/control room, game page, legal page and register page loaded under the enforced CSP with zero console/page errors | console output |
+| `scripts/fail-closed-smoke.mjs` | Passed **5/5** with `/api/**` blocked: home shows the outage state (no local catalogue), offline sign-in is refused with a network error, no account navigation, deep-linked game fails closed | console output |
 | `scripts/capture-screenshots.mjs` | Passed: product captures across 1440×900 and 390×844, player and Master Admin sessions | `capture/product/` |
-| Frontend `tsc --noEmit && vite build` | Passed | Vite production build, 1,677 modules; ~196 KB gzip initial JS, Firebase split into lazy chunks |
+| Frontend `tsc --noEmit && vite build` | Passed | Vite production build, 1,673 modules; **~176 KB gzip initial JS** (down from ~196 KB after removing the local preview bundle), Firebase split into lazy chunks |
 | Playwright real-user journey | Passed | 27/27 checks across the logged-out game gate, registration, bet placement, Dice Roll, wallet, deposit, responsible play, support, mobile drawer, auth, admin deposit review, fantasy route and KYC/withdrawal endpoints |
 | Playwright deposit journey | Passed | 11/11 checks: sandbox notice, QR placeholder, request, pending state, admin approval, bonus ledger and balance update |
 | Lighthouse desktop audit | Passed | 100 accessibility / 100 best practices / 100 SEO on home, sports, fantasy, login, withdraw and deposit; earlier runs covered casino, account, wallet, support, promotions, tournaments, help, game detail, register and admin |
 | Contrast pass | Passed | Muted ink `#52718a`, action green `#557d1d`, footer `#a9c4dd`; zero color-contrast failures on audited pages |
 
-The demo database was reseeded after this verification pass, so the handoff starts from a clean **22,500.00 coins** player balance with seeded history. Smoke-run balances above are historical test output; final screenshots show the clean reseeded state.
+The QA database was reseeded after this verification pass, so local handoff starts from a clean **22,500.00 coins** player balance with seeded history. Smoke-run balances above are historical test output; final screenshots show the clean reseeded state. Production deploys a separate database initialised by `bootstrap.js`; it contains no QA accounts or seeded balances.
+
+### Production hardening verification (19 Dec 2026)
+
+- `scripts/production-smoke.mjs`: **12/12** on `astra_play_prodtest`.
+- `scripts/fail-closed-smoke.mjs`: **5/5**.
+- `backend/db/bootstrap.js` fresh-database and idempotency: passed.
+- Database audit after final QA seed: passed (`npm run db:audit`).
+- Full regression on the API-authoritative build: api-smoke, game-smoke, all-games-smoke (**55/55**), all-games-ui-smoke (**55/55** pages), special-games, blackjack, categories, nav, responsive (**205 checks**), security, risk, settlement, deposit, fantasy, live-user audit (**27/27**) and Firebase API + UI smokes — all passed with zero console/page errors on the audited flows.
+- Not executed in this workspace: `docker compose build` / container start (no Docker daemon available). The Dockerfile, Compose file, Caddy profile and CI image build are committed for execution on the deployment host; see `docs/DEPLOYMENT.md`.
 
 ## Real-browser journeys
 
