@@ -115,4 +115,4 @@ jobs:
         run: docker build -t 19xbet365:ci .
       - name: Verify image layout
         run: |
-          docker run --rm --entrypoint sh 19xbet365:ci -c "ls frontend/dist/index.html shared/catalog.json backend/src/index.js && id -u"
+          docker run --rm --entrypoint sh 19xbet365:ci -c "ls /app/frontend/dist/index.html /app/shared/catalog.json /app/backend/src/index.js && test \"$(id -u)\" != \"0\""
