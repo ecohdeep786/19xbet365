@@ -1,4 +1,13 @@
 import { pickWeighted, randomFloat, randomInt } from "../lib/crypto.js";
+import { getGameRule } from "./games/rules.js";
+import { cryptoRng } from "./games/rng.js";
+import { playSlot } from "./games/slotMath.js";
+import { playVirtual } from "./games/virtualMath.js";
+import {
+  playBaccarat, playBingo, playElements, playFishing, playHoldem, playLotto, playRoulette,
+  playSicBo, playToto, playWheel, playWheelBet
+} from "./games/tables.js";
+import { playKeno, playLimbo, playScratch, playTower } from "./games/instants.js";
 
 export function round2(value) {
   return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
@@ -267,6 +276,31 @@ export function drawVideoPoker(round, heldIndexes) {
 }
 
 export function playInstant(gameId, bet, params = {}) {
+  const definition = getGameRule(gameId);
+  if (definition) {
+    const rules = definition.rules;
+    switch (definition.engine) {
+      case "slot": return playSlot(gameId, rules, cryptoRng);
+      case "virtual": return playVirtual(gameId, rules, params, cryptoRng);
+      case "roulette": return playRoulette(gameId, rules, params, cryptoRng);
+      case "sicbo": return playSicBo(gameId, rules, params, cryptoRng);
+      case "baccarat": return playBaccarat(gameId, rules, params, cryptoRng);
+      case "holdem": return playHoldem(gameId, rules, params, cryptoRng);
+      case "wheel": return playWheel(gameId, rules, params, cryptoRng);
+      case "wheelbet": return playWheelBet(gameId, rules, params, cryptoRng);
+      case "elements": return playElements(gameId, rules, params, cryptoRng);
+      case "fishing": return playFishing(gameId, rules, params, cryptoRng);
+      case "bingo": return playBingo(gameId, rules, params, cryptoRng);
+      case "toto": return playToto(gameId, rules, params, cryptoRng);
+      case "lotto": return playLotto(gameId, rules, params, cryptoRng);
+      case "keno": return playKeno(gameId, rules, params, cryptoRng);
+      case "limbo": return playLimbo(gameId, rules, params, cryptoRng);
+      case "tower": return playTower(gameId, rules, params, cryptoRng);
+      case "scratch": return playScratch(gameId, rules, params, cryptoRng);
+      default:
+        throw Object.assign(new Error("This game engine is not available."), { status: 500, code: "engine_unavailable" });
+    }
+  }
   switch (gameId) {
     case "dice-roll": {
       const target = Math.min(98, Math.max(2, Number(params.target ?? 50)));

@@ -16,12 +16,15 @@ import { classNames, gameCategoryLabel, number, relative, vc } from "../../lib/f
 import { CrashGame } from "./CrashGame";
 import { MinesGame } from "./MinesGame";
 import { BlackjackGame } from "./BlackjackGame";
+import { SlotGame } from "./SlotGame";
+import { VirtualGame } from "./VirtualGame";
+import { BaccaratGame, HoldemGame, RouletteGame, SicBoGame } from "./TableGames";
+import { KenoGame, LimboGame, ScratchGame, TowerGame } from "./InstantDedicated";
 import {
   BingoGame, LottoGame, ReefGame, TotoGame, VideoPokerGame, WarElementsGame, WheelBetGame
 } from "./SpecialGames";
 import {
-  CoinFlipGame, DerbyGame, DiceGame, GenericInstantGame, HiLoGame, InstantDrawGame, LuckyTenGame,
-  NovaFruitsGame, PlinkoGame, TableGame, WheelGame
+  CoinFlipGame, DiceGame, GenericInstantGame, HiLoGame, LuckyTenGame, PlinkoGame, WheelGame
 } from "./InstantGames";
 
 export function GamePage() {
@@ -37,8 +40,8 @@ export function GamePage() {
 
   const game = id ? gamesById.get(id) : undefined;
   const playableComponent = useMemo(() => {
-    if (game?.category === "slots") return NovaFruitsGame;
-    if (game?.category === "virtuals") return DerbyGame;
+    if (game?.category === "slots") return SlotGame;
+    if (game?.category === "virtuals") return VirtualGame;
     switch (game?.id) {
       case "crash-orbit": return CrashGame;
       case "airball-crash": return CrashGame;
@@ -59,24 +62,21 @@ export function GamePage() {
       case "toto-fifteen": return TotoGame;
       case "lotto-636": return LottoGame;
       case "scratch-gold":
-      case "scratch-lucky": return InstantDrawGame;
+      case "scratch-lucky":
+      case "scratch-nova": return ScratchGame;
       case "reef-hunter": return ReefGame;
       case "shadow-hunt": return ReefGame;
-      case "keno-blitz":
-      case "scratch-nova":
-      case "limbo-velocity":
-      case "tower-climb": return InstantDrawGame;
-      case "astra-roulette-live":
+      case "keno-blitz": return KenoGame;
+      case "limbo-velocity": return LimboGame;
+      case "tower-climb": return TowerGame;
+      case "astra-roulette-live": return RouletteGame;
       case "baccarat-royale":
-      case "holdem-prime":
-      case "sicbo-nova":
-      case "speed-baccarat": return TableGame;
-      case "nova-fruits": return NovaFruitsGame;
-      case "velocity-derby":
-      case "speed-derby": return DerbyGame;
+      case "speed-baccarat": return BaccaratGame;
+      case "holdem-prime": return HoldemGame;
+      case "sicbo-nova": return SicBoGame;
       default: return GenericInstantGame;
     }
-  }, [game?.id]);
+  }, [game?.id, game?.category]);
 
   useEffect(() => {
     if (!game) return;

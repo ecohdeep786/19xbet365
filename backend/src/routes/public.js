@@ -7,6 +7,7 @@ import { health, query } from "../db.js";
 import { loadSession, requireAuth } from "../middleware/auth.js";
 import { runDemoSettlementCycle, runSettlementCycleIfDue } from "../services/sportsbook.js";
 import { refreshFantasyStatuses } from "../services/fantasy.js";
+import { getGameRule } from "../services/games/rules.js";
 
 const router = express.Router();
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -31,7 +32,9 @@ const gameMapper = (row) => ({
   players: row.players,
   maxWin: row.max_win,
   sortOrder: row.sort_order,
-  status: row.status
+  status: row.status,
+  engine: getGameRule(row.id)?.engine || null,
+  rules: getGameRule(row.id)?.rules || null
 });
 
 const matchMapper = (row) => ({

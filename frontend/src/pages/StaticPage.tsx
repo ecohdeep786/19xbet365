@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Check, HeartHandshake, Scale, ShieldCheck, Sparkles } from "lucide-react";
 import { api } from "../lib/api";
@@ -63,7 +63,7 @@ export function StaticPage({ slug }: { slug: string }) {
     <div className={classNames("static-page", slug === "responsible-gaming" && "safety-page")}>
       <div className="page-hero compact-hero static-hero">
         <div className="page-shell">
-          <span className="eyebrow">{KICKERS[slug] || "19xbet365"}{page?.category && page.category.toLowerCase() !== (KICKERS[slug] || "").toLowerCase() ? ` Â· ${page.category}` : ""}</span>
+          <span className="eyebrow">{KICKERS[slug] || "19xbet365"}{page?.category && page.category.toLowerCase() !== (KICKERS[slug] || "").toLowerCase() ? ` · ${page.category}` : ""}</span>
           <h1>{page?.title || "19xbet365"}</h1>
           <p>{slug === "responsible-gaming" ? "Tools, limits, and support for keeping play in its place." : "Clear, plain-language information about how 19xbet365 works and what is enabled."}</p>
           <div className="static-hero-meta"><Badge tone="outline">Coin entertainment</Badge><span><ShieldCheck size={14} /> Coins only</span>{page?.updated_at && <span>Updated {dateShort(page.updated_at)}</span>}</div>

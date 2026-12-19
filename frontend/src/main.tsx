@@ -11,6 +11,7 @@ import "./styles/theme.css";
 import "./styles/pages.css";
 import "./styles/fantasy.css";
 import "./styles/game.css";
+import "./styles/games-v2.css";
 import "./styles/admin.css";
 import "./styles/bookmaker.css";
 

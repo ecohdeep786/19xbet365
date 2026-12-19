@@ -48,6 +48,9 @@ jobs:
       - name: Build frontend
         run: npm run build --prefix frontend
 
+      - name: Audit game engines and calibrated rules
+        run: node scripts/game-math-audit.mjs > /dev/null
+
       - name: Run migrations against an empty database
         env:
           NODE_ENV: test

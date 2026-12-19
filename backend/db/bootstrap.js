@@ -165,7 +165,12 @@ async function main() {
       await client.query(
         `INSERT INTO games (id, name, category, provider, playable, integration_status, rtp, volatility, tagline, description, theme, features, how_to, badge, featured, players, max_win, sort_order, status)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,'published')
-         ON CONFLICT (id) DO NOTHING`,
+         ON CONFLICT (id) DO UPDATE SET
+           name = EXCLUDED.name, category = EXCLUDED.category, provider = EXCLUDED.provider,
+           playable = EXCLUDED.playable, integration_status = EXCLUDED.integration_status,
+           rtp = EXCLUDED.rtp, volatility = EXCLUDED.volatility, tagline = EXCLUDED.tagline,
+           description = EXCLUDED.description, theme = EXCLUDED.theme, features = EXCLUDED.features,
+           how_to = EXCLUDED.how_to, max_win = EXCLUDED.max_win, updated_at = now()`,
         [g.id, g.name, g.category, g.provider, g.playable, g.integrationStatus, g.rtp, g.volatility, g.tagline, g.description, JSON.stringify(g.theme), JSON.stringify(g.features), JSON.stringify(g.howTo), g.badge, g.featured, g.players, g.maxWin, g.sortOrder]
       );
     }

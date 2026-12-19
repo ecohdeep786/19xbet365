@@ -114,7 +114,7 @@ router.get("/:gameId/activity", async (req, res, next) => {
 router.post("/:gameId/play", requireAuth, async (req, res, next) => {
   try {
     const game = await requirePlayableGame(req.params.gameId);
-    if (["crash-orbit", "mines-vault"].includes(game.id)) {
+    if (["crash-orbit", "airball-crash", "mines-vault", "blackjack-azure", "video-poker-deluxe"].includes(game.id)) {
       throw Object.assign(new Error("Use the multi-step endpoint for this game."), { status: 400, code: "invalid_endpoint" });
     }
     const stake = round2(Number(req.body?.stake));

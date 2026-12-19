@@ -1,4 +1,4 @@
-import { writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.cwd();
@@ -366,6 +366,29 @@ const NEW_CATEGORY_HOWTO = {
 };
 for (const game of games) {
   if (NEW_CATEGORY_HOWTO[game.category]) game.howTo = NEW_CATEGORY_HOWTO[game.category];
+}
+
+// Apply calibrated engine metadata (paytables, RTP, features and how-to) from
+// shared/game-rules.json, written by scripts/calibrate-games.mjs. Game rules
+// themselves are served at runtime through /api/games so the UI and engine
+// share one source of truth.
+const rulesPath = join(root, "shared", "game-rules.json");
+if (existsSync(rulesPath)) {
+  const rules = JSON.parse(readFileSync(rulesPath, "utf8"));
+  for (const game of games) {
+    const resolved = rules[game.id];
+    if (!resolved) continue;
+    game.playable = true;
+    game.provider = "19X Originals";
+    game.integrationStatus = "playable_demo";
+    game.rtp = resolved.rtp;
+    game.volatility = resolved.volatility;
+    game.maxWin = resolved.maxWin;
+    game.tagline = resolved.tagline;
+    game.description = resolved.description;
+    game.features = resolved.features;
+    game.howTo = resolved.howTo;
+  }
 }
 
 const data = { generatedAt: now.toISOString(), sports, matches, games, promotions, tournaments, helpArticles };

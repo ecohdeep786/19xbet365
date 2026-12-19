@@ -13,7 +13,7 @@ This is a coin entertainment release with deliberate legal, provider, and operat
 | Design system consistent | PASS | `DESIGN_SYSTEM.md`; shared tokens/components |
 | Enabled buttons function | PASS | tested journeys; provider/locked controls clear |
 | Device layouts tested | PASS (widths) | 320–2560, 0 overflow; physical devices not tested |
-| Game interfaces function | PASS | 55 server-authoritative 19X Originals; all-games API and UI smoke |
+| Game interfaces function | PASS | 55 server-authoritative 19X Originals. 45 rule-driven engines calibrated in `shared/game-rules.json` (18 distinct slots, 3 race + 3 match virtual sports, 7 tables/wheels, 6 instant/scratch, 2 bingo, 2 TV, Toto, Lotto, 2 fishing) + 10 dedicated originals; `game-math-audit`, all-games API/UI smoke, responsive 205-check audit and 23-page Playwright preview pass |
 | Demo sports settlement | PASS | 1X2 singles/accumulators auto-settle with generated scores, wallet credit, notification and audit; `settlement-smoke.mjs` |
 | Deposit/bonus flow | PASS (sandbox) | QR request, Master review, configurable bonus, wallet/audit/notification path; `deposit-smoke.mjs` |
 | Fantasy contests | PASS (sandbox) | Salary-cap lineup builder, transactional entries, scoring, settlement, cancel/refund, admin controls; `fantasy-smoke.mjs` |

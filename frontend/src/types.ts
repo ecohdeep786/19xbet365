@@ -117,6 +117,8 @@ export interface Game {
   status?: string;
   round_count?: number;
   total_wagered?: number;
+  engine?: string | null;
+  rules?: Record<string, any> | null;
 }
 
 export interface Promotion {

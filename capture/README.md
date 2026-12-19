@@ -1,9 +1,9 @@
-# Visual evidence
+﻿# Visual evidence
 
-`capture/product/` contains **65 screenshots** of the 19xbet365 production build, captured by `scripts/capture-screenshots.mjs` in headless Edge at:
+`capture/product/` contains **73 screenshots** of the 19xbet365 production build, captured by `scripts/capture-screenshots.mjs` in headless Edge at:
 
-- **1440 × 900** desktop for public, fantasy, player, game, compliance and admin views;
-- **390 × 844** mobile for home, sports, casino, fantasy, game, wallet, deposit, login and admin views.
+- **1440 Ã— 900** desktop for public, fantasy, player, game, compliance and admin views;
+- **390 Ã— 844** mobile for home, sports, casino, fantasy, game, wallet, deposit, login and admin views.
 
 The set includes fantasy cricket, identity verification, withdrawals, Master Admin revenue/risk, fantasy operations, KYC review and deposit review.
 
@@ -17,9 +17,9 @@ The reference research captures used during the visual study are retained only i
 
 Additional focused evidence:
 
-- `capture/live-audit-2026-11-25/` — real-user audit, deposit review, revenue/risk and expected-bonus evidence.
-- `capture/fantasy-audit/` — fantasy lobby, lineup builder, entry and admin operations.
-- `capture/categories/` — Bingo, Poker, TV Games, Lotto, Toto, Scratch Cards, Hunting & Fishing, Other Games, Quick Play, Results and Statistics pages.
-- `capture/firebase-audit/` — Firebase player sign-in, email-verification banner, deposit gate and registration evidence.
-- `capture/compliance-audit/` — KYC submission, approval, withdrawal and mark-paid evidence.
+- `capture/live-audit-2026-11-25/` â€” real-user audit, deposit review, revenue/risk and expected-bonus evidence.
+- `capture/fantasy-audit/` â€” fantasy lobby, lineup builder, entry and admin operations.
+- `capture/categories/` â€” Bingo, Poker, TV Games, Lotto, Toto, Scratch Cards, Hunting & Fishing, Other Games, Quick Play, Results and Statistics pages.
+- `capture/firebase-audit/` â€” Firebase player sign-in, email-verification banner, deposit gate and registration evidence.
+- `capture/compliance-audit/` â€” KYC submission, approval, withdrawal and mark-paid evidence.
 - `capture/live-2026-12-19/` - live Cloud Run deployment (https://xbet365-yf3vte6pka-uc.a.run.app) Master Admin control room, 19 December 2026.
