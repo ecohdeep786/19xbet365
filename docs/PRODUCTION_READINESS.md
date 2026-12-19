@@ -40,10 +40,10 @@ The product flow is implemented end-to-end. Operators remain responsible for lic
 | Durable sign-in protection | PASS | PostgreSQL-backed lockout (8/account, 50/IP per 15 min) + in-memory request limits |
 | Production bootstrap | PASS | idempotent `db/bootstrap.js`; schema + migrations + catalogue + one Master Admin; no demo players or fixed passwords; demo seed refused when `NODE_ENV=production` |
 | Production image and CI | PASS (authored) | multi-stage non-root Dockerfile, compose + Caddy TLS profile, GitHub Actions API/flows/audit pipeline. Docker build not executed in this workspace (no daemon); run `docker compose up --build` on the host |
-| Live hosting | LIVE | Google Cloud Run `xbet365` (us-central1) + Cloud SQL PostgreSQL 16 + Secret Manager; production smoke **12/12** on the live URL and headless browser pass with zero console errors |
+| Live hosting | LIVE | Google Cloud Run `xbet365` (us-central1, revision `xbet365-00006-rx9`) + Cloud SQL PostgreSQL 16 + Secret Manager (`xbet-database-url`, `xbet-admin-password`, `xbet-internal-task-token`, `xbet-qr-webhook-secret`); production smoke **14/14** on the live URL and headless browser pass over QR deposit generation/cancel, Withdraw, Admin QR review, KYC/withdrawals and Configuration with zero console errors and zero overflow |
 | Live Firebase configuration | PARTIAL | Cloud Run hostnames added to Firebase Authorized domains; email templates/API key restrictions/App Check still to verify in Firebase console |
 | Live scheduled maintenance | LIVE | Cloud Scheduler `*/2 * * * *` → `/api/internal/maintenance` (200 in Cloud Run logs); lazy settlement fallback on `/api/bootstrap` |
-| CI/CD pipeline | GREEN | GitHub Actions run for `a744a5b`: verify job (API/game/security/financial smoke + audit) and Docker image build both passed; Cloud Build image built and deployed |
+| CI/CD pipeline | GREEN | GitHub Actions run #6 for `a304d86`: verify job (math audit + migrations + seed + API/game/security/financial smokes including the 41-check QR money-flow suite + DB audit) and Docker image build both passed; Cloud Build image built, bootstrap job migrated Cloud SQL, Cloud Run revision `xbet365-00006-rx9` deployed |
 | Legal/licensing satisfied | FAIL / BLOCKED | no licence; no real-money operation; coin-only public launch |
 
 ## Go/no-go by capability

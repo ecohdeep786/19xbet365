@@ -104,7 +104,7 @@ Vite proxies `/api` and `/ws` to `VITE_API_PROXY_TARGET` (default `http://localh
 
 The repository ships a production Docker image, a Compose stack with PostgreSQL and optional automatic HTTPS through Caddy, and a production smoke test. See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for the full runbook.
 
-**Live reference deployment (19 Dec 2026):** https://xbet365-yf3vte6pka-uc.a.run.app — Google Cloud Run `xbet365` (us-central1) with Cloud SQL PostgreSQL 16, Secret Manager, Cloud Build image and a 2-minute Cloud Scheduler maintenance job. Production smoke (12/12) and a headless browser pass over home, Master Admin sign-in, control room, game page and legal page succeeded on this URL. Cloud Run reserved `/healthz`; use `/readyz` or `/api/health`. A custom domain is not mapped yet.
+**Live reference deployment (19 Dec 2026):** https://xbet365-yf3vte6pka-uc.a.run.app — Google Cloud Run `xbet365` (us-central1) with Cloud SQL PostgreSQL 16, Secret Manager, Cloud Build image and a 2-minute Cloud Scheduler maintenance job. Production smoke **14/14** (including QR deposit/3x withdrawal settings and verification queue) and a headless browser pass over internal QR deposit generation/cancel, Withdraw, Admin QR review, KYC/withdrawals and Configuration succeeded on this URL (Cloud Run revision xbet365-00006-rx9). Replace the default depositUpiId (19xbet365@upi) with the legal entity collection UPI ID in Master Admin -> Configuration, and configure the signed QR webhook relay (QR_PAYMENT_WEBHOOK_SECRET is already mounted from Secret Manager). Cloud Run reserved `/healthz`; use `/readyz` or `/api/health`. A custom domain is not mapped yet.
 
 ```bash
 cp .env.production.example .env.production
