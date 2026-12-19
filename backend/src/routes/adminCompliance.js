@@ -9,6 +9,11 @@ const router = express.Router();
 router.use(requireStaff);
 router.use(requireMaster);
 
+function maskAccountNumber(value) {
+  const number = String(value || "");
+  return number.length > 4 ? `${"*".repeat(Math.min(8, number.length - 4))}${number.slice(-4)}` : "****";
+}
+
 function serializeKyc(row) {
   return {
     id: row.id, accountId: row.account_id, player: row.display_name, email: row.email,
@@ -18,11 +23,25 @@ function serializeKyc(row) {
   };
 }
 
-function serializeWithdrawal(row) {
+export function serializeAdminWithdrawal(row) {
+  const destination = row.bank_account_number || row.destination;
   return {
     id: row.id, accountId: row.account_id, player: row.display_name, email: row.email,
-    amount: Number(row.amount), method: row.method, destination: row.destination,
-    destinationMasked: row.destination_masked, status: row.status,
+    amount: Number(row.amount), method: row.method, destination,
+    destinationMasked: row.destination_masked,
+    bankDetails: {
+      accountHolderName: row.bank_account_holder || null,
+      bankName: row.bank_name || null,
+      accountNumber: row.bank_account_number || row.destination,
+      ifscCode: row.bank_ifsc || null,
+      upiId: row.upi_id || null
+    },
+    wagering: {
+      required: Number(row.wagering_required || 0),
+      completed: Number(row.wagering_completed || 0),
+      depositTotal: Number(row.deposit_total || 0)
+    },
+    status: row.status,
     requestedAt: row.requested_at, reviewedAt: row.reviewed_at, paidAt: row.paid_at,
     paymentReference: row.payment_reference, reviewNote: row.review_note
   };
@@ -82,7 +101,7 @@ router.get("/withdrawals", async (req, res, next) => {
        JOIN accounts a ON a.id=w.account_id ORDER BY
        CASE w.status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, w.requested_at DESC LIMIT 100`
     );
-    res.json({ requests: result.rows.map(serializeWithdrawal) });
+    res.json({ requests: result.rows.map(serializeAdminWithdrawal) });
   } catch (error) { next(error); }
 });
 
@@ -93,12 +112,13 @@ router.post("/withdrawals/:id/approve", async (req, res, next) => {
       const request = row.rows[0];
       if (!request) throw Object.assign(new Error("Withdrawal request not found."), { status: 404, code: "not_found" });
       if (request.status !== "pending") throw Object.assign(new Error("Only pending requests can be approved."), { status: 409, code: "not_pending" });
+      const account = await client.query("SELECT id, display_name, email FROM accounts WHERE id = $1", [request.account_id]);
       await client.query("UPDATE withdrawal_requests SET status='approved', reviewed_by=$1, reviewed_at=now(), review_note=$2 WHERE id=$3", [req.account.id, String(req.body?.note || "").slice(0, 300) || null, request.id]);
-      await client.query("INSERT INTO notifications (account_id, title, body, type, link) VALUES ($1,$2,$3,'system',$4)", [request.account_id, "Withdrawal approved", `${Number(request.amount).toFixed(2)} coins approved for manual payment processing.`, "/account/withdraw"]);
-      await appendAudit(client, { actorId: req.account.id, action: "withdrawal.approved", entityType: "withdrawal_request", entityId: request.id, summary: `Approved withdrawal of ${Number(request.amount).toFixed(2)} coins`, ip: requestMeta(req).ip });
-      return { ...request, status: "approved" };
+      await client.query("INSERT INTO notifications (account_id, title, body, type, link) VALUES ($1,$2,$3,'system',$4)", [request.account_id, "Withdrawal approved", `${Number(request.amount).toFixed(2)} tokens approved. The amount will be transferred to your bank account.`, "/account/withdraw"]);
+      await appendAudit(client, { actorId: req.account.id, action: "withdrawal.approved", entityType: "withdrawal_request", entityId: request.id, summary: `Approved withdrawal of ${Number(request.amount).toFixed(2)} tokens`, after: { bankName: request.bank_name, accountHolderName: request.bank_account_holder, accountNumberMasked: maskAccountNumber(request.bank_account_number || request.destination), ifscCode: request.bank_ifsc }, ip: requestMeta(req).ip });
+      return { ...request, status: "approved", display_name: account.rows[0]?.display_name, email: account.rows[0]?.email };
     });
-    res.json({ request: serializeWithdrawal(result), message: "Withdrawal approved." });
+    res.json({ request: serializeAdminWithdrawal(result), message: "Withdrawal approved. Transfer the funds and record the bank reference." });
   } catch (error) { next(error); }
 });
 
@@ -116,29 +136,31 @@ router.post("/withdrawals/:id/reject", async (req, res, next) => {
       await client.query("UPDATE accounts SET balance=$1, updated_at=now() WHERE id=$2", [balance, request.account_id]);
       await walletTransaction(client, { accountId: request.account_id, type: "withdrawal_refund", amount: Number(request.amount), balanceAfter: balance, description: "Withdrawal request rejected", referenceType: "withdrawal_request", referenceId: request.id });
       await client.query("UPDATE withdrawal_requests SET status='rejected', reviewed_by=$1, reviewed_at=now(), review_note=$2 WHERE id=$3", [req.account.id, reason, request.id]);
-      await client.query("INSERT INTO notifications (account_id, title, body, type, link) VALUES ($1,$2,$3,'system',$4)", [request.account_id, "Withdrawal rejected", `${reason} The coins were returned to your wallet.`, "/account/withdraw"]);
+      await client.query("INSERT INTO notifications (account_id, title, body, type, link) VALUES ($1,$2,$3,'system',$4)", [request.account_id, "Withdrawal rejected", `${reason} The tokens were returned to your wallet.`, "/account/withdraw"]);
       await appendAudit(client, { actorId: req.account.id, action: "withdrawal.rejected", entityType: "withdrawal_request", entityId: request.id, summary: `Rejected withdrawal: ${reason}`, ip: requestMeta(req).ip });
-      return { ...request, status: "rejected" };
+      const player = await client.query("SELECT display_name, email FROM accounts WHERE id = $1", [request.account_id]);
+      return { ...request, status: "rejected", display_name: player.rows[0]?.display_name, email: player.rows[0]?.email };
     });
-    res.json({ request: serializeWithdrawal(result), message: "Withdrawal rejected and coins returned." });
+    res.json({ request: serializeAdminWithdrawal(result), message: "Withdrawal rejected and tokens returned." });
   } catch (error) { next(error); }
 });
 
 router.post("/withdrawals/:id/paid", async (req, res, next) => {
   try {
     const reference = String(req.body?.paymentReference || "").trim().slice(0, 120);
-    if (reference.length < 4) throw Object.assign(new Error("Enter the payment reference."), { status: 400, code: "invalid_reference" });
+    if (reference.length < 4) throw Object.assign(new Error("Enter the bank payment reference / UTR."), { status: 400, code: "invalid_reference" });
     const result = await withTransaction(async (client) => {
       const row = await client.query("SELECT * FROM withdrawal_requests WHERE id=$1 FOR UPDATE", [req.params.id]);
       const request = row.rows[0];
       if (!request) throw Object.assign(new Error("Withdrawal not found."), { status: 404, code: "not_found" });
       if (request.status !== "approved") throw Object.assign(new Error("Approve the request before marking it paid."), { status: 409, code: "not_approved" });
       await client.query("UPDATE withdrawal_requests SET status='paid', paid_at=now(), payment_reference=$1 WHERE id=$2", [reference, request.id]);
-      await client.query("INSERT INTO notifications (account_id, title, body, type, link) VALUES ($1,$2,$3,'system',$4)", [request.account_id, "Withdrawal paid", `${Number(request.amount).toFixed(2)} coins marked paid. Reference: ${reference}.`, "/account/withdraw"]);
-      await appendAudit(client, { actorId: req.account.id, action: "withdrawal.paid", entityType: "withdrawal_request", entityId: request.id, summary: `Marked withdrawal paid: ${reference}`, ip: requestMeta(req).ip });
-      return { ...request, status: "paid", payment_reference: reference };
+      await client.query("INSERT INTO notifications (account_id, title, body, type, link) VALUES ($1,$2,$3,'system',$4)", [request.account_id, "Withdrawal paid to bank", `${Number(request.amount).toFixed(2)} tokens were transferred to your bank account. Bank reference: ${reference}.`, "/account/withdraw"]);
+      await appendAudit(client, { actorId: req.account.id, action: "withdrawal.paid", entityType: "withdrawal_request", entityId: request.id, summary: `Marked bank withdrawal paid: ${reference}`, ip: requestMeta(req).ip });
+      const player = await client.query("SELECT display_name, email FROM accounts WHERE id = $1", [request.account_id]);
+      return { ...request, status: "paid", payment_reference: reference, display_name: player.rows[0]?.display_name, email: player.rows[0]?.email };
     });
-    res.json({ request: serializeWithdrawal(result), message: "Withdrawal marked paid." });
+    res.json({ request: serializeAdminWithdrawal(result), message: "Withdrawal marked paid." });
   } catch (error) { next(error); }
 });
 

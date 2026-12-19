@@ -49,7 +49,13 @@ app.use(helmet({
   referrerPolicy: { policy: "strict-origin-when-cross-origin" }
 }));
 app.use(compression());
-app.use(express.json({ limit: "256kb" }));
+app.use(express.json({
+  limit: "256kb",
+  verify: (req, _res, buffer) => {
+    // Kept in memory only long enough for signed webhook verification.
+    if (req.originalUrl.startsWith("/api/deposits/qr/webhook")) req.rawBody = Buffer.from(buffer);
+  }
+}));
 app.use(cookieParser());
 app.use(originGuard(config.appOrigins));
 

@@ -16,13 +16,13 @@ function AuthShell({ children, title, kicker, body }: { children: ReactNode; tit
         <div className="auth-art-copy">
           <span className="eyebrow"><Sparkles size={13} /> 19xbet365</span>
           <h2>Your next board<br />starts here.</h2>
-          <p>Sportsbook, originals, and a fully recorded coin wallet. No cash value. Coins only. No real-money risk.</p>
+          <p>Sportsbook, 55 originals, and a fully recorded token wallet. Deposit via internal QR, play, and withdraw to your bank after 3× wagering.</p>
           <div className="auth-perks">
             <span><ShieldCheck size={15} /> Server-authoritative play</span>
-            <span><Gift size={15} /> 10,500 coin welcome allocation</span>
+            <span><Gift size={15} /> Internal QR deposits · 1 token = ₹1</span>
           </div>
         </div>
-        <div className="auth-art-foot"><span className="age-badge">18+</span> Coin play · Play responsibly</div>
+        <div className="auth-art-foot"><span className="age-badge">18+</span> 19X tokens · Play responsibly</div>
       </div>
       <div className="auth-panel">
         <div className="auth-panel-inner">
@@ -33,7 +33,7 @@ function AuthShell({ children, title, kicker, body }: { children: ReactNode; tit
             <p>{body}</p>
           </div>
           {children}
-          <div className="auth-legal">By continuing you confirm you are 18 or older and accept our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>. Coins have no cash value.</div>
+          <div className="auth-legal">By continuing you confirm you are 18 or older and accept our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>. Tokens are credited after verified QR deposits; withdrawals require 3× wagering and admin approval.</div>
         </div>
       </div>
     </main>
@@ -103,7 +103,7 @@ export function Register() {
     setBusy(true);
     try {
       const user = await register({ email: form.email, password: form.password, displayName: form.displayName, referralCode: form.referralCode || undefined, marketingOptIn: form.marketingOptIn });
-      push(`Welcome to 19X, ${user.displayName.split(" ")[0]}. Your coin wallet is ready.`, "success", "Account created");
+      push(`Welcome to 19X, ${user.displayName.split(" ")[0]}. Generate a deposit QR to add tokens.`, "success", "Account created");
       navigate("/account");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed.");
@@ -113,7 +113,7 @@ export function Register() {
   const strength = form.password.length >= 12 ? 3 : form.password.length >= 8 ? 2 : form.password.length ? 1 : 0;
 
   return (
-    <AuthShell kicker="New player" title="Create your 19XBET365 account." body="Start with 10,000 coins — plus a 500-coin welcome boost.">
+    <AuthShell kicker="New player" title="Create your 19XBET365 account." body="Start with an empty wallet. Deposit via internal QR and tokens credit 1:1 once the payment is verified.">
       <form className="auth-form" onSubmit={submit}>
         <Field label="Display name" required>
           <div className="input-with-icon"><UserRound size={16} /><Input value={form.displayName} onChange={(event) => update("displayName", event.target.value)} placeholder="How should we call you?" required minLength={2} maxLength={60} /></div>
@@ -134,7 +134,7 @@ export function Register() {
           <div className="input-with-icon"><Gift size={16} /><Input value={form.referralCode} onChange={(event) => update("referralCode", event.target.value.toUpperCase())} placeholder="19X-XXXXXX" /></div>
         </Field>
         <label className="checkline"><input type="checkbox" checked={form.marketingOptIn} onChange={(event) => update("marketingOptIn", event.target.checked)} /> Send me coin promotions and tournament news.</label>
-        <label className="checkline"><input type="checkbox" checked={age} onChange={(event) => setAge(event.target.checked)} /> I am 18 or older and understand all balances are non-redeemable coins.</label>
+        <label className="checkline"><input type="checkbox" checked={age} onChange={(event) => setAge(event.target.checked)} /> I am 18 or older and understand tokens are credited from verified QR deposits and withdrawals require 3× wagering.</label>
         {error && <div className="form-error">{error}</div>}
         <Button variant="lime" size="lg" loading={busy} type="submit" className="full-btn">Create account <ArrowRight size={17} /></Button>
       </form>

@@ -1,22 +1,15 @@
 {
-  "email": "audit.1797692910101@19xbet365.test",
+  "email": "audit.1797698117536@19xbet365.test",
   "password": "Audit#2026",
-  "reference": "AUD92910101",
   "state": {
-    "startBalance": "10,500.00 coins",
-    "fantasyRoute": "http://127.0.0.1:4000/#/fantasy",
-    "selectionOdds": "1\n2.05\nAC Verona home odds, AC Verona vs Torino Nova",
-    "afterBetBalance": "10,400.00 coins",
-    "adminSeesDeposit": true,
-    "finalBalance": "10,999.00 coins",
-    "gates": {
-      "/api/verification": 200,
-      "/api/withdrawals/config": 200,
-      "/api/fantasy/contests": 200
-    }
+    "publicRoutesChecked": 26,
+    "startBalance": "0.00 coins",
+    "ref1": "19X-B8J7V75X",
+    "ref2": "19X-LZQASMZN",
+    "balanceBeforeWithdrawal": 2429
   },
-  "pass": 27,
-  "total": 27,
+  "pass": 56,
+  "total": 56,
   "checks": [
     {
       "name": "home renders",
@@ -24,12 +17,22 @@
       "detail": ""
     },
     {
-      "name": "home exposes fantasy entry",
+      "name": "home shows internal QR deposit message",
       "pass": true,
-      "detail": "Fantasy navigation present"
+      "detail": "QR trust band"
     },
     {
-      "name": "no console errors on home",
+      "name": "home game count still present",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "all public and category routes render",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "game page shows sign-in gate for visitors",
       "pass": true,
       "detail": ""
     },
@@ -39,9 +42,14 @@
       "detail": "http://127.0.0.1:4000/#/account"
     },
     {
-      "name": "new player starts with 10,500 coins",
+      "name": "new player starts with an empty wallet",
       "pass": true,
-      "detail": "10,500.00 coins"
+      "detail": "0.00 coins"
+    },
+    {
+      "name": "empty wallet shows deposit-first prompt",
+      "pass": true,
+      "detail": ""
     },
     {
       "name": "player dashboard renders",
@@ -49,44 +57,159 @@
       "detail": ""
     },
     {
-      "name": "fantasy route exists",
+      "name": "playing before deposit is blocked with deposit instruction",
       "pass": true,
-      "detail": "Skip to content\n19\nXBET365\nTOP EVENTS\nCRICKET\nSPORTS\nLIVE\nFANTASY\n1XGAMES\nSLOTS\nLIVE CASINO\nMORE\n10,500.00 coins\n1\nOpen account menu\nAP\nAudit\nLevel 1\nBET SLIP\nS"
+      "detail": "Account created\nWelcome to 19X, Audit. Generate a deposit QR to add tokens."
     },
     {
-      "name": "sports bet placed",
-      "pass": true,
-      "detail": "Account created\nWelcome to 19X, Audit. Your coin wallet is ready.\nBet placed\nBet placed with coins. Potential return 205.00 coins."
-    },
-    {
-      "name": "balance debited after bet",
-      "pass": true,
-      "detail": "10,500.00 coins -> 10,400.00 coins"
-    },
-    {
-      "name": "dice round settles",
-      "pass": true,
-      "detail": "WIN"
-    },
-    {
-      "name": "wallet shows bet and game ledger entries",
+      "name": "deposit page explains internal QR flow and rate",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "withdrawal is visibly disabled",
+      "name": "payment QR image generated inside the platform",
       "pass": true,
-      "detail": "Withdraw action is present but disabled"
+      "detail": "data:image/png;base64,iVBORw0KGgoAAAANSU"
     },
     {
-      "name": "deposit page explains sandbox/QR review",
+      "name": "QR order reference and amount displayed",
+      "pass": true,
+      "detail": "19X-B8J7V75X"
+    },
+    {
+      "name": "UTR submission moves order to verification",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "deposit request submitted",
+      "name": "signed QR notification credits the order",
       "pass": true,
-      "detail": "AUD92910101"
+      "detail": "{\"ok\":true,\"duplicate\":false,\"credited\":1000,\"reference\":\"19X-B8J7V75X\",\"referenceId\":\"11239510-5186-4666-9c13-4f82269faa25\",\"status\":\"approved\",\"balance\":1000}"
+    },
+    {
+      "name": "player page auto-updates to credited",
+      "pass": true,
+      "detail": "1,000.00 tokens credited\n\nPayment for order 19X-B8J7V75X was verified and the paid amount is now in your wallet.\n\nPLAY N"
+    },
+    {
+      "name": "wallet balance updated after auto verification",
+      "pass": true,
+      "detail": "1,000.00 coins"
+    },
+    {
+      "name": "order history shows credited stage",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "second QR order awaiting manual verification",
+      "pass": true,
+      "detail": "19X-LZQASMZN"
+    },
+    {
+      "name": "KYC verification submitted",
+      "pass": true,
+      "detail": "Skip to content\n19\nXBET365\nTOP EVENTS\nCRICKET\nSPORTS\nLIVE\nFANTASY\n1XGAMES\nSLOTS\nLIVE CASINO\nMORE\n1,000.00 coins\n4\nOpen a"
+    },
+    {
+      "name": "admin sees QR orders with UTR",
+      "pass": true,
+      "detail": "19X-B8J7V75X/19X-LZQASMZN"
+    },
+    {
+      "name": "admin sees auto-verification indicator",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "approval modal prefills UTR and received amount",
+      "pass": true,
+      "detail": "369811753602/1000.00/Verify QR payment & credit tokens\n\nConfirm that a payment of ₹1,000.00 for order 19X-LZQAS"
+    },
+    {
+      "name": "admin manual verification credits order",
+      "pass": true,
+      "detail": "Welcome back, Nadia.\nDeposit verified\nDeposit verified and 1000.00 tokens credited."
+    },
+    {
+      "name": "admin order now shows credited with verification source",
+      "pass": true,
+      "detail": "1,000.00 coins\n₹1000.00 · 1:1 tokens\nAudit Player\naudit.1797698117536@19xbet365.test · @audit1797698117536\nOrder reference\n19X-LZQASMZN\nPayment UTR\n369811753602\nCreated\n19 Dec 2026"
+    },
+    {
+      "name": "admin sees KYC submission",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "admin approves KYC",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "both deposits credited before play",
+      "pass": true,
+      "detail": "2,000.00 coins"
+    },
+    {
+      "name": "empty wallet prompt no longer shown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "dice round settles with real balance",
+      "pass": true,
+      "detail": "out 1.98x | ROLL FOR 50.00 COINS | Max win | 49.5x | Volatility | Low | Target RTP | 99% | Engine | 19X server RNG | Each roll is generated by the server when you submit the round."
+    },
+    {
+      "name": "sports bet placed through UI",
+      "pass": true,
+      "detail": "Dice Roll\nDice Roll: Rolled 52.03 — win at 1.98x\nBet placed\nBet placed with coins. Potential return 205.00 coins."
+    },
+    {
+      "name": "wagering requirement is 3x deposits before play",
+      "pass": true,
+      "detail": "{\"deposited\":2000,\"required\":6000,\"wagered\":50,\"remaining\":5950,\"hasDeposit\":true,\"eligible\":false,\"gameWagered\":50,\"sportsWagered\":0,\"fantasyWagered\":0}"
+    },
+    {
+      "name": "120 limbo rounds settled for turnover",
+      "pass": true,
+      "detail": "{\"ok\":120,\"balance\":2429}"
+    },
+    {
+      "name": "3x wagering unlocks withdrawal",
+      "pass": true,
+      "detail": "{\"deposited\":2000,\"required\":6000,\"wagered\":6050,\"remaining\":0,\"hasDeposit\":true,\"eligible\":true,\"gameWagered\":6050,\"sportsWagered\":0,\"fantasyWagered\":0}"
+    },
+    {
+      "name": "withdraw page shows unlocked wagering progress",
+      "pass": true,
+      "detail": "Wagering rule: 3× total deposits"
+    },
+    {
+      "name": "withdraw form collects full bank details",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "withdrawal request submitted",
+      "pass": true,
+      "detail": "Withdrawal requested\nWithdrawal request submitted. After Master Admin approval the amount is transferred to your bank account."
+    },
+    {
+      "name": "withdrawal history shows pending request and masked account",
+      "pass": true,
+      "detail": "masked bank"
+    },
+    {
+      "name": "wallet ledger shows QR deposits, stakes and withdrawal",
+      "pass": true,
+      "detail": "ledger rows"
+    },
+    {
+      "name": "all account subpages render",
+      "pass": true,
+      "detail": ""
     },
     {
       "name": "responsible-play limit saves",
@@ -99,6 +222,56 @@
       "detail": ""
     },
     {
+      "name": "money pages have no mobile overflow",
+      "pass": true,
+      "detail": "{\"withdraw\":0,\"wallet\":0,\"deposit\":0}"
+    },
+    {
+      "name": "admin sees complete bank details and wagering snapshot",
+      "pass": true,
+      "detail": "Audit Player | audit.1797698117536@19xbet365.test | Amount | 500.00 coins | Requested | 19 Dec 2026, 22:06 | Wagering at request | 6,050.00 coins / 6,000.00 coins (deposited 2,000.00 coins) | PENDING | ACCOUNT HOLDER | Audit Player | BANK N"
+    },
+    {
+      "name": "admin approves bank withdrawal",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "payout modal repeats full bank details",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "admin marks withdrawal paid with bank reference",
+      "pass": true,
+      "detail": "Audit Player | audit.1797698117536@19xbet365.test | Amount | 500.00 coins | Requested | 19 Dec 2026, 22:06 | Wagering at request | 6,050.00 coins / 6,000.00 coins (deposited 2,000.00 coins) | PAID | A"
+    },
+    {
+      "name": "audit trail records money-flow actions",
+      "pass": true,
+      "detail": "Skip to control-room content\n19\nXBET365\nCONTROL ROOM\nAUTHORIZED SCOPE\nEntire platform network\nMASTER ADMIN\nGlobal\nOVERVIEW\nCommand centre\nRevenue & risk\nNETWORK\nHierarchy\nAccounts\n"
+    },
+    {
+      "name": "admin settings expose QR and wagering controls",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "admin command centre loads",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "player sees paid withdrawal with bank reference and masked account",
+      "pass": true,
+      "detail": "paid history"
+    },
+    {
+      "name": "final wallet records deposits and paid withdrawal",
+      "pass": true,
+      "detail": ""
+    },
+    {
       "name": "mobile drawer opens",
       "pass": true,
       "detail": ""
@@ -107,41 +280,6 @@
       "name": "mobile drawer closes on Escape",
       "pass": true,
       "detail": ""
-    },
-    {
-      "name": "master admin sees deposit request",
-      "pass": true,
-      "detail": "AUD92910101"
-    },
-    {
-      "name": "master admin approves deposit",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "deposit appears in player ledger",
-      "pass": true,
-      "detail": "AUD92910101"
-    },
-    {
-      "name": "final balance includes deposit/bonus",
-      "pass": true,
-      "detail": "10,999.00 coins"
-    },
-    {
-      "name": "KYC endpoint exists",
-      "pass": true,
-      "detail": "200"
-    },
-    {
-      "name": "withdrawal endpoint exists",
-      "pass": true,
-      "detail": "200"
-    },
-    {
-      "name": "fantasy contests endpoint exists",
-      "pass": true,
-      "detail": "200"
     },
     {
       "name": "no uncaught page errors",

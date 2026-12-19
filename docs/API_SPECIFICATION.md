@@ -27,7 +27,7 @@ Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{stat
 
 | Method | Path | Auth | Body / effect |
 | --- | --- | --- | --- |
-| POST | `/auth/register` | none | `{email,password,displayName,username?,referralCode?,marketingOptIn}`; development/QA only — returns `403 registration_via_firebase_required` when legacy registration is disabled (production default). Creates player + 10,500 coins + session. |
+| POST | `/auth/register` | none | `{email,password,displayName,username?,referralCode?,marketingOptIn}`; development/QA only — returns `403 registration_via_firebase_required` when legacy registration is disabled (production default). Creates player with an empty token wallet (`0` balance) + session. |
 | POST | `/auth/login` | none | `{email,password}` for local/staff accounts; session cookie. Firebase player accounts return `200 {user:null,requiresFirebase:true}` so the client continues with secure sign-in (no failed-password record). Failed attempts are locked after 8 per account or 50 per IP in 15 minutes (`429 login_rate_limited`). |
 | POST | `/auth/firebase` | none | `{idToken,displayName?,referralCode?,marketingOptIn?}`; verifies Firebase ID token, creates/links a player and issues the server session |
 | POST | `/auth/logout` | session | revokes current session |
@@ -58,19 +58,42 @@ Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{stat
 | GET | `/player/support/:id` | ticket + public messages |
 | POST | `/player/support/:id/messages` | reply |
 
-## Deposits
+## Deposits (internal QR)
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
-| GET | `/deposits/config` | session | deposit mode, QR URL, instructions, min/max, bonus tiers |
-| GET | `/deposits` | session | own deposit requests |
-| POST | `/deposits` | session | `{amount,reference,note?}`; creates a pending request |
-| POST | `/deposits/:id/cancel` | session | cancel an own pending request |
-| GET | `/admin/deposits?status=` | Master Admin | review queue with player identity |
-| POST | `/admin/deposits/:id/approve` | Master Admin | verify, credit deposit + bonus, notify, audit |
-| POST | `/admin/deposits/:id/reject` | Master Admin | reject with reason, notify, audit |
+| GET | `/deposits/config` | session | `mode`, `upiId`, `payeeName`, `qrImageUrl`, `instructions`, `min`, `max`, `expiryMinutes`, `webhookConfigured`, `tokenRate` |
+| GET | `/deposits` | session | own deposit orders with `stage` (`awaiting_payment`, `verifying`, `credited`, `expired`, `rejected`, `cancelled`), QR, UTR and credited amount |
+| GET | `/deposits/:id` | session | one own order (used for 3-second polling while pending) |
+| POST | `/deposits` | session | `{amount}`; generates a unique `19X-XXXXXXXX` reference, UPI payload (`upi://pay?...`), PNG QR data URL and expiry; returns order |
+| POST | `/deposits/:id/utr` | session | `{utr}`; attach payment UTR (6–40 letters/digits, unique across pending/approved orders); moves stage to `verifying` |
+| POST | `/deposits/:id/cancel` | session | cancel own pending order before UTR submission |
+| POST | `/deposits/qr/webhook` | HMAC signature | signed QR payment notification (`x-19x-signature` = hex HMAC-SHA256 of raw body with `QR_PAYMENT_WEBHOOK_SECRET`); body `{eventId,reference,utr,amount,currency:"INR"}`; idempotent, credits matching order 1:1, returns `400`/`401`/`404`/`409`/`422`/`503` on failure |
+| GET | `/admin/deposits?status=` | Master Admin | review queue with player identity, stage, QR/UTR, `verification.webhookConfigured` and QR config |
+| POST | `/admin/deposits/:id/approve` | Master Admin | `{utr?, paidAmount?, note?}`; verifies and credits the received amount 1:1; requires a UTR; notify + audit |
+| POST | `/admin/deposits/:id/reject` | Master Admin | `{reason}`; reject pending order, notify, audit |
 
-`depositMode=manual_review` is not sufficient for live collection: the server also requires `PAYMENTS_LIVE_ENABLED=true`. Sandbox mode is the default.
+`depositMode` accepts `qr`, `manual_review`, `sandbox` (all enable the internal QR flow; sandbox shows a test-mode notice) or `disabled`. `depositUpiId` / `depositPayeeName` are embedded into each generated QR. There is no deposit bonus; tokens are credited 1:1 against the verified paid amount. See `docs/PAYMENTS_AND_BONUSES.md`.
+
+## KYC, wagering and bank withdrawals
+
+| Method | Path | Auth | Description |
+| --- | --- | --- | --- |
+| GET | `/verification` | session | own KYC status |
+| POST | `/verification` | session | `{legalName,dateOfBirth,country,address,documentType,documentReference}`; submits/re-submits pending KYC |
+| GET | `/withdrawals/config` | session | `enabled`, `min`, `max`, `kycRequired`, `kycStatus`, `wagerMultiplier`, `wagering {deposited,required,wagered,remaining,hasDeposit,eligible}`, `canRequest` |
+| GET | `/withdrawals` | session | own withdrawal history with masked bank account |
+| POST | `/withdrawals` | session | `{amount,accountHolderName,bankName,accountNumber,confirmAccountNumber,ifscCode,upiId?}`; requires verified deposit, KYC approved (if required), wagering `>= multiplier × deposited`, balance, no open request; debits balance immediately; stores full bank details + wagering snapshot |
+| POST | `/withdrawals/:id/cancel` | session | cancel own pending request and refund tokens |
+| GET | `/admin/compliance/kyc` | Master Admin | KYC review queue |
+| POST | `/admin/compliance/kyc/:id/approve` | Master Admin | approve KYC |
+| POST | `/admin/compliance/kyc/:id/reject` | Master Admin | `{reason}`; reject KYC |
+| GET | `/admin/compliance/withdrawals` | Master Admin | full bank details, wagering snapshot and status for all requests |
+| POST | `/admin/compliance/withdrawals/:id/approve` | Master Admin | `pending → approved` |
+| POST | `/admin/compliance/withdrawals/:id/reject` | Master Admin | `{reason}`; refund tokens and reject from pending/approved |
+| POST | `/admin/compliance/withdrawals/:id/paid` | Master Admin | `{paymentReference}`; `approved → paid` with bank reference |
+
+Withdrawal errors: `403 deposit_required`, `403 wagering_required`, `403 kyc_required`, `400 invalid_ifsc`, `400 account_number_mismatch`, `409 withdrawal_pending`.
 
 ## Sports
 

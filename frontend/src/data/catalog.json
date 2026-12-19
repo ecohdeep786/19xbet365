@@ -806,7 +806,7 @@
         "Set your coin stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
-        "Use the history panel to see your last rounds. Coins have no cash value."
+        "Use the history panel to see your last rounds. Settled in 19X tokens."
       ],
       "features": [
         "Live multiplier graph",
@@ -822,7 +822,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 10333,
+      "players": 2023,
       "sortOrder": 1,
       "maxWin": "1,000x"
     },
@@ -841,7 +841,7 @@
         "Set your coin stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
-        "Use the history panel to see your last rounds. Coins have no cash value."
+        "Use the history panel to see your last rounds. Settled in 19X tokens."
       ],
       "features": [
         "Server-authoritative rounds",
@@ -857,7 +857,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 4063,
+      "players": 10232,
       "sortOrder": 2,
       "maxWin": "2,231x"
     },
@@ -876,7 +876,7 @@
         "Set your coin stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
-        "Use the history panel to see your last rounds. Coins have no cash value."
+        "Use the history panel to see your last rounds. Settled in 19X tokens."
       ],
       "features": [
         "Server-authoritative rounds",
@@ -892,7 +892,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 4293,
+      "players": 1408,
       "sortOrder": 3,
       "maxWin": "170x"
     },
@@ -911,7 +911,7 @@
         "Set your coin stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
-        "Use the history panel to see your last rounds. Coins have no cash value."
+        "Use the history panel to see your last rounds. Settled in 19X tokens."
       ],
       "features": [
         "Server-authoritative rounds",
@@ -927,7 +927,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 7424,
+      "players": 3867,
       "sortOrder": 4,
       "maxWin": "49.5x"
     },
@@ -946,7 +946,7 @@
         "Set your coin stake.",
         "Spin the wheel; the server selects the winning segment.",
         "A non-zero segment credits your stake multiplied by that segment.",
-        "Review every spin in your game activity. Coins have no cash value."
+        "Review every spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "24-segment multiplier wheel",
@@ -963,7 +963,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 8944,
+      "players": 10102,
       "sortOrder": 5,
       "maxWin": "5x"
     },
@@ -982,7 +982,7 @@
         "Set your coin stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
-        "Use the history panel to see your last rounds. Coins have no cash value."
+        "Use the history panel to see your last rounds. Settled in 19X tokens."
       ],
       "features": [
         "Server-authoritative rounds",
@@ -998,7 +998,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 5850,
+      "players": 4075,
       "sortOrder": 6,
       "maxWin": "1.96x"
     },
@@ -1017,7 +1017,7 @@
         "Set your coin stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
-        "Use the history panel to see your last rounds. Coins have no cash value."
+        "Use the history panel to see your last rounds. Settled in 19X tokens."
       ],
       "features": [
         "Server-authoritative rounds",
@@ -1033,7 +1033,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 3238,
+      "players": 6343,
       "sortOrder": 7,
       "maxWin": "12x"
     },
@@ -1052,7 +1052,7 @@
         "Set your coin stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
-        "Use the history panel to see your last rounds. Coins have no cash value."
+        "Use the history panel to see your last rounds. Settled in 19X tokens."
       ],
       "features": [
         "Server-authoritative rounds",
@@ -1068,7 +1068,7 @@
       },
       "badge": "ORIGINAL",
       "featured": false,
-      "players": 2674,
+      "players": 5525,
       "sortOrder": 8,
       "maxWin": "9x"
     },
@@ -1088,7 +1088,7 @@
         "Match paying symbols from the leftmost reel across any of the 5 paylines.",
         "Nova Star substitutes for any regular symbol.",
         "Wins settle instantly on the server.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "3×3 reel grid",
@@ -1105,7 +1105,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 6169,
+      "players": 7663,
       "sortOrder": 9,
       "maxWin": "351x"
     },
@@ -1124,7 +1124,7 @@
         "Pick a runner and set your coin stake.",
         "Start the event — the server generates the official finishing order.",
         "A winning pick pays its listed odds, up to 25x.",
-        "Review the official result in your game activity. Coins have no cash value."
+        "Review the official result in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "6 virtual runners",
@@ -1140,7 +1140,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 5351,
+      "players": 1360,
       "sortOrder": 10,
       "maxWin": "25x"
     },
@@ -1159,7 +1159,7 @@
         "Pick 3 numbers from 1 to 10.",
         "Set your coin stake and start the draw.",
         "The server draws the winning numbers and credits any matching prize.",
-        "Review the draw in your game activity. Coins have no cash value."
+        "Review the draw in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "Pick 3 of 10",
@@ -1194,7 +1194,7 @@
         "Set your coin stake and buy a card.",
         "Scratch the cells to reveal the server-generated symbols.",
         "Match three or more of Nova Star, Lucky 7, Nova Gem to win that symbol's prize.",
-        "The best matching prize on the card is paid automatically. Coins have no cash value."
+        "The best matching prize on the card is paid automatically. Settled in 19X tokens."
       ],
       "features": [
         "9-cell scratch card",
@@ -1230,7 +1230,7 @@
         "Set a target multiplier and your coin stake.",
         "Start the round; the server draws a result multiplier.",
         "If the result meets or exceeds your target, the target multiplier is paid.",
-        "Review the result in your game activity. Coins have no cash value."
+        "Review the result in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "Target multiplier from 1.2x to 100x",
@@ -1265,7 +1265,7 @@
         "Set your coin stake and optional auto cash-out.",
         "Launch the round and watch the multiplier climb.",
         "Cash out before the server-generated crash point.",
-        "Review settled rounds in your activity. Coins have no cash value."
+        "Review settled rounds in your activity. Settled in 19X tokens."
       ],
       "features": [
         "Server-generated crash point",
@@ -1300,7 +1300,7 @@
         "Choose how many floors to climb and set your coin stake.",
         "The server resolves the climb against the survival chance.",
         "Clearing all chosen floors pays 0.97x divided by the survival probability, up to 5.01x.",
-        "Review the result in your game activity. Coins have no cash value."
+        "Review the result in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "Up to 5 floors",
@@ -1337,7 +1337,7 @@
         "Match paying symbols from the leftmost reel across any of the 10 paylines.",
         "Neon Wild substitutes for any regular symbol.",
         "Land 3 or more Bonus Spin symbols anywhere to trigger 8 free spins at 2x.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "5×3 reel grid",
@@ -1375,7 +1375,7 @@
         "Match paying symbols from the leftmost reel across any of the 25 paylines.",
         "Shooting Star substitutes for any regular symbol.",
         "Land 3 or more Galaxy Bonus symbols anywhere to trigger 10 free spins at 2x.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "5×3 reel grid",
@@ -1413,7 +1413,7 @@
         "Match paying symbols from the leftmost reel across any of the 15 paylines.",
         "Flaming Crown substitutes for any regular symbol.",
         "Land 3 or more Nova Star symbols anywhere to trigger 8 free spins at 2x.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "5×3 reel grid",
@@ -1451,7 +1451,7 @@
         "Match paying symbols from the leftmost reel across any of the 20 paylines.",
         "Temple Spirit substitutes for any regular symbol.",
         "Land 3 or more Torch symbols anywhere to trigger 8 free spins at 2x.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "5×3 reel grid",
@@ -1489,7 +1489,7 @@
         "Match paying symbols from the leftmost reel across any of the 12 paylines.",
         "Gold Fan substitutes for any regular symbol.",
         "Land 3 or more Blossom symbols anywhere to trigger 10 free spins at 2x.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "4×3 reel grid",
@@ -1527,7 +1527,7 @@
         "Match paying symbols from the leftmost reel across any of the 20 paylines.",
         "Hacker Mask substitutes for any regular symbol.",
         "Land 3 or more Alarm symbols anywhere to trigger 8 free spins at 2x.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "5×3 reel grid",
@@ -1565,7 +1565,7 @@
         "Match paying symbols from the leftmost reel across any of the 15 paylines.",
         "Dragon substitutes for any regular symbol.",
         "Land 3 or more Skull symbols anywhere to trigger 6 free spins at 3x.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "5×3 reel grid",
@@ -1603,7 +1603,7 @@
         "Match paying symbols from the leftmost reel across any of the 20 paylines.",
         "Frost Queen substitutes for any regular symbol.",
         "Land 3 or more Frozen Moon symbols anywhere to trigger 8 free spins at 2x.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "5×3 reel grid",
@@ -1641,7 +1641,7 @@
         "Match paying symbols from the leftmost reel across any of the 10 paylines.",
         "Genie substitutes for any regular symbol.",
         "Land 3 or more Lotus symbols anywhere to trigger 5 free spins at 2x.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "5×3 reel grid",
@@ -1679,7 +1679,7 @@
         "Match paying symbols from the leftmost reel across any of the 12 paylines.",
         "Jungle Spirit substitutes for any regular symbol.",
         "Land 3 or more Spirit Mask symbols anywhere to trigger 7 free spins at 2x.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "4×3 reel grid",
@@ -1717,7 +1717,7 @@
         "Match paying symbols from the leftmost reel across any of the 25 paylines.",
         "Quetzal substitutes for any regular symbol.",
         "Land 3 or more Eclipse Disc symbols anywhere to trigger 6 free spins at 2x.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "5×3 reel grid",
@@ -1755,7 +1755,7 @@
         "Match paying symbols from the leftmost reel across any of the 5 paylines.",
         "Wild Cube substitutes for any regular symbol.",
         "Wins settle instantly on the server.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "3×3 reel grid",
@@ -1792,7 +1792,7 @@
         "Match paying symbols from the leftmost reel across any of the 15 paylines.",
         "Gilded Joker substitutes for any regular symbol.",
         "Land 3 or more Gilded Rose symbols anywhere to trigger 10 free spins at 2x.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "5×3 reel grid",
@@ -1830,7 +1830,7 @@
         "Match paying symbols from the leftmost reel across any of the 20 paylines.",
         "Titan's Wrath substitutes for any regular symbol.",
         "Land 3 or more Gate Rune symbols anywhere to trigger 8 free spins at 3x.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "5×3 reel grid",
@@ -1868,7 +1868,7 @@
         "Match paying symbols from the leftmost reel across any of the 12 paylines.",
         "Lucky Dragon substitutes for any regular symbol.",
         "Land 3 or more Festival Drum symbols anywhere to trigger 6 free spins at 2x.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "4×3 reel grid",
@@ -1906,7 +1906,7 @@
         "Match paying symbols from the leftmost reel across any of the 10 paylines.",
         "Crystal Heart substitutes for any regular symbol.",
         "Land 3 or more Cave Diamond symbols anywhere to trigger 5 free spins at 2x.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "5×3 reel grid",
@@ -1944,7 +1944,7 @@
         "Match paying symbols from the leftmost reel across any of the 20 paylines.",
         "Phoenix substitutes for any regular symbol.",
         "Land 3 or more Sun Emblem symbols anywhere to trigger 8 free spins at 2x.",
-        "Review every settled spin in your game activity. Coins have no cash value."
+        "Review every settled spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "5×3 reel grid",
@@ -1981,7 +1981,7 @@
         "Choose an outside bet, a dozen, a column or an exact number, then set your stake.",
         "Spin the server wheel; the winning number is generated once and recorded.",
         "Even-money bets pay 2x, dozens and columns pay 3x, and straight numbers pay 36x.",
-        "0 loses all outside bets but wins the zero straight. Coins have no cash value."
+        "0 loses all outside bets but wins the zero straight. Settled in 19X tokens."
       ],
       "features": [
         "Single-zero European wheel (0–36)",
@@ -2052,7 +2052,7 @@
         "Choose player, banker, tie, player pair or banker pair and set your stake.",
         "The server deals two cards to each side and applies standard third-card rules.",
         "The hand closest to 9 wins; a tie pushes player and banker bets.",
-        "Winning bets pay the displayed odds. Coins have no cash value."
+        "Winning bets pay the displayed odds. Settled in 19X tokens."
       ],
       "features": [
         "Eight-deck baccarat shoe",
@@ -2088,7 +2088,7 @@
         "Set your coin stake.",
         "Spin the wheel; the server selects the winning segment.",
         "A non-zero segment credits your stake multiplied by that segment.",
-        "Review every spin in your game activity. Coins have no cash value."
+        "Review every spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "24-segment multiplier wheel",
@@ -2124,7 +2124,7 @@
         "Set your coin stake and deal the showdown.",
         "Two hole cards, a five-card board and the dealer's two cards are dealt from a single deck.",
         "Your best five-card hand from seven is compared with the dealer's.",
-        "A win pays 1.95x; a tie returns your stake. Coins have no cash value."
+        "A win pays 1.95x; a tie returns your stake. Settled in 19X tokens."
       ],
       "features": [
         "Player versus dealer",
@@ -2160,7 +2160,7 @@
         "Choose a Sic Bo bet and set your coin stake.",
         "The server rolls three dice and records the total.",
         "Big, small, odd and even bets lose on any triple; totals and triples settle on the exact dice.",
-        "Winning bets pay the displayed odds. Coins have no cash value."
+        "Winning bets pay the displayed odds. Settled in 19X tokens."
       ],
       "features": [
         "Three-dice server draw",
@@ -2196,7 +2196,7 @@
         "Choose player, banker, tie, player pair or banker pair and set your stake.",
         "The server deals two cards to each side and applies standard third-card rules.",
         "The hand closest to 9 wins; a tie pushes player and banker bets.",
-        "Winning bets pay the displayed odds. Coins have no cash value."
+        "Winning bets pay the displayed odds. Settled in 19X tokens."
       ],
       "features": [
         "Eight-deck baccarat shoe",
@@ -2232,7 +2232,7 @@
         "Choose one of the three virtual fixtures.",
         "Pick home, draw or away and set your coin stake.",
         "The server simulates the 90 minutes, including half-time and goal times.",
-        "A winning pick pays the displayed odds. Coins have no cash value."
+        "A winning pick pays the displayed odds. Settled in 19X tokens."
       ],
       "features": [
         "3 virtual fixtures",
@@ -2268,7 +2268,7 @@
         "Pick a runner and set your coin stake.",
         "Start the event — the server generates the official finishing order.",
         "A winning pick pays its listed odds, up to 32x.",
-        "Review the official result in your game activity. Coins have no cash value."
+        "Review the official result in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "8 virtual runners",
@@ -2303,7 +2303,7 @@
         "Pick a runner and set your coin stake.",
         "Start the event — the server generates the official finishing order.",
         "A winning pick pays its listed odds, up to 25x.",
-        "Review the official result in your game activity. Coins have no cash value."
+        "Review the official result in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "6 virtual runners",
@@ -2338,7 +2338,7 @@
         "Choose one of the three virtual games.",
         "Pick the home or away side and set your coin stake.",
         "The server simulates four quarters and overtime if required.",
-        "A winning pick pays the displayed odds. Coins have no cash value."
+        "A winning pick pays the displayed odds. Settled in 19X tokens."
       ],
       "features": [
         "3 virtual games",
@@ -2373,7 +2373,7 @@
         "Choose one of the three virtual ties.",
         "Back a player and set your coin stake.",
         "The server simulates the best-of-three match set by set.",
-        "A winning pick pays the displayed odds. Coins have no cash value."
+        "A winning pick pays the displayed odds. Settled in 19X tokens."
       ],
       "features": [
         "3 virtual ties",
@@ -2408,7 +2408,7 @@
         "Set your coin stake and buy a bingo card.",
         "The server draws 12 numbers from 1 to 30.",
         "Complete any row, column or diagonal for a line prize; complete more lines for higher prizes.",
-        "Mark every cell for the full-house prize of 5,000x. Coins have no cash value."
+        "Mark every cell for the full-house prize of 5,000x. Settled in 19X tokens."
       ],
       "features": [
         "3×3 bingo card",
@@ -2444,7 +2444,7 @@
         "Set your coin stake and buy a bingo card.",
         "The server draws 20 numbers from 1 to 40.",
         "Complete any row, column or diagonal for a line prize; complete more lines for higher prizes.",
-        "Mark every cell for the full-house prize of 2,500x. Coins have no cash value."
+        "Mark every cell for the full-house prize of 2,500x. Settled in 19X tokens."
       ],
       "features": [
         "4×4 bingo card",
@@ -2480,7 +2480,7 @@
         "Set your coin stake and deal five cards.",
         "Choose the cards to hold, then draw replacements.",
         "Jacks or better returns your stake; stronger hands pay up to 250x.",
-        "Review the settled hand in your game activity. Coins have no cash value."
+        "Review the settled hand in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "Five-card draw",
@@ -2515,7 +2515,7 @@
         "Choose red, black, zero or an exact number, then set your stake.",
         "Spin the TV wheel; the server selects the pocket.",
         "Winning colours pay 2x; zero and exact numbers pay 36x.",
-        "Review the spin in your game activity. Coins have no cash value."
+        "Review the spin in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "37-pocket colour wheel",
@@ -2551,7 +2551,7 @@
         "Choose one elemental force and set your coin stake.",
         "The server draws the winning force.",
         "If your force wins, your stake is paid at its displayed multiplier.",
-        "Review the result in your game activity. Coins have no cash value."
+        "Review the result in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "Four elemental picks",
@@ -2586,7 +2586,7 @@
         "Choose home, draw or away for all 15 fixtures.",
         "Set your coin stake and submit your pool ticket.",
         "The server generates the 15 results and counts your correct selections.",
-        "Prizes follow the 6–15 correct tiers. Coins have no cash value."
+        "Prizes follow the 6–15 correct tiers. Settled in 19X tokens."
       ],
       "features": [
         "15 virtual fixtures",
@@ -2622,7 +2622,7 @@
         "Pick six different numbers from 1 to 36.",
         "Set your coin stake and start the draw.",
         "The server draws six winning numbers and settles matching tiers.",
-        "Review the draw in your game activity. Coins have no cash value."
+        "Review the draw in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "6/36 number draw",
@@ -2657,7 +2657,7 @@
         "Set your coin stake and buy a card.",
         "Scratch the cells to reveal the server-generated symbols.",
         "Match three or more of Gold Bar, Crown, Gold Coin to win that symbol's prize.",
-        "The best matching prize on the card is paid automatically. Coins have no cash value."
+        "The best matching prize on the card is paid automatically. Settled in 19X tokens."
       ],
       "features": [
         "9-cell scratch card",
@@ -2693,7 +2693,7 @@
         "Set your coin stake and buy a card.",
         "Scratch the cells to reveal the server-generated symbols.",
         "Match three or more of Four-Leaf Clover, Lucky Star, Lucky Coin to win that symbol's prize.",
-        "The best matching prize on the card is paid automatically. Coins have no cash value."
+        "The best matching prize on the card is paid automatically. Settled in 19X tokens."
       ],
       "features": [
         "9-cell scratch card",
@@ -2729,7 +2729,7 @@
         "Choose a target and set your coin stake.",
         "The server selects the catch.",
         "If your target is selected, your stake is paid at its displayed multiplier.",
-        "Review the result in your game activity. Coins have no cash value."
+        "Review the result in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "Six calibrated targets",
@@ -2764,7 +2764,7 @@
         "Choose a target and set your coin stake.",
         "The server selects the catch.",
         "If your target is selected, your stake is paid at its displayed multiplier.",
-        "Review the result in your game activity. Coins have no cash value."
+        "Review the result in your game activity. Settled in 19X tokens."
       ],
       "features": [
         "Six calibrated targets",
@@ -2788,16 +2788,16 @@
   "promotions": [
     {
       "id": "p1",
-      "title": "The 19X Welcome Haul",
-      "kicker": "NEW PLAYERS",
-      "description": "Start with 10,000 coins and a 500-coin gameplay boost. No deposit, no wagering, no cash value.",
+      "title": "Internal QR Token Deposits",
+      "kicker": "INSTANT TOP-UP",
+      "description": "Generate a payment QR inside 19xbet365, pay the exact amount with any UPI app, and receive tokens 1:1 once the payment is verified. New players deposit first, then play.",
       "type": "welcome",
-      "badge": "COINS",
+      "badge": "QR PAY",
       "theme": "lime",
       "endsAt": null,
-      "cta": "Create an account",
-      "terms": "One welcome allocation per verified player. Coins cannot be withdrawn or exchanged. This is not a real-money bonus.",
-      "prize": "10,500 coins"
+      "cta": "Open deposit QR",
+      "terms": "Tokens are credited 1:1 after QR payment verification. Bank withdrawals require KYC, a 3x wagering turnover of your deposited amount, and Master Admin approval.",
+      "prize": "1 token = INR 1"
     },
     {
       "id": "p2",
@@ -2822,7 +2822,7 @@
       "theme": "violet",
       "endsAt": "2026-11-28T12:40:00.000Z",
       "cta": "Explore originals",
-      "terms": "Maximum top-up 1,000 coins per day. Coins only. Bonus terms apply.",
+      "terms": "Maximum top-up 1,000 tokens per day. Bonus tokens follow the same 3x wagering rule before bank withdrawal.",
       "prize": "10% back"
     },
     {
@@ -2835,7 +2835,7 @@
       "theme": "gold",
       "endsAt": "2026-12-01T12:40:00.000Z",
       "cta": "View football",
-      "terms": "Minimum combined odds 3.00. Coin bets only. Loyalty points have no cash value.",
+      "terms": "Minimum combined odds 3.00. Token stakes only. Loyalty points are promotional.",
       "prize": "2× XP"
     },
     {
@@ -2861,8 +2861,8 @@
       "theme": "rose",
       "endsAt": null,
       "cta": "Get your invite code",
-      "terms": "Referrals do not grant administrative access. One reward per verified new account. Coins only.",
-      "prize": "1,000 coins each"
+      "terms": "Referrals do not grant administrative access. One reward per verified new account. Reward tokens follow the 3x wagering rule before bank withdrawal.",
+      "prize": "1,000 tokens each"
     }
   ],
   "tournaments": [
@@ -2979,19 +2979,19 @@
       "slug": "getting-started",
       "title": "Getting started with 19xbet365",
       "category": "Account",
-      "body": "19xbet365 is a free-to-play demonstration platform. Create an account, explore the sportsbook and games, and use coins to try every interaction. Coins have no cash value and cannot be purchased, withdrawn, or exchanged."
+      "body": "19xbet365 is a token-based games and sports platform. Create an account, open Add tokens, generate a payment QR and pay the exact INR amount shown with any UPI app. Submit the UTR from your payment app; once the payment is verified the same number of tokens is credited to your wallet and you can play. New accounts start with an empty wallet."
     },
     {
       "slug": "coins",
-      "title": "How coins work",
+      "title": "How tokens work",
       "category": "Wallet",
-      "body": "Coins are the only balance used on 19xbet365. They are granted for demonstration and cannot be bought or redeemed. Every stake, payout, and adjustment is recorded in your wallet history. Real-money deposits and withdrawals are disabled."
+      "body": "Tokens are the balance used on 19xbet365 at 1 token = INR 1. Generate a payment QR for the amount you want, pay it with UPI, and submit the UTR. Verified payments credit the paid amount to your wallet immediately. Every stake, payout, deposit and withdrawal is recorded in your wallet history. Bank withdrawals require a 3x wagering turnover of your total deposited amount and Master Admin approval."
     },
     {
       "slug": "placing-a-bet",
       "title": "Placing a sports bet",
       "category": "Sports",
-      "body": "Open any sport, choose a match, then tap one of the odds buttons to add a selection to your bet slip. Enter a stake and confirm. A single selection creates a single bet; two or more create an accumulator. All bets use coins and are limited to demo fixtures."
+      "body": "Open any sport, choose a match, then tap one of the odds buttons to add a selection to your bet slip. Enter a stake and confirm. A single selection creates a single bet; two or more create an accumulator. All bets use tokens and are limited to demo fixtures."
     },
     {
       "slug": "cash-out",
@@ -3009,31 +3009,31 @@
       "slug": "responsible-play",
       "title": "Responsible play tools",
       "category": "Safety",
-      "body": "Use Responsible Gaming in your account to set a daily coin limit, a session reminder, a cool-off period, or a self-exclusion. These controls apply to this demo and are recorded for transparency."
+      "body": "Use Responsible Gaming in your account to set a daily wager limit, a session reminder, a cool-off period, or a self-exclusion. Deposit only what you can afford to lose. Withdrawal eligibility requires a 3x wagering turnover of your deposited amount."
     },
     {
       "slug": "verification",
       "title": "Account verification and security",
       "category": "Security",
-      "body": "Keep your password private. 19xbet365 staff will never ask for your password or a one-time code. You can review active sessions and sign out other devices from Security settings. Two-factor authentication is available as a demonstration control."
+      "body": "Keep your password private. 19xbet365 staff will never ask for your password or a one-time code. You can review active sessions and sign out other devices from Security settings. Identity verification is required before a bank withdrawal can be requested."
     },
     {
       "slug": "referrals",
       "title": "Inviting friends",
       "category": "Account",
-      "body": "Share your referral code from your profile. A referred player receives the standard welcome allocation and you receive a referral reward once they complete their first round. Referring a player never grants administrative access."
+      "body": "Share your referral code from your profile. Referral rewards are credited as tokens after the referred player completes their first qualifying round. Referring a player never grants administrative access."
     },
     {
       "slug": "providers",
       "title": "19X Originals and certified providers",
       "category": "Games",
-      "body": "All 55 catalogue games are 19X Originals: slots, crash, instant, bingo, video poker, TV games, Toto, Lotto, scratch cards, fishing and RNG table games. They are generated and settled by the 19xbet365 server and can be played with coins. No third-party provider session, live-dealer feed, or independently certified game maths is connected. Game pages state this plainly and never present an original RNG title as a certified provider game."
+      "body": "All 55 catalogue games are 19X Originals: slots, crash, instant, bingo, video poker, TV games, Toto, Lotto, scratch cards, fishing and RNG table games. They are generated and settled by the 19xbet365 server and can be played with tokens. No third-party provider session, live-dealer feed, or independently certified game maths is connected. Game pages state this plainly and never present an original RNG title as a certified provider game."
     },
     {
       "slug": "support",
       "title": "Contacting support",
       "category": "Support",
-      "body": "Open a support ticket from the Help Centre with your account email and a clear description. For security, never include your password. Response times shown in the support centre are illustrative for this foundation build."
+      "body": "Open a support ticket from the Help Centre with your account email and a clear description. For security, never include your password or full bank account number in a support ticket."
     }
   ]
 }

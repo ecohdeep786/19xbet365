@@ -22,7 +22,7 @@ export function useInstantPlay(gameId: string, props: GameProps, minStake = 5) {
   const play = useCallback(async (params: Record<string, unknown> = {}) => {
     const { stake, balance, onBalance, onSettled } = props;
     if (stake < minStake) { setError(`The minimum stake is ${minStake} coins.`); return null; }
-    if (stake > balance) { setError("Your coin balance is too low for that stake."); return null; }
+    if (stake > balance) { setError("Your token balance is too low. Deposit tokens via QR to play."); return null; }
     setBusy(true); setError(null);
     try {
       const data = await api.playGame(gameId, stake, params);

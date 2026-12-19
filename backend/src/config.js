@@ -30,6 +30,7 @@ export const config = {
   trustProxy: process.env.TRUST_PROXY || "1",
   sessionCookieSecure: truthy(process.env.SESSION_COOKIE_SECURE, isProduction),
   paymentsLive: process.env.PAYMENTS_LIVE_ENABLED === "true",
+  qrWebhookSecret: process.env.QR_PAYMENT_WEBHOOK_SECRET || "",
   allowLoopbackDatabase: truthy(process.env.ALLOW_LOOPBACK_DATABASE, false),
   allowLocalOrigin: truthy(process.env.ALLOW_LOCAL_ORIGIN, false),
   allowInsecureCookie: truthy(process.env.ALLOW_INSECURE_COOKIE, false),

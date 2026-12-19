@@ -466,12 +466,32 @@ export interface WithdrawalRequest {
   amount: number;
   method: string;
   destination: string;
+  bankName?: string | null;
+  accountHolderName?: string | null;
+  accountNumberMasked?: string | null;
+  ifscCode?: string | null;
+  upiId?: string | null;
   status: "pending" | "approved" | "paid" | "rejected" | "cancelled";
   requestedAt: string;
   reviewedAt: string | null;
   paidAt: string | null;
   paymentReference: string | null;
   reviewNote: string | null;
+  wageringRequired?: number;
+  wageringCompleted?: number;
+  depositTotal?: number;
+}
+
+export interface WageringProgress {
+  deposited: number;
+  required: number;
+  wagered: number;
+  remaining: number;
+  hasDeposit: boolean;
+  eligible: boolean;
+  gameWagered?: number;
+  sportsWagered?: number;
+  fantasyWagered?: number;
 }
 
 export interface WithdrawalConfig {
@@ -480,6 +500,9 @@ export interface WithdrawalConfig {
   max: number;
   kycRequired: boolean;
   kycStatus: string;
+  wagerMultiplier: number;
+  wagering: WageringProgress;
+  canRequest: boolean;
 }
 
 export interface AdminVerification extends Omit<Verification, "id"> {
@@ -495,6 +518,18 @@ export interface AdminWithdrawal extends Omit<WithdrawalRequest, "destination"> 
   email: string;
   destination: string;
   destinationMasked: string;
+  bankDetails: {
+    accountHolderName: string | null;
+    bankName: string | null;
+    accountNumber: string;
+    ifscCode: string | null;
+    upiId: string | null;
+  };
+  wagering: {
+    required: number;
+    completed: number;
+    depositTotal: number;
+  };
   reviewNote: string | null;
 }
 
@@ -580,20 +615,21 @@ export interface SystemHealth {
   services: { name: string; status: string; detail: string }[];
 }
 
-export interface DepositTier {
-  min: number;
-  percent: number;
-}
-
 export interface DepositConfig {
-  mode: "sandbox" | "manual_review" | "disabled";
+  mode: "qr" | "manual_review" | "sandbox" | "disabled";
+  upiId: string;
+  payeeName: string;
   qrImageUrl: string;
   instructions: string;
-  tiers: DepositTier[];
   min: number;
   max: number;
+  expiryMinutes: number;
+  webhookConfigured: boolean;
   livePaymentsEnabled: boolean;
+  tokenRate: string;
 }
+
+export type DepositStage = "awaiting_payment" | "verifying" | "credited" | "rejected" | "cancelled" | "expired" | "pending" | "approved";
 
 export interface DepositRequest {
   id: string;
@@ -601,11 +637,22 @@ export interface DepositRequest {
   method: string;
   reference: string;
   note: string | null;
-  status: "pending" | "approved" | "rejected" | "cancelled";
+  status: "pending" | "approved" | "rejected" | "cancelled" | "expired";
+  stage: DepositStage;
+  qrPayload: string | null;
+  qrImage: string | null;
+  qrExpiresAt: string | null;
+  utr: string | null;
+  utrSubmittedAt: string | null;
+  paymentCurrency: string;
+  paidAmount: number | null;
+  creditedAmount: number;
+  verificationSource: string | null;
   bonusAmount: number;
   reviewNote: string | null;
   createdAt: string;
   reviewedAt: string | null;
+  verifiedAt: string | null;
 }
 
 export interface AdminDeposit extends DepositRequest {
@@ -613,8 +660,12 @@ export interface AdminDeposit extends DepositRequest {
   player: string;
   username: string;
   email: string;
-  bonusPercent?: number | null;
-  bonusExpected?: boolean;
+}
+
+export interface AdminDepositQueue {
+  deposits: AdminDeposit[];
+  verification: { webhookConfigured: boolean; mode: string };
+  qrConfig: DepositConfig;
 }
 
 export interface ApiErrorShape {

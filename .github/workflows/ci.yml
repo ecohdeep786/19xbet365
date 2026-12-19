@@ -64,6 +64,7 @@ jobs:
           NODE_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/astra_play
           PORT: 4000
+          QR_PAYMENT_WEBHOOK_SECRET: ci-qr-webhook-secret
         run: |
           npm run seed --prefix backend
           cd backend
@@ -87,6 +88,7 @@ jobs:
         env:
           NODE_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/astra_play
+          QR_PAYMENT_WEBHOOK_SECRET: ci-qr-webhook-secret
         run: |
           for suite in settlement deposit fantasy; do
             npm run seed --prefix backend > /dev/null

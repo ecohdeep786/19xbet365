@@ -20,7 +20,7 @@ export function MinesGame({ game, stake, setStake, balance, onBalance, onSettled
 
   const start = async () => {
     if (stake < 5) { setError("Stake must be at least 5 coins."); return; }
-    if (stake > balance) { setError("Your coin balance is too low for that stake."); return; }
+    if (stake > balance) { setError("Your token balance is too low. Deposit tokens via QR to play."); return; }
     setBusy(true); setError(null); setRevealed([]); setMinePositions([]); setPayout(0); setHitTile(null); setMultiplier(1);
     try {
       const data = await api.minesStart(stake, minesCount);

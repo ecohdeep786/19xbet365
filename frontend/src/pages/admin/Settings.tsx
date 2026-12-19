@@ -11,10 +11,10 @@ interface Setting { key: string; value: unknown; description: string; updated_at
 const GROUPS: { title: string; description: string; keys: string[] }[] = [
   { title: "Platform identity", description: "Brand copy shown across the public site.", keys: ["platformName", "platformTagline", "supportEmail", "licenseStatus"] },
   { title: "Operations", description: "Availability, gameplay and deposit controls.", keys: ["maintenanceMode", "registrationsEnabled", "liveUpdates", "responsibleGaming", "depositMode", "depositMin", "depositMax"] },
+  { title: "Internal QR deposits", description: "Collection UPI details encoded into each generated payment QR, expiry and instructions.", keys: ["depositUpiId", "depositPayeeName", "depositQrExpiryMinutes", "depositInstructions", "depositQrImageUrl"] },
+  { title: "Withdrawals", description: "Bank withdrawal range, availability, KYC and the wagering rule (default 3× total deposits).", keys: ["withdrawalsEnabled", "withdrawalMin", "withdrawalMax", "withdrawalWagerMultiplier", "kycRequired"] },
   { title: "Risk controls", description: "Stake and payout caps that protect the platform and its players.", keys: ["maxSportsStake", "maxSportsPayout", "maxGameStake"] },
-  { title: "Deposit configuration", description: "QR payment details, instructions and transparent bonus tiers.", keys: ["depositQrImageUrl", "depositInstructions", "depositBonusTiers"] },
-  { title: "Withdrawals", description: "Manual withdrawal request range and availability.", keys: ["withdrawalsEnabled", "withdrawalMin", "withdrawalMax"] },
-  { title: "Integrations & financial rails", description: "Provider and real-money controls. Locked where licensing is absent.", keys: ["thirdPartyIntegrations", "realMoneyEnabled", "kycRequired"] },
+  { title: "Integrations & financial rails", description: "Provider and legacy real-money flags. Hard-locked where licensing is absent.", keys: ["thirdPartyIntegrations", "realMoneyEnabled"] },
   { title: "Governance", description: "Retention and audit policy.", keys: ["auditRetentionDays"] }
 ];
 
@@ -54,7 +54,7 @@ export function AdminSettingsPage() {
   return (
     <div className="admin-page">
       <AdminHeader kicker="Governance" title="Platform configuration" body="Master-only controls for platform identity, operations, integrations, and audit retention. Every change is audited." actions={<><Badge tone="outline"><LockKeyhole size={12} /> Master-only</Badge><Button variant="secondary" size="sm" icon={<RefreshCcw size={15} />} onClick={load}>Refresh</Button></>} />
-      <div className="settings-warning"><ShieldAlert size={18} /><div><strong>Live payment collection requires an operator gate.</strong><span>The deposit flow is sandbox-first. Setting <code>depositMode</code> to <code>manual_review</code> still requires <code>PAYMENTS_LIVE_ENABLED=true</code> on the server, plus licensing, KYC/AML and payment onboarding. <code>realMoneyEnabled</code> remains hard-locked.</span></div></div>
+      <div className="settings-warning"><ShieldAlert size={18} /><div><strong>Internal QR deposits use the collection UPI ID configured here.</strong><span>Every generated QR embeds <code>depositUpiId</code>, <code>depositPayeeName</code>, the exact amount and a unique order reference. Automatic verification activates when <code>QR_PAYMENT_WEBHOOK_SECRET</code> is set on the server; otherwise Master Admin verifies each UTR in Deposit review. Bank withdrawals unlock after <code>withdrawalWagerMultiplier</code>× total verified deposits (default 3×). <code>realMoneyEnabled</code> remains hard-locked.</span></div></div>
       {loading ? <div className="settings-groups">{Array.from({ length: 3 }).map((_, index) => <div className="panel" key={index}><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div>)}</div> : error ? <ErrorState message={error} onRetry={load} /> : (
         <div className="settings-groups">
           {GROUPS.map((group) => {
@@ -78,7 +78,9 @@ export function AdminSettingsPage() {
                         ) : setting.key === "thirdPartyIntegrations" ? (
                           <Select value={String(value)} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value)}><option value="disabled">disabled</option><option value="simulation">simulation</option></Select>
                         ) : setting.key === "depositMode" ? (
-                          <Select value={String(value)} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value)}><option value="sandbox">sandbox</option><option value="manual_review">manual_review</option><option value="disabled">disabled</option></Select>
+                          <Select value={String(value)} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value)}><option value="qr">qr</option><option value="manual_review">manual_review</option><option value="sandbox">sandbox</option><option value="disabled">disabled</option></Select>
+                        ) : setting.key === "depositInstructions" ? (
+                          <Input value={String(value ?? "")} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value)} />
                         ) : (
                           <Input value={String(value ?? "")} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value)} />
                         )}

@@ -1,5 +1,5 @@
 import type {
-  Account, AdminAccount, AdminDeposit, AdminFantasyContest, AdminFantasyDetail, AdminOverview, AdminRevenue, AdminTicket, AdminVerification, AdminWithdrawal, AuditEvent, Bet, BootstrapData,
+  Account, AdminAccount, AdminDeposit, AdminDepositQueue, AdminFantasyContest, AdminFantasyDetail, AdminOverview, AdminRevenue, AdminTicket, AdminVerification, AdminWithdrawal, AuditEvent, Bet, BootstrapData,
   DepositConfig, DepositRequest, FantasyContest, FantasyDetail, FantasyEntry, Game, GameActivity, GameRound, Limits, Match, NetworkNode, Notification,
   PlayerOverview, Promotion, RoleInfo, SessionInfo, SupportMessage, SupportTicket, SystemHealth,
   Tournament, Transaction, Transfer, Verification, WithdrawalConfig, WithdrawalRequest
@@ -115,16 +115,22 @@ export const api = {
 
   depositConfig: () => request<DepositConfig>("/deposits/config"),
   deposits: () => request<{ deposits: DepositRequest[] }>("/deposits"),
+  deposit: (id: string) => request<{ deposit: DepositRequest }>(`/deposits/${id}`),
   verification: () => request<{ verification: Verification }>("/verification"),
   submitVerification: (payload: { legalName: string; dateOfBirth: string; country: string; address: string; documentType: string; documentReference: string }) =>
     request<{ verification: Verification; message: string }>("/verification", { method: "POST", body: json(payload) }),
   withdrawalConfig: () => request<{ config: WithdrawalConfig }>("/withdrawals/config"),
   withdrawals: () => request<{ requests: WithdrawalRequest[] }>("/withdrawals"),
-  requestWithdrawal: (payload: { amount: number; method: string; destination: string }) =>
+  requestWithdrawal: (payload: {
+    amount: number; accountHolderName: string; bankName: string; accountNumber: string;
+    confirmAccountNumber?: string; ifscCode: string; upiId?: string;
+  }) =>
     request<{ request: WithdrawalRequest; balance: number; message: string }>("/withdrawals", { method: "POST", body: json(payload) }),
   cancelWithdrawal: (id: string) => request<{ request: WithdrawalRequest; balance: number; message: string }>(`/withdrawals/${id}/cancel`, { method: "POST" }),
-  createDeposit: (payload: { amount: number; reference: string; note?: string }) =>
-    request<{ deposit: DepositRequest; bonusPreview: { percent: number; amount: number; tier: number }; message: string }>("/deposits", { method: "POST", body: json(payload) }),
+  createDeposit: (payload: { amount: number }) =>
+    request<{ deposit: DepositRequest; message: string }>("/deposits", { method: "POST", body: json(payload) }),
+  submitDepositUtr: (id: string, utr: string) =>
+    request<{ deposit: DepositRequest; message: string }>(`/deposits/${id}/utr`, { method: "POST", body: json({ utr }) }),
   cancelDeposit: (id: string) => request<{ deposit: DepositRequest; message: string }>(`/deposits/${id}/cancel`, { method: "POST" }),
 
   placeBet: (payload: { selections: { matchId: string; selection: string }[]; stake: number; mode: string }) =>
@@ -224,9 +230,9 @@ export const api = {
   adminUpdatePromotion: (id: string, payload: Record<string, unknown>) =>
     request<{ ok: boolean; message: string }>(`/admin/content/promotions/${id}`, { method: "PATCH", body: json(payload) }),
   adminCreditsLedger: () => request<{ summary: { credited: number; debited: number; adjustments: number }; activity: (Transaction & { account_name: string; account_email: string; actor_name: string | null })[]; series: { day: string; credited: number; debited: number }[] }>("/admin/credits"),
-  adminDeposits: (status?: string) => request<{ deposits: AdminDeposit[] }>(`/admin/deposits${status ? `?status=${encodeURIComponent(status)}` : ""}`),
-  adminApproveDeposit: (id: string, note?: string) =>
-    request<{ deposit: DepositRequest; balance: number; bonus: { amount: number; percent: number }; message: string }>(`/admin/deposits/${id}/approve`, { method: "POST", body: json({ note }) }),
+  adminDeposits: (status?: string) => request<AdminDepositQueue>(`/admin/deposits${status ? `?status=${encodeURIComponent(status)}` : ""}`),
+  adminApproveDeposit: (id: string, payload: { note?: string; utr?: string; paidAmount?: number }) =>
+    request<{ deposit: DepositRequest; balance: number; credited: number; message: string }>(`/admin/deposits/${id}/approve`, { method: "POST", body: json(payload) }),
   adminRejectDeposit: (id: string, reason: string) =>
     request<{ deposit: DepositRequest; message: string }>(`/admin/deposits/${id}/reject`, { method: "POST", body: json({ reason }) }),
   adminTickets: () => request<{ tickets: AdminTicket[] }>("/admin/support"),

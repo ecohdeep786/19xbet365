@@ -1,7 +1,7 @@
 # Production Readiness
 
-**Status: coin-only launch is LIVE on Google Cloud Run (19 Dec 2026) at https://xbet365-yf3vte6pka-uc.a.run.app; NOT approved for real-money launch.**
-This is a coin entertainment release with deliberate legal, provider, and operational blockers. The deployment runbook is in [`DEPLOYMENT.md`](DEPLOYMENT.md).
+**Status: LIVE on Google Cloud Run (19 Dec 2026) at https://xbet365-yf3vte6pka-uc.a.run.app with internal QR token deposits (1 token = INR 1), 3× wagering and Master Admin approved bank withdrawals.**
+The product flow is implemented end-to-end. Operators remain responsible for licensing, KYC/AML, tax and payment compliance in the jurisdictions they serve; `realMoneyEnabled` stays hard-locked and no PSP/card checkout or automated bank payout API is connected. The deployment runbook is in [`DEPLOYMENT.md`](DEPLOYMENT.md); money-flow details are in [`PAYMENTS_AND_BONUSES.md`](PAYMENTS_AND_BONUSES.md).
 
 ## Acceptance checklist
 
@@ -15,10 +15,10 @@ This is a coin entertainment release with deliberate legal, provider, and operat
 | Device layouts tested | PASS (widths) | 320–2560, 0 overflow; physical devices not tested |
 | Game interfaces function | PASS | 55 server-authoritative 19X Originals. 45 rule-driven engines calibrated in `shared/game-rules.json` (18 distinct slots, 3 race + 3 match virtual sports, 7 tables/wheels, 6 instant/scratch, 2 bingo, 2 TV, Toto, Lotto, 2 fishing) + 10 dedicated originals; `game-math-audit`, all-games API/UI smoke, responsive 205-check audit and 23-page Playwright preview pass |
 | Demo sports settlement | PASS | 1X2 singles/accumulators auto-settle with generated scores, wallet credit, notification and audit; `settlement-smoke.mjs` |
-| Deposit/bonus flow | PASS (sandbox) | QR request, Master review, configurable bonus, wallet/audit/notification path; `deposit-smoke.mjs` |
+| Internal QR deposit flow | PASS | Server-generated UPI QR with amount + `19X-XXXXXXXX` reference, UTR submission, HMAC-signed auto-verification webhook (idempotent, amount/UTR checks) and Master Admin UTR + received-amount verification; 1:1 credit, ledger/notification/audit; new accounts start empty; `deposit-smoke.mjs` **41/41**, `live-user-audit.mjs` **56/56** |
 | Fantasy contests | PASS (sandbox) | Salary-cap lineup builder, transactional entries, scoring, settlement, cancel/refund, admin controls; `fantasy-smoke.mjs` |
 | KYC flow | PASS (manual) | Player submission, Master review queue, approve/reject, withdrawal gate; provider/encrypted document handling still required |
-| Withdrawal flow | PASS (manual review) | Player request, KYC gate, approve/reject/mark-paid, ledger/audit; no automated payment execution |
+| Withdrawal flow | PASS (bank transfer, admin approval) | Live wagering progress (default 3× total verified deposits), KYC gate, full bank details (holder, bank, account number + confirmation, IFSC, optional UPI), wallet debit on request, Master Admin sees full details + wagering snapshot, approve/reject refund/mark paid with bank reference; player history masked; `deposit-smoke.mjs`, `live-user-audit.mjs`, `compliance-ui-audit.mjs` |
 | Player workflows E2E | PASS | registration, login, bet, wallet, games, support/help |
 | Master Admin workflows | PASS | dashboard, revenue/risk, accounts, credit, roles, content, settings, support, transfers, audit, health |
 | Scoped Admin revenue access | PASS | `/admin/revenue` scoped to actor branch; 403 for players |
@@ -27,7 +27,7 @@ This is a coin entertainment release with deliberate legal, provider, and operat
 | Network isolation | PASS | agent sees 9 accounts, no master/other admin |
 | Database integrity | PASS | append-only wallet ledger, unique business references, immutable settled records, cycle/lineup/prize checks, `wallet_reconciliation`; `db:audit` |
 | Auth/authorization | PASS | existing session/RBAC plus server-verified Firebase identity exchange; unverified email cannot link to an existing account |
-| Firebase player identity | PASS | email/password sign-up/sign-in, server session exchange, session restoration, welcome ledger and verification gate; `firebase-smoke.mjs` / `firebase-ui-smoke.mjs` |
+| Firebase player identity | PASS | email/password sign-up/sign-in, server session exchange, session restoration, empty starting wallet (deposit-first prompt), verification gate; `firebase-smoke.mjs` / `firebase-ui-smoke.mjs` |
 | Security tests | PASS with findings | `SECURITY_TEST_REPORT.md` |
 | Production build | PASS | `tsc --noEmit && vite build` |
 | Performance | PARTIAL | ~196 KB gzip initial JS after new game families; Firebase loaded lazily; no load test; illustrated SVG covers add no image payloads |
@@ -50,18 +50,18 @@ This is a coin entertainment release with deliberate legal, provider, and operat
 
 | Capability | Decision |
 | --- | --- |
-| Coin-only public launch | **GO** after deploying with `docs/DEPLOYMENT.md` and adding the production domain to Firebase Authorized domains |
+| Public launch (internal QR token deposits + admin-approved bank withdrawals) | **GO** in code; operator must set the real collection `depositUpiId`, configure `QR_PAYMENT_WEBHOOK_SECRET` relay, and complete licensing/KYC/AML/legal review |
 | Player account + coin wallet | **GO** (with deploy-time TLS and security checklist) |
 | Firebase player authentication | **GO** for player identity; PostgreSQL remains the wallet authority. Add authorized domains and App Check before public traffic. |
 | 19X Originals | **GO** for demo; all 55 catalogue titles playable; independent certification not done |
 | 1X2 demo sportsbook settlement | **GO** for demo; results are server-generated demonstration data |
-| Manual QR deposit review | **GO** for sandbox; **NO-GO** for live collection until merchant QR, licensing, KYC/AML, `PAYMENTS_LIVE_ENABLED` and reconciliation are approved |
+| Internal QR deposits (signed auto-verification + Master Admin verification) | **GO** in product; replace default `19xbet365@upi` with the entity's own collection UPI ID before accepting funds; reconcile `qr_payment_events` daily |
 | Fantasy contests | **GO** for sandbox coins; **NO-GO** for paid contests until legal review, real player data and scoring provider |
 | Manual KYC review | **GO** for sandbox; production requires an approved KYC provider, encrypted documents and sanctions screening |
-| Manual withdrawals | **GO** for sandbox review; **NO-GO** for live payout until merchant rails, reconciliation and approval controls are live |
+| Bank withdrawals (KYC + 3× wagering + Master Admin approval + manual bank transfer) | **GO** in product; Master Admin must transfer from the operator bank account and record the bank/UPI reference; `withdrawalWagerMultiplier=3` enforced server-side |
 | Provider/live dealer | **NO-GO** until contracts/certification/session adapter; not claimed |
 | Sports market expansion | **NO-GO** until multi-market model and real-feed settlement; 1X2 demo settlement worker now exists |
-| Real-money deposits/withdrawals/wagering | **NO-GO** until licensing, KYC/AML, payments, legal sign-off |
+| Regulated real-money operation | **NO-GO** until jurisdiction licensing, KYC/AML provider, legal sign-off, bank/UPI relay contract and reconciliation SOP are complete |
 | Production internet exposure | **CONDITIONAL** — TLS, CSP, CSRF, distributed rate limit, backups, monitoring, external pen test first |
 
 ## Required before production exposure
@@ -87,7 +87,7 @@ Still required before real public traffic (operational / external):
 7. **Load/performance test** and bundle budget; shared edge rate limiting/Redis if running multiple replicas.
 8. **Independent WCAG 2.2 AA audit** and external penetration test before material traffic.
 9. **Legal review** of terms, privacy, responsible-gaming and jurisdiction eligibility.
-10. **Real-money activation only after:** PSP merchant account with signed webhooks, reconciliation, KYC/AML provider, licensing and legal sign-off. Until then keep `PAYMENTS_LIVE_ENABLED=false`.
+10. **Real-money activation only after:** legal/licensing sign-off, a bank/UPI notification relay wired to the signed `/api/deposits/qr/webhook` (or a documented Master Admin statement-verification SOP), reconciliation, KYC/AML provider and tax review. Keep `PAYMENTS_LIVE_ENABLED=false` until those are signed off.
 11. **Sports market expansion:** multi-market model and licensed live feed if claiming that parity.
 12. **Provider adapter/certification:** if certified or live-dealer parity is claimed; the current catalogue is explicitly 19X Originals.
 

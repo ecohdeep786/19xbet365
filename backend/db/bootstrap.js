@@ -70,10 +70,9 @@ const ROLES = [
 ];
 
 function productionSettings() {
-  const depositMode = ["sandbox", "manual_review", "disabled"].includes(process.env.DEPOSIT_MODE)
+  const depositMode = ["qr", "manual_review", "sandbox", "disabled"].includes(process.env.DEPOSIT_MODE)
     ? process.env.DEPOSIT_MODE
-    : "sandbox";
-  const sandboxInstructions = "Coin top-up requests are reviewed manually by the operations team. No real payment is collected in this mode.";
+    : "qr";
   return [
     ["platformName", "19xbet365", "Public brand name"],
     ["platformTagline", "Play beyond the ordinary.", "Brand tagline"],
@@ -82,17 +81,20 @@ function productionSettings() {
     ["maxGameStake", 5000, "Maximum coin stake per game round"],
     ["maxSportsStake", 5000, "Maximum coin stake per sports bet"],
     ["maxSportsPayout", 50000, "Maximum potential return per sports bet"],
-    ["depositMode", depositMode, "Deposit mode: sandbox, manual_review or disabled"],
-    ["depositQrImageUrl", process.env.DEPOSIT_QR_IMAGE_URL || "", "Payment QR image URL for the deposit page"],
-    ["depositInstructions", process.env.DEPOSIT_INSTRUCTIONS || (depositMode === "manual_review" ? "Scan the payment QR, then enter the amount and payment reference. A reviewer verifies the transfer before coins are credited." : sandboxInstructions), "Instructions shown on the deposit page"],
-    ["depositBonusTiers", process.env.DEPOSIT_BONUS_TIERS || "100:5,500:10,1000:15,5000:20", "Deposit bonus tiers: minimum amount:percent"],
+    ["depositMode", depositMode, "Deposit mode: qr, manual_review, sandbox or disabled"],
+    ["depositUpiId", process.env.DEPOSIT_UPI_ID || "19xbet365@upi", "UPI ID encoded into each generated deposit QR (replace with your real collection UPI ID)"],
+    ["depositPayeeName", process.env.DEPOSIT_PAYEE_NAME || "19xbet365", "Payee name encoded into each generated deposit QR"],
+    ["depositQrExpiryMinutes", 20, "Minutes before an unpaid deposit QR is shown as expired"],
+    ["depositQrImageUrl", process.env.DEPOSIT_QR_IMAGE_URL || "", "Optional static QR image fallback when no UPI ID is configured"],
+    ["depositInstructions", process.env.DEPOSIT_INSTRUCTIONS || "Scan the QR with any UPI app and pay the exact amount shown. Then submit the 12-digit UTR from your payment app. Tokens are credited automatically once the payment is verified.", "Instructions shown on the deposit page"],
     ["depositMin", 50, "Minimum deposit amount"],
     ["depositMax", 100000, "Maximum deposit amount"],
-    ["withdrawalsEnabled", process.env.WITHDRAWALS_ENABLED !== "false", "Allow manual withdrawal requests (coin review)"],
+    ["withdrawalsEnabled", process.env.WITHDRAWALS_ENABLED !== "false", "Allow bank withdrawal requests after 3x wagering"],
     ["withdrawalMin", 500, "Minimum withdrawal request amount"],
     ["withdrawalMax", 50000, "Maximum withdrawal request amount"],
+    ["withdrawalWagerMultiplier", 3, "Times the total deposited amount that must be wagered before a bank withdrawal"],
     ["supportEmail", config.supportEmail, "Support contact"],
-    ["licenseStatus", process.env.LICENSE_STATUS || "Free-to-play coin platform — no real-money wagering", "Regulatory status shown in the footer"],
+    ["licenseStatus", process.env.LICENSE_STATUS || "Operator-configured QR token platform", "Regulatory status shown in the footer"],
     ["thirdPartyIntegrations", "disabled", "Certified provider connections"],
     ["realMoneyEnabled", false, "Hard-disabled pending licensing"],
     ["responsibleGaming", "enabled", "Responsible-play tooling"],
@@ -178,7 +180,8 @@ async function main() {
     for (const [index, p] of catalog.promotions.entries()) {
       await client.query(
         `INSERT INTO promotions (id,title,kicker,description,type,badge,theme,ends_at,cta,terms,prize,sort_order)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) ON CONFLICT (id) DO NOTHING`,
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+         ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, description = EXCLUDED.description, cta = EXCLUDED.cta, terms = EXCLUDED.terms, prize = EXCLUDED.prize`,
         [p.id, p.title, p.kicker, p.description, p.type, p.badge, p.theme, p.endsAt, p.cta, p.terms, p.prize, index + 1]
       );
     }
@@ -193,15 +196,25 @@ async function main() {
 
     for (const [key, value, description] of productionSettings()) {
       await client.query(
-        "INSERT INTO platform_settings (key, value, description) VALUES ($1,$2,$3) ON CONFLICT (key) DO NOTHING",
+        `INSERT INTO platform_settings (key, value, description) VALUES ($1,$2,$3)
+         ON CONFLICT (key) DO UPDATE SET description = EXCLUDED.description`,
         [key, JSON.stringify(value), description]
       );
     }
 
     for (const [slug, title, category, body] of CONTENT_PAGES) {
       await client.query(
-        "INSERT INTO content_pages (slug, title, category, body, status) VALUES ($1,$2,$3,$4,'published') ON CONFLICT (slug) DO NOTHING",
+        `INSERT INTO content_pages (slug, title, category, body, status) VALUES ($1,$2,$3,$4,'published')
+         ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, category = EXCLUDED.category, body = EXCLUDED.body`,
         [slug, title, category, body]
+      );
+    }
+    const helpPages = Array.isArray(catalog.helpArticles) ? catalog.helpArticles : [];
+    for (const page of helpPages) {
+      await client.query(
+        `INSERT INTO content_pages (slug, title, category, body, status) VALUES ($1,$2,$3,$4,'published')
+         ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, category = EXCLUDED.category, body = EXCLUDED.body`,
+        [`help-${page.slug}`, page.title, page.category, page.body]
       );
     }
 
@@ -246,7 +259,7 @@ async function main() {
         action: "real_money.disabled",
         entityType: "configuration",
         entityId: "realMoneyEnabled",
-        summary: "Real-money deposits, withdrawals and wagering remain disabled pending licensing and payment onboarding.",
+        summary: "Legacy PSP flag remains locked. Internal QR token deposits and Master Admin approved bank withdrawals are configured through platform settings.",
         ip: "bootstrap"
       });
     }

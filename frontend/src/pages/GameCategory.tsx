@@ -126,7 +126,7 @@ export function GameCategoryPage({ kind }: { kind: GameCategoryKind }) {
         )}
         <section className="panel category-note">
           <strong>Original 19X games, not provider copies.</strong>
-          <p>Every title here is built and settled by the 19X server. Results are recorded in your game activity. Coins have no cash value. These are RNG games; no live dealer feed or certified third-party provider is connected.</p>
+          <p>Every title here is built and settled by the 19X server. Results are recorded in your game activity and stakes settle in 19X tokens. These are RNG games; no live dealer feed or certified third-party provider is connected.</p>
         </section>
       </div>
     </div>

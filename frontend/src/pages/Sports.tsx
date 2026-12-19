@@ -124,7 +124,7 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
           })}
           <div className="sidebar-note">
             <ShieldCheck size={16} />
-            <div><strong>Illustrative prices</strong><span>All fixtures and odds are simulated. No real-money markets.</span></div>
+            <div><strong>Illustrative prices</strong><span>All fixtures and odds are simulated. Stakes settle in 19X tokens.</span></div>
           </div>
         </aside>
 
@@ -183,7 +183,7 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
 
           <div className="sports-footnote">
             <ShieldCheck size={16} />
-            <span>All prices are illustrative simulated data. Coin stakes are settled in your account ledger. No real-money wagering is offered.</span>
+            <span>All prices are illustrative simulated data. Token stakes are settled in your account ledger and count toward the 3× wagering rule.</span>
           </div>
         </main>
 

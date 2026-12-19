@@ -102,14 +102,14 @@ export function BetSlipDrawer() {
               {user && stake > user.balance && (
                 <div className="slip-low-balance">
                   <Coins size={16} />
-                  <div><strong>Not enough coins</strong><span>Your balance is {vc(user.balance)}.</span></div>
-                  <Link to="/account/deposit" onClick={() => setOpen(false)}>Add coins</Link>
+                  <div><strong>Not enough tokens</strong><span>Your balance is {vc(user.balance)}. Deposit tokens via QR to top up.</span></div>
+                  <Link to="/account/deposit" onClick={() => setOpen(false)}>Deposit QR</Link>
                 </div>
               )}
               <Button variant="lime" size="lg" loading={busy} onClick={placeBet} className="slip-place" disabled={Boolean(user && stake > user.balance)}>
-                {user && stake > user.balance ? "Add coins to place bet" : "Place coin bet"} <ArrowRight size={17} />
+                {user && stake > user.balance ? "Deposit tokens to place bet" : "Place coin bet"} <ArrowRight size={17} />
               </Button>
-              <p className="slip-disclaimer">Simulated fixtures only. All stakes and returns are non-redeemable coins. No real-money wagering.</p>
+              <p className="slip-disclaimer">Simulated fixtures only. Stakes and returns settle in 19X tokens credited from verified QR deposits.</p>
             </>
           )}
         </div>

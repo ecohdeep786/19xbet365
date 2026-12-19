@@ -167,7 +167,7 @@ export function Header() {
                 <div className="nav-panel">
                   <div className="nav-panel-head">
                     <span className="eyebrow">Explore {item.label}</span>
-                    <span className="nav-panel-note">Coins only</span>
+                    <span className="nav-panel-note">19X tokens</span>
                   </div>
                   <div className="nav-panel-grid">
                     {item.children.map((child) => (
@@ -295,12 +295,12 @@ export function Header() {
         )}
         <div className="header-ticker">
           <div className="ticker-track">
-            <span><Zap size={12} /> Server-authoritative coin play</span>
-            <span><Gift size={12} /> New player haul: 10,500 coins</span>
-            <span><ShieldCheck size={12} /> Coin play · no real-money wagering</span>
+            <span><Zap size={12} /> Server-authoritative 19X play</span>
+            <span><Gift size={12} /> Internal QR deposits · tokens credited after verification</span>
+            <span><ShieldCheck size={12} /> Bank withdrawals after 3× wagering and admin approval</span>
             <span><Trophy size={12} /> Altitude Week is live</span>
             <span><Gamepad2 size={12} /> 55 playable 19X Originals</span>
-            <span><Zap size={12} /> Server-authoritative coin play</span>
+            <span><Zap size={12} /> Server-authoritative 19X play</span>
           </div>
         </div>
       </header>
@@ -386,16 +386,16 @@ export function Footer() {
       <div className="footer-shell">
         <div className="footer-brand">
           <Logo />
-          <p>An independent, coin gaming platform. Built with server-authoritative play, transparent limits, and a clear line between playable 19X Originals and certified provider integration.</p>
+          <p>An independent token gaming platform. Built with server-authoritative play, internal QR token deposits, 3× wagering bank withdrawals, and a clear line between playable 19X Originals and certified provider integration.</p>
           <div className="footer-trust">
             <span><ServerCog size={15} /> Server-authoritative</span>
-            <span><Coins size={15} /> Non-redeemable coins</span>
+            <span><Coins size={15} /> QR deposits · 1 token = ₹1</span>
             <span><ShieldCheck size={15} /> 18+ responsible play</span>
           </div>
           <div className="footer-badges">
             <span className="age-badge">18+</span>
-            <Badge tone="outline">Coins only</Badge>
-            <Badge tone="lime">No cash value</Badge>
+            <Badge tone="outline">QR token deposits</Badge>
+            <Badge tone="lime">Bank withdrawals</Badge>
           </div>
         </div>
         <div className="footer-col">
@@ -433,7 +433,7 @@ export function Footer() {
         </div>
       </div>
       <div className="footer-bottom">
-        <span>© 2026 19xbet365. Coin entertainment only. All balances are non-redeemable coins.</span>
+        <span>© 2026 19xbet365. Tokens are credited 1:1 after verified QR deposits. Bank withdrawals require 3× wagering and admin approval.</span>
         <span className="footer-status"><span className={`status-dot ${liveConnected ? "status-active" : "status-pending"}`} /> {liveConnected ? "Live channel connected" : "API + game engine online"}</span>
       </div>
     </footer>

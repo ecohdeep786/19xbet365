@@ -90,7 +90,7 @@ export function AccountBets() {
                   ))}
                 </div>
                 <div className="bet-card-foot">
-                  <span>{bet.status === "open" ? "Settlement will be applied when the simulated fixture is resolved. No real-money settlement is involved." : bet.status === "won" ? `Paid ${vc(bet.payout)} to your coin wallet.` : "This coin bet returned no credits."}</span>
+                  <span>{bet.status === "open" ? "Settlement will be applied when the simulated fixture is resolved." : bet.status === "won" ? `Paid ${vc(bet.payout)} to your token wallet.` : "This bet returned no tokens."}</span>
                   <span className="bet-id">Ref {bet.id.slice(0, 8).toUpperCase()}</span>
                 </div>
               </article>
@@ -98,7 +98,7 @@ export function AccountBets() {
           </div>
         )}
       </div>
-      <div className="account-fineprint">All fixtures and prices are illustrative simulated data. No real-money wagering is offered.</div>
+      <div className="account-fineprint">All fixtures and prices are illustrative simulated data. Stakes settle in 19X tokens from your verified deposit balance.</div>
     </div>
   );
 }

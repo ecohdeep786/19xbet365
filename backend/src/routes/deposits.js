@@ -1,40 +1,18 @@
-import crypto from "node:crypto";
 import express from "express";
-import { query, withTransaction } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
-import { appendAudit, requestMeta } from "../lib/audit.js";
-import { round2 } from "../services/gameEngine.js";
-import { assertDepositAvailable, bonusForDeposit, getDepositSettings } from "../services/deposits.js";
+import { requestMeta } from "../lib/audit.js";
+import {
+  assertDepositAvailable, cancelDepositOrder, createDepositOrder, getDepositSettings,
+  getPlayerDeposit, listPlayerDeposits, publicDepositConfig, processQrPaymentWebhook, serializeDeposit,
+  submitDepositUtr, verifyWebhookSignature
+} from "../services/deposits.js";
 
 const router = express.Router();
 
-function serializeDeposit(row) {
-  return {
-    id: row.id,
-    amount: Number(row.amount),
-    method: row.method,
-    reference: row.reference,
-    note: row.note,
-    status: row.status,
-    bonusAmount: Number(row.bonus_amount),
-    reviewNote: row.review_note,
-    createdAt: row.created_at,
-    reviewedAt: row.reviewed_at
-  };
-}
-
 router.get("/config", requireAuth, async (req, res, next) => {
   try {
-    const config = await getDepositSettings();
-    res.json({
-      mode: config.mode,
-      qrImageUrl: config.qrImageUrl,
-      instructions: config.instructions,
-      tiers: config.tiers,
-      min: config.min,
-      max: config.max,
-      livePaymentsEnabled: process.env.PAYMENTS_LIVE_ENABLED === "true"
-    });
+    const depositSettings = await getDepositSettings();
+    res.json(publicDepositConfig(depositSettings));
   } catch (error) {
     next(error);
   }
@@ -42,11 +20,18 @@ router.get("/config", requireAuth, async (req, res, next) => {
 
 router.get("/", requireAuth, async (req, res, next) => {
   try {
-    const result = await query(
-      "SELECT * FROM deposit_requests WHERE account_id = $1 ORDER BY created_at DESC LIMIT 30",
-      [req.account.id]
-    );
-    res.json({ deposits: result.rows.map(serializeDeposit) });
+    const rows = await listPlayerDeposits(req.account.id, 30);
+    res.json({ deposits: rows.map((row) => serializeDeposit(row)) });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/:id", requireAuth, async (req, res, next) => {
+  try {
+    const row = await getPlayerDeposit(req.account.id, req.params.id);
+    if (!row) throw Object.assign(new Error("Deposit order not found."), { status: 404, code: "not_found" });
+    res.json({ deposit: serializeDeposit(row) });
   } catch (error) {
     next(error);
   }
@@ -55,51 +40,41 @@ router.get("/", requireAuth, async (req, res, next) => {
 router.post("/", requireAuth, async (req, res, next) => {
   try {
     if (req.account.emailVerified === false) {
-      throw Object.assign(new Error("Verify your email address before adding coins. Resend the verification link from your account."), { status: 403, code: "email_verification_required" });
+      throw Object.assign(new Error("Verify your email address before adding tokens. Resend the verification link from your account."), { status: 403, code: "email_verification_required" });
     }
-    const config = await getDepositSettings();
-    assertDepositAvailable(config);
-    const amount = round2(Number(req.body?.amount));
-    const reference = String(req.body?.reference || "").trim().slice(0, 120);
-    const note = String(req.body?.note || "").trim().slice(0, 300);
-    if (!Number.isFinite(amount) || amount < config.min || amount > config.max) {
-      throw Object.assign(new Error(`Enter a deposit between ${config.min} and ${config.max} coins.`), { status: 400, code: "invalid_amount" });
-    }
-    if (reference.length < 6) {
-      throw Object.assign(new Error("Enter the payment reference or UTR from your transfer."), { status: 400, code: "reference_required" });
-    }
-    const pending = await query(
-      "SELECT count(*)::int AS count FROM deposit_requests WHERE account_id = $1 AND status = 'pending'",
-      [req.account.id]
-    );
-    if (pending.rows[0].count >= 3) {
-      throw Object.assign(new Error("You already have three deposit requests awaiting review."), { status: 429, code: "too_many_pending" });
-    }
-    const id = crypto.randomUUID();
-    const request = await withTransaction(async (client) => {
-      const result = await client.query(
-        `INSERT INTO deposit_requests (id, account_id, amount, reference, note)
-         VALUES ($1,$2,$3,$4,$5) RETURNING *`,
-        [id, req.account.id, amount, reference, note || null]
-      );
-      await client.query(
-        `INSERT INTO notifications (account_id, title, body, type, link)
-         VALUES ($1,$2,$3,'system','/account/deposit')`,
-        [req.account.id, "Deposit request received", `${amount.toFixed(2)} coin deposit is awaiting verification for reference ${reference}.`]
-      );
-      await appendAudit(client, {
-        actorId: req.account.id,
-        action: "deposit.requested",
-        entityType: "deposit_request",
-        entityId: id,
-        summary: `Requested ${amount.toFixed(2)} coin deposit · ${reference}`,
-        after: { amount, reference, mode: config.mode },
-        ip: requestMeta(req).ip
-      });
-      return result.rows[0];
+    const depositSettings = await getDepositSettings();
+    assertDepositAvailable(depositSettings);
+    const row = await createDepositOrder({
+      accountId: req.account.id,
+      amount: req.body?.amount,
+      ip: requestMeta(req).ip
     });
-    const preview = bonusForDeposit(amount, config.tiers);
-    res.status(201).json({ deposit: serializeDeposit(request), bonusPreview: preview, message: "Deposit request submitted for verification." });
+    res.status(201).json({
+      deposit: serializeDeposit(row),
+      message: `Payment QR generated for ₹${Number(row.amount).toFixed(2)}. Scan it with any UPI app, then submit your UTR.`
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/:id/utr", requireAuth, async (req, res, next) => {
+  try {
+    if (req.account.emailVerified === false) {
+      throw Object.assign(new Error("Verify your email address before adding tokens. Resend the verification link from your account."), { status: 403, code: "email_verification_required" });
+    }
+    const result = await submitDepositUtr({
+      id: req.params.id,
+      accountId: req.account.id,
+      utr: req.body?.utr,
+      ip: requestMeta(req).ip
+    });
+    res.json({
+      deposit: serializeDeposit(result.deposit),
+      message: result.unchanged
+        ? "This payment reference is already being verified."
+        : "UTR submitted. Your payment is now being verified; tokens are credited automatically once confirmed."
+    });
   } catch (error) {
     next(error);
   }
@@ -107,29 +82,56 @@ router.post("/", requireAuth, async (req, res, next) => {
 
 router.post("/:id/cancel", requireAuth, async (req, res, next) => {
   try {
-    const result = await withTransaction(async (client) => {
-      const locked = await client.query(
-        "SELECT * FROM deposit_requests WHERE id = $1 AND account_id = $2 FOR UPDATE",
-        [req.params.id, req.account.id]
-      );
-      const request = locked.rows[0];
-      if (!request) throw Object.assign(new Error("Deposit request not found."), { status: 404, code: "not_found" });
-      if (request.status !== "pending") throw Object.assign(new Error("Only pending requests can be cancelled."), { status: 409, code: "not_pending" });
-      const updated = await client.query(
-        "UPDATE deposit_requests SET status = 'cancelled', reviewed_at = now() WHERE id = $1 RETURNING *",
-        [request.id]
-      );
-      await appendAudit(client, {
-        actorId: req.account.id,
-        action: "deposit.cancelled",
-        entityType: "deposit_request",
-        entityId: request.id,
-        summary: `Cancelled ${Number(request.amount).toFixed(2)} coin deposit request`,
-        ip: requestMeta(req).ip
-      });
-      return updated.rows[0];
+    const row = await cancelDepositOrder({
+      id: req.params.id,
+      accountId: req.account.id,
+      ip: requestMeta(req).ip
     });
-    res.json({ deposit: serializeDeposit(result), message: "Deposit request cancelled." });
+    res.json({ deposit: serializeDeposit(row), message: "Payment QR cancelled." });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * Signed QR payment verification callback.
+ *
+ * The payment notification relay (bank/UPI notification service) signs the
+ * raw JSON body with HMAC-SHA256 using QR_PAYMENT_WEBHOOK_SECRET and sends the
+ * hex digest in the `x-19x-signature` header. Matching orders are credited
+ * automatically and idempotently.
+ */
+router.post("/qr/webhook", async (req, res, next) => {
+  try {
+    const signature = verifyWebhookSignature(req.rawBody || Buffer.alloc(0), req.headers["x-19x-signature"]);
+    if (!signature.ok) {
+      if (signature.reason === "not_configured") {
+        return res.status(503).json({ error: "verification_not_configured", message: "QR payment verification webhook is not configured on this server." });
+      }
+      return res.status(401).json({ error: "invalid_signature", message: "Webhook signature verification failed." });
+    }
+    const body = req.body || {};
+    const result = await processQrPaymentWebhook({
+      eventId: body.eventId || body.event_id || body.id,
+      reference: body.reference || body.orderReference,
+      utr: body.utr || body.paymentReference,
+      amount: body.amount ?? body.paidAmount,
+      currency: body.currency || "INR",
+      payload: body,
+      ip: requestMeta(req).ip
+    });
+    if (!result.ok) {
+      return res.status(result.status || 409).json({ error: result.code, message: result.message, duplicate: result.duplicate });
+    }
+    return res.json({
+      ok: true,
+      duplicate: result.duplicate,
+      credited: result.credited,
+      reference: result.deposit?.reference,
+      referenceId: result.deposit?.id,
+      status: result.deposit?.status,
+      balance: result.balance
+    });
   } catch (error) {
     next(error);
   }

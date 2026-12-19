@@ -95,7 +95,7 @@ export function AdminLayout() {
           })}
         </nav>
         <div className="admin-sidebar-foot">
-          <div className="admin-virtual-note"><ShieldAlert size={15} /><span>Deposit review is sandbox-first. Live payments require the operator activation gate.</span></div>
+          <div className="admin-virtual-note"><ShieldAlert size={15} /><span>QR deposits credit 1:1 after verification. Bank withdrawals require 3× wagering and Master Admin approval.</span></div>
           <Link to="/" className="admin-view-site">View player site <ChevronDown size={13} /></Link>
         </div>
       </aside>

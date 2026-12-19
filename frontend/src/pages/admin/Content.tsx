@@ -106,7 +106,7 @@ export function AdminContentPage() {
               <Field label="Active"><Select value={editingPromo.active === false ? "false" : "true"} onChange={(event) => setEditingPromo({ ...editingPromo, active: event.target.value === "true" })}><option value="true">Active</option><option value="false">Inactive</option></Select></Field>
             </div>
             <Field label="Terms"><Textarea rows={4} value={editingPromo.terms} onChange={(event) => setEditingPromo({ ...editingPromo, terms: event.target.value })} /></Field>
-            <div className="admin-fineprint"><Sparkles size={14} /> Promotions award coins only. No cash value or wagering requirement can be configured here.</div>
+            <div className="admin-fineprint"><Sparkles size={14} /> Promotions award tokens. Promotional tokens follow the same 3× wagering rule before bank withdrawal and cannot override KYC or Master Admin payout approval.</div>
           </form>
         )}
       </Modal>

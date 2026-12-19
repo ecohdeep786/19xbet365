@@ -1,0 +1,102 @@
+/* Internal QR token deposits, wagering progress and bank withdrawals (1xBet light theme). */
+
+.bookmaker .qr-order { display: grid; gap: 12px; }
+.bookmaker .qr-order .qr-frame { min-height: 230px; margin-bottom: 2px; }
+.bookmaker .qr-order .qr-frame img { width: min(100%, 236px); image-rendering: auto; }
+.bookmaker .qr-order-meta { display: grid; gap: 8px; padding: 12px; border: 1px solid #d7e2ee; border-radius: 9px; background: #f6f9fc; }
+.bookmaker .qr-order-meta > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.bookmaker .qr-order-meta span { color: #52718a; font-size: .7rem; }
+.bookmaker .qr-order-meta strong { color: #1d4268; font-size: .86rem; text-align: right; overflow-wrap: anywhere; }
+.bookmaker .qr-order-meta strong small { color: #52718a; font-size: .68rem; font-weight: 500; }
+.bookmaker .qr-reference { display: inline-flex; align-items: center; gap: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .02em; }
+.bookmaker .qr-copy { display: inline-grid; place-items: center; width: 24px; height: 24px; border: 1px solid #c7d8e8; border-radius: 6px; background: #fff; color: #276aa5; cursor: pointer; }
+.bookmaker .qr-copy:hover { background: #eef4fa; }
+.bookmaker .qr-countdown { display: flex; align-items: flex-start; gap: 7px; padding: 9px 11px; border-radius: 8px; background: #fff8e8; border: 1px solid #f0dcae; color: #6d5212; font-size: .74rem; line-height: 1.45; }
+.bookmaker .qr-countdown svg { flex: 0 0 auto; margin-top: 1px; color: #a97712; }
+.bookmaker .qr-verify-state { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border-radius: 8px; background: #eef4fa; border: 1px solid #c9dcee; color: #1d4268; }
+.bookmaker .qr-verify-state div { display: grid; gap: 2px; }
+.bookmaker .qr-verify-state strong { font-size: .8rem; }
+.bookmaker .qr-verify-state span { color: #52718a; font-size: .72rem; line-height: 1.45; }
+.bookmaker .qr-verify-state b { color: #1d4268; font-weight: 700; overflow-wrap: anywhere; }
+.bookmaker .qr-spinner { width: 17px; height: 17px; margin-top: 2px; flex: 0 0 auto; border: 2px solid #b9d2e8; border-top-color: #276aa5; border-radius: 50%; animation: qrSpin .85s linear infinite; }
+@keyframes qrSpin { to { transform: rotate(360deg); } }
+.bookmaker .qr-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.bookmaker .qr-utr-form { padding-top: 4px; }
+.bookmaker .qr-utr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.bookmaker .qr-utr-row .btn { white-space: nowrap; }
+.bookmaker .qr-success { display: grid; justify-items: center; gap: 8px; padding: 22px 12px; text-align: center; border: 1px solid #cfe3a8; border-radius: 10px; background: #f4faea; }
+.bookmaker .qr-success-icon { color: #557d1d; }
+.bookmaker .qr-success h3 { margin: 0; color: #1d4268; font-family: var(--font-display); font-size: 1.2rem; }
+.bookmaker .qr-success p { margin: 0; max-width: 340px; color: #52718a; font-size: .78rem; line-height: 1.55; }
+.bookmaker .qr-success-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; }
+.bookmaker .qr-empty { display: grid; gap: 14px; }
+.bookmaker .qr-steps { display: grid; gap: 7px; }
+.bookmaker .qr-steps > div { display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px; border: 1px solid #e3e9ef; border-radius: 8px; background: #f8fafc; }
+.bookmaker .qr-steps > div > span { display: grid; place-items: center; width: 22px; height: 22px; flex: 0 0 auto; border-radius: 50%; background: #276aa5; color: #fff; font-size: .68rem; font-weight: 700; }
+.bookmaker .qr-steps strong { display: block; color: #1d4268; font-size: .76rem; }
+.bookmaker .qr-steps small { color: #52718a; font-size: .68rem; line-height: 1.4; }
+.bookmaker .deposit-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.bookmaker .deposit-presets button { padding: 6px 11px; border: 1px solid #c7d8e8; border-radius: 7px; background: #fff; color: #1d4268; font-size: .72rem; font-weight: 600; cursor: pointer; }
+.bookmaker .deposit-presets button:hover { background: #eef4fa; }
+.bookmaker .deposit-presets button.active { border-color: #276aa5; background: #276aa5; color: #fff; }
+.bookmaker .deposit-row small { color: #52718a; font-size: .66rem; font-weight: 500; }
+
+/* Wagering progress + bank withdrawal form */
+.bookmaker .wager-panel { border-color: #d7e2ee; }
+.bookmaker .wager-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.bookmaker .wager-metrics > div { display: grid; gap: 3px; padding: 10px 11px; border: 1px solid #e3e9ef; border-radius: 8px; background: #f8fafc; }
+.bookmaker .wager-metrics span { color: #52718a; font-size: .66rem; }
+.bookmaker .wager-metrics strong { color: #1d4268; font-family: var(--font-display); font-size: 1rem; }
+.bookmaker .wager-progress { height: 9px; border-radius: 99px; background: #e6eef5; overflow: hidden; }
+.bookmaker .wager-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7eac2f, #557d1d); transition: width .35s ease; }
+.bookmaker .wager-note { display: flex; align-items: flex-start; gap: 6px; margin: 10px 0 0; color: #52718a; font-size: .74rem; line-height: 1.5; }
+.bookmaker .wager-note svg { flex: 0 0 auto; margin-top: 1px; color: #557d1d; }
+.bookmaker .withdrawal-form .form-note { display: flex; align-items: flex-start; gap: 5px; color: #52718a; font-size: .7rem; line-height: 1.5; }
+.bookmaker .withdrawal-form .form-note svg { flex: 0 0 auto; margin-top: 1px; }
+.bookmaker .wallet-wager-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: center; gap: 12px; padding: 13px 16px; margin-bottom: 12px; }
+.bookmaker .wallet-wager-strip > div { display: grid; gap: 2px; }
+.bookmaker .wallet-wager-strip span { color: #52718a; font-size: .66rem; }
+.bookmaker .wallet-wager-strip strong { color: #1d4268; font-size: .8rem; }
+
+/* Account pages with wide ledger tables must stay inside the mobile viewport */
+.bookmaker .account-page-stack { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.bookmaker .account-page-stack > * { min-width: 0; }
+.bookmaker .account-panel { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.bookmaker .account-panel > * { min-width: 0; }
+.bookmaker .account-panel .data-table-wrap { max-width: 100%; }
+
+/* Admin deposit + withdrawal review */
+.admin-callout.verified { border-color: rgba(98, 237, 145, .28); background: rgba(98, 237, 145, .08); }
+.admin-callout.verified > svg { color: var(--lime); }
+.deposit-admin-main.deposit-admin-main-v2 { grid-template-columns: 1fr 1.25fr 1.15fr 1.15fr 1fr auto; }
+.deposit-admin-meta { display: flex; align-items: center; gap: 5px; margin-top: 8px; color: var(--muted); font-size: .66rem; }
+.deposit-admin-meta svg { color: var(--lime); }
+.compliance-row.withdrawal-row { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: stretch; }
+.withdrawal-review-head { display: grid; grid-template-columns: 1.3fr .7fr 1fr 1.4fr auto; gap: 12px; align-items: center; }
+.withdrawal-review-head > div { display: grid; gap: 2px; min-width: 0; }
+.withdrawal-review-head span { color: var(--muted); font-size: .6rem; }
+.withdrawal-review-head strong { color: var(--text-soft); font-size: .72rem; overflow-wrap: anywhere; }
+.withdrawal-review-head small { color: var(--muted); font-weight: 500; }
+.payout-bank-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: rgba(8, 19, 31, .35); }
+.payout-bank-grid > div { display: grid; gap: 2px; min-width: 0; }
+.payout-bank-grid span { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: .6rem; text-transform: uppercase; letter-spacing: .04em; }
+.payout-bank-grid strong { color: var(--text-soft); font-size: .72rem; overflow-wrap: anywhere; }
+.mono-value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .02em; }
+.compliance-row.withdrawal-row .compliance-actions { justify-content: flex-end; }
+@media (max-width: 1100px) {
+  .bookmaker .wager-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bookmaker .wallet-wager-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .deposit-admin-main.deposit-admin-main-v2 { grid-template-columns: 1fr 1fr 1fr; }
+  .withdrawal-review-head { grid-template-columns: 1fr 1fr 1fr; }
+  .payout-bank-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .bookmaker .qr-utr-row { grid-template-columns: 1fr; }
+  .bookmaker .wager-metrics { grid-template-columns: 1fr 1fr; }
+  .bookmaker .wallet-wager-strip { grid-template-columns: 1fr 1fr; }
+  .bookmaker .qr-order-meta > div { flex-direction: column; gap: 2px; }
+  .bookmaker .qr-order-meta strong { text-align: left; }
+  .deposit-admin-main.deposit-admin-main-v2 { grid-template-columns: 1fr 1fr; }
+  .withdrawal-review-head { grid-template-columns: 1fr 1fr; }
+  .payout-bank-grid { grid-template-columns: 1fr; }
+}

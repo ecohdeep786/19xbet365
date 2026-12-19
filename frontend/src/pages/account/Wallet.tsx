@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDownLeft, ArrowUpRight, Coins, Download, Info, ShieldCheck, WalletCards } from "lucide-react";
 import { api } from "../../lib/api";
-import type { Transaction } from "../../types";
+import type { Transaction, WithdrawalConfig } from "../../types";
 import { useAuth } from "../../state/AuthContext";
 import { Badge, Button, EmptyState, ErrorState, Segmented, Skeleton } from "../../components/UI";
 import { classNames, dateTime, vc } from "../../lib/format";
@@ -10,8 +10,11 @@ import { classNames, dateTime, vc } from "../../lib/format";
 const TYPE_LABELS: Record<string, string> = {
   welcome_bonus: "Welcome allocation",
   promo_credit: "Promotion bonus",
-  deposit: "Coin deposit",
+  deposit: "QR token deposit",
   deposit_bonus: "Deposit bonus",
+  withdrawal_request: "Withdrawal request",
+  withdrawal_refund: "Withdrawal refund",
+  withdrawal_paid: "Withdrawal paid",
   game_stake: "Game stake",
   game_win: "Game win",
   bet_stake: "Bet stake",
@@ -34,6 +37,7 @@ const FILTERS = [
 export function AccountWallet() {
   const { user } = useAuth();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [withdrawalCfg, setWithdrawalCfg] = useState<WithdrawalConfig | null>(null);
   const [total, setTotal] = useState(0);
   const [filter, setFilter] = useState("all");
   const [page, setPage] = useState(0);
@@ -44,9 +48,13 @@ export function AccountWallet() {
   const load = async (nextPage = 0, append = false) => {
     if (append) setLoadingMore(true); else setLoading(true);
     try {
-      const data = await api.transactions(25, nextPage * 25);
+      const [data, cfg] = await Promise.all([
+        api.transactions(25, nextPage * 25),
+        api.withdrawalConfig().catch(() => null)
+      ]);
       setTransactions(append ? [...transactions, ...data.transactions] : data.transactions);
       setTotal(data.total);
+      if (cfg) setWithdrawalCfg(cfg.config);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load wallet activity.");
@@ -73,22 +81,52 @@ export function AccountWallet() {
     <div className="account-subpage">
       <div className="subpage-head">
         <span className="eyebrow">Wallet</span>
-        <h2>Coin wallet</h2>
-        <p>A complete ledger of coin top-ups, stakes, wins, and platform adjustments. Live cash-out remains disabled.</p>
+        <h2>Token wallet</h2>
+        <p>A complete ledger of QR deposits, stakes, wins, bank withdrawals and platform adjustments.</p>
       </div>
+
+      {(user?.balance || 0) <= 0 && (
+        <div className="account-callout">
+          <Info size={18} />
+          <div>
+            <strong>Your token wallet is empty.</strong>
+            <span>Deposit tokens first using the internal payment QR to start playing. Paid amounts are credited 1:1 after verification.</span>
+            <Link to="/account/deposit" className="text-btn">Open deposit QR</Link>
+          </div>
+        </div>
+      )}
 
       <div className="wallet-hero panel">
         <div className="wallet-balance">
           <span>Available balance</span>
           <strong>{vc(user?.balance || 0)}</strong>
-          <small><ShieldCheck size={13} /> No cash value · live cash-out disabled</small>
+          <small><ShieldCheck size={13} /> 1 token = ₹1 · bank withdrawals after 3× wagering</small>
         </div>
         <div className="wallet-actions">
-          <Link to="/account/deposit" className="btn btn-primary"><Download size={16} /> Add coins</Link>
-          <Button variant="secondary" disabled icon={<ArrowUpRight size={16} />}>Withdraw</Button>
-          <div className="wallet-disabled-note"><Info size={14} /><span>Real-money rails are disabled pending licensing. Coins are allocated by the platform and cannot be purchased.</span></div>
+          <Link to="/account/deposit" className="btn btn-primary"><Download size={16} /> Add tokens</Link>
+          <Link to="/account/withdraw" className="btn btn-secondary"><ArrowUpRight size={16} /> Withdraw</Link>
+          <div className="wallet-disabled-note"><Info size={14} /><span>Internal QR deposits credit the paid amount 1:1 once verified. Bank withdrawals require 3× wagering, KYC and Master Admin approval.</span></div>
         </div>
       </div>
+
+      {withdrawalCfg && (
+        <div className="wallet-wager-strip panel">
+          <div><span>Total deposited</span><strong>{vc(withdrawalCfg.wagering.deposited)}</strong></div>
+          <div><span>Wagered so far</span><strong>{vc(withdrawalCfg.wagering.wagered)}</strong></div>
+          <div><span>Required ({withdrawalCfg.wagerMultiplier}×)</span><strong>{vc(withdrawalCfg.wagering.required)}</strong></div>
+          <div>
+            <span>Withdrawal status</span>
+            <strong>
+              {withdrawalCfg.wagering.eligible
+                ? "Unlocked"
+                : withdrawalCfg.wagering.hasDeposit
+                  ? `${vc(withdrawalCfg.wagering.remaining)} wagering left`
+                  : "Deposit first"}
+            </strong>
+          </div>
+          <Link to="/account/withdraw" className="text-btn">Withdrawal page <ArrowUpRight size={13} /></Link>
+        </div>
+      )}
 
       <div className="wallet-summary">
         <div><span><ArrowDownLeft size={15} /> Coins in</span><strong className="lime-text">{vc(credited)}</strong></div>
@@ -102,7 +140,7 @@ export function AccountWallet() {
           <Segmented size="sm" value={filter} onChange={setFilter} options={FILTERS} />
         </div>
         {loading ? <div className="table-loading"><Skeleton className="sk-line" /><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div> : error ? <ErrorState message={error} onRetry={() => load(0)} /> : filtered.length === 0 ? (
-          <EmptyState icon={<WalletCards size={22} />} title="No transactions in this view" body="Try another filter. Your welcome allocation and game settlements will appear here." />
+          <EmptyState icon={<WalletCards size={22} />} title="No transactions in this view" body="Try another filter. Your QR deposits, game settlements and withdrawals will appear here." />
         ) : (
           <>
             <div className="data-table-wrap">

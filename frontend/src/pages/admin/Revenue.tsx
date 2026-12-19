@@ -56,7 +56,7 @@ export function AdminRevenuePage() {
 
           <div className="admin-dashboard-grid">
             <section className="panel admin-chart-panel">
-              <div className="panel-head"><span><TrendingUp size={15} /> Seven-day handle and deposits</span><span className="panel-note">Coins settled by day</span></div>
+              <div className="panel-head"><span><TrendingUp size={15} /> Seven-day handle and deposits</span><span className="panel-note">Tokens settled by day</span></div>
               <div className="chart-legend"><span className="legend-cyan">Sports handle</span><span className="legend-lime">Game handle</span><span className="legend-amber">Deposits</span></div>
               <div className="revenue-chart">
                 {(data.series || []).map((item) => (

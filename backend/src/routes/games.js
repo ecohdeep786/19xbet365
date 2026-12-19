@@ -124,7 +124,12 @@ router.post("/:gameId/play", requireAuth, async (req, res, next) => {
       const account = await lockAccount(client, req.account.id);
       await checkDailyLimit(client, req.account.id, stake);
       if (account.status !== "active") throw Object.assign(new Error("Account is restricted."), { status: 403, code: "account_restricted" });
-      if (Number(account.balance) < stake) throw Object.assign(new Error("Insufficient coin balance."), { status: 400, code: "insufficient_balance" });
+      if (Number(account.balance) < stake) {
+        const message = Number(account.balance) <= 0
+          ? "Your token wallet is empty. Deposit tokens via QR before playing."
+          : "Your token balance is too low for that stake. Deposit tokens via QR to top up.";
+        throw Object.assign(new Error(message), { status: 400, code: "insufficient_balance" });
+      }
       const roundId = crypto.randomUUID();
       const debit = await debitStake(client, req.account.id, stake, `Game stake · ${game.name}`, "game_round", roundId);
       const played = playInstant(game.id, stake, req.body?.params || {});

@@ -46,7 +46,7 @@ export function StatisticsPage() {
         </section>
         <section className="panel statistics-note">
           <div className="panel-head"><span><Trophy size={15} /> Player activity</span></div>
-          <p>Player counts are seeded simulated activity. Settled rounds, wagers and prizes are read from the server ledger. Coins have no cash value.</p>
+          <p>Player counts are seeded simulated activity. Settled rounds, wagers and prizes are read from the server ledger and settle in 19X tokens.</p>
           <div className="stat-mini-list"><div><span>Settled rounds</span><strong>{stats ? number(stats.rounds.settled) : "—"}</strong></div><div><span>Coins returned</span><strong>{stats ? number(stats.rounds.paid) : "—"}</strong></div><div><span>Playable titles</span><strong>{stats ? stats.games.playable : "—"}</strong></div></div>
         </section>
       </div>

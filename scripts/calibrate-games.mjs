@@ -130,7 +130,7 @@ function calibrateSlot(gameId, def) {
     config.freeSpins && scatterSymbol
       ? `Land ${config.freeSpins.trigger} or more ${scatterSymbol.label} symbols anywhere to trigger ${config.freeSpins.spins} free spins at ${config.freeSpins.multiplier}x.`
       : "Wins settle instantly on the server.",
-    "Review every settled spin in your game activity. Coins have no cash value."
+    "Review every settled spin in your game activity. Settled in 19X tokens."
   ];
   const description = `${def.meta.tagline} This original 19X slot has ${config.reels} reels and ${lineCount} paylines${wildSymbol ? `, a ${wildSymbol.label} wild` : ""}${config.freeSpins && scatterSymbol ? ` and a ${scatterSymbol.label} scatter that awards ${config.freeSpins.spins} free spins at ${config.freeSpins.multiplier}x` : ""}. Every spin is generated and settled by the server and stored in your round history.`;
   return {
@@ -168,7 +168,7 @@ function calibrateVirtual(gameId, def) {
         "Pick a runner and set your coin stake.",
         "Start the event — the server generates the official finishing order.",
         `A winning pick pays its listed odds, up to ${formatWin(maxWin)}.`,
-        "Review the official result in your game activity. Coins have no cash value."
+        "Review the official result in your game activity. Settled in 19X tokens."
       ]
     };
   }
@@ -206,9 +206,9 @@ function calibrateVirtual(gameId, def) {
     tennis: "A virtual tennis card with three best-of-three ties. Each match is simulated set by set, including tiebreaks. Back a player to win your chosen tie; calibrated odds determine the payout."
   };
   const howTos = {
-    football: ["Choose one of the three virtual fixtures.", "Pick home, draw or away and set your coin stake.", "The server simulates the 90 minutes, including half-time and goal times.", "A winning pick pays the displayed odds. Coins have no cash value."],
-    basketball: ["Choose one of the three virtual games.", "Pick the home or away side and set your coin stake.", "The server simulates four quarters and overtime if required.", "A winning pick pays the displayed odds. Coins have no cash value."],
-    tennis: ["Choose one of the three virtual ties.", "Back a player and set your coin stake.", "The server simulates the best-of-three match set by set.", "A winning pick pays the displayed odds. Coins have no cash value."]
+    football: ["Choose one of the three virtual fixtures.", "Pick home, draw or away and set your coin stake.", "The server simulates the 90 minutes, including half-time and goal times.", "A winning pick pays the displayed odds. Settled in 19X tokens."],
+    basketball: ["Choose one of the three virtual games.", "Pick the home or away side and set your coin stake.", "The server simulates four quarters and overtime if required.", "A winning pick pays the displayed odds. Settled in 19X tokens."],
+    tennis: ["Choose one of the three virtual ties.", "Back a player and set your coin stake.", "The server simulates the best-of-three match set by set.", "A winning pick pays the displayed odds. Settled in 19X tokens."]
   };
   return {
     engine: "virtual",
@@ -292,7 +292,7 @@ function calibrateScratch(gameId, def) {
       "Set your coin stake and buy a card.",
       "Scratch the cells to reveal the server-generated symbols.",
       `Match three or more of ${paySymbols.map((symbol) => symbol.label).join(", ")} to win that symbol's prize.`,
-      "The best matching prize on the card is paid automatically. Coins have no cash value."
+      "The best matching prize on the card is paid automatically. Settled in 19X tokens."
     ]
   };
 }
@@ -355,7 +355,7 @@ function calibrateBingo(gameId, def) {
       "Set your coin stake and buy a bingo card.",
       `The server draws ${draw} numbers from 1 to ${pool}.`,
       "Complete any row, column or diagonal for a line prize; complete more lines for higher prizes.",
-      `Mark every cell for the full-house prize of ${formatWin(maxWin)}. Coins have no cash value.`
+      `Mark every cell for the full-house prize of ${formatWin(maxWin)}. Settled in 19X tokens.`
     ]
   };
 }
@@ -407,7 +407,7 @@ function calibrateBaccarat(gameId, def) {
       "Choose player, banker, tie, player pair or banker pair and set your stake.",
       "The server deals two cards to each side and applies standard third-card rules.",
       "The hand closest to 9 wins; a tie pushes player and banker bets.",
-      "Winning bets pay the displayed odds. Coins have no cash value."
+      "Winning bets pay the displayed odds. Settled in 19X tokens."
     ]
   };
 }
@@ -436,7 +436,7 @@ function calibrateHoldem(gameId, def) {
       "Set your coin stake and deal the showdown.",
       "Two hole cards, a five-card board and the dealer's two cards are dealt from a single deck.",
       "Your best five-card hand from seven is compared with the dealer's.",
-      `A win pays ${config.antePayout}x; a tie returns your stake. Coins have no cash value.`
+      `A win pays ${config.antePayout}x; a tie returns your stake. Settled in 19X tokens.`
     ]
   };
 }
@@ -457,7 +457,7 @@ function calibrateRoulette(gameId, def) {
       "Choose an outside bet, a dozen, a column or an exact number, then set your stake.",
       "Spin the server wheel; the winning number is generated once and recorded.",
       "Even-money bets pay 2x, dozens and columns pay 3x, and straight numbers pay 36x.",
-      "0 loses all outside bets but wins the zero straight. Coins have no cash value."
+      "0 loses all outside bets but wins the zero straight. Settled in 19X tokens."
     ]
   };
 }
@@ -491,7 +491,7 @@ function calibrateSicbo(gameId, def) {
       "Choose a Sic Bo bet and set your coin stake.",
       "The server rolls three dice and records the total.",
       "Big, small, odd and even bets lose on any triple; totals and triples settle on the exact dice.",
-      "Winning bets pay the displayed odds. Coins have no cash value."
+      "Winning bets pay the displayed odds. Settled in 19X tokens."
     ]
   };
 }
@@ -518,7 +518,7 @@ function calibrateWheel(gameId, def) {
     engine: "wheel",
     description: `${def.meta.tagline} The wheel has ${rules.segments.length} segments with multipliers from 0x to ${maxWin}x. The server selects the segment for each spin and the wheel animation replays that recorded result.`,
     features: [`${rules.segments.length}-segment multiplier wheel`, `${maxWin}x top multiplier`, "Server-selected segment", "Instant settlement", "Round history"],
-    howTo: ["Set your coin stake.", "Spin the wheel; the server selects the winning segment.", "A non-zero segment credits your stake multiplied by that segment.", "Review every spin in your game activity. Coins have no cash value."]
+    howTo: ["Set your coin stake.", "Spin the wheel; the server selects the winning segment.", "A non-zero segment credits your stake multiplied by that segment.", "Review every spin in your game activity. Settled in 19X tokens."]
   });
 }
 
@@ -535,7 +535,7 @@ function calibrateGeneric(gameId, def) {
       engine: e,
       description: `${def.meta.tagline} Pick ${rules.pickCount} numbers from 1 to ${rules.pool}; the server draws ${rules.drawCount}. Matches pay according to the published paytable: ${Object.entries(rules.payouts).map(([k, v]) => `${k} match${k === "1" ? "" : "es"} ${v}x`).join(", ")}.`,
       features: [`Pick ${rules.pickCount} of ${rules.pool}`, `${rules.drawCount} server-drawn balls`, "Instant tiered payouts", "Round history"],
-      howTo: [`Pick ${rules.pickCount} numbers from 1 to ${rules.pool}.`, "Set your coin stake and start the draw.", "The server draws the winning numbers and credits any matching prize.", "Review the draw in your game activity. Coins have no cash value."]
+      howTo: [`Pick ${rules.pickCount} numbers from 1 to ${rules.pool}.`, "Set your coin stake and start the draw.", "The server draws the winning numbers and credits any matching prize.", "Review the draw in your game activity. Settled in 19X tokens."]
     });
   }
   if (e === "limbo") {
@@ -543,7 +543,7 @@ function calibrateGeneric(gameId, def) {
       engine: e,
       description: `${def.meta.tagline} Set a target between ${rules.minTarget}x and ${rules.maxTarget}x. The server draws a result multiplier; if it is at least your target, your stake is paid at the target multiplier.`,
       features: ["Target multiplier from 1.2x to 100x", "Instant server draw", "House-edge calibrated payouts", "Round history"],
-      howTo: ["Set a target multiplier and your coin stake.", "Start the round; the server draws a result multiplier.", "If the result meets or exceeds your target, the target multiplier is paid.", "Review the result in your game activity. Coins have no cash value."]
+      howTo: ["Set a target multiplier and your coin stake.", "Start the round; the server draws a result multiplier.", "If the result meets or exceeds your target, the target multiplier is paid.", "Review the result in your game activity. Settled in 19X tokens."]
     });
   }
   if (e === "tower") {
@@ -552,7 +552,7 @@ function calibrateGeneric(gameId, def) {
       engine: e,
       description: `${def.meta.tagline} Choose one to ${rules.floors} floors. Each floor survives with ${Math.round(rules.survivalPerFloor * 100)}% probability; the payout multiplier rises with every floor you attempt.`,
       features: [`Up to ${rules.floors} floors`, `${Math.round(rules.survivalPerFloor * 100)}% survival chance per floor`, `Top payout ${formatWin(maxWin)}`, "Single-decision risk/reward", "Round history"],
-      howTo: ["Choose how many floors to climb and set your coin stake.", "The server resolves the climb against the survival chance.", `Clearing all chosen floors pays ${rules.houseEdge}x divided by the survival probability, up to ${formatWin(maxWin)}.`, "Review the result in your game activity. Coins have no cash value."]
+      howTo: ["Choose how many floors to climb and set your coin stake.", "The server resolves the climb against the survival chance.", `Clearing all chosen floors pays ${rules.houseEdge}x divided by the survival probability, up to ${formatWin(maxWin)}.`, "Review the result in your game activity. Settled in 19X tokens."]
     });
   }
   if (e === "wheelbet") {
@@ -562,7 +562,7 @@ function calibrateGeneric(gameId, def) {
       engine: e,
       description: `${def.meta.tagline} The 37-pocket wheel carries 36 numbered pockets plus zero. Red and black pay 2x, zero pays 36x, and any exact number pays 36x.`,
       features: ["37-pocket colour wheel", "Red / black 2x bets", "Exact number and zero 36x bets", "Server-generated spin", "Round history"],
-      howTo: ["Choose red, black, zero or an exact number, then set your stake.", "Spin the TV wheel; the server selects the pocket.", "Winning colours pay 2x; zero and exact numbers pay 36x.", "Review the spin in your game activity. Coins have no cash value."]
+      howTo: ["Choose red, black, zero or an exact number, then set your stake.", "Spin the TV wheel; the server selects the pocket.", "Winning colours pay 2x; zero and exact numbers pay 36x.", "Review the spin in your game activity. Settled in 19X tokens."]
     });
   }
   if (e === "elements") {
@@ -573,7 +573,7 @@ function calibrateGeneric(gameId, def) {
       engine: e,
       description: `${def.meta.tagline} Four forces carry calibrated payouts: ${rules.elements.map((element) => `${element.label} ${element.payout}x`).join(", ")}. Pick one; the server draws the winning force from weights proportional to 1/payout.`,
       features: ["Four elemental picks", "Calibrated payout weights", "Server-generated battle result", "Round history"],
-      howTo: ["Choose one elemental force and set your coin stake.", "The server draws the winning force.", "If your force wins, your stake is paid at its displayed multiplier.", "Review the result in your game activity. Coins have no cash value."]
+      howTo: ["Choose one elemental force and set your coin stake.", "The server draws the winning force.", "If your force wins, your stake is paid at its displayed multiplier.", "Review the result in your game activity. Settled in 19X tokens."]
     });
   }
   if (e === "fishing") {
@@ -584,7 +584,7 @@ function calibrateGeneric(gameId, def) {
       engine: e,
       description: `${def.meta.tagline} Six targets carry calibrated payouts from ${Math.min(...rules.targets.map((target) => target.payout))}x to ${maxWin}x. Pick a target; the server selects the catch from weights proportional to 1/payout.`,
       features: ["Six calibrated targets", "Server-selected catch", `Up to ${maxWin}x`, "Round history"],
-      howTo: ["Choose a target and set your coin stake.", "The server selects the catch.", "If your target is selected, your stake is paid at its displayed multiplier.", "Review the result in your game activity. Coins have no cash value."]
+      howTo: ["Choose a target and set your coin stake.", "The server selects the catch.", "If your target is selected, your stake is paid at its displayed multiplier.", "Review the result in your game activity. Settled in 19X tokens."]
     });
   }
   if (e === "toto") {
@@ -598,7 +598,7 @@ function calibrateGeneric(gameId, def) {
       engine: e,
       description: `${def.meta.tagline} Fifteen virtual fixtures, each with a home, draw or away result generated by the server. Choose 1, X or 2 for every fixture; six or more correct selections pay a tiered prize up to ${formatWin(maxWin)} for 15/15.`,
       features: ["15 virtual fixtures", "1/X/2 selections", "Tiered prizes from 6 to 15 correct", "Server-generated results", "Round history"],
-      howTo: ["Choose home, draw or away for all 15 fixtures.", "Set your coin stake and submit your pool ticket.", "The server generates the 15 results and counts your correct selections.", "Prizes follow the 6–15 correct tiers. Coins have no cash value."]
+      howTo: ["Choose home, draw or away for all 15 fixtures.", "Set your coin stake and submit your pool ticket.", "The server generates the 15 results and counts your correct selections.", "Prizes follow the 6–15 correct tiers. Settled in 19X tokens."]
     });
   }
   if (e === "lotto") {
@@ -612,7 +612,7 @@ function calibrateGeneric(gameId, def) {
       engine: e,
       description: `${def.meta.tagline} Choose six different numbers from 1 to 36. The server draws six winning numbers; two or more matches pay a tiered prize, with ${formatWin(maxWin)} for all six.`,
       features: ["6/36 number draw", "Tiered prizes from 2 matches", "Server-generated draw", "Round history"],
-      howTo: ["Pick six different numbers from 1 to 36.", "Set your coin stake and start the draw.", "The server draws six winning numbers and settles matching tiers.", "Review the draw in your game activity. Coins have no cash value."]
+      howTo: ["Pick six different numbers from 1 to 36.", "Set your coin stake and start the draw.", "The server draws six winning numbers and settles matching tiers.", "Review the draw in your game activity. Settled in 19X tokens."]
     });
   }
   throw new Error(`No calibrator for engine ${e} (${gameId})`);

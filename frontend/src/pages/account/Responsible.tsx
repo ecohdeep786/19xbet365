@@ -83,7 +83,7 @@ export function AccountResponsible() {
       )}
       <div className="responsible-grid">
         <form className="panel responsible-form" onSubmit={submit}>
-          <div className="panel-head"><span><ShieldCheck size={15} /> Play limits</span><Badge tone="outline">Coins only</Badge></div>
+          <div className="panel-head"><span><ShieldCheck size={15} /> Play limits</span><Badge tone="outline">19X tokens</Badge></div>
           {loading ? <Skeleton className="sk-line" /> : error ? <ErrorState message={error} onRetry={load} /> : (
             <>
               <Field label="Daily coin bet limit" hint="The maximum total stake you can place in a day across games and sports.">

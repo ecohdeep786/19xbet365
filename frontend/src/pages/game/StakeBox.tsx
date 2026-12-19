@@ -41,7 +41,7 @@ export function StakeBox({
       </div>
       <div className="stake-meta">
         <span>Min {min} · Max {max} coins</span>
-        <span><Sparkles size={12} /> Coins only</span>
+        <span><Sparkles size={12} /> 19X tokens</span>
       </div>
       {children}
     </div>

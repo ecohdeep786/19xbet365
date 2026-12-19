@@ -1,36 +1,66 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import {
-  ArrowDownToLine, CheckCircle2, Clock3, Coins, Info, QrCode, RefreshCcw, ShieldCheck, XCircle
+  ArrowDownToLine, CheckCircle2, Clock3, Coins, Copy, Info, QrCode, RefreshCcw,
+  ShieldCheck, Smartphone, Timer, Upload, XCircle
 } from "lucide-react";
 import { api } from "../../lib/api";
-import type { DepositConfig, DepositRequest } from "../../types";
+import type { DepositConfig, DepositRequest, DepositStage } from "../../types";
 import { useAuth } from "../../state/AuthContext";
 import { useToast } from "../../state/ToastContext";
-import { Badge, Button, EmptyState, ErrorState, Field, Input, Skeleton, Textarea } from "../../components/UI";
+import { Badge, Button, EmptyState, ErrorState, Field, Input, Skeleton } from "../../components/UI";
 import { dateTime } from "../../lib/format";
 
-function coins(value: number) {
-  return `${Number(value || 0).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} coins`;
+function tokens(value: number) {
+  return `${Number(value || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-const STATUS_TONE: Record<string, "lime" | "amber" | "coral" | "outline"> = {
-  approved: "lime",
-  pending: "amber",
-  rejected: "coral",
-  cancelled: "outline"
+function inr(value: number) {
+  return `₹${Number(value || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+const STAGE_META: Record<string, { label: string; tone: "lime" | "amber" | "coral" | "cyan" | "outline" | "neutral" }> = {
+  awaiting_payment: { label: "Awaiting payment", tone: "amber" },
+  verifying: { label: "Verifying payment", tone: "cyan" },
+  credited: { label: "Tokens credited", tone: "lime" },
+  approved: { label: "Tokens credited", tone: "lime" },
+  expired: { label: "QR expired", tone: "outline" },
+  rejected: { label: "Rejected", tone: "coral" },
+  cancelled: { label: "Cancelled", tone: "outline" },
+  pending: { label: "Pending", tone: "amber" }
 };
 
+function stageOf(deposit: DepositRequest): DepositStage {
+  return deposit.stage || (deposit.status === "approved" ? "credited" : deposit.status);
+}
+
+function formatCountdown(ms: number) {
+  if (ms <= 0) return "00:00";
+  const total = Math.floor(ms / 1000);
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
 export function AccountDeposit() {
-  const { user } = useAuth();
+  const { user, refresh } = useAuth();
   const { push } = useToast();
   const [config, setConfig] = useState<DepositConfig | null>(null);
   const [deposits, setDeposits] = useState<DepositRequest[]>([]);
   const [amount, setAmount] = useState(500);
-  const [reference, setReference] = useState("");
-  const [note, setNote] = useState("");
+  const [utr, setUtr] = useState("");
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [utrBusy, setUtrBusy] = useState(false);
+  const [cancelBusy, setCancelBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [now, setNow] = useState(Date.now());
+  const notifiedCredits = useRef<Set<string>>(new Set());
+
+  const updateDeposit = (next: DepositRequest) => {
+    setDeposits((current) => current.map((item) => item.id === next.id ? next : item));
+  };
 
   const load = async () => {
     setLoading(true);
@@ -39,6 +69,9 @@ export function AccountDeposit() {
       setConfig(configData);
       setDeposits(depositData.deposits);
       setAmount((current) => Math.min(Math.max(current, configData.min), configData.max));
+      const verifying = depositData.deposits.find((item) => stageOf(item) === "verifying");
+      const awaiting = depositData.deposits.find((item) => stageOf(item) === "awaiting_payment");
+      setActiveId((current) => current || verifying?.id || awaiting?.id || null);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load deposit information.");
@@ -49,30 +82,100 @@ export function AccountDeposit() {
 
   useEffect(() => { load(); }, []);
 
+  const active = useMemo(() => deposits.find((item) => item.id === activeId) || null, [deposits, activeId]);
+  const activeStage = active ? stageOf(active) : null;
+  const activePending = active?.status === "pending";
+  const hasVerifying = deposits.some((item) => stageOf(item) === "verifying");
+
+  useEffect(() => {
+    if (!active || !activePending) return;
+    const timer = window.setInterval(async () => {
+      try {
+        const data = await api.deposit(active.id);
+        updateDeposit(data.deposit);
+        if (data.deposit.status === "approved" || stageOf(data.deposit) === "credited") {
+          if (!notifiedCredits.current.has(data.deposit.id)) {
+            notifiedCredits.current.add(data.deposit.id);
+            push(`${tokens(Number(data.deposit.creditedAmount || data.deposit.amount))} tokens credited to your wallet.`, "success", "Payment verified");
+            await refresh();
+          }
+        }
+      } catch {
+        // Polling will retry; no noisy toast for a transient network blip.
+      }
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [active?.id, activePending]);
+
+  useEffect(() => {
+    if (!active || activeStage !== "awaiting_payment") return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [active?.id, activeStage]);
+
   const create = async (event: FormEvent) => {
     event.preventDefault();
     if (!config) return;
+    if (!Number.isFinite(amount) || amount < config.min || amount > config.max) {
+      push(`Enter an amount between ${tokens(config.min)} and ${tokens(config.max)} tokens.`, "error");
+      return;
+    }
     setBusy(true);
     try {
-      const data = await api.createDeposit({ amount, reference: reference.trim(), note: note.trim() || undefined });
+      const data = await api.createDeposit({ amount });
       setDeposits((current) => [data.deposit, ...current]);
-      setReference("");
-      setNote("");
-      push(`${data.deposit.amount.toFixed(2)} coin deposit submitted for verification.`, "success", "Deposit requested");
+      setActiveId(data.deposit.id);
+      setUtr("");
+      notifiedCredits.current.delete(data.deposit.id);
+      push(data.message, "success", "Payment QR ready");
     } catch (err) {
-      push(err instanceof Error ? err.message : "Could not submit the deposit request.", "error");
+      push(err instanceof Error ? err.message : "Could not generate the payment QR.", "error");
     } finally {
       setBusy(false);
     }
   };
 
+  const submitUtr = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!active) return;
+    const value = utr.trim();
+    if (value.replace(/[\s-]+/g, "").length < 6) {
+      push("Enter the UTR / reference shown in your payment app.", "error");
+      return;
+    }
+    setUtrBusy(true);
+    try {
+      const data = await api.submitDepositUtr(active.id, value);
+      updateDeposit(data.deposit);
+      setUtr("");
+      push(data.message, "success", "UTR submitted");
+    } catch (err) {
+      push(err instanceof Error ? err.message : "Could not submit the payment reference.", "error");
+    } finally {
+      setUtrBusy(false);
+    }
+  };
+
   const cancel = async (id: string) => {
+    setCancelBusy(true);
     try {
       const data = await api.cancelDeposit(id);
-      setDeposits((current) => current.map((item) => item.id === id ? data.deposit : item));
+      updateDeposit(data.deposit);
+      if (activeId === id) setActiveId(null);
       push(data.message, "info");
     } catch (err) {
-      push(err instanceof Error ? err.message : "Could not cancel the request.", "error");
+      push(err instanceof Error ? err.message : "Could not cancel the payment QR.", "error");
+    } finally {
+      setCancelBusy(false);
+    }
+  };
+
+  const copyReference = async (reference: string) => {
+    try {
+      await navigator.clipboard.writeText(reference);
+      push("Order reference copied.", "info");
+    } catch {
+      push(`Order reference: ${reference}`, "info");
     }
   };
 
@@ -90,111 +193,233 @@ export function AccountDeposit() {
   }
   if (error || !config) return <ErrorState message={error || "Deposit configuration unavailable."} onRetry={load} />;
 
-  const disabled = config.mode === "disabled" || (config.mode === "manual_review" && !config.livePaymentsEnabled);
-  const pending = deposits.filter((deposit) => deposit.status === "pending");
-  const selectedTier = [...config.tiers].reverse().find((tier) => amount >= tier.min);
-  const previewBonus = selectedTier ? (amount * selectedTier.percent) / 100 : 0;
+  const disabled = config.mode === "disabled";
+  const presets = [100, 500, 1000, 5000].filter((value) => value >= config.min && value <= config.max);
+  const activeExpiresAt = active?.qrExpiresAt ? new Date(active.qrExpiresAt).getTime() : 0;
+  const remainingMs = activeExpiresAt ? activeExpiresAt - now : 0;
+  const qrExpired = activeStage === "awaiting_payment" && activeExpiresAt > 0 && remainingMs <= 0;
+  const qrImage = active?.qrImage || config.qrImageUrl || "";
+  const showUtrForm = active && active.status === "pending" && ["awaiting_payment", "expired", "verifying"].includes(activeStage || "");
 
   return (
     <div className="deposit-page">
       <div className="deposit-hero">
         <div>
-          <span className="eyebrow"><ArrowDownToLine size={13} /> Coin deposit</span>
-          <h2>Add coins to your account</h2>
-          <p>Scan the payment QR, submit the transfer reference, and a reviewer will verify it before coins are credited. Current balance: <strong>{coins(user?.balance || 0)}</strong>.</p>
+          <span className="eyebrow"><ArrowDownToLine size={13} /> Token deposit</span>
+          <h2>Pay by internal QR. Tokens credit after verification.</h2>
+          <p>Choose an amount, generate a payment QR, and pay it with any UPI app. Submit the UTR from your payment app — once the payment is verified, the paid amount is credited 1:1 to your wallet and you can play. Current balance: <strong>{tokens(user?.balance || 0)} tokens</strong>.</p>
         </div>
         <div className="deposit-balance">
-          <span>Available coins</span>
-          <strong>{coins(user?.balance || 0)}</strong>
-          <Badge tone={config.mode === "sandbox" ? "amber" : "outline"}>{config.mode === "sandbox" ? "Sandbox verification" : "Manual review"}</Badge>
+          <span>Available tokens</span>
+          <strong>{tokens(user?.balance || 0)}</strong>
+          <Badge tone={config.mode === "disabled" ? "coral" : config.webhookConfigured ? "lime" : "outline"}>
+            {config.mode === "disabled" ? "Deposits disabled" : config.webhookConfigured ? "QR auto-verification on" : "UTR verification"}
+          </Badge>
         </div>
       </div>
 
-      {config.mode === "sandbox" && (
-        <div className="deposit-notice">
-          <Info size={17} />
-          <div><strong>Sandbox mode.</strong><span>This flow tests the deposit, review and bonus experience. No real payment is collected and no cash value is created until live payments are activated by the operator.</span></div>
-        </div>
-      )}
-      {config.mode === "manual_review" && !config.livePaymentsEnabled && (
+      {disabled && (
         <div className="deposit-notice warning">
           <ShieldCheck size={17} />
-          <div><strong>Live collection is not activated.</strong><span>The server operator must complete payment, licensing and KYC activation before real transfers can be accepted.</span></div>
+          <div><strong>Deposits are temporarily disabled.</strong><span>Platform operations has paused new payment QRs. Please try again later.</span></div>
+        </div>
+      )}
+      {config.mode === "sandbox" && !disabled && (
+        <div className="deposit-notice">
+          <Info size={17} />
+          <div><strong>Sandbox collection mode.</strong><span>The QR flow is fully active for testing: paid amounts are credited to your token wallet once verified.</span></div>
+        </div>
+      )}
+      {!disabled && config.mode !== "sandbox" && (
+        <div className="deposit-notice">
+          <Info size={17} />
+          <div>
+            <strong>{config.webhookConfigured ? "Automatic QR verification is active." : "Payments are verified by the operations team."}</strong>
+            <span>
+              {config.webhookConfigured
+                ? "When your UPI payment reaches the collection account, the signed payment notification matches your order reference and credits tokens automatically. You can also submit the UTR to speed up matching."
+                : "Scan the QR and pay the exact amount, then submit the UTR. Operations verifies the payment from the collection account statement and credits the paid amount."}
+            </span>
+          </div>
         </div>
       )}
 
       <div className="deposit-grid">
         <section className="panel deposit-payment">
-          <div className="panel-head"><span><QrCode size={15} /> Payment QR</span><Badge tone="outline">Manual verification</Badge></div>
-          <div className="qr-frame">
-            {config.qrImageUrl ? (
-              <img src={config.qrImageUrl} alt="Payment QR code" />
-            ) : (
-              <div className="qr-placeholder">
-                <QrCode size={54} />
-                <strong>Payment QR not configured</strong>
-                <span>Operations can add the QR image URL in control-room settings.</span>
-              </div>
-            )}
+          <div className="panel-head">
+            <span><QrCode size={15} /> Payment QR</span>
+            {active && <Badge tone={STAGE_META[activeStage || "pending"]?.tone || "outline"}>{STAGE_META[activeStage || "pending"]?.label || active.status}</Badge>}
           </div>
+
+          {active ? (
+            <div className="qr-order">
+              {activeStage === "credited" ? (
+                <div className="qr-success">
+                  <span className="qr-success-icon"><CheckCircle2 size={40} /></span>
+                  <h3>{tokens(Number(active.creditedAmount || active.amount))} tokens credited</h3>
+                  <p>Payment for order <strong>{active.reference}</strong> was verified and the paid amount is now in your wallet.</p>
+                  <div className="qr-success-actions">
+                    <Link to="/instant" className="btn btn-lime btn-md">Play now</Link>
+                    <Button variant="secondary" size="md" onClick={() => { setActiveId(null); setUtr(""); }} icon={<RefreshCcw size={15} />}>New deposit</Button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="qr-frame">
+                    {qrImage && activeStage !== "cancelled" && activeStage !== "rejected" ? (
+                      <img src={qrImage} alt={`UPI payment QR for order ${active.reference}`} />
+                    ) : (
+                      <div className="qr-placeholder">
+                        <QrCode size={54} />
+                        <strong>{activeStage === "rejected" || activeStage === "cancelled" ? "Order closed" : "QR unavailable"}</strong>
+                        <span>{activeStage === "rejected" ? active.reviewNote || "This payment could not be verified." : activeStage === "cancelled" ? "This payment QR was cancelled." : "Generate a fresh QR to continue."}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="qr-order-meta">
+                    <div><span>Amount to pay</span><strong>{inr(active.amount)} <small>· {tokens(active.amount)} tokens</small></strong></div>
+                    <div>
+                      <span>Order reference</span>
+                      <strong className="qr-reference">{active.reference} <button type="button" className="qr-copy" onClick={() => copyReference(active.reference)} aria-label="Copy order reference"><Copy size={13} /></button></strong>
+                    </div>
+                    {config.upiId && <div><span>UPI ID</span><strong>{config.upiId}</strong></div>}
+                  </div>
+
+                  {activePending && (activeStage === "verifying" || active.utr) ? (
+                    <div className="qr-verify-state">
+                      <span className="qr-spinner" aria-hidden="true" />
+                      <div><strong>Verifying your payment</strong><span>UTR <b>{active.utr}</b> submitted. This page checks automatically and updates your balance once verified.</span></div>
+                    </div>
+                  ) : activePending && (
+                    <div className="qr-countdown">
+                      <Timer size={15} />
+                      {qrExpired
+                        ? <span>QR expired. Create a new QR or submit the UTR below if you already paid.</span>
+                        : <span>Pay within <strong>{formatCountdown(remainingMs)}</strong>. After paying, submit the UTR below.</span>}
+                    </div>
+                  )}
+
+                  {(activeStage === "expired" || activeStage === "awaiting_payment" || activeStage === "cancelled" || activeStage === "rejected") && activePending && (
+                    <div className="qr-actions">
+                      <Button variant="secondary" size="sm" loading={cancelBusy} onClick={() => cancel(active.id)} icon={<XCircle size={14} />}>Cancel QR</Button>
+                    </div>
+                  )}
+
+                  {showUtrForm && (
+                    <form className="qr-utr-form" onSubmit={submitUtr}>
+                      <Field label="Payment UTR / reference" required hint="The 12-digit reference shown in your UPI app after paying.">
+                        <div className="qr-utr-row">
+                          <Input
+                            value={utr}
+                            onChange={(event) => setUtr(event.target.value)}
+                            placeholder="e.g. 426855129001"
+                            minLength={6}
+                            maxLength={40}
+                            disabled={activeStage === "verifying" || !!active.utr}
+                            required
+                          />
+                          <Button variant="primary" type="submit" loading={utrBusy} disabled={activeStage === "verifying" || !!active.utr} icon={<Upload size={15} />}>
+                            {activeStage === "verifying" ? "Submitted" : "Submit UTR"}
+                          </Button>
+                        </div>
+                      </Field>
+                    </form>
+                  )}
+
+                  {activeStage === "rejected" && active.reviewNote && <p className="deposit-fineprint"><XCircle size={13} /> Reviewer note: {active.reviewNote}</p>}
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="qr-empty">
+              <div className="qr-frame">
+                {config.qrImageUrl ? (
+                  <img src={config.qrImageUrl} alt="Payment QR" />
+                ) : (
+                  <div className="qr-placeholder">
+                    <QrCode size={54} />
+                    <strong>Generate your payment QR</strong>
+                    <span>Enter an amount and generate a unique QR with the exact amount and order reference.</span>
+                  </div>
+                )}
+              </div>
+              <div className="qr-steps">
+                <div><span>1</span><div><strong>Generate QR</strong><small>Choose the token amount on the right.</small></div></div>
+                <div><span>2</span><div><strong>Scan &amp; pay</strong><small>Pay the exact INR amount with any UPI app.</small></div></div>
+                <div><span>3</span><div><strong>Verify &amp; play</strong><small>Submit the UTR; tokens credit once the payment is verified.</small></div></div>
+              </div>
+            </div>
+          )}
+
           <p className="deposit-instructions">{config.instructions}</p>
-          <div className="deposit-tiers">
-            <span className="eyebrow">Deposit bonus</span>
-            {config.tiers.map((tier) => (
-              <div key={tier.min} className={selectedTier?.min === tier.min ? "active" : ""}>
-                <span>Deposit {coins(tier.min)} or more</span>
-                <strong>{tier.percent}% bonus</strong>
-              </div>
-            ))}
-          </div>
-          <p className="deposit-fineprint"><ShieldCheck size={13} /> Deposit requests are reviewed by authorized staff and recorded in the audit trail.</p>
+          <p className="deposit-fineprint"><ShieldCheck size={13} /> Token rate: 1 token = ₹1. Every QR order, UTR and verification is recorded in the immutable ledger.</p>
         </section>
 
         <section className="panel deposit-form-panel">
-          <div className="panel-head"><span><Coins size={15} /> Request a deposit</span></div>
+          <div className="panel-head"><span><Smartphone size={15} /> Generate a payment QR</span></div>
           <form className="deposit-form" onSubmit={create}>
-            <Field label="Amount" required hint={`Minimum ${config.min}, maximum ${config.max} coins.`}>
+            <Field label="Amount (tokens)" required hint={`Minimum ${tokens(config.min)}, maximum ${tokens(config.max)}. 1 token = ₹1.`}>
               <div className="input-with-icon"><Coins size={16} /><Input type="number" min={config.min} max={config.max} step={10} value={amount} onChange={(event) => setAmount(Number(event.target.value))} required /></div>
             </Field>
+            {presets.length > 0 && (
+              <div className="deposit-presets">
+                {presets.map((value) => (
+                  <button type="button" key={value} className={amount === value ? "active" : ""} onClick={() => setAmount(value)}>{tokens(value)}</button>
+                ))}
+              </div>
+            )}
             <div className="deposit-preview">
-              <span>Estimated bonus</span>
-              <strong>{coins(previewBonus)}</strong>
-              <small>{selectedTier ? `${selectedTier.percent}% tier` : "No tier reached"}</small>
+              <span>You pay</span>
+              <strong>{inr(Number.isFinite(amount) ? amount : 0)}</strong>
+              <small>{tokens(Number.isFinite(amount) ? amount : 0)} tokens credited after verification</small>
             </div>
-            <Field label="Payment reference / UTR" required hint="The reference shown in your payment app after transfer.">
-              <Input value={reference} onChange={(event) => setReference(event.target.value)} placeholder="e.g. 4268 5512 9001" minLength={6} maxLength={120} required />
-            </Field>
-            <Field label="Note (optional)">
-              <Textarea rows={3} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Anything the reviewer should know." maxLength={300} />
-            </Field>
-            <Button variant="primary" size="lg" type="submit" loading={busy} disabled={disabled} className="full-btn"><ArrowDownToLine size={16} /> Submit deposit request</Button>
-            <p className="form-note">Never send a password. Only submit a reference after you have completed the transfer.</p>
+            <Button variant="primary" size="lg" type="submit" loading={busy} disabled={disabled || hasVerifying || (activePending && !!active?.utr)} className="full-btn" icon={<QrCode size={16} />}>
+              Generate payment QR
+            </Button>
+            {hasVerifying && <p className="form-note">A payment is already awaiting verification. Tokens will credit automatically once confirmed.</p>}
+            {!hasVerifying && activePending && !active?.utr && (
+              <p className="form-note">Generating a new QR keeps your older unpaid QRs available in history for 20 minutes.</p>
+            )}
+            <p className="form-note">Your wallet starts empty. Tokens are credited only after a QR payment is verified — deposit first, then play.</p>
           </form>
         </section>
       </div>
 
       <section className="panel deposit-history">
-        <div className="panel-head"><span><Clock3 size={15} /> Deposit requests</span><Badge tone="outline">{deposits.length}</Badge></div>
+        <div className="panel-head"><span><Clock3 size={15} /> Deposit orders</span><Badge tone="outline">{deposits.length}</Badge></div>
         {!deposits.length ? (
-          <EmptyState icon={<ArrowDownToLine size={22} />} title="No deposit requests yet" body="Submit the form after completing your transfer. Pending requests appear here until a reviewer verifies them." />
+          <EmptyState icon={<ArrowDownToLine size={22} />} title="No deposit orders yet" body="Generate a payment QR, pay it with any UPI app, and submit the UTR to receive tokens." />
         ) : (
           <div className="deposit-list">
-            {deposits.map((deposit) => (
-              <div className="deposit-row" key={deposit.id}>
-                <div>
-                  <strong>{coins(deposit.amount)}</strong>
-                  <span>Ref {deposit.reference} · {dateTime(deposit.createdAt)}</span>
+            {deposits.map((deposit) => {
+              const stage = stageOf(deposit);
+              const meta = STAGE_META[stage] || { label: deposit.status, tone: "outline" as const };
+              return (
+                <div className="deposit-row" key={deposit.id}>
+                  <div>
+                    <strong>{tokens(deposit.amount)} tokens <small>· {inr(deposit.amount)}</small></strong>
+                    <span>
+                      Order {deposit.reference} · {dateTime(deposit.createdAt)}
+                      {deposit.utr ? ` · UTR ${deposit.utr}` : ""}
+                      {deposit.creditedAmount > 0 ? ` · Credited ${tokens(deposit.creditedAmount)}` : ""}
+                    </span>
+                  </div>
+                  <div>
+                    <Badge tone={meta.tone}>{meta.label}</Badge>
+                    {deposit.status === "pending" && (
+                      <button className="text-btn" onClick={() => { setActiveId(deposit.id); setUtr(""); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Open QR</button>
+                    )}
+                    {deposit.status === "pending" && !deposit.utr && (
+                      <button className="text-btn" disabled={cancelBusy} onClick={() => cancel(deposit.id)}>Cancel</button>
+                    )}
+                  </div>
                 </div>
-                <div>
-                  {deposit.bonusAmount > 0 && <span className="deposit-bonus">+{coins(deposit.bonusAmount)} bonus</span>}
-                  <Badge tone={STATUS_TONE[deposit.status] || "outline"}>{deposit.status}</Badge>
-                  {deposit.status === "pending" && <button className="text-btn" onClick={() => cancel(deposit.id)}>Cancel</button>}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
-        {pending.length > 0 && <p className="deposit-fineprint"><RefreshCcw size={13} /> Verification is manual. Refresh after the reviewer completes the request.</p>}
+        <p className="deposit-fineprint"><RefreshCcw size={13} /> Open orders refresh automatically. Unpaid QRs are valid for {config.expiryMinutes} minutes.</p>
       </section>
     </div>
   );

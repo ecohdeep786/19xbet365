@@ -101,7 +101,7 @@ const G = (id, name, category, provider, playable, rtp, volatility, tagline, des
     "Set your coin stake using the controls on the right.",
     "Start the round and follow the on-screen action.",
     "Cash out or let the round complete, then review the result in your activity.",
-    "Use the history panel to see your last rounds. Coins have no cash value."
+    "Use the history panel to see your last rounds. Settled in 19X tokens."
   ] : [
     "This title is presented as an integration-ready interface.",
     "A licensed provider connection is required before play can be enabled.",
@@ -176,12 +176,12 @@ const games = [
 ];
 
 const promotions = [
-  { id: "p1", title: "The 19X Welcome Haul", kicker: "NEW PLAYERS", description: "Start with 10,000 coins and a 500-coin gameplay boost. No deposit, no wagering, no cash value.", type: "welcome", badge: "COINS", theme: "lime", endsAt: null, cta: "Create an account", terms: "One welcome allocation per verified player. Coins cannot be withdrawn or exchanged. This is not a real-money bonus.", prize: "10,500 coins" },
+  { id: "p1", title: "Internal QR Token Deposits", kicker: "INSTANT TOP-UP", description: "Generate a payment QR inside 19xbet365, pay the exact amount with any UPI app, and receive tokens 1:1 once the payment is verified. New players deposit first, then play.", type: "welcome", badge: "QR PAY", theme: "lime", endsAt: null, cta: "Open deposit QR", terms: "Tokens are credited 1:1 after QR payment verification. Bank withdrawals require KYC, a 3x wagering turnover of your deposited amount, and Master Admin approval.", prize: "1 token = INR 1" },
   { id: "p2", title: "Crash Orbit: Altitude Week", kicker: "TOURNAMENT · LIVE", description: "The ten highest cash-out multipliers this week share a 250,000 coin prize pool.", type: "tournament", badge: "25 HOURS LEFT", theme: "cyan", endsAt: iso(25 * 60), cta: "View tournament", terms: "Open to registered players aged 18+. Minimum qualifying stake 50 coins. Leaderboard is based on the highest completed cash-out multiplier.", prize: "250,000 coins" },
-  { id: "p3", title: "Weekend Multiplier", kicker: "CASINO", description: "Play any 19X Originals game on Saturday or Sunday and collect a 10% coin top-up on net losses.", type: "casino", badge: "SAT & SUN", theme: "violet", endsAt: iso(96 * 60), cta: "Explore originals", terms: "Maximum top-up 1,000 coins per day. Coins only. Bonus terms apply.", prize: "10% back" },
-  { id: "p4", title: "Prediction Points", kicker: "SPORTS", description: "Build a five-selection football accumulator and earn double loyalty points when all five settle as winners.", type: "sports", badge: "DOUBLE XP", theme: "gold", endsAt: iso(7 * 24 * 60), cta: "View football", terms: "Minimum combined odds 3.00. Coin bets only. Loyalty points have no cash value.", prize: "2× XP" },
+  { id: "p3", title: "Weekend Multiplier", kicker: "CASINO", description: "Play any 19X Originals game on Saturday or Sunday and collect a 10% coin top-up on net losses.", type: "casino", badge: "SAT & SUN", theme: "violet", endsAt: iso(96 * 60), cta: "Explore originals", terms: "Maximum top-up 1,000 tokens per day. Bonus tokens follow the same 3x wagering rule before bank withdrawal.", prize: "10% back" },
+  { id: "p4", title: "Prediction Points", kicker: "SPORTS", description: "Build a five-selection football accumulator and earn double loyalty points when all five settle as winners.", type: "sports", badge: "DOUBLE XP", theme: "gold", endsAt: iso(7 * 24 * 60), cta: "View football", terms: "Minimum combined odds 3.00. Token stakes only. Loyalty points are promotional.", prize: "2× XP" },
   { id: "p5", title: "Mines Vault: Deep Run", kicker: "TOURNAMENT · STARTS SOON", description: "Clear the most tiles without a bust. The top 50 vault runners win from a 100,000 coin pool.", type: "tournament", badge: "STARTS FRIDAY", theme: "emerald", endsAt: iso(2 * 24 * 60), cta: "Open Mines Vault", terms: "Each round is recorded. Leaderboard ranks by total tiles cleared across qualifying rounds.", prize: "100,000 coins" },
-  { id: "p6", title: "Bring a Friend", kicker: "REFERRALS", description: "Invite a friend to 19xbet365. You both receive 1,000 coins after their first game round.", type: "referral", badge: "BOTH WIN", theme: "rose", endsAt: null, cta: "Get your invite code", terms: "Referrals do not grant administrative access. One reward per verified new account. Coins only.", prize: "1,000 coins each" }
+  { id: "p6", title: "Bring a Friend", kicker: "REFERRALS", description: "Invite a friend to 19xbet365. You both receive 1,000 coins after their first game round.", type: "referral", badge: "BOTH WIN", theme: "rose", endsAt: null, cta: "Get your invite code", terms: "Referrals do not grant administrative access. One reward per verified new account. Reward tokens follow the 3x wagering rule before bank withdrawal.", prize: "1,000 tokens each" }
 ];
 
 const tournaments = [
@@ -192,16 +192,16 @@ const tournaments = [
 ];
 
 const helpArticles = [
-  { slug: "getting-started", title: "Getting started with 19xbet365", category: "Account", body: "19xbet365 is a free-to-play demonstration platform. Create an account, explore the sportsbook and games, and use coins to try every interaction. Coins have no cash value and cannot be purchased, withdrawn, or exchanged." },
-  { slug: "coins", title: "How coins work", category: "Wallet", body: "Coins are the only balance used on 19xbet365. They are granted for demonstration and cannot be bought or redeemed. Every stake, payout, and adjustment is recorded in your wallet history. Real-money deposits and withdrawals are disabled." },
-  { slug: "placing-a-bet", title: "Placing a sports bet", category: "Sports", body: "Open any sport, choose a match, then tap one of the odds buttons to add a selection to your bet slip. Enter a stake and confirm. A single selection creates a single bet; two or more create an accumulator. All bets use coins and are limited to demo fixtures." },
+  { slug: "getting-started", title: "Getting started with 19xbet365", category: "Account", body: "19xbet365 is a token-based games and sports platform. Create an account, open Add tokens, generate a payment QR and pay the exact INR amount shown with any UPI app. Submit the UTR from your payment app; once the payment is verified the same number of tokens is credited to your wallet and you can play. New accounts start with an empty wallet." },
+  { slug: "coins", title: "How tokens work", category: "Wallet", body: "Tokens are the balance used on 19xbet365 at 1 token = INR 1. Generate a payment QR for the amount you want, pay it with UPI, and submit the UTR. Verified payments credit the paid amount to your wallet immediately. Every stake, payout, deposit and withdrawal is recorded in your wallet history. Bank withdrawals require a 3x wagering turnover of your total deposited amount and Master Admin approval." },
+  { slug: "placing-a-bet", title: "Placing a sports bet", category: "Sports", body: "Open any sport, choose a match, then tap one of the odds buttons to add a selection to your bet slip. Enter a stake and confirm. A single selection creates a single bet; two or more create an accumulator. All bets use tokens and are limited to demo fixtures." },
   { slug: "cash-out", title: "Cashing out in Crash Orbit", category: "Games", body: "After launching a Crash Orbit round, the multiplier starts at 1.00x and climbs. Press Cash Out before the round ends to bank your stake multiplied by the current value. If the round ends first, the stake is lost. Auto cash-out can be set before launch." },
   { slug: "provably-fair", title: "How outcomes are generated", category: "Fairness", body: "Playable 19X Originals rounds are generated on the server using cryptographically secure random values. The client never decides an outcome. Completed rounds are recorded in your activity history. No third-party provider session or certified live-dealer feed is connected." },
-  { slug: "responsible-play", title: "Responsible play tools", category: "Safety", body: "Use Responsible Gaming in your account to set a daily coin limit, a session reminder, a cool-off period, or a self-exclusion. These controls apply to this demo and are recorded for transparency." },
-  { slug: "verification", title: "Account verification and security", category: "Security", body: "Keep your password private. 19xbet365 staff will never ask for your password or a one-time code. You can review active sessions and sign out other devices from Security settings. Two-factor authentication is available as a demonstration control." },
-  { slug: "referrals", title: "Inviting friends", category: "Account", body: "Share your referral code from your profile. A referred player receives the standard welcome allocation and you receive a referral reward once they complete their first round. Referring a player never grants administrative access." },
-  { slug: "providers", title: "19X Originals and certified providers", category: "Games", body: "All 55 catalogue games are 19X Originals: slots, crash, instant, bingo, video poker, TV games, Toto, Lotto, scratch cards, fishing and RNG table games. They are generated and settled by the 19xbet365 server and can be played with coins. No third-party provider session, live-dealer feed, or independently certified game maths is connected. Game pages state this plainly and never present an original RNG title as a certified provider game." },
-  { slug: "support", title: "Contacting support", category: "Support", body: "Open a support ticket from the Help Centre with your account email and a clear description. For security, never include your password. Response times shown in the support centre are illustrative for this foundation build." }
+  { slug: "responsible-play", title: "Responsible play tools", category: "Safety", body: "Use Responsible Gaming in your account to set a daily wager limit, a session reminder, a cool-off period, or a self-exclusion. Deposit only what you can afford to lose. Withdrawal eligibility requires a 3x wagering turnover of your deposited amount." },
+  { slug: "verification", title: "Account verification and security", category: "Security", body: "Keep your password private. 19xbet365 staff will never ask for your password or a one-time code. You can review active sessions and sign out other devices from Security settings. Identity verification is required before a bank withdrawal can be requested." },
+  { slug: "referrals", title: "Inviting friends", category: "Account", body: "Share your referral code from your profile. Referral rewards are credited as tokens after the referred player completes their first qualifying round. Referring a player never grants administrative access." },
+  { slug: "providers", title: "19X Originals and certified providers", category: "Games", body: "All 55 catalogue games are 19X Originals: slots, crash, instant, bingo, video poker, TV games, Toto, Lotto, scratch cards, fishing and RNG table games. They are generated and settled by the 19xbet365 server and can be played with tokens. No third-party provider session, live-dealer feed, or independently certified game maths is connected. Game pages state this plainly and never present an original RNG title as a certified provider game." },
+  { slug: "support", title: "Contacting support", category: "Support", body: "Open a support ticket from the Help Centre with your account email and a clear description. For security, never include your password or full bank account number in a support ticket." }
 ];
 
 // Every slot in the catalogue is now a first-party three-reel 19X game.
@@ -218,7 +218,7 @@ for (const game of games) {
     "Set your coin stake in the game panel.",
     "Spin the three reels and watch the paylines settle.",
     "Three matching symbols on a line pay the top prize; pairs pay smaller returns.",
-    "Review every settled spin in your game activity. Coins have no cash value."
+    "Review every settled spin in your game activity. Settled in 19X tokens."
   ];
   game.features = ["Three-reel, three-line slot", "Server-authoritative RNG", "Responsive reel stage", "Round history and responsible-play limits"];
   game.maxWin = "180x";
@@ -235,7 +235,7 @@ for (const game of games) {
       "Pick a competitor and set your coin stake.",
       "Start the event and watch the visual replay.",
       "The server-generated finishing order determines the payout.",
-      "Review the result in your game activity. Coins have no cash value."
+      "Review the result in your game activity. Settled in 19X tokens."
     ];
     game.features = ["Simulated event", "Server-generated finishing order", "Multiple competitors", "Responsive event stage"];
     game.maxWin = game.id === "speed-derby" ? "32x" : "25x";
@@ -255,7 +255,7 @@ for (const game of games) {
       "Set your coin stake.",
       "Start the round and reveal the server-generated result.",
       "Winning outcomes are credited to your coin balance.",
-      "Review the result in game activity. Coins have no cash value."
+      "Review the result in game activity. Settled in 19X tokens."
     ];
     game.features = ["Server-generated outcome", "Instant settlement", "Responsive game stage", "Round history"];
     const instantMeta = {
@@ -277,7 +277,7 @@ for (const game of games) {
       "Choose a bet option and set your coin stake.",
       "Play the round and reveal the server-generated result.",
       "Winning bets are credited to your coin balance.",
-      "Review the result in game activity. Coins have no cash value."
+      "Review the result in game activity. Settled in 19X tokens."
     ];
     game.features = ["Server-generated RNG table", "Instant settlement", "Responsive table stage", "Round history"];
     game.badge = null;
@@ -311,7 +311,7 @@ for (const game of games) {
       "Set your coin stake and optional auto cash-out.",
       "Launch the round and watch the multiplier climb.",
       "Cash out before the server-generated crash point.",
-      "Review settled rounds in your activity. Coins have no cash value."
+      "Review settled rounds in your activity. Settled in 19X tokens."
     ];
     game.features = ["Server-generated crash point", "Manual and auto cash-out", "Live multiplier curve", "Round history"];
     game.maxWin = "1,000x";
@@ -325,43 +325,43 @@ const NEW_CATEGORY_HOWTO = {
     "Set your coin stake and buy a 3×3 bingo card.",
     "The server draws 12 numbers from 30.",
     "Complete a row, column or diagonal for a line prize; mark the whole card for the top prize.",
-    "Review the ticket and every call in your game activity. Coins have no cash value."
+    "Review the ticket and every call in your game activity. Settled in 19X tokens."
   ],
   poker: [
     "Set your coin stake and deal five cards.",
     "Choose the cards to hold, then draw replacements.",
     "Jacks or better returns your stake; stronger hands pay up to 250x.",
-    "Review the settled hand in your game activity. Coins have no cash value."
+    "Review the settled hand in your game activity. Settled in 19X tokens."
   ],
   tv: [
     "Choose a bet and set your coin stake.",
     "Start the round and watch the server-generated result.",
     "Winning outcomes are credited to your coin balance.",
-    "Review the result in game activity. Coins have no cash value."
+    "Review the result in game activity. Settled in 19X tokens."
   ],
   toto: [
     "Choose home, draw or away for all 15 fixtures.",
     "Set your coin stake and submit the pool ticket.",
     "The server generates the 15 results and counts your correct selections.",
-    "Prizes follow the Toto 15 correct-score tiers. Coins have no cash value."
+    "Prizes follow the Toto 15 correct-score tiers. Settled in 19X tokens."
   ],
   lotto: [
     "Pick six different numbers from 1 to 36.",
     "Set your coin stake and start the draw.",
     "The server draws six winning numbers; two or more matches pay a tiered prize.",
-    "Review the draw in your game activity. Coins have no cash value."
+    "Review the draw in your game activity. Settled in 19X tokens."
   ],
   scratch: [
     "Set your coin stake and reveal a server-generated scratch card.",
     "Three matching symbols pay the card's prize; some trios return your stake.",
     "Winning amounts are credited to your coin balance.",
-    "Review the card in game activity. Coins have no cash value."
+    "Review the card in game activity. Settled in 19X tokens."
   ],
   fishing: [
     "Choose a reef creature and set your coin stake.",
     "The server selects the catch from calibrated weights.",
     "Match the catch to win its multiplier, up to 50x.",
-    "Review the result in game activity. Coins have no cash value."
+    "Review the result in game activity. Settled in 19X tokens."
   ]
 };
 for (const game of games) {

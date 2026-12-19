@@ -54,7 +54,7 @@ try {
   const accountText = await page.locator(".account-page").innerText();
   check("Firebase email/password signs into the player app", /player dashboard/i.test(accountText), accountText.slice(0, 120));
   check("Unverified email banner is visible", /Verify your email to unlock money flows/.test(accountText), "banner");
-  check("Welcome coins are shown", /10,500/.test(accountText), accountText.match(/10,500[^\n]*/)?.[0] || "");
+  check("Empty wallet deposit prompt is shown", /Deposit first to start playing/.test(accountText), accountText.match(/Deposit first[^\n]*/)?.[0] || "");
   await page.screenshot({ path: `${evidenceDir}/01-firebase-account.jpeg`, type: "jpeg", quality: 86 });
 
   await page.evaluate(() => fetch("/api/auth/logout", { method: "POST" }));

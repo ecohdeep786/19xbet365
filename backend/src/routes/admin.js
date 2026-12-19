@@ -8,7 +8,8 @@ import { ACCOUNT_FIELDS, serializeAccount } from "../lib/account.js";
 import { hashPassword, randomReferral, randomToken, sha256 } from "../lib/crypto.js";
 import { broadcast } from "../ws.js";
 import { round2 } from "../services/gameEngine.js";
-import { approveDeposit, bonusForDeposit, getDepositSettings, rejectDeposit } from "../services/deposits.js";
+import { approveDeposit, getDepositSettings, publicDepositConfig, rejectDeposit, serializeDeposit } from "../services/deposits.js";
+import { config as runtimeConfig } from "../config.js";
 
 const router = express.Router();
 router.use(requireStaff);
@@ -1242,7 +1243,7 @@ router.get("/audit", requirePermission("audit.view.scope"), async (req, res, nex
 // Deposit review --------------------------------------------------------------
 router.get("/deposits", requireMaster, async (req, res, next) => {
   try {
-    const status = ["pending", "approved", "rejected", "cancelled"].includes(String(req.query.status))
+    const status = ["pending", "approved", "rejected", "cancelled", "expired"].includes(String(req.query.status))
       ? String(req.query.status)
       : null;
     const result = await query(
@@ -1254,29 +1255,20 @@ router.get("/deposits", requireMaster, async (req, res, next) => {
        LIMIT 100`,
       status ? [status] : []
     );
-    const config = await getDepositSettings();
+    const depositSettings = await getDepositSettings();
     res.json({
-      deposits: result.rows.map((row) => {
-        const expected = row.status === "pending" ? bonusForDeposit(Number(row.amount), config.tiers) : null;
-        return {
-          id: row.id,
-          accountId: row.account_id,
-          player: row.display_name,
-          username: row.username,
-          email: row.email,
-          amount: Number(row.amount),
-          method: row.method,
-          reference: row.reference,
-          note: row.note,
-          status: row.status,
-          bonusAmount: expected ? expected.amount : Number(row.bonus_amount),
-          bonusPercent: expected ? expected.percent : null,
-          bonusExpected: Boolean(expected),
-          reviewNote: row.review_note,
-          createdAt: row.created_at,
-          reviewedAt: row.reviewed_at
-        };
-      })
+      deposits: result.rows.map((row) => ({
+        ...serializeDeposit(row),
+        accountId: row.account_id,
+        player: row.display_name,
+        username: row.username,
+        email: row.email
+      })),
+      verification: {
+        webhookConfigured: Boolean(runtimeConfig.qrWebhookSecret),
+        mode: depositSettings.mode
+      },
+      qrConfig: publicDepositConfig(depositSettings)
     });
   } catch (error) {
     next(error);
@@ -1289,9 +1281,16 @@ router.post("/deposits/:id/approve", requireMaster, async (req, res, next) => {
       id: req.params.id,
       reviewerId: req.account.id,
       reviewNote: String(req.body?.note || "").trim().slice(0, 300) || null,
+      utr: req.body?.utr || null,
+      amount: req.body?.paidAmount ?? req.body?.amount ?? null,
       ip: requestMeta(req).ip
     });
-    res.json({ deposit: result.request, balance: result.balance, bonus: result.bonus, message: "Deposit approved and coins credited." });
+    res.json({
+      deposit: serializeDeposit(result.request),
+      balance: result.balance,
+      credited: result.credited,
+      message: `Deposit verified and ${Number(result.credited).toFixed(2)} tokens credited.`
+    });
   } catch (error) {
     next(error);
   }
@@ -1309,7 +1308,7 @@ router.post("/deposits/:id/reject", requireMaster, async (req, res, next) => {
       reason,
       ip: requestMeta(req).ip
     });
-    res.json({ deposit: result.request, message: "Deposit request rejected." });
+    res.json({ deposit: serializeDeposit(result.request), message: "Deposit order rejected." });
   } catch (error) {
     next(error);
   }
@@ -1328,10 +1327,37 @@ router.get("/settings", requirePermission("settings.manage"), async (req, res, n
 router.patch("/settings/:key", requireMaster, async (req, res, next) => {
   try {
     if (req.body?.value === undefined) throw Object.assign(new Error("A value is required."), { status: 400, code: "invalid_value" });
-    if (["maxGameStake", "maxSportsStake", "maxSportsPayout"].includes(req.params.key)) {
+    if (["maxGameStake", "maxSportsStake", "maxSportsPayout", "withdrawalMin", "withdrawalMax", "depositMin", "depositMax"].includes(req.params.key)) {
       const amount = Number(req.body.value);
       if (!Number.isFinite(amount) || amount <= 0) {
-        throw Object.assign(new Error("Enter a positive coin amount."), { status: 400, code: "invalid_value" });
+        throw Object.assign(new Error("Enter a positive token amount."), { status: 400, code: "invalid_value" });
+      }
+    }
+    if (req.params.key === "withdrawalWagerMultiplier") {
+      const multiplier = Number(req.body.value);
+      if (!Number.isFinite(multiplier) || multiplier < 0 || multiplier > 100) {
+        throw Object.assign(new Error("Wagering multiplier must be between 0 and 100."), { status: 400, code: "invalid_value" });
+      }
+    }
+    if (req.params.key === "depositQrExpiryMinutes") {
+      const minutes = Number(req.body.value);
+      if (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440) {
+        throw Object.assign(new Error("QR expiry must be between 1 and 1440 minutes."), { status: 400, code: "invalid_value" });
+      }
+    }
+    if (req.params.key === "depositMode" && !["qr", "manual_review", "sandbox", "disabled"].includes(String(req.body.value))) {
+      throw Object.assign(new Error("Deposit mode must be qr, manual_review, sandbox or disabled."), { status: 400, code: "invalid_value" });
+    }
+    if (req.params.key === "depositUpiId") {
+      const upi = String(req.body.value || "").trim();
+      if (upi && !/^[A-Za-z0-9._-]{2,64}@[A-Za-z]{2,32}$/.test(upi)) {
+        throw Object.assign(new Error("Enter a valid UPI ID such as 19xbet365@upi, or leave blank to use a static QR image."), { status: 400, code: "invalid_value" });
+      }
+    }
+    if (req.params.key === "depositPayeeName") {
+      const name = String(req.body.value || "").trim();
+      if (name.length < 2 || name.length > 80) {
+        throw Object.assign(new Error("Payee name must be between 2 and 80 characters."), { status: 400, code: "invalid_value" });
       }
     }
     if (req.params.key === "realMoneyEnabled" && req.body.value !== false) {

@@ -1,6 +1,8 @@
 # 19xbet365 — Final Handoff
 
 > **Update 19 Dec 2026:** The product now ships with a production Docker/Compose deployment, a production-safe bootstrap (no demo accounts), strict CSP/HSTS/origin checks, durable sign-in lockout, and an API-authoritative frontend with no local/demo fallback. See [DEPLOYMENT.md](DEPLOYMENT.md). The run commands and "demo accounts" below apply to local development/QA only; production uses environment-provided credentials.
+>
+> **Money-flow update (19 Dec 2026):** internal UPI QR deposits generate a unique QR per order and credit tokens 1:1 after signed webhook or Master Admin verification; new players start with an empty wallet and must deposit first; bank withdrawals require KYC, 3× wagering of total verified deposits, full bank details and Master Admin approval. See [PAYMENTS_AND_BONUSES.md](PAYMENTS_AND_BONUSES.md). Historical references below to 10,500 welcome coins, deposit bonuses and sandbox-only withdrawals are superseded.
 
 ## What was delivered
 

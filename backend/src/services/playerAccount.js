@@ -54,7 +54,9 @@ export async function createPlayerAccount(client, {
   while ((await client.query("SELECT 1 FROM accounts WHERE referral_code = $1", [referral])).rows[0]) referral = randomReferral();
 
   const passwordHash = password ? hashPassword(password) : hashPassword(randomToken(32));
-  const startingBalance = 10500;
+  // Players start with an empty wallet. Tokens are credited 1:1 only after an
+  // internal QR deposit is verified, so a new player must deposit before play.
+  const startingBalance = 0;
   const account = await client.query(
     `INSERT INTO accounts (username, email, password_hash, display_name, role_code, parent_id, referred_by, referral_code, balance, avatar_seed, marketing_opt_in, firebase_uid, auth_provider, email_verified)
      VALUES ($1,$2,$3,$4,'player',$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
@@ -62,14 +64,9 @@ export async function createPlayerAccount(client, {
   );
   const created = account.rows[0];
   await client.query(
-    `INSERT INTO transactions (account_id, type, amount, balance_after, description, reference_type, reference_id)
-     VALUES ($1,'welcome_bonus',$2,$3,'Welcome to 19xbet365 — coin allocation','welcome',$4)`,
-    [created.id, startingBalance, startingBalance, created.id]
-  );
-  await client.query(
     `INSERT INTO notifications (account_id, title, body, type, link)
-     VALUES ($1,'Welcome to 19xbet365',$2,'system','/account')`,
-    [created.id, "Your coin wallet is ready. Explore the sportsbook, casino originals, and responsible-play tools. Coins have no cash value."]
+     VALUES ($1,'Welcome to 19xbet365',$2,'system','/account/deposit')`,
+    [created.id, "Your account is ready. Scan the deposit QR to add tokens, then play any 19X game or sport. Your first bank withdrawal unlocks after 3× wagering."]
   );
   await client.query(
     `INSERT INTO responsible_limits (account_id, reality_check_minutes) VALUES ($1, 60) ON CONFLICT DO NOTHING`,

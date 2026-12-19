@@ -15,14 +15,14 @@ export function Promotions() {
         <div className="page-shell page-hero-inner">
           <div>
             <span className="eyebrow">Rewards, without the fine print</span>
-            <h1>Coins.<br /><em>Real reasons to play.</em></h1>
-            <p>Every 19X promotion awards non-redeemable coins. No deposit, no wagering requirement, no cash value. The terms are written to be read.</p>
+            <h1>Tokens.<br /><em>Real reasons to play.</em></h1>
+            <p>Generate an internal payment QR, pay with UPI, and tokens credit 1:1 after verification. Promotions and tournament prizes add extra tokens, and bank withdrawals unlock after 3× wagering. The terms are written to be read.</p>
             <div className="hero-actions">
-              <Link to="/register" className="btn btn-lime">Claim the welcome haul <ArrowRight size={16} /></Link>
+              <Link to="/account/deposit" className="btn btn-lime">Open deposit QR <ArrowRight size={16} /></Link>
               <Link to="/help" className="btn btn-ghost">Promotion rules</Link>
             </div>
           </div>
-          <div className="promo-hero-mark"><Gift size={54} /><span>10,500 coins</span><small>new player allocation</small></div>
+          <div className="promo-hero-mark"><Gift size={54} /><span>1 token = ₹1</span><small>credited 1:1 after QR verification</small></div>
         </div>
       </div>
       <div className="page-shell">
@@ -54,9 +54,9 @@ export function Promotions() {
               ))}
             </div>
             <div className="promo-info-band">
-              <div><Info size={18} /><span><strong>Coins only.</strong> Promotions have no cash value and cannot be withdrawn, transferred, or redeemed.</span></div>
-              <div><ShieldCheck size={18} /><span><strong>One allocation per verified player.</strong> Abuse, duplicate accounts, or attempts to manipulate outcomes are reviewed by platform operations.</span></div>
-              <div><Trophy size={18} /><span><strong>Leaderboards are final after settlement.</strong> Tournament prizes are awarded as coins and recorded in the audit trail.</span></div>
+              <div><Info size={18} /><span><strong>Token rewards.</strong> Promotional and tournament tokens follow the same 3× wagering turnover rule before a bank withdrawal can be requested.</span></div>
+              <div><ShieldCheck size={18} /><span><strong>One account per verified player.</strong> Abuse, duplicate accounts, or attempts to manipulate outcomes are reviewed by platform operations.</span></div>
+              <div><Trophy size={18} /><span><strong>Leaderboards are final after settlement.</strong> Tournament prizes are awarded as tokens and recorded in the audit trail.</span></div>
             </div>
           </>
         )}
@@ -123,7 +123,7 @@ export function Tournaments() {
                 <p>Only settled 19X Original rounds count toward a tournament. The leaderboard is generated from the game-round ledger; no staff member can edit a payout or outcome after settlement.</p>
               </div>
               <ul>
-                <li><Coins size={15} /> Prize pools are non-redeemable coins.</li>
+                <li><Coins size={15} /> Prize pools are awarded as tokens; bank withdrawals require 3× wagering.</li>
                 <li><Users size={15} /> One account per participant. Referral activity never grants administrative access.</li>
                 <li><CalendarClock size={15} /> Qualifying windows are fixed and shown on each event.</li>
               </ul>

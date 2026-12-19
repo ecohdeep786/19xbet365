@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BadgeCheck, Banknote, RefreshCcw, ShieldAlert, ShieldCheck } from "lucide-react";
+import { BadgeCheck, Banknote, Building2, RefreshCcw, ShieldAlert, ShieldCheck, TrendingUp } from "lucide-react";
 import { api } from "../../lib/api";
 import type { AdminVerification, AdminWithdrawal } from "../../types";
 import { useToast } from "../../state/ToastContext";
@@ -80,7 +80,7 @@ export function AdminCompliancePage() {
     setBusyId(paying.id);
     try {
       const data = await api.adminMarkWithdrawalPaid(paying.id, paymentReference);
-      push(data.message, "success", "Payment recorded");
+      push(data.message, "success", "Bank payment recorded");
       setPaying(null); setPaymentReference("");
       await load();
     } catch (err) { push(err instanceof Error ? err.message : "Could not record payment.", "error"); }
@@ -89,7 +89,7 @@ export function AdminCompliancePage() {
 
   return (
     <div className="admin-page">
-      <AdminHeader kicker="Compliance" title="KYC & withdrawals" body="Manual identity review and withdrawal processing. Financial actions are Master-only and recorded in the audit trail." actions={<><AdminScopePill label="Master-only financial review" /><Button variant="secondary" size="sm" icon={<RefreshCcw size={15} />} onClick={load}>Refresh</Button></>} />
+      <AdminHeader kicker="Compliance" title="KYC & bank withdrawals" body="Identity review and bank payout processing. Withdrawal requests are accepted only after the 3× wagering requirement is met. Bank details and payout actions are Master-only and recorded in the audit trail." actions={<><AdminScopePill label="Master-only financial review" /><Button variant="secondary" size="sm" icon={<RefreshCcw size={15} />} onClick={load}>Refresh</Button></>} />
       <div className="admin-stat-grid">
         <Stat label="Pending KYC" value={stats.pendingKyc} hint={`${stats.approvedKyc} approved`} tone="amber" icon={<BadgeCheck size={16} />} />
         <Stat label="Pending withdrawals" value={stats.pendingWithdrawals} hint={vc(stats.pendingValue, { compact: true })} tone="coral" icon={<Banknote size={16} />} />
@@ -104,18 +104,29 @@ export function AdminCompliancePage() {
       </div>
       {loading ? <div className="panel"><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div> : error ? <ErrorState message={error} onRetry={load} /> : tab === "withdrawals" ? (
         <section className="panel">
-          <div className="panel-head"><span><Banknote size={15} /> Withdrawal requests</span><span className="panel-note">{withdrawals.length}</span></div>
-          {!withdrawals.length ? <EmptyState title="No withdrawal requests" body="Player requests appear here for manual verification." /> : (
+          <div className="panel-head"><span><Banknote size={15} /> Bank withdrawal requests</span><span className="panel-note">{withdrawals.length}</span></div>
+          {!withdrawals.length ? <EmptyState title="No withdrawal requests" body="Player bank withdrawal requests appear here after KYC and 3× wagering are complete." /> : (
             <div className="compliance-list">
               {withdrawals.map((item) => (
-                <article className={classNames("compliance-row", `status-${item.status}`)} key={item.id}>
-                  <div><strong>{item.player}</strong><span>{item.email}</span></div>
-                  <div><span>Amount</span><strong>{vc(item.amount)}</strong></div>
-                  <div><span>Destination</span><strong>{item.destinationMasked}</strong></div>
-                  <div><span>Requested</span><strong>{dateTime(item.requestedAt)}</strong></div>
-                  <Badge tone={item.status === "paid" ? "lime" : item.status === "rejected" ? "coral" : "amber"}>{item.status}</Badge>
+                <article className={classNames("compliance-row", "withdrawal-row", `status-${item.status}`)} key={item.id}>
+                  <div className="withdrawal-review-head">
+                    <div><strong>{item.player}</strong><span>{item.email}</span></div>
+                    <div><span>Amount</span><strong>{vc(item.amount)}</strong></div>
+                    <div><span>Requested</span><strong>{dateTime(item.requestedAt)}</strong></div>
+                    <div><span>Wagering at request</span><strong>{vc(item.wagering.completed)} / {vc(item.wagering.required)} <small>(deposited {vc(item.wagering.depositTotal)})</small></strong></div>
+                    <Badge tone={item.status === "paid" ? "lime" : item.status === "rejected" ? "coral" : item.status === "approved" ? "cyan" : "amber"}>{item.status}</Badge>
+                  </div>
+                  <div className="payout-bank-grid">
+                    <div><span><Building2 size={12} /> Account holder</span><strong>{item.bankDetails.accountHolderName || "—"}</strong></div>
+                    <div><span>Bank name</span><strong>{item.bankDetails.bankName || "—"}</strong></div>
+                    <div><span>Account number</span><strong className="mono-value">{item.bankDetails.accountNumber || item.destination}</strong></div>
+                    <div><span>IFSC code</span><strong className="mono-value">{item.bankDetails.ifscCode || "—"}</strong></div>
+                    <div><span>UPI ID (optional)</span><strong>{item.bankDetails.upiId || "—"}</strong></div>
+                    <div><span>Payout reference</span><strong>{item.paymentReference || "Not paid yet"}</strong></div>
+                  </div>
+                  {item.reviewNote && <p className="deposit-admin-note">Review: {item.reviewNote}</p>}
                   <div className="compliance-actions">
-                    {item.status === "pending" && <Button variant="lime" size="sm" loading={busyId === item.id} onClick={() => approveWithdrawal(item)}>Approve</Button>}
+                    {item.status === "pending" && <Button variant="lime" size="sm" loading={busyId === item.id} onClick={() => approveWithdrawal(item)} icon={<TrendingUp size={14} />}>Approve</Button>}
                     {item.status === "approved" && <Button variant="primary" size="sm" loading={busyId === item.id} onClick={() => { setPaying(item); setPaymentReference(""); }}>Mark paid</Button>}
                     {["pending", "approved"].includes(item.status) && <Button variant="danger" size="sm" onClick={() => setRejecting({ type: "withdrawal", id: item.id })}>Reject</Button>}
                   </div>
@@ -150,9 +161,9 @@ export function AdminCompliancePage() {
       <Modal open={!!rejecting} onClose={() => setRejecting(null)} title={rejecting?.type === "kyc" ? "Reject verification" : "Reject withdrawal"} footer={<><Button variant="secondary" onClick={() => setRejecting(null)}>Cancel</Button><Button variant="danger" disabled={reason.trim().length < 4} onClick={reject}>Reject</Button></>}>
         <Field label="Reason" required><Textarea rows={4} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Explain the decision. The player will receive this reason." /></Field>
       </Modal>
-      <Modal open={!!paying} onClose={() => setPaying(null)} title="Mark withdrawal paid" footer={<><Button variant="secondary" onClick={() => setPaying(null)}>Cancel</Button><Button variant="lime" disabled={paymentReference.trim().length < 4} onClick={markPaid}>Record payment</Button></>}>
-        <p className="modal-copy">Confirm that the payment was sent outside the platform. Record the bank/UPI reference for reconciliation.</p>
-        <Field label="Payment reference" required><Input value={paymentReference} onChange={(event) => setPaymentReference(event.target.value)} placeholder="UTR / bank reference" /></Field>
+      <Modal open={!!paying} onClose={() => setPaying(null)} title="Mark bank withdrawal paid" footer={<><Button variant="secondary" onClick={() => setPaying(null)}>Cancel</Button><Button variant="lime" disabled={paymentReference.trim().length < 4} onClick={markPaid}>Record bank payment</Button></>}>
+        <p className="modal-copy">Transfer <strong>{vc(paying?.amount || 0)}</strong> to <strong>{paying?.bankDetails.accountHolderName}</strong> at <strong>{paying?.bankDetails.bankName}</strong>, account <strong>{paying?.bankDetails.accountNumber}</strong> (IFSC {paying?.bankDetails.ifscCode}). Record the bank/UPI reference after the transfer is sent.</p>
+        <Field label="Bank payment reference / UTR" required><Input value={paymentReference} onChange={(event) => setPaymentReference(event.target.value)} placeholder="UTR / bank reference" /></Field>
       </Modal>
     </div>
   );

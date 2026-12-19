@@ -14,6 +14,7 @@ import "./styles/game.css";
 import "./styles/games-v2.css";
 import "./styles/admin.css";
 import "./styles/bookmaker.css";
+import "./styles/money-v2.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

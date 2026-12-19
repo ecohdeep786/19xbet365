@@ -115,7 +115,7 @@ export async function joinFantasyContest({ contestId, accountId, lineup, captain
     if (Number(userEntries.rows[0].count) >= contest.max_entries_per_user) throw Object.assign(new Error("You have reached the entry limit for this contest."), { status: 409, code: "entry_limit" });
     const account = await lockAccount(client, accountId);
     if (!account || account.status !== "active") throw Object.assign(new Error("This account cannot enter contests right now."), { status: 403, code: "account_restricted" });
-    if (Number(account.balance) < Number(contest.entry_fee)) throw Object.assign(new Error("Your coin balance is too low for this entry."), { status: 400, code: "insufficient_balance" });
+    if (Number(account.balance) < Number(contest.entry_fee)) throw Object.assign(new Error("Your token balance is too low for this entry. Deposit tokens via QR to top up."), { status: 400, code: "insufficient_balance" });
     await checkDailyLimit(client, accountId, Number(contest.entry_fee));
     const entryId = crypto.randomUUID();
     const debit = await debitStake(client, accountId, Number(contest.entry_fee), `Fantasy entry · ${contest.name}`, "fantasy_entry", entryId, "fantasy_entry");

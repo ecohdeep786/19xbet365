@@ -53,7 +53,7 @@ export function Home() {
               <Link to="/live" className="btn btn-ghost btn-lg"><span className="live-pulse" /> View live odds</Link>
             </div>
             <div className="hero-trust">
-              <span><ShieldCheck size={15} /> Coins only</span>
+              <span><ShieldCheck size={15} /> QR token deposits</span>
               <span><ServerCog size={15} /> Server-authoritative</span>
               <span><Eye size={15} /> Transparent limits</span>
             </div>
@@ -126,7 +126,7 @@ export function Home() {
                   <em>{sport.count}</em>
                 </Link>
               ))}
-              <div className="sidebar-note"><ShieldCheck size={15} /><div><strong>Illustrative prices</strong><span>Simulated fixtures only. Coins have no cash value.</span></div></div>
+              <div className="sidebar-note"><ShieldCheck size={15} /><div><strong>Illustrative prices</strong><span>Simulated fixtures only. Stakes are settled in 19X tokens.</span></div></div>
             </aside>
             <div className="panel match-panel">
               <div className="panel-head">
@@ -207,7 +207,7 @@ export function Home() {
           <SectionHeading
             kicker="Rewards & competition"
             title="More ways to make the board"
-            body="Coin promotions and leaderboards. Coins only, no cash value, no wagering requirements."
+            body="Token rewards and leaderboards. Promotional tokens follow the same 3× wagering rule before bank withdrawal."
             action={<Link to="/promotions" className="section-link">All promotions <ArrowRight size={15} /></Link>}
           />
           <div className="promo-grid">
@@ -261,7 +261,7 @@ export function Home() {
         </section>
 
         <section className="trust-band">
-          <div><span className="trust-icon"><ShieldCheck size={19} /></span><div><strong>Coins only</strong><p>No cash deposits, withdrawals, redemption, or real-money wagering. Coins have no cash value.</p></div></div>
+          <div><span className="trust-icon"><ShieldCheck size={19} /></span><div><strong>Internal QR deposits</strong><p>Generate a payment QR inside 19xbet365, pay the exact amount with UPI, and tokens credit 1:1 after verification. Bank withdrawals require 3× wagering and admin approval.</p></div></div>
           <div><span className="trust-icon"><ServerCog size={19} /></span><div><strong>Server-authoritative play</strong><p>Rounds are generated and stored by the 19X game engine — never in the browser.</p></div></div>
           <div><span className="trust-icon"><BadgeCheck size={19} /></span><div><strong>Immutable audit trail</strong><p>Settled rounds and staff actions are hash-chained and append-only.</p></div></div>
           <div><span className="trust-icon"><Eye size={19} /></span><div><strong>Responsible by design</strong><p>Daily limits, reality checks, cool-offs, and self-exclusion are built in.</p></div></div>

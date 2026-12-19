@@ -73,6 +73,19 @@ if (email && password) {
     check("Control room API is reachable for Master Admin", overview.status === 200 && overview.data?.scope?.global === true, `status ${overview.status}`);
     const audit = await request("/api/admin/audit?limit=1");
     check("Audit chain verifies", audit.status === 200 && audit.data?.chain?.intact === true, JSON.stringify(audit.data?.chain || {}).slice(0, 100));
+    const settings = await request("/api/admin/settings");
+    const settingValue = (key) => (settings.data?.settings || []).find((item) => item.key === key)?.value;
+    check(
+      "QR deposit and 3x withdrawal settings configured",
+      settings.status === 200 && settingValue("withdrawalWagerMultiplier") === 3 && Boolean(settingValue("depositUpiId")) && Boolean(settingValue("depositPayeeName")),
+      `upi=${settingValue("depositUpiId") || "missing"} wager=${settingValue("withdrawalWagerMultiplier")}`
+    );
+    const depositQueue = await request("/api/admin/deposits?status=pending");
+    check(
+      "QR deposit verification queue reachable",
+      depositQueue.status === 200 && Array.isArray(depositQueue.data?.deposits) && depositQueue.data?.verification?.mode === "qr",
+      `mode=${depositQueue.data?.verification?.mode || "n/a"} webhook=${depositQueue.data?.verification?.webhookConfigured ? "on" : "off"}`
+    );
     await request("/api/auth/logout", { method: "POST" });
   }
 } else {

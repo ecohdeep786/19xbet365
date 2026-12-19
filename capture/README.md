@@ -17,9 +17,9 @@ The reference research captures used during the visual study are retained only i
 
 Additional focused evidence:
 
-- `capture/live-audit-2026-11-25/` â€” real-user audit, deposit review, revenue/risk and expected-bonus evidence.
+- `capture/live-audit-2026-11-25/` — full real-user money-flow audit (**56/56** checks, `report.json` + 24 screenshots): empty-wallet gate, generated payment QR, UTR verification, auto-credit, admin verification modal, KYC approval, Dice Roll, sports bet, 3× wagering unlocked, bank withdrawal form, pending/paid history, wallet ledger, responsible play, mobile deposit/withdraw, admin full bank details review, payout modal, audit trail and mobile drawer.
 - `capture/fantasy-audit/` â€” fantasy lobby, lineup builder, entry and admin operations.
 - `capture/categories/` â€” Bingo, Poker, TV Games, Lotto, Toto, Scratch Cards, Hunting & Fishing, Other Games, Quick Play, Results and Statistics pages.
 - `capture/firebase-audit/` â€” Firebase player sign-in, email-verification banner, deposit gate and registration evidence.
-- `capture/compliance-audit/` â€” KYC submission, approval, withdrawal and mark-paid evidence.
+- `capture/compliance-audit/` — KYC approval, 3× wagering unlocked withdrawal, full bank-detail admin review, bank payment reference and paid player history.
 - `capture/live-2026-12-19/` - live Cloud Run deployment (https://xbet365-yf3vte6pka-uc.a.run.app) Master Admin control room, 19 December 2026.

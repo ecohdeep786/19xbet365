@@ -51,8 +51,19 @@ export function AccountOverview() {
         </div>
       </div>
 
+      {(user?.balance || 0) <= 0 && (
+        <div className="account-callout">
+          <Coins size={18} />
+          <div>
+            <strong>Deposit first to start playing.</strong>
+            <span>Your token wallet is empty. Generate an internal payment QR, pay with any UPI app, and tokens are credited after verification. Bank withdrawals unlock after 3× wagering.</span>
+            <Link to="/account/deposit" className="text-btn">Open deposit QR</Link>
+          </div>
+        </div>
+      )}
+
       <div className="stat-grid">
-        <Stat label="Coin balance" value={vc(user?.balance || 0)} hint="Coin balance" tone="lime" icon={<Coins size={16} />} />
+        <Stat label="Token balance" value={vc(user?.balance || 0)} hint="Credited from verified QR deposits" tone="lime" icon={<Coins size={16} />} />
         <Stat label="Open bets" value={stats.openBets} hint={`${stats.settledBets} settled`} tone="cyan" icon={<Ticket size={16} />} />
         <Stat label="Rounds played" value={stats.totalRounds} hint={`${vc(stats.totalWagered, { compact: true })} wagered`} icon={<Activity size={16} />} />
         <Stat label="Total returned" value={vc(stats.totalReturned, { compact: true })} hint={`${vc(stats.totalStaked, { compact: true })} staked`} tone="coral" icon={<TrendingUp size={16} />} />
@@ -62,7 +73,7 @@ export function AccountOverview() {
         <section className="panel">
           <div className="panel-head"><span><WalletCards size={15} /> Recent wallet activity</span><Link to="/account/wallet" className="text-btn">Full history <ArrowRight size={13} /></Link></div>
           <div className="txn-list">
-            {!data.recentTransactions.length && <EmptyState title="No wallet activity yet" body="Your welcome allocation and game settlements will appear here." />}
+            {!data.recentTransactions.length && <EmptyState title="No wallet activity yet" body="Your QR deposit credits and game settlements will appear here." />}
             {data.recentTransactions.map((txn) => (
               <div className="txn-row" key={txn.id}>
                 <span className={classNames("txn-icon", txn.amount > 0 ? "in" : "out")}>{txn.amount > 0 ? <TrendingUp size={15} /> : <Coins size={15} />}</span>
@@ -94,7 +105,7 @@ export function AccountOverview() {
             <div><span>Reality check</span><strong>{data.limits?.reality_check_minutes ? `${data.limits.reality_check_minutes} min` : "Off"}</strong></div>
             <div><span>Session limit</span><strong>{data.limits?.session_limit_minutes ? `${data.limits.session_limit_minutes} min` : "Not set"}</strong></div>
           </div>
-          <div className="limits-note"><ShieldCheck size={14} /> Limits apply to coin stakes only. No real-money play is enabled.</div>
+          <div className="limits-note"><ShieldCheck size={14} /> Limits apply to all token stakes on 19X games and simulated sports.</div>
         </section>
 
         <section className="panel">
@@ -116,7 +127,7 @@ export function AccountOverview() {
         <Link to="/account/referrals" className="quick-card"><Users size={19} /><div><strong>Referrals</strong><span>{stats.referrals} invited · {stats.rewardedReferrals} rewarded</span></div><ArrowRight size={16} /></Link>
         <Link to="/support" className="quick-card"><Bell size={19} /><div><strong>Support tickets</strong><span>{stats.openTickets} open conversation{stats.openTickets === 1 ? "" : "s"}</span></div><ArrowRight size={16} /></Link>
       </div>
-      <div className="account-fineprint"><Badge tone="outline">Coins only</Badge> All values shown are non-redeemable coins. No deposits, withdrawals, or cash prizes.</div>
+      <div className="account-fineprint"><Badge tone="outline">QR tokens</Badge> Tokens are credited 1:1 after verified internal QR deposits. Bank withdrawals require KYC, 3× wagering and Master Admin approval.</div>
     </div>
   );
 }
