@@ -126,8 +126,63 @@ async function settleBetsForMatch(client, match) {
   return settled;
 }
 
+const MIN_OPEN_DEMO_FIXTURES = 12;
+
+/**
+ * Keep the simulated sportsbook board alive: once fewer than 12 demo
+ * fixtures remain upcoming/live, roll finished fixtures with no open bets and
+ * no active fantasy contest into a fresh cycle (four live, the rest upcoming).
+ */
+async function replenishDemoFixtures(client) {
+  const open = await client.query(
+    "SELECT COUNT(*)::int AS count FROM matches WHERE is_demo AND status IN ('upcoming','live')"
+  );
+  const openCount = open.rows[0].count;
+  if (openCount >= MIN_OPEN_DEMO_FIXTURES) return { rescheduled: 0, open: openCount };
+  const needed = MIN_OPEN_DEMO_FIXTURES - openCount;
+  const candidates = await client.query(
+    `SELECT m.id FROM matches m
+     WHERE m.is_demo AND m.status = 'finished'
+       AND NOT EXISTS (
+         SELECT 1 FROM bet_selections bs JOIN bets b ON b.id = bs.bet_id
+         WHERE bs.match_id = m.id AND b.status = 'open'
+       )
+       AND NOT EXISTS (
+         SELECT 1 FROM fantasy_contests fc
+         WHERE fc.match_id = m.id AND fc.status NOT IN ('settled','cancelled')
+       )
+     ORDER BY m.start_time ASC NULLS FIRST, m.id ASC
+     LIMIT $1`,
+    [needed]
+  );
+  let index = 0;
+  for (const row of candidates.rows) {
+    const live = index < 4;
+    const offsetMinutes = live ? -(1 + index) : 20 + (index - 4) * 15;
+    await client.query(
+      `UPDATE matches
+       SET status = $1, minute = $2, start_time = now() + ($3 * interval '1 minute'),
+           score_home = NULL, score_away = NULL, result_home = NULL, result_away = NULL,
+           settled_at = NULL, updated_at = now()
+       WHERE id = $4`,
+      [live ? "live" : "upcoming", live ? "LIVE" : null, offsetMinutes, row.id]
+    );
+    await appendAudit(client, {
+      action: "sportsbook.fixture_rescheduled",
+      entityType: "match",
+      entityId: row.id,
+      summary: `Rolled demo fixture into a new ${live ? "live" : "upcoming"} cycle`,
+      after: { status: live ? "live" : "upcoming", startOffsetMinutes: offsetMinutes },
+      ip: "demo-settlement-worker"
+    });
+    index += 1;
+  }
+  return { rescheduled: index, open: openCount + index };
+}
+
 export async function runDemoSettlementCycle() {
   return withTransaction(async (client) => {
+    const rollover = await replenishDemoFixtures(client);
     const started = await client.query(
       `UPDATE matches
        SET status = 'live', minute = COALESCE(minute, 'LIVE')
@@ -177,7 +232,8 @@ export async function runDemoSettlementCycle() {
       started: started.rowCount,
       finished: finishedMatches.length,
       matches: finishedMatches,
-      settled: settlements
+      settled: settlements,
+      rollover
     };
   }).then((result) => {
     for (const bet of result.settled) {

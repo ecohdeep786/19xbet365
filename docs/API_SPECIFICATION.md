@@ -109,11 +109,12 @@ Selection codes: `home` / `draw` / `away` (market `1x2`), `1x` / `12` / `x2` (ma
 
 There is no public settlement endpoint. A background worker in `backend/src/services/sportsbook.js` runs at startup and every `DEMO_SETTLEMENT_INTERVAL_MS` (default 60s):
 
-1. Starts upcoming demo fixtures whose start time has passed.
-2. Finishes live demo fixtures after `DEMO_MATCH_MINUTES` (default 90) with server-generated final scores.
-3. Writes `result_home` / `result_away`, settles 1X2 selections, and settles singles/accumulators once every selection is decided.
-4. Credits winning or voided bets through the locked wallet ledger, inserts a notification and appends audit events.
-5. Emits `bet.settled` over `/ws` for the owning account.
+1. Replenishes the demo board when fewer than 12 fixtures are upcoming/live: finished fixtures with no open bets and no active fantasy contest are rescheduled as 4 live + 8 upcoming fixtures (audited as `sportsbook.fixture_rescheduled`).
+2. Starts upcoming demo fixtures whose start time has passed.
+3. Finishes live demo fixtures after `DEMO_MATCH_MINUTES` (default 90) with server-generated final scores.
+4. Writes `result_home` / `result_away`, evaluates each pending selection by market (1X2, Double Chance, Total Goals 2.5, BTTS), and settles singles/accumulators once every selection is decided.
+5. Credits winning or voided bets through the locked wallet ledger, inserts a notification and appends audit events.
+6. Emits `bet.settled` over `/ws` for the owning account.
 
 Set `DEMO_SETTLEMENT=off` to disable the worker. Live-market suspension, cash-out and real-feed settlement are not implemented; the 1X2, Double Chance, Total Goals 2.5 and BTTS demo markets settle from the simulated final score.
 

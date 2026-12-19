@@ -29,6 +29,7 @@
     "smoke:security": "node scripts/security-smoke.mjs",
     "smoke:settlement": "node scripts/settlement-smoke.mjs",
     "smoke:sports-markets": "node scripts/sports-markets-smoke.mjs",
+    "smoke:rollover": "node scripts/fixture-rollover-smoke.mjs",
     "smoke:deposits": "node scripts/deposit-smoke.mjs",
     "capture": "node scripts/capture-screenshots.mjs"
   }

@@ -215,7 +215,7 @@ The live-casino titles are RNG tables built in-house, **not live-dealer feeds**.
 - **Firebase identity, PostgreSQL ledger.** Firebase Authentication is the player identity provider; PostgreSQL remains the authoritative ledger for balances, bets, rounds, deposits, withdrawals, KYC and audit. Firestore is intentionally not used for money. See `docs/FIREBASE_AUTH_AND_DATA.md`.
 - **No certified third-party provider games.** All 55 catalogue titles are original 19X RNG games. Certified 1xBet/provider parity, live-dealer feeds and independently tested game maths require provider contracts and certification; none are connected.
 - **Table rules.** Blackjack supports hit, stand, double down and split (up to four hands; split aces get one card each; blackjack pays 3:2). Baccarat uses standard third-card rules with a 1.95x banker payout instead of commission. Hold'em is a player-vs-dealer RNG table, not a multiplayer poker room.
-- **Simulated fixtures and settlement.** Sports fixtures and odds are seeded simulated data and labelled as such. A server-side worker starts upcoming fixtures, finishes live fixtures after a simulated period, and settles 1X2 singles/accumulators plus football Double Chance, Total Goals 2.5 and Both Teams To Score markets with generated final scores. There is no real sports feed, live-market suspension or cash-out.
+- **Simulated fixtures and settlement.** Sports fixtures and odds are seeded simulated data and labelled as such. A server-side worker starts upcoming fixtures, finishes live fixtures after a simulated period, and settles 1X2 singles/accumulators plus football Double Chance, Total Goals 2.5 and Both Teams To Score markets with generated final scores. When fewer than 12 demo fixtures remain upcoming/live, finished fixtures with no open bets or active fantasy contests are rolled into a fresh cycle (4 live + 8 upcoming) so the board stays populated. There is no real sports feed, live-market suspension or cash-out.
 - **Token value.** Tokens are credited 1:1 against verified QR deposits (1 token = INR 1). Bank withdrawals are available only through the KYC + 3× wagering + Master Admin approval workflow; there is no card, wallet or PSP checkout integration.
 - **No two-factor authentication.** The earlier preference-only toggle was removed rather than shipping a non-functional security claim. Staff accounts must use long unique passwords; sessions are HttpOnly/Secure with per-account and per-IP lockout, and privileged actions are audit-logged. TOTP/WebAuthn and transactional email are required before requiring 2FA.
 - **No local or browser-preview fallback.** The SPA and API fail closed when the service is unreachable. Demo data, simulated local outcomes and local login shortcuts are not included in the production bundle.
@@ -236,6 +236,7 @@ node scripts/categories-ui-smoke.mjs
 node scripts/nav-ui-smoke.mjs
 node scripts/blackjack-smoke.mjs
 node scripts/sports-markets-smoke.mjs
+node scripts/fixture-rollover-smoke.mjs
 node scripts/responsive-game-audit.mjs
 node scripts/game-smoke.mjs
 node scripts/security-smoke.mjs
