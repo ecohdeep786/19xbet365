@@ -83,8 +83,9 @@ What happens on first start:
 Verify:
 
 ```bash
-curl -fsS https://play.example.com/healthz
+# Google Cloud Run reserves /healthz at its front end; /readyz and /api/health work everywhere.
 curl -fsS https://play.example.com/readyz
+curl -fsS https://play.example.com/api/health
 
 SMOKE_BASE_URL=https://play.example.com \
 SMOKE_ADMIN_EMAIL=owner@your-domain.example \
@@ -150,7 +151,7 @@ Operational checklist:
 - [ ] `PAYMENTS_LIVE_ENABLED=false` unless licensing, KYC/AML, PSP and legal sign-off are complete.
 - [ ] Secrets only in `.env.production` / secret manager; `.env*` is git-ignored.
 - [ ] Database port not exposed; when using Caddy close port 4000 at the host firewall (Caddy reaches `app:4000` on the private compose network); backups encrypted and restore tested.
-- [ ] Uptime monitor on `/healthz` and `/readyz`; alert on 5xx, 401/403 spikes and audit-chain failures.
+- [ ] Uptime monitor on `/readyz` and `/api/health`; alert on 5xx, 401/403 spikes and audit-chain failures.
 - [ ] Log aggregation and alerting for `[api]` errors.
 - [ ] Firebase production domain added and templates tested.
 - [ ] Incident/withdrawal policy, responsible-gaming contacts and complaint handling reviewed for your jurisdiction.
@@ -175,7 +176,33 @@ node --env-file-if-exists=.env backend/src/index.js
 
 The server logs a prominent warning when any override is active. Never set these flags on the public deployment. `docs/` and the test scripts use local addresses for development only; the shipped application and container default to production rules.
 
-## 10. Known external dependencies
+## 10. Google Cloud Run reference deployment
+
+The production deployment created on 19 December 2026 runs in Google Cloud project `xbet365-ab8fb` (us-central1):
+
+| Component | Setting |
+| --- | --- |
+| Service | Cloud Run `xbet365`, URL **https://xbet365-yf3vte6pka-uc.a.run.app** (Cloud Run alias: `xbet365-1079337385097.us-central1.run.app`) |
+| Image | `us-central1-docker.pkg.dev/xbet365-ab8fb/xbet365/app:latest` built by Cloud Build from this repository's `Dockerfile` |
+| Database | Cloud SQL PostgreSQL 16 `astra-play-db` (`db-f1-micro`, Enterprise edition, 10 GB SSD, zonal, backups 03:00 UTC, 7 retained); database `astra_play`, user `xbet` |
+| Secret Manager | `xbet-database-url` (socket DSN `postgres://xbet:***@localhost/astra_play?host=/cloudsql/xbet365-ab8fb:us-central1:astra-play-db`), `xbet-admin-password`, `xbet-internal-task-token` |
+| Runtime SA | `xbet365-run@xbet365-ab8fb.iam.gserviceaccount.com` with `roles/cloudsql.client`, `roles/secretmanager.secretAccessor` on those secrets, plus logging/metrics writers |
+| Bootstrap | Cloud Run job `xbet365-bootstrap` (same image, `node db/bootstrap.js`) created the schema, migrations `002`/`003`, catalogue and Master Admin `admin@19xbet365.com`; job is idempotent |
+| Scheduler | Cloud Scheduler `xbet365-maintenance`, every 2 minutes, POSTs `/api/internal/maintenance` with the `x-internal-task-token` header to settle simulated fixtures and refresh fantasy states |
+| Firebase | Cloud Run hostnames added to Firebase Authentication → Authorized domains |
+| Billing | Linked to billing account `01D320-7266D7-96E5A9`; Cloud SQL and Cloud Run charges apply |
+| Domain restriction | `constraints/iam.allowedPolicyMemberDomains` has a project-level override (`allowAll`) so the Cloud Run service can grant `allUsers` invoker; remove/replace with a narrower policy if your organisation requires it |
+
+Operational notes:
+
+- Cloud Run reserves `/healthz` at the front end (it returns Google's 404 before reaching the app). Use `/readyz` or `/api/health` for health checks on Cloud Run; the container `HEALTHCHECK` remains `/healthz` for Docker/Compose hosts.
+- The settlement worker runs every 60 seconds while a Cloud Run instance is active. `GET /api/bootstrap` also runs a throttled settlement cycle, and the scheduler job covers idle periods, so simulated fixtures progress without dedicated always-on instances.
+- `--min-instances=0 --max-instances=1` keeps costs bounded for the initial launch. Raise `max-instances` before a large campaign; size the Cloud SQL tier and connection limits accordingly.
+- A custom domain can be mapped later with `gcloud run domain-mappings create --service xbet365 --domain play.example.com --region us-central1`, followed by updating `APP_ORIGIN`, adding the domain to Firebase Authorized domains, and redeploying.
+- To publish a new build: `gcloud builds submit --tag us-central1-docker.pkg.dev/xbet365-ab8fb/xbet365/app:latest .` then repeat the `gcloud run deploy` command (or use `gcloud run deploy xbet365 --source .`). Re-run the `xbet365-bootstrap` job after schema migrations.
+- The bootstrap admin password is generated once and stored in Secret Manager; retrieve it with `gcloud secrets versions access latest --secret=xbet-admin-password --project=xbet365-ab8fb`. Change it from Account → Security after first sign-in.
+
+## 11. Known external dependencies
 
 These cannot be completed by code alone and remain required for a real-money licence:
 

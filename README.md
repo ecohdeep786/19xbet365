@@ -104,6 +104,8 @@ Vite proxies `/api` and `/ws` to `VITE_API_PROXY_TARGET` (default `http://localh
 
 The repository ships a production Docker image, a Compose stack with PostgreSQL and optional automatic HTTPS through Caddy, and a production smoke test. See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for the full runbook.
 
+**Live reference deployment (19 Dec 2026):** https://xbet365-yf3vte6pka-uc.a.run.app — Google Cloud Run `xbet365` (us-central1) with Cloud SQL PostgreSQL 16, Secret Manager, Cloud Build image and a 2-minute Cloud Scheduler maintenance job. Production smoke (12/12) and a headless browser pass over home, Master Admin sign-in, control room, game page and legal page succeeded on this URL. Cloud Run reserved `/healthz`; use `/readyz` or `/api/health`. A custom domain is not mapped yet.
+
 ```bash
 cp .env.production.example .env.production
 # edit APP_ORIGIN, SITE_ADDRESS, POSTGRES_PASSWORD, BOOTSTRAP_ADMIN_* ...

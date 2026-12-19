@@ -1,0 +1,20 @@
+# Files not needed in the Cloud Run / Cloud Build source upload.
+.git
+.gitignore
+.github
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+backend/*.log
+*.log
+capture
+docs
+reference
+scripts
+tools
+inbox
+checks
+coverage
+deploy
+docker-compose.yml

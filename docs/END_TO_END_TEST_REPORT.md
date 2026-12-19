@@ -44,12 +44,14 @@ The QA database was reseeded after this verification pass, so local handoff star
 
 ### Production hardening verification (19 Dec 2026)
 
-- `scripts/production-smoke.mjs`: **12/12** on `astra_play_prodtest`.
+- `scripts/production-smoke.mjs`: **12/12** on `astra_play_prodtest` and **12/12** on the live Cloud Run deployment.
 - `scripts/fail-closed-smoke.mjs`: **5/5**.
-- `backend/db/bootstrap.js` fresh-database and idempotency: passed.
+- `backend/db/bootstrap.js` fresh-database and idempotency: passed; the same script ran as the Cloud Run `xbet365-bootstrap` job against Cloud SQL and created the production Master Admin.
 - Database audit after final QA seed: passed (`npm run db:audit`).
 - Full regression on the API-authoritative build: api-smoke, game-smoke, all-games-smoke (**55/55**), all-games-ui-smoke (**55/55** pages), special-games, blackjack, categories, nav, responsive (**205 checks**), security, risk, settlement, deposit, fantasy, live-user audit (**27/27**) and Firebase API + UI smokes — all passed with zero console/page errors on the audited flows.
-- Not executed in this workspace: `docker compose build` / container start (no Docker daemon available). The Dockerfile, Compose file, Caddy profile and CI image build are committed for execution on the deployment host; see `docs/DEPLOYMENT.md`.
+- GitHub Actions CI: run for `a744a5b` — **verify job passed** (fresh PostgreSQL, migrations from empty DB, seed, API/game/security/financial flows, audit) and **image job passed** (Docker build + non-root layout check).
+- Live deployment verification (19 Dec 2026): `https://xbet365-yf3vte6pka-uc.a.run.app` — Cloud Run revision `xbet365-00004-9ch`, Cloud SQL PostgreSQL 16, Secret Manager, Cloud Scheduler `/api/internal/maintenance` returning 200. Production smoke **12/12**, CSP/HSTS headers present, cross-origin POST rejected **403**, Firebase Authorized domains updated. Headless Edge pass over live home, Master Admin sign-in, control room, game page and legal page: **zero console errors and zero failed requests**.
+- `docker compose up` was not run locally (no Docker daemon in this workspace); the Compose file passed `docker compose config` and the same image was built and deployed on Cloud Run.
 
 ## Real-browser journeys
 

@@ -22,3 +22,4 @@ Additional focused evidence:
 - `capture/categories/` — Bingo, Poker, TV Games, Lotto, Toto, Scratch Cards, Hunting & Fishing, Other Games, Quick Play, Results and Statistics pages.
 - `capture/firebase-audit/` — Firebase player sign-in, email-verification banner, deposit gate and registration evidence.
 - `capture/compliance-audit/` — KYC submission, approval, withdrawal and mark-paid evidence.
+- `capture/live-2026-12-19/` - live Cloud Run deployment (https://xbet365-yf3vte6pka-uc.a.run.app) Master Admin control room, 19 December 2026.

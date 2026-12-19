@@ -1,9 +1,12 @@
+import { timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { health, query } from "../db.js";
 import { loadSession, requireAuth } from "../middleware/auth.js";
+import { runDemoSettlementCycle, runSettlementCycleIfDue } from "../services/sportsbook.js";
+import { refreshFantasyStatuses } from "../services/fantasy.js";
 
 const router = express.Router();
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -103,6 +106,9 @@ export async function buildBootstrap() {
 
 router.get("/bootstrap", async (req, res, next) => {
   try {
+    // Keep simulated fixtures moving on serverless hosts where background
+    // timers do not run between requests. Throttled; failures never block boot.
+    await runSettlementCycleIfDue().catch((error) => console.error("[sportsbook] lazy settlement failed", error.message));
     res.json(await buildBootstrap());
   } catch (error) {
     next(error);
@@ -115,6 +121,34 @@ router.get("/health", async (req, res, next) => {
     res.json({ status: "ok", db, uptime: process.uptime(), version: "1.0.0" });
   } catch (error) {
     next(error);
+  }
+});
+
+/**
+ * Scheduled maintenance trigger for serverless hosts where background timers
+ * are suspended between requests. Disabled unless INTERNAL_TASK_TOKEN is set;
+ * callers must present the matching `x-internal-task-token` header.
+ */
+router.post("/internal/maintenance", async (req, res, next) => {
+  const expected = process.env.INTERNAL_TASK_TOKEN || "";
+  if (!expected) {
+    return res.status(404).json({ error: "not_found", message: "That API route does not exist." });
+  }
+  const provided = String(req.headers["x-internal-task-token"] || "");
+  const valid = provided.length === expected.length
+    && timingSafeEqual(Buffer.from(provided), Buffer.from(expected));
+  if (!valid) {
+    return res.status(403).json({ error: "forbidden", message: "Invalid internal task token." });
+  }
+  try {
+    const sports = await runDemoSettlementCycle();
+    await refreshFantasyStatuses();
+    return res.json({
+      ok: true,
+      sports: { started: sports.started, finished: sports.finished, settled: sports.settled.length }
+    });
+  } catch (error) {
+    return next(error);
   }
 });
 

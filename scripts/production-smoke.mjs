@@ -40,8 +40,10 @@ async function request(path, options = {}) {
   return { status: response.status, headers: response.headers, data, text };
 }
 
-const health = await request("/healthz");
-check("healthz responds 200", health.status === 200 && health.data?.status === "ok", `status ${health.status}`);
+// Use /api/health rather than /healthz: Google Cloud Run reserves /healthz
+// at the front end, while /api/health works on every deployment target.
+const health = await request("/api/health");
+check("health endpoint responds 200", health.status === 200 && health.data?.status === "ok", `status ${health.status}`);
 
 const ready = await request("/readyz");
 check("readyz confirms database connectivity", ready.status === 200 && ready.data?.status === "ready", `status ${ready.status}`);

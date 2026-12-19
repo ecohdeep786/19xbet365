@@ -6,7 +6,7 @@ CSRF: state-changing requests carrying an `Origin`/`Referer` must match `APP_ORI
 Content type: `application/json` except static assets.
 Errors: `{ "error": "code", "message": "human-readable" }`.
 
-Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{status:"ok"}`, `GET /readyz` → `{status:"ready",db}` or `503`.
+Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{status:"ok"}` (self-hosted/container liveness; note Google Cloud Run reserves `/healthz` at its front end), `GET /readyz` → `{status:"ready",db}` or `503`, and `GET /api/health` → `{status:"ok",db,uptime,version}` (works on every target, including Cloud Run).
 
 ## Public
 

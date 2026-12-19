@@ -71,7 +71,12 @@ export function validateConfig() {
       if (!["postgres:", "postgresql:"].includes(url.protocol)) {
         errors.push("DATABASE_URL must use the postgres:// or postgresql:// scheme.");
       }
-      if (config.isProduction && isLoopbackHostname(url.hostname) && !config.allowLoopbackDatabase) {
+      // Cloud Run mounts Cloud SQL as a Unix socket and libpq-style query
+      // parameters (host=/cloudsql/...) are honoured by pg. This is a managed
+      // socket, not a loopback TCP connection, so it is allowed in production.
+      const socketHost = url.searchParams.get("host") || "";
+      const cloudSqlSocket = socketHost.startsWith("/cloudsql/");
+      if (config.isProduction && isLoopbackHostname(url.hostname) && !cloudSqlSocket && !config.allowLoopbackDatabase) {
         errors.push(
           "DATABASE_URL points to a loopback host. Use the managed PostgreSQL hostname in production. " +
           "For a local production rehearsal only, set ALLOW_LOOPBACK_DATABASE=true."

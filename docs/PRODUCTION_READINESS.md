@@ -1,6 +1,6 @@
 # Production Readiness
 
-**Status: coin-only public launch is deployable (19 Dec 2026); NOT approved for real-money launch.**
+**Status: coin-only launch is LIVE on Google Cloud Run (19 Dec 2026) at https://xbet365-yf3vte6pka-uc.a.run.app; NOT approved for real-money launch.**
 This is a coin entertainment release with deliberate legal, provider, and operational blockers. The deployment runbook is in [`DEPLOYMENT.md`](DEPLOYMENT.md).
 
 ## Acceptance checklist
@@ -40,7 +40,10 @@ This is a coin entertainment release with deliberate legal, provider, and operat
 | Durable sign-in protection | PASS | PostgreSQL-backed lockout (8/account, 50/IP per 15 min) + in-memory request limits |
 | Production bootstrap | PASS | idempotent `db/bootstrap.js`; schema + migrations + catalogue + one Master Admin; no demo players or fixed passwords; demo seed refused when `NODE_ENV=production` |
 | Production image and CI | PASS (authored) | multi-stage non-root Dockerfile, compose + Caddy TLS profile, GitHub Actions API/flows/audit pipeline. Docker build not executed in this workspace (no daemon); run `docker compose up --build` on the host |
-| Live Firebase console configuration | ACTION REQUIRED | add the production hostname to Authorized domains and test verification/reset templates in the Firebase console |
+| Live hosting | LIVE | Google Cloud Run `xbet365` (us-central1) + Cloud SQL PostgreSQL 16 + Secret Manager; production smoke **12/12** on the live URL and headless browser pass with zero console errors |
+| Live Firebase configuration | PARTIAL | Cloud Run hostnames added to Firebase Authorized domains; email templates/API key restrictions/App Check still to verify in Firebase console |
+| Live scheduled maintenance | LIVE | Cloud Scheduler `*/2 * * * *` → `/api/internal/maintenance` (200 in Cloud Run logs); lazy settlement fallback on `/api/bootstrap` |
+| CI/CD pipeline | GREEN | GitHub Actions run for `a744a5b`: verify job (API/game/security/financial smoke + audit) and Docker image build both passed; Cloud Build image built and deployed |
 | Legal/licensing satisfied | FAIL / BLOCKED | no licence; no real-money operation; coin-only public launch |
 
 ## Go/no-go by capability
@@ -80,7 +83,7 @@ Still required before real public traffic (operational / external):
 3. **Firebase console:** add the production hostname to Authorized domains, customise verification/reset templates, restrict the web API key and enable App Check.
 4. **Email/SMS provider:** transactional delivery for staff password recovery and future 2FA; players use Firebase emails.
 5. **MFA challenge:** TOTP/WebAuthn for staff (the non-functional preference toggle was removed).
-6. **Monitoring:** uptime checks on `/healthz` and `/readyz`, log aggregation, error tracking, audit-chain alerting and wallet reconciliation alerts.
+6. **Monitoring:** uptime checks on `/readyz` and `/api/health` (Cloud Run reserves `/healthz`), log aggregation, error tracking, audit-chain alerting and wallet reconciliation alerts.
 7. **Load/performance test** and bundle budget; shared edge rate limiting/Redis if running multiple replicas.
 8. **Independent WCAG 2.2 AA audit** and external penetration test before material traffic.
 9. **Legal review** of terms, privacy, responsible-gaming and jurisdiction eligibility.
@@ -88,7 +91,7 @@ Still required before real public traffic (operational / external):
 11. **Sports market expansion:** multi-market model and licensed live feed if claiming that parity.
 12. **Provider adapter/certification:** if certified or live-dealer parity is claimed; the current catalogue is explicitly 19X Originals.
 
-> Docker build was authored and statically reviewed in this workspace, but no Docker daemon was available to execute `docker compose build`; the GitHub Actions pipeline and the image build must be run on the deployment host or CI before go-live.
+> The production image was built by GitHub Actions (Docker job, green) and by Google Cloud Build, then deployed to Cloud Run. `docker compose up` itself was not executed in this workspace because no local Docker daemon was available; the Compose file was validated with `docker compose config` and the image/deployment was exercised on Cloud Run instead.
 
 ## Metrics and SLO recommendations
 

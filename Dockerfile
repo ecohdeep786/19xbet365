@@ -1,11 +1,11 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1
 # 19xbet365 production image: builds the React SPA and serves it from the
 # Express API with a non-root runtime user.
 
 FROM node:22-alpine AS web-build
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./frontend/
-RUN --mount=type=cache,target=/root/.npm npm ci --prefix frontend
+RUN npm ci --prefix frontend
 COPY shared ./shared
 COPY frontend ./frontend
 RUN npm run build --prefix frontend
@@ -13,7 +13,7 @@ RUN npm run build --prefix frontend
 FROM node:22-alpine AS api-deps
 WORKDIR /app/backend
 COPY backend/package.json backend/package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev
+RUN npm ci --omit=dev
 
 FROM node:22-alpine AS runtime
 ENV NODE_ENV=production \

@@ -185,6 +185,26 @@ export async function runDemoSettlementCycle() {
 }
 
 let workerRunning = false;
+let lastLazyRun = 0;
+
+/**
+ * Run one settlement cycle when due. Used by read routes on serverless hosts
+ * where process timers are suspended between requests, so the board still
+ * starts/finishes simulated fixtures when a visitor arrives. Throttled so a
+ * burst of page loads cannot run concurrent cycles.
+ */
+export async function runSettlementCycleIfDue(minIntervalMs = 20_000) {
+  if (process.env.DEMO_SETTLEMENT === "off") return null;
+  const now = Date.now();
+  if (workerRunning || now - lastLazyRun < minIntervalMs) return null;
+  lastLazyRun = now;
+  workerRunning = true;
+  try {
+    return await runDemoSettlementCycle();
+  } finally {
+    workerRunning = false;
+  }
+}
 
 export function startDemoSettlementWorker() {
   if (process.env.DEMO_SETTLEMENT === "off") return null;
