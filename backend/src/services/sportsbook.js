@@ -165,7 +165,7 @@ async function replenishDemoFixtures(client) {
            score_home = NULL, score_away = NULL, result_home = NULL, result_away = NULL,
            settled_at = NULL, updated_at = now()
        WHERE id = $4`,
-      [live ? "live" : "upcoming", live ? "LIVE" : null, offsetMinutes, row.id]
+      [live ? "live" : "upcoming", live ? `${1 + index * 5} min` : null, offsetMinutes, row.id]
     );
     await appendAudit(client, {
       action: "sportsbook.fixture_rescheduled",
@@ -185,7 +185,7 @@ export async function runDemoSettlementCycle() {
     const rollover = await replenishDemoFixtures(client);
     const started = await client.query(
       `UPDATE matches
-       SET status = 'live', minute = COALESCE(minute, 'LIVE')
+       SET status = 'live', minute = COALESCE(minute, '1 min')
        WHERE status = 'upcoming' AND is_demo AND start_time <= now()
        RETURNING id`
     );
