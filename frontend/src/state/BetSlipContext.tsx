@@ -1,18 +1,21 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { Match } from "../types";
+import type { Match, MatchSelectionCode } from "../types";
 import { api } from "../lib/api";
+import { isMatchSelectionCode, selectionDisplayName, SELECTION_MARKET } from "../lib/markets";
 import { round2 } from "./betUtils";
 import { useAuth } from "./AuthContext";
 import { useToast } from "./ToastContext";
 
 export interface SlipSelection {
   matchId: string;
-  selection: "home" | "draw" | "away";
+  selection: MatchSelectionCode;
   odds: number;
   matchLabel: string;
   league: string;
   sport: string;
   startTime: string;
+  selectionName?: string;
+  marketLabel?: string;
 }
 
 const SLIP_STORAGE_KEY = "19x:bet-slip";
@@ -28,9 +31,13 @@ function readSavedSlip(): { selections: SlipSelection[]; stake: number } | null 
     const valid = selections.filter((item): item is SlipSelection =>
       Boolean(item) && typeof item === "object" &&
       typeof (item as SlipSelection).matchId === "string" &&
-      ((item as SlipSelection).selection === "home" || (item as SlipSelection).selection === "draw" || (item as SlipSelection).selection === "away") &&
+      isMatchSelectionCode((item as SlipSelection).selection) &&
       typeof (item as SlipSelection).odds === "number" && Number.isFinite((item as SlipSelection).odds)
-    );
+    ).map((item) => ({
+      ...item,
+      selectionName: item.selectionName || selectionDisplayName(item.selection, item.matchLabel),
+      marketLabel: item.marketLabel || SELECTION_MARKET[item.selection]
+    }));
     if (!valid.length) return null;
     const savedStake = typeof stake === "number" && Number.isFinite(stake) ? stake : 100;
     return { selections: valid, stake: Math.max(0, Math.min(5000, savedStake)) };
@@ -55,7 +62,7 @@ interface BetSlipValue {
   setMode: (mode: "single" | "acca") => void;
   open: boolean;
   setOpen: (open: boolean) => void;
-  toggleSelection: (match: Match, selection: "home" | "draw" | "away", odds: number) => void;
+  toggleSelection: (match: Match, selection: MatchSelectionCode, odds: number) => void;
   removeSelection: (matchId: string) => void;
   clear: () => void;
   totalOdds: number;
@@ -96,20 +103,23 @@ export function BetSlipProvider({ children }: { children: ReactNode }) {
     saveSlip({ selections, stake });
   }, [restored, selections, stake]);
 
-  const toggleSelection = useCallback((match: Match, selection: "home" | "draw" | "away", odds: number) => {
+  const toggleSelection = useCallback((match: Match, selection: MatchSelectionCode, odds: number) => {
     setSelections((current) => {
       const existing = current.find((item) => item.matchId === match.id);
       if (existing && existing.selection === selection) {
         return current.filter((item) => item.matchId !== match.id);
       }
+      const matchLabel = `${match.homeTeam} vs ${match.awayTeam}`;
       const next: SlipSelection = {
         matchId: match.id,
         selection,
         odds,
-        matchLabel: `${match.homeTeam} vs ${match.awayTeam}`,
+        matchLabel,
         league: match.league,
         sport: match.sport,
-        startTime: match.startTime
+        startTime: match.startTime,
+        selectionName: selectionDisplayName(selection, matchLabel),
+        marketLabel: SELECTION_MARKET[selection]
       };
       return [...current.filter((item) => item.matchId !== match.id), next];
     });

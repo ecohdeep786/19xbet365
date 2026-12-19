@@ -6,12 +6,7 @@ import { useBetSlip } from "../state/BetSlipContext";
 import { Button } from "./UI";
 import { classNames, vc } from "../lib/format";
 import { useDialog } from "../lib/useDialog";
-
-function selectionName(matchLabel: string, selection: "home" | "draw" | "away") {
-  const [home, away] = matchLabel.split(" vs ");
-  if (selection === "draw") return "Draw";
-  return selection === "home" ? home : away;
-}
+import { SELECTION_LABELS, SELECTION_SHORT, selectionDisplayName } from "../lib/markets";
 
 export function BetSlipDrawer() {
   const { selections, open, setOpen, removeSelection, clear, stake, setStake, totalOdds, potentialReturn, placeBet, busy } = useBetSlip();
@@ -49,11 +44,11 @@ export function BetSlipDrawer() {
             <div className="slip-selection" key={selection.matchId}>
               <div className="slip-selection-copy">
                 <span className="slip-league">{selection.league}</span>
-                <strong>{selectionName(selection.matchLabel, selection.selection)}</strong>
-                <small>{selection.matchLabel}</small>
+                <strong>{selection.selectionName || selectionDisplayName(selection.selection, selection.matchLabel)}</strong>
+                <small>{selection.marketLabel || SELECTION_LABELS[selection.selection]} · {selection.matchLabel}</small>
               </div>
               <div className="slip-selection-side">
-                <span className={classNames("slip-pick", selection.selection)}>{selection.selection === "home" ? "1" : selection.selection === "draw" ? "X" : "2"}</span>
+                <span className={classNames("slip-pick", selection.selection, SELECTION_SHORT[selection.selection].length > 2 && "wide")}>{SELECTION_SHORT[selection.selection]}</span>
                 <strong>{selection.odds.toFixed(2)}</strong>
                 <button className="icon-btn tiny" onClick={() => removeSelection(selection.matchId)} aria-label="Remove selection"><Trash2 size={14} /></button>
               </div>

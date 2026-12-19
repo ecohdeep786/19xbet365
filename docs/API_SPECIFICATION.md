@@ -99,7 +99,11 @@ Withdrawal errors: `403 deposit_required`, `403 wagering_required`, `403 kyc_req
 
 | Method | Path | Description |
 | --- | --- | --- |
+| GET | `/matches` | Fixture list with `odds` (1X2) and, for football, derived demo `markets` (`doubleChance {1x,12,x2}`, `totals {line:2.5,over,under}`, `btts {yes,no}`) |
 | POST | `/bets` | `{selections:[{matchId,selection}],stake,mode}`; single/accumulator, transactional wallet debit, locks and validates fixtures/odds, records notification |
+| GET | `/bets/labels` | Legacy 1X2 label map |
+
+Selection codes: `home` / `draw` / `away` (market `1x2`), `1x` / `12` / `x2` (market `double_chance`), `over25` / `under25` (market `totals_2.5`), `btts_yes` / `btts_no` (market `btts`). Extra football markets are derived deterministically from the fixture's 1X2 odds and fixture id (simulated demo prices); non-football fixtures reject them with `400 invalid_selection`. Each selection stores its `market` and market-labelled `selection_label`; settlement evaluates each market from the final score (Double Chance from the 1X2 result, Total Goals 2.5 from total goals, BTTS from both teams scoring).
 
 ### Demo settlement
 
@@ -111,7 +115,7 @@ There is no public settlement endpoint. A background worker in `backend/src/serv
 4. Credits winning or voided bets through the locked wallet ledger, inserts a notification and appends audit events.
 5. Emits `bet.settled` over `/ws` for the owning account.
 
-Set `DEMO_SETTLEMENT=off` to disable the worker. Live-market suspension, cash-out and multi-market settlement are not implemented.
+Set `DEMO_SETTLEMENT=off` to disable the worker. Live-market suspension, cash-out and real-feed settlement are not implemented; the 1X2, Double Chance, Total Goals 2.5 and BTTS demo markets settle from the simulated final score.
 
 ## Games
 
@@ -119,6 +123,11 @@ Set `DEMO_SETTLEMENT=off` to disable the worker. Live-market suspension, cash-ou
 | --- | --- | --- |
 | GET | `/games/:gameId/activity` | top wins/stats |
 | POST | `/games/:gameId/play` | instant play `{stake,params,clientSeed?}` |
+| POST | `/games/blackjack-azure/start` | `{stake}`; deals a six-deck hand, returns `hands[]`, `activeHand`, upcard, `balance` and `actions {canHit,canStand,canDouble,canSplit}` |
+| POST | `/games/blackjack-azure/:roundId/hit` | draw to active hand; auto-stands on 21, busts at >21, advances split hands or settles |
+| POST | `/games/blackjack-azure/:roundId/stand` | stand active hand; advances split hands or settles all hands |
+| POST | `/games/blackjack-azure/:roundId/double` | double active two-card hand (extra stake debited, one card drawn, hand finished); settles if last hand |
+| POST | `/games/blackjack-azure/:roundId/split` | split an equal-value pair (extra stake debited; up to 4 hands; split aces get one card each and stand) |
 | POST | `/games/crash-orbit/start` | `{stake,autoCashout?}`; returns round ID/hash/start |
 | POST | `/games/airball-crash/start` | same crash contract with the Airball theme |
 | GET | `/games/crash-orbit/:roundId/status` | current multiplier/settlement |

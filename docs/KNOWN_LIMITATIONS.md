@@ -1,21 +1,21 @@
 # Known Limitations
 
-19xbet365 is a production-oriented sandbox coin foundation, not a licensed real-money operator. The following are intentionally incomplete or require external authorization.
+19xbet365 is a production-oriented token platform, not a licensed real-money operator. The following are intentionally incomplete or require external authorization.
 
 ## Legal / financial
 
-1. **The financial rail is sandbox/manual-review only.** Deposit requests, QR instructions, Master Admin review, percentage bonuses, KYC submission, withdrawal requests and mark-paid states are implemented. Live collection is rejected unless `PAYMENTS_LIVE_ENABLED=true`; automated withdrawal execution, cash redemption and cash commissions are disabled, and `realMoneyEnabled` remains hard-locked server-side.
-2. **No licence, merchant account, payment provider webhook or KYC/AML provider.** Firebase Authentication does not collect money. A real-money launch requires jurisdiction-specific legal review, licensing, a business-owned payment QR/merchant account, a PSP with signed webhooks and reconciliation, KYC/sanctions checks, transaction monitoring, responsible-gaming approvals, withdrawal policy and external testing.
-3. **Deposit bonuses are sandbox-simple.** The server calculates the configured percentage tier and credits it immediately. Production bonus terms still need wagering/playthrough rules, caps, expiry, forfeiture, prohibited-play rules and jurisdiction-specific legal review.
-4. **Affiliate commissions disabled.** Referral rewards are virtual credits only and never grant staff access.
-5. **Legal pages are demonstration documents** and require jurisdiction-specific legal review.
+1. **Internal QR money flow is live in code.** Deposits generate a unique UPI QR and credit tokens 1:1 after signed webhook or Master Admin UTR/amount verification; new players start empty; bank withdrawals require KYC, 3× wagering of total verified deposits, full bank details and Master Admin approval with a recorded bank reference. Automated bank payout APIs, card/PSP checkout and cash commissions are not implemented, and `realMoneyEnabled` remains hard-locked server-side. See `PAYMENTS_AND_BONUSES.md`.
+2. **No licence, bank/UPI notification relay contract or KYC/AML provider.** The operator must replace the default `depositUpiId` with the legal entity's collection UPI ID, connect a signed bank/UPI notification relay to `/api/deposits/qr/webhook` (or document manual UTR verification), and complete jurisdiction licensing, KYC/sanctions checks, transaction monitoring, responsible-gaming approvals, payout reconciliation and external testing before collecting real funds.
+3. **No deposit bonuses.** The paid amount is credited 1:1; referral awards are tokens and follow the same 3× wagering rule before bank withdrawal.
+4. **Affiliate commissions disabled.** Referral rewards are tokens only and never grant staff access.
+5. **Legal pages are guidance documents** and require jurisdiction-specific legal review.
 
 ## Product / functional
 
-6. **Sportsbook foundation supports 1X2 only.** No double chance, totals, BTTS, team wins, live market suspension engine, or cash-out.
-7. **Sports settlement is demo-only.** A server-side worker starts upcoming fixtures, finishes live fixtures after a simulated duration, and settles 1X2 singles/accumulators with generated final scores. There is no real sports feed, live-market suspension, or multi-market settlement; results are demonstration data and are recorded in the audit trail.
+6. **Sportsbook covers 1X2 plus football extra markets.** Football fixtures expose Double Chance (1X/12/X2), Total Goals 2.5 (Over/Under) and Both Teams To Score (Yes/No) in addition to 1X2, with derived demo prices. Other sports support 1X2 only; team totals, correct score, live market suspension and cash-out are not implemented.
+7. **Sports settlement is demo-only.** A server-side worker starts upcoming fixtures, finishes live fixtures after a simulated duration, and settles 1X2 singles/accumulators plus football Double Chance, Total Goals 2.5 and BTTS selections with generated final scores. There is no real sports feed or live-market suspension; results are demonstration data and are recorded in the audit trail.
 8. **All 55 catalogue games are 19X Originals, not certified third-party provider games.** Every title is playable with server-side RNG. Certified provider parity, live-dealer video feeds and independently certified game maths require provider contracts and certification; none are connected.
-9. **Table rules are intentionally limited.** Blackjack offers hit and stand only (no double/split); baccarat uses standard third-card rules with a 1.95x banker payout instead of commission; Hold'em is player-vs-dealer, not a multiplayer poker room. These tables are RNG products, not live-dealer feeds.
+9. **Table rules.** Blackjack Azure supports hit, stand, double down on any first two cards and split up to four hands (split aces receive one card each and stand; double after split allowed; dealer stands on soft 17; blackjack pays 3:2 on the original hand only). Baccarat uses standard third-card rules with a 1.95x banker payout instead of commission; Hold'em is player-vs-dealer, not a multiplayer poker room. These tables are RNG products, not live-dealer feeds.
 10. **Language selection is not implemented.** Content is English-only; translation catalogues and locale persistence are required.
 11. **Save/load bet slip is not implemented.** Current slip is in-memory; refreshing clears it.
 12. **Firebase Authentication is the player identity provider; PostgreSQL is the ledger.** Firestore is not used for balances, bets, rounds, deposits, withdrawals or audit. Moving money to Firestore would create split-brain and reconciliation risk. Email verification is required before deposits/withdrawals; Firebase App Check and console-level API-key restrictions still need production configuration.

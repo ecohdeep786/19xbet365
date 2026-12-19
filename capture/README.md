@@ -17,7 +17,7 @@ The reference research captures used during the visual study are retained only i
 
 Additional focused evidence:
 
-- `capture/live-audit-2026-11-25/` — full real-user money-flow audit (**56/56** checks, `report.json` + 24 screenshots): empty-wallet gate, generated payment QR, UTR verification, auto-credit, admin verification modal, KYC approval, Dice Roll, sports bet, 3× wagering unlocked, bank withdrawal form, pending/paid history, wallet ledger, responsible play, mobile deposit/withdraw, admin full bank details review, payout modal, audit trail and mobile drawer.
+- `capture/live-audit-2026-11-25/` — full real-user money-flow audit (**62/62** checks, `report.json` + 28 screenshots): empty-wallet gate, generated payment QR, UTR verification, auto-credit, admin verification modal, KYC approval, Dice Roll, 1X2 + expanded football extra markets, Blackjack Hit/Stand/Double/Split, 3× wagering unlocked, bank withdrawal form, pending/paid history, wallet ledger, responsible play, mobile deposit/withdraw, admin full bank details review, payout modal, audit trail, mobile drawer and mobile markets/blackjack.
 - `capture/fantasy-audit/` â€” fantasy lobby, lineup builder, entry and admin operations.
 - `capture/categories/` â€” Bingo, Poker, TV Games, Lotto, Toto, Scratch Cards, Hunting & Fishing, Other Games, Quick Play, Results and Statistics pages.
 - `capture/firebase-audit/` â€” Firebase player sign-in, email-verification banner, deposit gate and registration evidence.

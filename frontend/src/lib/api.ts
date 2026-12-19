@@ -1,5 +1,5 @@
 import type {
-  Account, AdminAccount, AdminDeposit, AdminDepositQueue, AdminFantasyContest, AdminFantasyDetail, AdminOverview, AdminRevenue, AdminTicket, AdminVerification, AdminWithdrawal, AuditEvent, Bet, BootstrapData,
+  Account, AdminAccount, AdminDeposit, AdminDepositQueue, AdminFantasyContest, AdminFantasyDetail, AdminOverview, AdminRevenue, AdminTicket, AdminVerification, AdminWithdrawal, AuditEvent, Bet, BlackjackResponse, BootstrapData,
   DepositConfig, DepositRequest, FantasyContest, FantasyDetail, FantasyEntry, Game, GameActivity, GameRound, Limits, Match, NetworkNode, Notification,
   PlayerOverview, Promotion, RoleInfo, SessionInfo, SupportMessage, SupportTicket, SystemHealth,
   Tournament, Transaction, Transfer, Verification, WithdrawalConfig, WithdrawalRequest
@@ -153,13 +153,17 @@ export const api = {
   crashCashout: (gameId: string, roundId: string) =>
     request<{ status: string; multiplier?: number; crashPoint?: number; payout: number; balance: number; message: string }>(`/games/${gameId}/${roundId}/cashout`, { method: "POST" }),
   blackjackStart: (stake: number) =>
-    request<{ roundId: string; status: string; player: { rank: number; suit: string }[]; dealer: { rank: number; suit: string }[]; playerTotal: number; balance: number; message: string }>("/games/blackjack-azure/start", {
+    request<BlackjackResponse>("/games/blackjack-azure/start", {
       method: "POST", body: json({ stake })
     }),
   blackjackHit: (roundId: string) =>
-    request<{ status: string; player: { rank: number; suit: string }[]; dealer: { rank: number; suit: string }[]; playerTotal: number; dealerTotal?: number; result?: string; payout?: number; balance: number; message: string }>(`/games/blackjack-azure/${roundId}/hit`, { method: "POST" }),
+    request<BlackjackResponse>(`/games/blackjack-azure/${roundId}/hit`, { method: "POST" }),
   blackjackStand: (roundId: string) =>
-    request<{ status: string; player: { rank: number; suit: string }[]; dealer: { rank: number; suit: string }[]; playerTotal: number; dealerTotal: number; result: string; payout: number; balance: number; message: string }>(`/games/blackjack-azure/${roundId}/stand`, { method: "POST" }),
+    request<BlackjackResponse>(`/games/blackjack-azure/${roundId}/stand`, { method: "POST" }),
+  blackjackDouble: (roundId: string) =>
+    request<BlackjackResponse>(`/games/blackjack-azure/${roundId}/double`, { method: "POST" }),
+  blackjackSplit: (roundId: string) =>
+    request<BlackjackResponse>(`/games/blackjack-azure/${roundId}/split`, { method: "POST" }),
   videoPokerStart: (stake: number) =>
     request<{ roundId: string; status: string; hand: { rank: number; suit: string }[]; balance: number; message: string }>("/games/video-poker-deluxe/start", {
       method: "POST", body: json({ stake })

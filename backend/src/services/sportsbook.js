@@ -3,6 +3,7 @@ import { appendAudit } from "../lib/audit.js";
 import { randomInt } from "../lib/crypto.js";
 import { lockAccount, creditWin, walletTransaction } from "./wallet.js";
 import { round2 } from "./gameEngine.js";
+import { resolveSelectionResult } from "./sportsOdds.js";
 import { broadcast } from "../ws.js";
 
 const DEMO_DURATION_MINUTES = Math.max(5, Number(process.env.DEMO_MATCH_MINUTES || 90));
@@ -45,12 +46,14 @@ function scoreLabel(sport, score) {
 
 async function settleBetsForMatch(client, match) {
   const outcome = outcomeFor(match.result_home, match.result_away);
-  await client.query(
-    `UPDATE bet_selections
-     SET result = CASE WHEN selection = $1 THEN 'won' ELSE 'lost' END
-     WHERE match_id = $2 AND result = 'pending'`,
-    [outcome, match.id]
+  const pendingSelections = await client.query(
+    "SELECT id, market, selection FROM bet_selections WHERE match_id = $1 AND result = 'pending'",
+    [match.id]
   );
+  for (const selection of pendingSelections.rows) {
+    const result = resolveSelectionResult(match, selection.market, selection.selection);
+    await client.query("UPDATE bet_selections SET result = $1 WHERE id = $2", [result, selection.id]);
+  }
 
   const candidates = await client.query(
     `SELECT b.* FROM bets b

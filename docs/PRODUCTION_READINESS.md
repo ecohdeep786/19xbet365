@@ -14,8 +14,8 @@ The product flow is implemented end-to-end. Operators remain responsible for lic
 | Enabled buttons function | PASS | tested journeys; provider/locked controls clear |
 | Device layouts tested | PASS (widths) | 320–2560, 0 overflow; physical devices not tested |
 | Game interfaces function | PASS | 55 server-authoritative 19X Originals. 45 rule-driven engines calibrated in `shared/game-rules.json` (18 distinct slots, 3 race + 3 match virtual sports, 7 tables/wheels, 6 instant/scratch, 2 bingo, 2 TV, Toto, Lotto, 2 fishing) + 10 dedicated originals; `game-math-audit`, all-games API/UI smoke, responsive 205-check audit and 23-page Playwright preview pass |
-| Demo sports settlement | PASS | 1X2 singles/accumulators auto-settle with generated scores, wallet credit, notification and audit; `settlement-smoke.mjs` |
-| Internal QR deposit flow | PASS | Server-generated UPI QR with amount + `19X-XXXXXXXX` reference, UTR submission, HMAC-signed auto-verification webhook (idempotent, amount/UTR checks) and Master Admin UTR + received-amount verification; 1:1 credit, ledger/notification/audit; new accounts start empty; `deposit-smoke.mjs` **41/41**, `live-user-audit.mjs` **56/56** |
+| Demo sports settlement | PASS | 1X2 singles/accumulators and football Double Chance (1X/12/X2), Total Goals 2.5 (Over/Under) and BTTS (Yes/No) markets auto-settle with generated scores, wallet credit, notification and audit; `settlement-smoke.mjs`, `sports-markets-smoke.mjs` |
+| Internal QR deposit flow | PASS | Server-generated UPI QR with amount + `19X-XXXXXXXX` reference, UTR submission, HMAC-signed auto-verification webhook (idempotent, amount/UTR checks) and Master Admin UTR + received-amount verification; 1:1 credit, ledger/notification/audit; new accounts start empty; `deposit-smoke.mjs` **41/41**, `live-user-audit.mjs` **62/62** |
 | Fantasy contests | PASS (sandbox) | Salary-cap lineup builder, transactional entries, scoring, settlement, cancel/refund, admin controls; `fantasy-smoke.mjs` |
 | KYC flow | PASS (manual) | Player submission, Master review queue, approve/reject, withdrawal gate; provider/encrypted document handling still required |
 | Withdrawal flow | PASS (bank transfer, admin approval) | Live wagering progress (default 3× total verified deposits), KYC gate, full bank details (holder, bank, account number + confirmation, IFSC, optional UPI), wallet debit on request, Master Admin sees full details + wagering snapshot, approve/reject refund/mark paid with bank reference; player history masked; `deposit-smoke.mjs`, `live-user-audit.mjs`, `compliance-ui-audit.mjs` |
@@ -60,7 +60,7 @@ The product flow is implemented end-to-end. Operators remain responsible for lic
 | Manual KYC review | **GO** for sandbox; production requires an approved KYC provider, encrypted documents and sanctions screening |
 | Bank withdrawals (KYC + 3× wagering + Master Admin approval + manual bank transfer) | **GO** in product; Master Admin must transfer from the operator bank account and record the bank/UPI reference; `withdrawalWagerMultiplier=3` enforced server-side |
 | Provider/live dealer | **NO-GO** until contracts/certification/session adapter; not claimed |
-| Sports market expansion | **NO-GO** until multi-market model and real-feed settlement; 1X2 demo settlement worker now exists |
+| Sports market expansion | **GO (demo)** for football 1X2, Double Chance, Total Goals 2.5 and BTTS with derived demo prices and simulated settlement; **NO-GO** for real-feed live markets, cash-out and other sports beyond 1X2 |
 | Regulated real-money operation | **NO-GO** until jurisdiction licensing, KYC/AML provider, legal sign-off, bank/UPI relay contract and reconciliation SOP are complete |
 | Production internet exposure | **CONDITIONAL** — TLS, CSP, CSRF, distributed rate limit, backups, monitoring, external pen test first |
 

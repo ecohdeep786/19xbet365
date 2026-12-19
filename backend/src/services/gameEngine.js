@@ -98,9 +98,20 @@ function baccaratTotal(cards) {
 }
 
 function blackjackTotal(cards) {
-  let total = cards.reduce((sum, card) => sum + Math.min(10, card.rank === 14 ? 11 : card.rank), 0);
-  let aces = cards.filter((card) => card.rank === 14).length;
-  while (total > 21 && aces > 0) { total -= 10; aces -= 1; }
+  let total = 0;
+  let aces = 0;
+  for (const card of cards) {
+    if (card.rank === 14) {
+      total += 11;
+      aces += 1;
+    } else {
+      total += Math.min(10, card.rank);
+    }
+  }
+  while (total > 21 && aces > 0) {
+    total -= 10;
+    aces -= 1;
+  }
   return total;
 }
 
@@ -150,40 +161,225 @@ function makeShoe(decks = 6) {
   return shuffle(cards);
 }
 
-export function createBlackjackRound() {
+function blackjackError(message, code = "invalid_action") {
+  return Object.assign(new Error(message), { status: 409, code });
+}
+
+function splitValue(card) {
+  return card.rank === 14 ? 11 : Math.min(10, card.rank);
+}
+
+function makeBlackjackHand(cards, bet, fromSplit = false) {
+  return {
+    cards,
+    bet: round2(bet),
+    doubled: false,
+    done: false,
+    fromSplit,
+    blackjackEligible: !fromSplit,
+    autoStood: false
+  };
+}
+
+export function createBlackjackRound(stake = 0) {
   const shoe = makeShoe();
-  return { shoe, player: [shoe.pop(), shoe.pop()], dealer: [shoe.pop(), shoe.pop()] };
+  const player = [shoe.pop(), shoe.pop()];
+  const dealer = [shoe.pop(), shoe.pop()];
+  return { shoe, dealer, hands: [makeBlackjackHand(player, stake)], activeHand: 0 };
+}
+
+export function normalizeBlackjackState(state, baseStake = 0) {
+  const source = state || {};
+  const shoe = Array.isArray(source.shoe) ? source.shoe : [];
+  const dealer = Array.isArray(source.dealer) ? source.dealer : [];
+  if (Array.isArray(source.hands) && source.hands.length) {
+    const hands = source.hands.map((hand, index) => ({
+      cards: Array.isArray(hand.cards) ? hand.cards : [],
+      bet: round2(Number(hand.bet ?? baseStake)),
+      doubled: !!hand.doubled,
+      done: !!hand.done,
+      fromSplit: hand.fromSplit == null ? index > 0 : !!hand.fromSplit,
+      blackjackEligible: hand.blackjackEligible == null ? index === 0 && !hand.fromSplit : !!hand.blackjackEligible,
+      autoStood: !!hand.autoStood
+    }));
+    const activeHand = Math.min(Math.max(0, Number(source.activeHand) || 0), hands.length);
+    return { shoe, dealer, hands, activeHand };
+  }
+  // Legacy open rounds stored a single { player, dealer, shoe } hand.
+  return {
+    shoe,
+    dealer,
+    hands: [makeBlackjackHand(Array.isArray(source.player) ? source.player : [], baseStake)],
+    activeHand: 0
+  };
 }
 
 export function blackjackHandTotal(cards) {
   return blackjackTotal(cards);
 }
 
-export function settleBlackjack(hand) {
-  while (blackjackTotal(hand.dealer) < 17) hand.dealer.push(hand.shoe.pop());
-  const playerTotal = blackjackTotal(hand.player);
-  const dealerTotal = blackjackTotal(hand.dealer);
-  const playerBlackjack = playerTotal === 21 && hand.player.length === 2;
-  const dealerBlackjack = dealerTotal === 21 && hand.dealer.length === 2;
-  let multiplier = 0;
-  let result = "loss";
-  if (playerTotal > 21) result = "bust";
-  else if (playerBlackjack && dealerBlackjack) { multiplier = 1; result = "push"; }
-  else if (playerBlackjack) { multiplier = 2.5; result = "blackjack"; }
-  else if (dealerBlackjack) result = "dealer_blackjack";
-  else if (dealerTotal > 21 || playerTotal > dealerTotal) { multiplier = 2; result = "win"; }
-  else if (playerTotal === dealerTotal) { multiplier = 1; result = "push"; }
+function advanceBlackjackHand(state) {
+  while (state.activeHand < state.hands.length && state.hands[state.activeHand].done) {
+    state.activeHand += 1;
+  }
+  return state.activeHand < state.hands.length ? state.activeHand : null;
+}
+
+export function blackjackActions(state) {
+  const hand = state.hands[state.activeHand];
+  if (!hand || hand.done) return { canHit: false, canStand: false, canDouble: false, canSplit: false };
+  const total = blackjackTotal(hand.cards);
+  const twoCards = hand.cards.length === 2;
+  const natural = hand.blackjackEligible && twoCards && total === 21;
   return {
-    player: hand.player,
-    dealer: hand.dealer,
-    playerTotal,
+    canHit: total < 21,
+    canStand: true,
+    canDouble: twoCards && !hand.doubled && total < 21 && !natural,
+    canSplit: twoCards && !hand.doubled && state.hands.length < 4
+      && splitValue(hand.cards[0]) === splitValue(hand.cards[1])
+  };
+}
+
+/** Draw one card to the active hand. Marks the hand done on 21 or bust. */
+export function blackjackHit(state) {
+  const hand = state.hands[state.activeHand];
+  if (!hand || hand.done || blackjackTotal(hand.cards) >= 21) throw blackjackError("This hand cannot take another card.");
+  hand.cards.push(state.shoe.pop());
+  const total = blackjackTotal(hand.cards);
+  if (total >= 21) {
+    hand.done = true;
+    hand.autoStood = total === 21;
+  }
+  return { state, finished: advanceBlackjackHand(state) === null };
+}
+
+/** Stand the active hand. Moves to the next split hand if one remains. */
+export function blackjackStand(state) {
+  const hand = state.hands[state.activeHand];
+  if (!hand || hand.done) throw blackjackError("This hand is already finished.");
+  hand.done = true;
+  return { state, finished: advanceBlackjackHand(state) === null };
+}
+
+/** Double the active hand's stake, draw exactly one card and finish that hand. */
+export function blackjackDouble(state) {
+  const actions = blackjackActions(state);
+  if (!actions.canDouble) throw blackjackError("Double down is not available for this hand.");
+  const hand = state.hands[state.activeHand];
+  const extraStake = round2(hand.bet);
+  hand.bet = round2(hand.bet * 2);
+  hand.doubled = true;
+  hand.cards.push(state.shoe.pop());
+  if (blackjackTotal(hand.cards) === 21) hand.autoStood = true;
+  hand.done = true;
+  return { state, extraStake, finished: advanceBlackjackHand(state) === null };
+}
+
+/** Split the active pair into two hands (up to four hands; split aces get one card each and stand). */
+export function blackjackSplit(state) {
+  const actions = blackjackActions(state);
+  if (!actions.canSplit) throw blackjackError("Split is not available for this hand.");
+  const hand = state.hands[state.activeHand];
+  const extraStake = round2(hand.bet);
+  const [first, second] = hand.cards;
+  const splitAces = first.rank === 14 && second.rank === 14;
+  hand.cards = [first, state.shoe.pop()];
+  hand.fromSplit = true;
+  hand.blackjackEligible = false;
+  const newHand = makeBlackjackHand([second, state.shoe.pop()], extraStake, true);
+  state.hands.splice(state.activeHand + 1, 0, newHand);
+  if (splitAces) {
+    hand.done = true;
+    hand.autoStood = true;
+    newHand.done = true;
+    newHand.autoStood = true;
+  }
+  return { state, extraStake, finished: advanceBlackjackHand(state) === null };
+}
+
+/**
+ * Dealer plays once (only if at least one hand is still live) and every hand
+ * is settled independently. Each hand carries its own bet so doubled and split
+ * hands pay correctly; natural blackjack pays 3:2 only on the original hand.
+ */
+export function settleBlackjackState(state) {
+  const dealer = state.dealer;
+  const liveHands = state.hands.filter((hand) => blackjackTotal(hand.cards) <= 21);
+  if (liveHands.length > 0) {
+    while (blackjackTotal(dealer) < 17) dealer.push(state.shoe.pop());
+  }
+  const dealerTotal = blackjackTotal(dealer);
+  const dealerBlackjack = dealer.length === 2 && dealerTotal === 21;
+  const hands = state.hands.map((hand, index) => {
+    const total = blackjackTotal(hand.cards);
+    const playerBlackjack = hand.blackjackEligible && hand.cards.length === 2 && total === 21;
+    let result = "loss";
+    let multiplier = 0;
+    if (total > 21) result = "bust";
+    else if (playerBlackjack && dealerBlackjack) { multiplier = 1; result = "push"; }
+    else if (playerBlackjack) { multiplier = 2.5; result = "blackjack"; }
+    else if (dealerBlackjack) result = "dealer_blackjack";
+    else if (dealerTotal > 21 || total > dealerTotal) { multiplier = 2; result = "win"; }
+    else if (total === dealerTotal) { multiplier = 1; result = "push"; }
+    const bet = round2(Number(hand.bet) || 0);
+    const payout = round2(bet * multiplier);
+    return {
+      index,
+      cards: hand.cards,
+      total,
+      bet,
+      doubled: !!hand.doubled,
+      fromSplit: !!hand.fromSplit,
+      blackjackEligible: !!hand.blackjackEligible,
+      autoStood: !!hand.autoStood,
+      result,
+      multiplier,
+      payout,
+      win: multiplier > 1,
+      push: multiplier === 1
+    };
+  });
+  const totalBet = round2(hands.reduce((sum, hand) => sum + hand.bet, 0));
+  const totalPayout = round2(hands.reduce((sum, hand) => sum + hand.payout, 0));
+  const primary = hands[0];
+  const result = hands.length === 1
+    ? primary.result
+    : totalPayout > totalBet ? "win" : totalPayout === totalBet ? "push" : "loss";
+  return {
+    player: primary.cards,
+    dealer,
+    playerTotal: primary.total,
     dealerTotal,
-    playerBlackjack,
+    playerBlackjack: primary.result === "blackjack",
     dealerBlackjack,
+    hands,
     result,
-    multiplier,
-    win: multiplier > 1,
-    push: multiplier === 1
+    multiplier: totalBet > 0 ? round2(totalPayout / totalBet) : 0,
+    totalBet,
+    totalPayout,
+    payout: totalPayout,
+    win: totalPayout > totalBet,
+    push: totalPayout === totalBet
+  };
+}
+
+export function settleBlackjack(hand) {
+  const state = normalizeBlackjackState(hand, Number(hand?.bet || 0));
+  const outcome = settleBlackjackState(state);
+  return {
+    player: outcome.player,
+    dealer: outcome.dealer,
+    playerTotal: outcome.playerTotal,
+    dealerTotal: outcome.dealerTotal,
+    playerBlackjack: outcome.playerBlackjack,
+    dealerBlackjack: outcome.dealerBlackjack,
+    hands: outcome.hands,
+    result: outcome.result,
+    multiplier: outcome.multiplier,
+    totalBet: outcome.totalBet,
+    totalPayout: outcome.totalPayout,
+    win: outcome.win,
+    push: outcome.push
   };
 }
 

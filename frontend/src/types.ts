@@ -47,6 +47,18 @@ export interface Sport {
   count: number;
 }
 
+export type MatchSelectionCode =
+  | "home" | "draw" | "away"
+  | "1x" | "12" | "x2"
+  | "over25" | "under25"
+  | "btts_yes" | "btts_no";
+
+export interface MatchMarkets {
+  doubleChance: { "1x": number; "12": number; x2: number };
+  totals: { line: number; over: number; under: number };
+  btts: { yes: number; no: number };
+}
+
 export interface Match {
   id: string;
   sport: string;
@@ -61,6 +73,7 @@ export interface Match {
   resultHome?: number | null;
   resultAway?: number | null;
   odds: { home: number | null; draw: number | null; away: number | null };
+  markets?: MatchMarkets | null;
   featured: boolean;
   demo: boolean;
 }
@@ -194,7 +207,8 @@ export interface GameRound {
 export interface BetSelection {
   id?: string;
   matchId: string;
-  selection: "home" | "draw" | "away";
+  selection: MatchSelectionCode;
+  market?: string;
   selectionLabel: string;
   odds: number;
   result?: string;
@@ -202,6 +216,39 @@ export interface BetSelection {
   awayTeam?: string;
   league?: string;
   sport?: string;
+}
+
+export interface BlackjackHandView {
+  index: number;
+  cards: { rank: number; suit: string }[];
+  total: number;
+  bet: number;
+  doubled: boolean;
+  fromSplit: boolean;
+  done: boolean;
+  active?: boolean;
+  autoStood?: boolean;
+  result?: string;
+  multiplier?: number;
+  payout?: number;
+  win?: boolean;
+  push?: boolean;
+}
+
+export interface BlackjackResponse {
+  status: "open" | "settled";
+  roundId?: string;
+  hands: BlackjackHandView[];
+  activeHand?: number;
+  player: { rank: number; suit: string }[];
+  dealer: { rank: number; suit: string }[];
+  playerTotal: number;
+  dealerTotal?: number;
+  result?: string;
+  payout?: number;
+  balance: number;
+  message: string;
+  actions?: { canHit: boolean; canStand: boolean; canDouble: boolean; canSplit: boolean };
 }
 
 export interface Bet {

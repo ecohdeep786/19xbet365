@@ -1,37 +1,54 @@
-import { Clock3 } from "lucide-react";
-import type { Match } from "../types";
+import { useState } from "react";
+import { ChevronDown, ChevronUp, Clock3 } from "lucide-react";
+import type { Match, MatchSelectionCode } from "../types";
 import { classNames, kickoff, odds as formatOdds } from "../lib/format";
+import { SELECTION_LABELS, SELECTION_SHORT, selectionDisplayName } from "../lib/markets";
 import { useBetSlip } from "../state/BetSlipContext";
 import { SportIcon } from "./SportIcon";
 import { TeamBadge } from "./TeamBadge";
 
 export { SportIcon } from "./SportIcon";
 
-export function OddsButton({ match, selection, value, compact }: { match: Match; selection: "home" | "draw" | "away"; value: number | null; compact?: boolean }) {
+export function OddsButton({
+  match, selection, value, compact, label, marketLabel
+}: {
+  match: Match;
+  selection: MatchSelectionCode;
+  value: number | null;
+  compact?: boolean;
+  label?: string;
+  marketLabel?: string;
+}) {
   const { selections, toggleSelection } = useBetSlip();
   const active = selections.some((item) => item.matchId === match.id && item.selection === selection);
-  const label = selection === "home" ? "1" : selection === "draw" ? "X" : "2";
+  const display = label || SELECTION_SHORT[selection];
+  const matchLabel = `${match.homeTeam} vs ${match.awayTeam}`;
+  const selectionName = selectionDisplayName(selection, matchLabel);
   return (
     <button
-      className={classNames("odds-btn", active && "active", compact && "compact")}
+      className={classNames("odds-btn", active && "active", compact && "compact", display.length > 3 && "odds-btn-wide")}
       disabled={value == null || match.status === "finished" || match.status === "suspended"}
       onClick={() => { if (value != null) toggleSelection(match, selection, value); }}
       aria-pressed={active}
+      title={`${marketLabel ? `${marketLabel}: ` : ""}${selectionName} @ ${formatOdds(value)}`}
     >
-      <span className="odds-label">{label}</span>
+      <span className="odds-label">{display}</span>
       <strong>{formatOdds(value)}</strong>
       <span className="sr-only">
-        {selection === "home" ? match.homeTeam : selection === "away" ? match.awayTeam : "Draw"} {selection} odds, {match.homeTeam} vs {match.awayTeam}
+        {marketLabel ? `${marketLabel} - ` : ""}{selectionName} odds, {matchLabel}
       </span>
     </button>
   );
 }
 
 export function MatchRow({ match, showLeague = false }: { match: Match; showLeague?: boolean }) {
+  const [expanded, setExpanded] = useState(false);
   const live = match.status === "live";
   const finished = match.status === "finished";
+  const markets = match.markets;
+  const hasMarkets = Boolean(markets && !finished);
   return (
-    <div className={classNames("match-row", live && "is-live", finished && "is-finished")}>
+    <div className={classNames("match-row", live && "is-live", finished && "is-finished", hasMarkets && "has-markets", expanded && "markets-open")}>
       <div className="match-info">
         <div className="match-meta">
           <span className="sport-chip"><SportIcon sport={match.sport} size={13} /> {showLeague ? match.league : match.sport.replace("-", " ")}</span>
@@ -59,10 +76,50 @@ export function MatchRow({ match, showLeague = false }: { match: Match; showLeag
         {showLeague && <span className="league-line">{match.league}</span>}
       </div>
       <div className="match-odds">
-        <OddsButton match={match} selection="home" value={match.odds.home} />
-        <OddsButton match={match} selection="draw" value={match.odds.draw} />
-        <OddsButton match={match} selection="away" value={match.odds.away} />
+        <OddsButton match={match} selection="home" value={match.odds.home} label="1" marketLabel="1X2" />
+        <OddsButton match={match} selection="draw" value={match.odds.draw} label="X" marketLabel="1X2" />
+        <OddsButton match={match} selection="away" value={match.odds.away} label="2" marketLabel="1X2" />
+        {hasMarkets && (
+          <button
+            type="button"
+            className={classNames("odds-more-btn", expanded && "active")}
+            onClick={() => setExpanded((value) => !value)}
+            aria-expanded={expanded}
+            aria-label={`More markets for ${match.homeTeam} vs ${match.awayTeam}`}
+          >
+            <span>More markets</span>
+            {expanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+          </button>
+        )}
       </div>
+      {expanded && markets && hasMarkets && (
+        <div className="match-markets-panel">
+          <div className="market-group">
+            <span className="market-group-title">Double Chance</span>
+            <div className="market-buttons">
+              <OddsButton match={match} selection="1x" value={markets.doubleChance["1x"]} label="1X" marketLabel="Double Chance" />
+              <OddsButton match={match} selection="12" value={markets.doubleChance["12"]} label="12" marketLabel="Double Chance" />
+              <OddsButton match={match} selection="x2" value={markets.doubleChance.x2} label="X2" marketLabel="Double Chance" />
+            </div>
+          </div>
+          <div className="market-group">
+            <span className="market-group-title">Total Goals {markets.totals.line}</span>
+            <div className="market-buttons">
+              <OddsButton match={match} selection="over25" value={markets.totals.over} label="Over 2.5" marketLabel="Total Goals 2.5" />
+              <OddsButton match={match} selection="under25" value={markets.totals.under} label="Under 2.5" marketLabel="Total Goals 2.5" />
+            </div>
+          </div>
+          <div className="market-group">
+            <span className="market-group-title">Both Teams To Score</span>
+            <div className="market-buttons">
+              <OddsButton match={match} selection="btts_yes" value={markets.btts.yes} label="Yes" marketLabel="Both Teams To Score" />
+              <OddsButton match={match} selection="btts_no" value={markets.btts.no} label="No" marketLabel="Both Teams To Score" />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
+
+export { SELECTION_LABELS };

@@ -3,7 +3,12 @@ import express from "express";
 import { query, withTransaction } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
 import { checkDailyLimit, creditWin, debitStake, lockAccount, refundStake, settleRound } from "../services/wallet.js";
-import { crashMultiplier, crashPoint, minesMultiplier, playInstant, round2, createBlackjackRound, blackjackHandTotal, settleBlackjack, createVideoPokerRound, drawVideoPoker } from "../services/gameEngine.js";
+import {
+  crashMultiplier, crashPoint, minesMultiplier, playInstant, round2,
+  createBlackjackRound, normalizeBlackjackState, blackjackActions, blackjackHit, blackjackStand,
+  blackjackDouble, blackjackSplit, settleBlackjackState, blackjackHandTotal,
+  createVideoPokerRound, drawVideoPoker
+} from "../services/gameEngine.js";
 import { randomInt, sha256 } from "../lib/crypto.js";
 import { broadcast } from "../ws.js";
 import { rewardReferralIfEligible } from "../services/referrals.js";
@@ -472,6 +477,111 @@ router.get("/mines-vault/:roundId/state", requireAuth, async (req, res, next) =>
 });
 
 // Blackjack Azure -------------------------------------------------------------
+function blackjackHandViews(state) {
+  return state.hands.map((hand, index) => ({
+    index,
+    cards: hand.cards,
+    total: blackjackHandTotal(hand.cards),
+    bet: Number(hand.bet),
+    doubled: !!hand.doubled,
+    fromSplit: !!hand.fromSplit,
+    done: !!hand.done,
+    autoStood: !!hand.autoStood,
+    active: index === state.activeHand && !hand.done
+  }));
+}
+
+function blackjackOpenResponse(state, balance, message) {
+  const active = state.hands[state.activeHand] || state.hands[0];
+  return {
+    status: "open",
+    hands: blackjackHandViews(state),
+    activeHand: state.activeHand,
+    player: active.cards,
+    playerTotal: blackjackHandTotal(active.cards),
+    dealer: [state.dealer[0]],
+    balance,
+    actions: blackjackActions(state),
+    message
+  };
+}
+
+function blackjackResultMessage(outcome, payout) {
+  if (outcome.hands.length > 1) {
+    const parts = outcome.hands.map((hand, index) => `Hand ${index + 1} ${hand.result === "dealer_blackjack" ? "dealer BJ" : hand.result}`);
+    return `${parts.join(" · ")}. Dealer ${outcome.dealerTotal}. Total payout ${payout.toFixed(2)} coins.`;
+  }
+  if (outcome.result === "push") return `Push at ${outcome.playerTotal}. Stake returned.`;
+  if (outcome.result === "blackjack") return `Blackjack! You won ${payout.toFixed(2)} coins.`;
+  if (outcome.result === "win") return `You won ${payout.toFixed(2)} coins. Dealer had ${outcome.dealerTotal}.`;
+  if (outcome.result === "dealer_blackjack") return `Dealer blackjack. You had ${outcome.playerTotal}.`;
+  if (outcome.result === "bust") return `Bust at ${outcome.playerTotal}. Dealer had ${outcome.dealerTotal}.`;
+  return `Dealer wins with ${outcome.dealerTotal} against ${outcome.playerTotal}.`;
+}
+
+function blackjackSettledResponse(outcome, payout, balance) {
+  return {
+    status: "settled",
+    hands: outcome.hands.map((hand) => ({ ...hand, active: false })),
+    player: outcome.player,
+    dealer: outcome.dealer,
+    playerTotal: outcome.playerTotal,
+    dealerTotal: outcome.dealerTotal,
+    playerBlackjack: outcome.playerBlackjack,
+    dealerBlackjack: outcome.dealerBlackjack,
+    result: outcome.result,
+    payout,
+    balance,
+    message: blackjackResultMessage(outcome, payout)
+  };
+}
+
+async function settleBlackjackRow(client, row, accountId, currentState = null) {
+  const state = currentState || normalizeBlackjackState(row.state, Number(row.bet));
+  const outcome = settleBlackjackState(state);
+  const summary = outcome.hands.length > 1
+    ? `${outcome.hands.length} hands · payout ${outcome.totalPayout.toFixed(2)}`
+    : outcome.result === "push" ? "Push - stake returned"
+      : outcome.result === "blackjack" ? "Blackjack"
+        : outcome.result === "win" ? "Dealer loses"
+          : outcome.result === "dealer_blackjack" ? "Dealer blackjack"
+            : outcome.result === "bust" ? `Bust at ${outcome.playerTotal}`
+              : "Dealer wins";
+  const settled = await settleRound(client, row.id, accountId, outcome.multiplier, {
+    gameName: "Blackjack Azure",
+    player: outcome.player,
+    dealer: outcome.dealer,
+    dealerTotal: outcome.dealerTotal,
+    playerTotal: outcome.playerTotal,
+    playerBlackjack: outcome.playerBlackjack,
+    dealerBlackjack: outcome.dealerBlackjack,
+    hands: outcome.hands,
+    totalBet: outcome.totalBet,
+    result: outcome.result,
+    win: outcome.win,
+    push: outcome.push,
+    summary
+  }, "settled", outcome.totalPayout);
+  const referralReward = await rewardReferralIfEligible(client, accountId);
+  return { outcome, payout: settled.payout, balance: referralReward?.refereeBalance ?? settled.balance };
+}
+
+async function lockBlackjackRound(client, req) {
+  const locked = await client.query(
+    `SELECT * FROM game_rounds WHERE id = $1 AND account_id = $2 AND game_id = 'blackjack-azure' FOR UPDATE`,
+    [req.params.roundId, req.account.id]
+  );
+  const row = locked.rows[0];
+  if (!row) throw Object.assign(new Error("Round not found."), { status: 404, code: "not_found" });
+  if (row.status !== "open") throw Object.assign(new Error("This hand is already closed."), { status: 409, code: "round_settled" });
+  return row;
+}
+
+async function accountBalance(client, accountId) {
+  const result = await client.query("SELECT balance FROM accounts WHERE id = $1", [accountId]);
+  return Number(result.rows[0]?.balance || 0);
+}
+
 router.post("/blackjack-azure/start", requireAuth, async (req, res, next) => {
   try {
     const game = await requirePlayableGame("blackjack-azure");
@@ -483,25 +593,20 @@ router.post("/blackjack-azure/start", requireAuth, async (req, res, next) => {
       await lockAccount(client, req.account.id);
       await voidStaleRounds(client, req.account.id, "blackjack-azure");
       await checkDailyLimit(client, req.account.id, stake);
-      const hand = createBlackjackRound();
+      const state = createBlackjackRound(stake);
       const roundId = crypto.randomUUID();
       const debit = await debitStake(client, req.account.id, stake, `${game.name} deal`, "game_round", roundId);
       await client.query(
         `INSERT INTO game_rounds (id, account_id, game_id, bet, status, outcome, state, server_seed_hash)
          VALUES ($1,$2,$3,$4,'open','{}'::jsonb,$5,$6)`,
-        [roundId, req.account.id, game.id, stake, hand, sha256(roundId + "blackjack")]
+        [roundId, req.account.id, game.id, stake, state, sha256(roundId + "blackjack")]
       );
       await recordRecent(client, req.account.id, game.id);
-      return { roundId, hand, balance: debit.balance };
+      return { roundId, state, balance: debit.balance };
     });
     res.status(201).json({
       roundId: result.roundId,
-      status: "open",
-      player: result.hand.player,
-      dealer: [result.hand.dealer[0]],
-      playerTotal: blackjackHandTotal(result.hand.player),
-      balance: result.balance,
-      message: "Hand dealt. Hit or stand."
+      ...blackjackOpenResponse(result.state, result.balance, "Hand dealt. Hit, stand, double down or split.")
     });
   } catch (error) {
     next(error);
@@ -511,57 +616,22 @@ router.post("/blackjack-azure/start", requireAuth, async (req, res, next) => {
 router.post("/blackjack-azure/:roundId/hit", requireAuth, async (req, res, next) => {
   try {
     const result = await withTransaction(async (client) => {
-      const locked = await client.query(
-        `SELECT * FROM game_rounds WHERE id = $1 AND account_id = $2 AND game_id = 'blackjack-azure' FOR UPDATE`,
-        [req.params.roundId, req.account.id]
-      );
-      const row = locked.rows[0];
-      if (!row) throw Object.assign(new Error("Round not found."), { status: 404, code: "not_found" });
-      if (row.status !== "open") throw Object.assign(new Error("This hand is already closed."), { status: 409, code: "round_settled" });
-      const hand = row.state;
-      hand.player.push(hand.shoe.pop());
-      const playerTotal = blackjackHandTotal(hand.player);
-      if (playerTotal > 21) {
-        const dealerTotal = blackjackHandTotal(hand.dealer);
-        const settled = await settleRound(client, row.id, req.account.id, 0, {
-          gameName: "Blackjack Azure",
-          player: hand.player,
-          dealer: hand.dealer,
-          playerTotal,
-          dealerTotal,
-          result: "bust",
-          win: false,
-          push: false,
-          summary: `Bust at ${playerTotal}`
-        });
-        const referralReward = await rewardReferralIfEligible(client, req.account.id);
-        return { settled: true, hand, playerTotal, dealerTotal, multiplier: 0, payout: 0, balance: referralReward?.refereeBalance ?? settled.balance, result: "bust" };
+      const row = await lockBlackjackRound(client, req);
+      const state = normalizeBlackjackState(row.state, Number(row.bet));
+      const step = blackjackHit(state);
+      if (step.finished) {
+        const settled = await settleBlackjackRow(client, row, req.account.id, state);
+        return { settled: true, ...settled };
       }
-      await client.query("UPDATE game_rounds SET state = $1 WHERE id = $2", [hand, row.id]);
-      return { settled: false, hand, playerTotal, balance: req.account.balance };
+      await client.query("UPDATE game_rounds SET state = $1 WHERE id = $2", [state, row.id]);
+      return { settled: false, state, balance: await accountBalance(client, req.account.id) };
     });
     if (result.settled) {
-      broadcast({ type: "game.settled", accountId: req.account.id, gameId: "blackjack-azure", payout: 0 });
-      return res.json({
-        status: "settled",
-        player: result.hand.player,
-        dealer: result.hand.dealer,
-        playerTotal: result.playerTotal,
-        dealerTotal: result.dealerTotal,
-        result: "bust",
-        payout: 0,
-        balance: result.balance,
-        message: `Bust at ${result.playerTotal}. Dealer had ${result.dealerTotal}.`
-      });
+      broadcast({ type: "game.settled", accountId: req.account.id, gameId: "blackjack-azure", payout: result.payout });
+      return res.json(blackjackSettledResponse(result.outcome, result.payout, result.balance));
     }
-    res.json({
-      status: "open",
-      player: result.hand.player,
-      dealer: [result.hand.dealer[0]],
-      playerTotal: result.playerTotal,
-      balance: result.balance,
-      message: `You drew ${result.playerTotal}. Hit or stand.`
-    });
+    const activeTotal = blackjackHandTotal(result.state.hands[result.state.activeHand].cards);
+    res.json(blackjackOpenResponse(result.state, result.balance, `Hand ${result.state.activeHand + 1}: ${activeTotal}. Hit, stand, double down or split.`));
   } catch (error) {
     next(error);
   }
@@ -570,45 +640,81 @@ router.post("/blackjack-azure/:roundId/hit", requireAuth, async (req, res, next)
 router.post("/blackjack-azure/:roundId/stand", requireAuth, async (req, res, next) => {
   try {
     const result = await withTransaction(async (client) => {
-      const locked = await client.query(
-        `SELECT * FROM game_rounds WHERE id = $1 AND account_id = $2 AND game_id = 'blackjack-azure' FOR UPDATE`,
-        [req.params.roundId, req.account.id]
-      );
-      const row = locked.rows[0];
-      if (!row) throw Object.assign(new Error("Round not found."), { status: 404, code: "not_found" });
-      if (row.status !== "open") throw Object.assign(new Error("This hand is already closed."), { status: 409, code: "round_settled" });
-      const hand = row.state;
-      const outcome = settleBlackjack(hand);
-      const settled = await settleRound(client, row.id, req.account.id, outcome.multiplier, {
-        gameName: "Blackjack Azure",
-        ...outcome,
-        summary: outcome.result === "push" ? "Push — stake returned" : outcome.result === "blackjack" ? "Blackjack" : outcome.result === "win" ? "Dealer loses" : outcome.result === "dealer_blackjack" ? "Dealer blackjack" : "Dealer wins"
-      });
-      const referralReward = await rewardReferralIfEligible(client, req.account.id);
-      return { outcome, payout: settled.payout, balance: referralReward?.refereeBalance ?? settled.balance };
+      const row = await lockBlackjackRound(client, req);
+      const state = normalizeBlackjackState(row.state, Number(row.bet));
+      const step = blackjackStand(state);
+      if (step.finished) {
+        const settled = await settleBlackjackRow(client, row, req.account.id, state);
+        return { settled: true, ...settled };
+      }
+      await client.query("UPDATE game_rounds SET state = $1 WHERE id = $2", [state, row.id]);
+      return { settled: false, state, balance: await accountBalance(client, req.account.id) };
     });
-    const { outcome, payout, balance } = result;
-    broadcast({ type: "game.settled", accountId: req.account.id, gameId: "blackjack-azure", payout });
-    const message = outcome.result === "push"
-      ? `Push at ${outcome.playerTotal}. Stake returned.`
-      : outcome.result === "blackjack"
-        ? `Blackjack! You won ${payout.toFixed(2)} coins.`
-        : outcome.result === "win"
-          ? `You won ${payout.toFixed(2)} coins. Dealer had ${outcome.dealerTotal}.`
-          : outcome.result === "dealer_blackjack"
-            ? `Dealer blackjack. You had ${outcome.playerTotal}.`
-            : `Dealer wins with ${outcome.dealerTotal} against ${outcome.playerTotal}.`;
-    res.json({
-      status: "settled",
-      player: outcome.player,
-      dealer: outcome.dealer,
-      playerTotal: outcome.playerTotal,
-      dealerTotal: outcome.dealerTotal,
-      result: outcome.result,
-      payout,
-      balance,
-      message
+    if (result.settled) {
+      broadcast({ type: "game.settled", accountId: req.account.id, gameId: "blackjack-azure", payout: result.payout });
+      return res.json(blackjackSettledResponse(result.outcome, result.payout, result.balance));
+    }
+    res.json(blackjackOpenResponse(result.state, result.balance, `Hand stood. Playing hand ${result.state.activeHand + 1}.`));
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/blackjack-azure/:roundId/double", requireAuth, async (req, res, next) => {
+  try {
+    const result = await withTransaction(async (client) => {
+      const game = await requirePlayableGame("blackjack-azure");
+      const row = await lockBlackjackRound(client, req);
+      const state = normalizeBlackjackState(row.state, Number(row.bet));
+      if (!blackjackActions(state).canDouble) {
+        throw Object.assign(new Error("Double down is not available for this hand."), { status: 409, code: "invalid_action" });
+      }
+      const extraStake = round2(Number(state.hands[state.activeHand].bet));
+      await checkDailyLimit(client, req.account.id, extraStake);
+      const debit = await debitStake(client, req.account.id, extraStake, `${game.name} double down`, "game_round_extra", `${row.id}:double:${crypto.randomUUID()}`);
+      const step = blackjackDouble(state);
+      await client.query("UPDATE game_rounds SET state = $1, bet = bet + $2 WHERE id = $3", [state, step.extraStake, row.id]);
+      if (step.finished) {
+        const settled = await settleBlackjackRow(client, row, req.account.id, state);
+        return { settled: true, ...settled };
+      }
+      return { settled: false, state, balance: debit.balance };
     });
+    if (result.settled) {
+      broadcast({ type: "game.settled", accountId: req.account.id, gameId: "blackjack-azure", payout: result.payout });
+      return res.json(blackjackSettledResponse(result.outcome, result.payout, result.balance));
+    }
+    res.json(blackjackOpenResponse(result.state, result.balance, `Doubled hand ${result.state.activeHand + 1}. Playing next hand.`));
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/blackjack-azure/:roundId/split", requireAuth, async (req, res, next) => {
+  try {
+    const result = await withTransaction(async (client) => {
+      const game = await requirePlayableGame("blackjack-azure");
+      const row = await lockBlackjackRound(client, req);
+      const state = normalizeBlackjackState(row.state, Number(row.bet));
+      if (!blackjackActions(state).canSplit) {
+        throw Object.assign(new Error("Split is not available for this hand."), { status: 409, code: "invalid_action" });
+      }
+      const extraStake = round2(Number(state.hands[state.activeHand].bet));
+      await checkDailyLimit(client, req.account.id, extraStake);
+      const debit = await debitStake(client, req.account.id, extraStake, `${game.name} split`, "game_round_extra", `${row.id}:split:${crypto.randomUUID()}`);
+      const step = blackjackSplit(state);
+      await client.query("UPDATE game_rounds SET state = $1, bet = bet + $2 WHERE id = $3", [state, step.extraStake, row.id]);
+      if (step.finished) {
+        const settled = await settleBlackjackRow(client, row, req.account.id, state);
+        return { settled: true, ...settled };
+      }
+      return { settled: false, state, balance: debit.balance };
+    });
+    if (result.settled) {
+      broadcast({ type: "game.settled", accountId: req.account.id, gameId: "blackjack-azure", payout: result.payout });
+      return res.json(blackjackSettledResponse(result.outcome, result.payout, result.balance));
+    }
+    res.json(blackjackOpenResponse(result.state, result.balance, `Split into ${result.state.hands.length} hands. Playing hand ${result.state.activeHand + 1}.`));
   } catch (error) {
     next(error);
   }

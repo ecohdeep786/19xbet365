@@ -107,7 +107,7 @@ export async function creditWin(client, accountId, amount, description, referenc
   return { balance, xp, level };
 }
 
-export async function settleRound(client, roundId, accountId, multiplier, extraOutcome, status = "settled") {
+export async function settleRound(client, roundId, accountId, multiplier, extraOutcome, status = "settled", payoutOverride = null) {
   const locked = await client.query(
     "SELECT * FROM game_rounds WHERE id = $1 AND account_id = $2 FOR UPDATE",
     [roundId, accountId]
@@ -115,7 +115,9 @@ export async function settleRound(client, roundId, accountId, multiplier, extraO
   const round = locked.rows[0];
   if (!round) throw Object.assign(new Error("Round not found."), { status: 404, code: "not_found" });
   if (round.status !== "open") throw Object.assign(new Error("This round has already been settled."), { status: 409, code: "round_settled" });
-  const payout = round2(Number(round.bet) * Math.max(0, multiplier));
+  const payout = payoutOverride == null
+    ? round2(Number(round.bet) * Math.max(0, multiplier))
+    : round2(Math.max(0, Number(payoutOverride)));
   const outcome = { ...(round.outcome || {}), ...extraOutcome, multiplier: round2(Math.max(0, multiplier)), payout };
   await client.query(
     "UPDATE game_rounds SET status = $1, payout = $2, outcome = $3, settled_at = now() WHERE id = $4",

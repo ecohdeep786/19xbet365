@@ -124,7 +124,7 @@ router.get("/bets", requireAuth, async (req, res, next) => {
     const bets = await query(
       `SELECT b.*,
          COALESCE((SELECT json_agg(json_build_object(
-           'id', s.id, 'matchId', s.match_id, 'selection', s.selection,
+           'id', s.id, 'matchId', s.match_id, 'selection', s.selection, 'market', s.market,
            'selectionLabel', s.selection_label, 'odds', s.odds, 'result', s.result,
            'homeTeam', m.home_team, 'awayTeam', m.away_team, 'league', m.league, 'sport', m.sport
          ) ORDER BY s.id) FROM bet_selections s JOIN matches m ON m.id = s.match_id WHERE s.bet_id = b.id), '[]'::json) AS selections

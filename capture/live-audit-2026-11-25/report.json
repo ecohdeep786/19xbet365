@@ -1,15 +1,15 @@
 {
-  "email": "audit.1797698117536@19xbet365.test",
+  "email": "audit.1797704524034@19xbet365.test",
   "password": "Audit#2026",
   "state": {
     "publicRoutesChecked": 26,
     "startBalance": "0.00 coins",
-    "ref1": "19X-B8J7V75X",
-    "ref2": "19X-LZQASMZN",
-    "balanceBeforeWithdrawal": 2429
+    "ref1": "19X-JVLYRVS3",
+    "ref2": "19X-7QHKYGSH",
+    "balanceBeforeWithdrawal": 1970
   },
-  "pass": 56,
-  "total": 56,
+  "pass": 62,
+  "total": 62,
   "checks": [
     {
       "name": "home renders",
@@ -74,7 +74,7 @@
     {
       "name": "QR order reference and amount displayed",
       "pass": true,
-      "detail": "19X-B8J7V75X"
+      "detail": "19X-JVLYRVS3"
     },
     {
       "name": "UTR submission moves order to verification",
@@ -84,12 +84,12 @@
     {
       "name": "signed QR notification credits the order",
       "pass": true,
-      "detail": "{\"ok\":true,\"duplicate\":false,\"credited\":1000,\"reference\":\"19X-B8J7V75X\",\"referenceId\":\"11239510-5186-4666-9c13-4f82269faa25\",\"status\":\"approved\",\"balance\":1000}"
+      "detail": "{\"ok\":true,\"duplicate\":false,\"credited\":1000,\"reference\":\"19X-JVLYRVS3\",\"referenceId\":\"10d29510-2632-4a5c-ae11-58d1385ad806\",\"status\":\"approved\",\"balance\":1000}"
     },
     {
       "name": "player page auto-updates to credited",
       "pass": true,
-      "detail": "1,000.00 tokens credited\n\nPayment for order 19X-B8J7V75X was verified and the paid amount is now in your wallet.\n\nPLAY N"
+      "detail": "1,000.00 tokens credited\n\nPayment for order 19X-JVLYRVS3 was verified and the paid amount is now in your wallet.\n\nPLAY N"
     },
     {
       "name": "wallet balance updated after auto verification",
@@ -104,7 +104,7 @@
     {
       "name": "second QR order awaiting manual verification",
       "pass": true,
-      "detail": "19X-LZQASMZN"
+      "detail": "19X-7QHKYGSH"
     },
     {
       "name": "KYC verification submitted",
@@ -114,7 +114,7 @@
     {
       "name": "admin sees QR orders with UTR",
       "pass": true,
-      "detail": "19X-B8J7V75X/19X-LZQASMZN"
+      "detail": "19X-JVLYRVS3/19X-7QHKYGSH"
     },
     {
       "name": "admin sees auto-verification indicator",
@@ -124,7 +124,7 @@
     {
       "name": "approval modal prefills UTR and received amount",
       "pass": true,
-      "detail": "369811753602/1000.00/Verify QR payment & credit tokens\n\nConfirm that a payment of ₹1,000.00 for order 19X-LZQAS"
+      "detail": "370452403402/1000.00/Verify QR payment & credit tokens\n\nConfirm that a payment of ₹1,000.00 for order 19X-7QHKY"
     },
     {
       "name": "admin manual verification credits order",
@@ -134,7 +134,7 @@
     {
       "name": "admin order now shows credited with verification source",
       "pass": true,
-      "detail": "1,000.00 coins\n₹1000.00 · 1:1 tokens\nAudit Player\naudit.1797698117536@19xbet365.test · @audit1797698117536\nOrder reference\n19X-LZQASMZN\nPayment UTR\n369811753602\nCreated\n19 Dec 2026"
+      "detail": "1,000.00 coins\n₹1000.00 · 1:1 tokens\nAudit Player\naudit.1797704524034@19xbet365.test · @audit1797704524034\nOrder reference\n19X-7QHKYGSH\nPayment UTR\n370452403402\nCreated\n19 Dec 2026"
     },
     {
       "name": "admin sees KYC submission",
@@ -164,22 +164,52 @@
     {
       "name": "sports bet placed through UI",
       "pass": true,
-      "detail": "Dice Roll\nDice Roll: Rolled 52.03 — win at 1.98x\nBet placed\nBet placed with coins. Potential return 205.00 coins."
+      "detail": "Dice Roll\nDice Roll: no win this time.\nBet placed\nBet placed with coins. Potential return 205.00 coins."
+    },
+    {
+      "name": "football fixture exposes extra markets",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "extra markets show Double Chance, Total Goals and BTTS",
+      "pass": true,
+      "detail": "DOUBLE CHANCE\n1X\n1.24\nDouble Chance - Home or Draw odds, AC Verona vs Torino Nova\n12\n1.35\nDouble Chance - Home or Away odds, AC Verona vs To"
+    },
+    {
+      "name": "bet slip shows the selected Double Chance market",
+      "pass": true,
+      "detail": "YOUR SELECTION\nBet slip 1\nClear\nSERIE AURORA\nHome or Draw\nDouble Chance · AC Verona vs Torino Nova\n1X\n1.24\nSingle\nOne selection\nStake\ncoins\n50\n100\n250\n500\nMax\nT"
+    },
+    {
+      "name": "extra-market bet placed through UI",
+      "pass": true,
+      "detail": "Bet placed\nBet placed with coins. Potential return 205.00 coins.\nBet placed\nBet placed with coins. Potential return 12.40 coins."
+    },
+    {
+      "name": "blackjack table exposes Hit, Stand, Double and Split controls",
+      "pass": true,
+      "detail": "Your stake\n1,790.00 coins\ncoins\n10\n25\n50\n100\n250\nMax\nMin 5 · Max 5000 coins\n19X tokens\nHIT\nSTAND\nDOUBLE\nSPLIT\nMax win\n2.5x\nVolatility\nLow\nTarget RTP\n95.7%\nRules\nDealer stands on 17 · Double & split (u"
+    },
+    {
+      "name": "blackjack hand settles from the table UI",
+      "pass": true,
+      "detail": "ens | DEAL AGAIN FOR 50.00 COINS | Max win | 2.5x | Volatility | Low | Target RTP | 95.7% | Rules | Dealer stands on 17 · Double & split (up to 4 hands) · Split aces get one card"
     },
     {
       "name": "wagering requirement is 3x deposits before play",
       "pass": true,
-      "detail": "{\"deposited\":2000,\"required\":6000,\"wagered\":50,\"remaining\":5950,\"hasDeposit\":true,\"eligible\":false,\"gameWagered\":50,\"sportsWagered\":0,\"fantasyWagered\":0}"
+      "detail": "{\"deposited\":2000,\"required\":6000,\"wagered\":100,\"remaining\":5900,\"hasDeposit\":true,\"eligible\":false,\"gameWagered\":100,\"sportsWagered\":0,\"fantasyWagered\":0}"
     },
     {
       "name": "120 limbo rounds settled for turnover",
       "pass": true,
-      "detail": "{\"ok\":120,\"balance\":2429}"
+      "detail": "{\"ok\":120,\"balance\":1970}"
     },
     {
       "name": "3x wagering unlocks withdrawal",
       "pass": true,
-      "detail": "{\"deposited\":2000,\"required\":6000,\"wagered\":6050,\"remaining\":0,\"hasDeposit\":true,\"eligible\":true,\"gameWagered\":6050,\"sportsWagered\":0,\"fantasyWagered\":0}"
+      "detail": "{\"deposited\":2000,\"required\":6000,\"wagered\":6100,\"remaining\":0,\"hasDeposit\":true,\"eligible\":true,\"gameWagered\":6100,\"sportsWagered\":0,\"fantasyWagered\":0}"
     },
     {
       "name": "withdraw page shows unlocked wagering progress",
@@ -229,7 +259,7 @@
     {
       "name": "admin sees complete bank details and wagering snapshot",
       "pass": true,
-      "detail": "Audit Player | audit.1797698117536@19xbet365.test | Amount | 500.00 coins | Requested | 19 Dec 2026, 22:06 | Wagering at request | 6,050.00 coins / 6,000.00 coins (deposited 2,000.00 coins) | PENDING | ACCOUNT HOLDER | Audit Player | BANK N"
+      "detail": "Audit Player | audit.1797704524034@19xbet365.test | Amount | 500.00 coins | Requested | 19 Dec 2026, 23:52 | Wagering at request | 6,100.00 coins / 6,000.00 coins (deposited 2,000.00 coins) | PENDING | ACCOUNT HOLDER | Audit Player | BANK N"
     },
     {
       "name": "admin approves bank withdrawal",
@@ -244,7 +274,7 @@
     {
       "name": "admin marks withdrawal paid with bank reference",
       "pass": true,
-      "detail": "Audit Player | audit.1797698117536@19xbet365.test | Amount | 500.00 coins | Requested | 19 Dec 2026, 22:06 | Wagering at request | 6,050.00 coins / 6,000.00 coins (deposited 2,000.00 coins) | PAID | A"
+      "detail": "Audit Player | audit.1797704524034@19xbet365.test | Amount | 500.00 coins | Requested | 19 Dec 2026, 23:52 | Wagering at request | 6,100.00 coins / 6,000.00 coins (deposited 2,000.00 coins) | PAID | A"
     },
     {
       "name": "audit trail records money-flow actions",

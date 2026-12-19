@@ -822,7 +822,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 2023,
+      "players": 7706,
       "sortOrder": 1,
       "maxWin": "1,000x"
     },
@@ -857,7 +857,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 10232,
+      "players": 10337,
       "sortOrder": 2,
       "maxWin": "2,231x"
     },
@@ -892,7 +892,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 1408,
+      "players": 6320,
       "sortOrder": 3,
       "maxWin": "170x"
     },
@@ -927,7 +927,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 3867,
+      "players": 2972,
       "sortOrder": 4,
       "maxWin": "49.5x"
     },
@@ -963,7 +963,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 10102,
+      "players": 3134,
       "sortOrder": 5,
       "maxWin": "5x"
     },
@@ -998,7 +998,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 4075,
+      "players": 5003,
       "sortOrder": 6,
       "maxWin": "1.96x"
     },
@@ -1033,7 +1033,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 6343,
+      "players": 7196,
       "sortOrder": 7,
       "maxWin": "12x"
     },
@@ -1068,7 +1068,7 @@
       },
       "badge": "ORIGINAL",
       "featured": false,
-      "players": 5525,
+      "players": 5865,
       "sortOrder": 8,
       "maxWin": "9x"
     },
@@ -1105,7 +1105,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 7663,
+      "players": 7408,
       "sortOrder": 9,
       "maxWin": "351x"
     },
@@ -1140,7 +1140,7 @@
       },
       "badge": "ORIGINAL",
       "featured": true,
-      "players": 1360,
+      "players": 2257,
       "sortOrder": 10,
       "maxWin": "25x"
     },
@@ -2015,13 +2015,13 @@
       "description": "An original 19X RNG table game. Choose a bet, play the round, and receive a server-generated result. This is not a live dealer or certified provider table.",
       "howTo": [
         "Set your coin stake and deal a hand. Dealer stands on soft 17.",
-        "Hit to draw another card, or stand to let the dealer play.",
-        "Blackjack pays 3:2; a winning hand pays even money; equal totals push.",
-        "This table offers hit and stand only. Doubling and splitting are not available."
+        "Hit, stand, double down on any first two cards, or split a pair (up to four hands).",
+        "Double down doubles your stake, draws exactly one card and ends that hand. Split aces receive one card each.",
+        "Blackjack pays 3:2 on the original hand; other wins pay even money; equal totals push."
       ],
       "features": [
         "Server-authoritative six-deck shoe",
-        "Hit and stand decisions",
+        "Hit, stand, double down and split",
         "Blackjack pays 3:2",
         "Settled hands in round history"
       ],

@@ -294,11 +294,11 @@ for (const game of games) {
     if (game.id === "blackjack-azure") {
       game.howTo = [
         "Set your coin stake and deal a hand. Dealer stands on soft 17.",
-        "Hit to draw another card, or stand to let the dealer play.",
-        "Blackjack pays 3:2; a winning hand pays even money; equal totals push.",
-        "This table offers hit and stand only. Doubling and splitting are not available."
+        "Hit, stand, double down on any first two cards, or split a pair (up to four hands).",
+        "Double down doubles your stake, draws exactly one card and ends that hand. Split aces receive one card each.",
+        "Blackjack pays 3:2 on the original hand; other wins pay even money; equal totals push."
       ];
-      game.features = ["Server-authoritative six-deck shoe", "Hit and stand decisions", "Blackjack pays 3:2", "Settled hands in round history"];
+      game.features = ["Server-authoritative six-deck shoe", "Hit, stand, double down and split", "Blackjack pays 3:2", "Settled hands in round history"];
     }
   }
   if (game.id === "airball-crash") {

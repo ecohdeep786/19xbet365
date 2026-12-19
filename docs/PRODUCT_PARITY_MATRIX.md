@@ -14,7 +14,7 @@ Statuses: **Complete**, **Improved**, **Functionally incomplete**, **Integration
 | Homepage | Carousel, shortcuts, sports table, promotions, right rail | Orbit hero, quick sports, live feed, originals, casino split, promos, tournament, trust | Improved | Static hero instead of carousel; original brand direction |
 | Sports sidebar | Dense sports list, counts, A–Z categories | Sticky sports filter, icons, counts, mobile drawer | Complete | `Sports.tsx`, `.sports-sidebar` |
 | Sports filters | League/sport/market chips, search, status | Search, all/live/upcoming, sport filters, mobile drawer | Improved | Additional markets not fabricated |
-| Odds markets | 1X2, double chance, totals, BTTS, team wins | 1X2 core market only | Functionally incomplete | Backend schema supports one selection set; add market model before claiming parity |
+| Odds markets | 1X2, double chance, totals, BTTS, team wins | 1X2 everywhere; football fixtures add Double Chance (1X/12/X2), Total Goals 2.5 (Over/Under) and BTTS (Yes/No) with derived demo prices | Improved | `bet_selections.market`, `sportsOdds.js`, expandable "More markets" UI; simulated settlement (`sports-markets-smoke.mjs`). Team totals, correct score, cash-out and live suspension remain future work |
 | Live sports | Top live tiles, live table, stream flags | Live spotlight cards, live league table, score/minute, odds | Improved | `LiveSpotlight` added; no fake streams |
 | Persistent bet slip | Right rail with save/load, favourite tip | Header trigger + drawer + sports rail + auto-save/restore (24 Nov 2026) | Implemented | `BetSlipContext.tsx`; restore is a convenience only — placement remains server-authoritative |
 | Bet placement | Transactional stake/selection handling | Transactional server placement, wallet debit, potential return | Complete | `bets.js`; browser tested |
@@ -80,7 +80,7 @@ Statuses: **Complete**, **Improved**, **Functionally incomplete**, **Integration
 
 ## Priority work remaining
 
-1. Multi-market sportsbook model (double chance, totals, BTTS, team wins).
+1. Team totals/correct-score markets, live suspension and cash-out (requires multi-market pricing and real-feed integration).
 2. Email/phone verification and password-reset delivery.
 3. Automated promotion/tournament settlement engine.
 4. Provider adapter contract and certified game sessions.

@@ -5,6 +5,7 @@ import { requireAuth } from "../middleware/auth.js";
 import { checkDailyLimit, debitStake, lockAccount } from "../services/wallet.js";
 import { round2 } from "../services/gameEngine.js";
 import { getPlatformSettings } from "../lib/settings.js";
+import { getSelectionQuote } from "../services/sportsOdds.js";
 import { broadcast } from "../ws.js";
 
 const router = express.Router();
@@ -51,18 +52,21 @@ router.post("/", requireAuth, async (req, res, next) => {
       const byId = new Map(matches.rows.map((row) => [row.id, row]));
       const prepared = selections.map((item) => {
         const match = byId.get(String(item.matchId));
-        const selection = ["home", "draw", "away"].includes(item.selection) ? item.selection : null;
-        if (!selection) throw Object.assign(new Error("Invalid selection."), { status: 400, code: "invalid_selection" });
         if (match.status === "finished" || match.status === "suspended") {
           throw Object.assign(new Error(`${match.home_team} vs ${match.away_team} is not accepting bets.`), { status: 400, code: "market_closed" });
         }
-        const odds = selection === "home" ? match.odds_home : selection === "draw" ? match.odds_draw : match.odds_away;
-        if (odds == null) throw Object.assign(new Error("That market is not available."), { status: 400, code: "market_closed" });
+        const quote = getSelectionQuote(match, item.selection);
+        if (!quote) {
+          throw Object.assign(new Error("That selection or market is not available for this fixture."), { status: 400, code: "invalid_selection" });
+        }
         return {
           matchId: match.id,
-          selection,
-          odds: Number(odds),
-          selectionLabel: `${match.home_team} vs ${match.away_team} · ${selection === "home" ? match.home_team : selection === "away" ? match.away_team : "Draw"}`,
+          selection: quote.selection,
+          market: quote.market,
+          marketLabel: quote.marketLabel,
+          selectionName: quote.name,
+          odds: quote.odds,
+          selectionLabel: quote.selectionLabel,
           homeTeam: match.home_team,
           awayTeam: match.away_team,
           league: match.league,
@@ -85,9 +89,9 @@ router.post("/", requireAuth, async (req, res, next) => {
       );
       for (const item of prepared) {
         await client.query(
-          `INSERT INTO bet_selections (bet_id, match_id, selection, selection_label, odds)
-           VALUES ($1,$2,$3,$4,$5)`,
-          [betId, item.matchId, item.selection, item.selectionLabel, item.odds]
+          `INSERT INTO bet_selections (bet_id, match_id, market, selection, selection_label, odds)
+           VALUES ($1,$2,$3,$4,$5,$6)`,
+          [betId, item.matchId, item.market, item.selection, item.selectionLabel, item.odds]
         );
       }
       await client.query(

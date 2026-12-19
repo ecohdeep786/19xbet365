@@ -181,7 +181,7 @@ Existing immutability triggers still protect deposit amount/reference and withdr
 
 ```bash
 node scripts/deposit-smoke.mjs        # full API money flow (41 checks)
-node scripts/live-user-audit.mjs      # full browser journey incl. every public/account/admin section (56 checks)
+node scripts/live-user-audit.mjs      # full browser journey incl. every public/account/admin section (62 checks)
 node scripts/compliance-ui-audit.mjs  # KYC + bank withdrawal UI review
 node scripts/production-smoke.mjs     # live header/auth/DB/QR settings checks
 ```

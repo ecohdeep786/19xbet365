@@ -286,6 +286,40 @@ try {
   check("sports bet placed through UI", /Bet placed|Potential return/i.test(betToast), betToast.slice(0, 180));
   await shot(player2, "12-sports-bet");
 
+  // Extra football markets: expand, select Double Chance and place a bet.
+  const moreMarkets = player2.locator(".match-row .odds-more-btn").first();
+  check("football fixture exposes extra markets", (await moreMarkets.count()) > 0);
+  if (await moreMarkets.count()) {
+    await moreMarkets.click();
+    await player2.waitForTimeout(300);
+    const marketPanel = player2.locator(".match-markets-panel").first();
+    const marketPanelText = await marketPanel.innerText();
+    check("extra markets show Double Chance, Total Goals and BTTS", /Double Chance/i.test(marketPanelText) && /Total Goals 2\.5/i.test(marketPanelText) && /Both Teams To Score/i.test(marketPanelText), marketPanelText.slice(0, 140));
+    await shot(player2, "12a-sports-markets");
+    await marketPanel.locator(".odds-btn").filter({ hasText: /1X/i }).first().click();
+    await player2.waitForSelector(".bet-slip[role='dialog']", { timeout: 10000 });
+    const extraSlipText = await player2.locator(".bet-slip").innerText();
+    check("bet slip shows the selected Double Chance market", /Double Chance/i.test(extraSlipText) && /Home or Draw/i.test(extraSlipText), extraSlipText.slice(0, 160));
+    await player2.locator("#slip-stake").fill("10");
+    await player2.getByRole("button", { name: /Place coin bet/i }).click();
+    await player2.waitForTimeout(1300);
+    const extraToast = await player2.locator(".toast-stack").innerText().catch(() => "");
+    check("extra-market bet placed through UI", /Bet placed|Potential return/i.test(extraToast), extraToast.slice(0, 160));
+  }
+
+  // Blackjack table UI: deal, observe all four actions and settle.
+  await go(player2, "/#/game/blackjack-azure");
+  await player2.waitForSelector(".game-action", { timeout: 15000 });
+  await player2.locator(".game-action").filter({ hasText: /Deal/i }).first().click();
+  await player2.waitForTimeout(800);
+  const bjControls = await player2.locator(".game-control-grid").innerText();
+  check("blackjack table exposes Hit, Stand, Double and Split controls", /Hit/i.test(bjControls) && /Stand/i.test(bjControls) && /Double/i.test(bjControls) && /Split/i.test(bjControls), bjControls.slice(0, 200));
+  await player2.locator(".game-action").filter({ hasText: /Stand/i }).first().click();
+  await player2.waitForTimeout(900);
+  const bjStage = await player2.locator(".game-stage-panel").innerText();
+  check("blackjack hand settles from the table UI", /Deal again|won|Dealer|Push|Bust/i.test(`${bjStage} ${await player2.locator(".game-control-grid").innerText()}`), bjStage.slice(-160).replace(/\n/g, " | "));
+  await shot(player2, "12b-blackjack");
+
   // Wager 6,000 tokens: 120 rounds x 50 on Limbo 1.2x.
   const beforeWagerCfg = await player2.evaluate(async () => (await (await fetch("/api/withdrawals/config")).json()).config);
   check("wagering requirement is 3x deposits before play", beforeWagerCfg.wagerMultiplier === 3 && beforeWagerCfg.wagering.required === 6000 && beforeWagerCfg.wagering.wagered < 6000, JSON.stringify(beforeWagerCfg.wagering));

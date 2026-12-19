@@ -254,7 +254,7 @@ export function BetSlipRail() {
         </div>
       ) : (
         <div className="slip-rail-body">
-          {selections.slice(0, 3).map((selection) => <div className="slip-rail-row" key={selection.matchId}><span>{selection.matchLabel}</span><strong>{selection.odds.toFixed(2)}</strong></div>)}
+          {selections.slice(0, 3).map((selection) => <div className="slip-rail-row" key={selection.matchId}><span>{selection.selectionName || selection.matchLabel} <small>{selection.matchLabel}</small></span><strong>{selection.odds.toFixed(2)}</strong></div>)}
           {selections.length > 3 && <span className="muted-small">+{selections.length - 3} more selections</span>}
           <div className="slip-rail-totals"><div><span>Total odds</span><strong>{totalOdds.toFixed(2)}</strong></div><div><span>Potential return</span><strong className="lime-text">{vc(potentialReturn)}</strong></div></div>
           <Button variant="lime" size="sm" className="full-btn" onClick={() => setOpen(true)}>Open bet slip <ArrowRight size={14} /></Button>

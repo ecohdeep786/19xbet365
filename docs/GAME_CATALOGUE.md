@@ -28,7 +28,7 @@ To regenerate after editing definitions: `node scripts/calibrate-games.mjs && no
 | `coin-flip` | Coinflip | Coinflip | Cryptographic heads/tails | 1.96x | 98.0% |
 | `hi-lo` | Hi-Lo | Cards | Two-card draw; higher/lower, ties lose | 12x | 97.0% |
 | `lucky-ten` | Lucky Ten | Lucky | Pick a digit 0–9; server draw | 9x | 90.0% |
-| `blackjack-azure` | Blackjack Azure | Live Casino | Six-deck shoe; deal / hit / stand; blackjack 3:2; dealer stands on soft 17 | 2.5x | 95.7% (not certified) |
+| `blackjack-azure` | Blackjack Azure | Live Casino | Six-deck shoe; deal / hit / stand / double down / split (up to 4 hands; split aces get one card); blackjack 3:2; dealer stands on soft 17 | 2.5x | 95.7% (not certified) |
 | `video-poker-deluxe` | Video Poker Deluxe | Poker | Five-card Jacks or Better; hold/draw; 9/6 paytable; server shoe | 250x | 98.0% |
 
 ## Slots (18)

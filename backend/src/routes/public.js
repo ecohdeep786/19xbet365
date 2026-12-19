@@ -8,6 +8,7 @@ import { loadSession, requireAuth } from "../middleware/auth.js";
 import { runDemoSettlementCycle, runSettlementCycleIfDue } from "../services/sportsbook.js";
 import { refreshFantasyStatuses } from "../services/fantasy.js";
 import { getGameRule } from "../services/games/rules.js";
+import { footballMarkets } from "../services/sportsOdds.js";
 
 const router = express.Router();
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -55,6 +56,7 @@ const matchMapper = (row) => ({
     draw: row.odds_draw == null ? null : Number(row.odds_draw),
     away: row.odds_away == null ? null : Number(row.odds_away)
   },
+  markets: footballMarkets(row),
   featured: row.featured,
   demo: row.is_demo
 });

@@ -1,0 +1,72 @@
+/* Blackjack multi-hand + sportsbook extra markets (19 Dec 2026). */
+
+/* Sportsbook extra markets */
+.bookmaker .match-row.has-markets { flex-wrap: wrap; row-gap: 8px; }
+.bookmaker .match-markets-panel {
+  flex: 0 0 100%;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #e3e9ef;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+.bookmaker .market-group { display: grid; gap: 5px; min-width: 0; }
+.bookmaker .market-group-title { color: #52718a; font-size: .64rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.bookmaker .market-buttons { display: flex; flex-wrap: wrap; gap: 5px; }
+.bookmaker .market-buttons .odds-btn { min-width: 64px; height: 38px; padding: 0 8px; }
+.bookmaker .market-buttons .odds-btn .odds-label { font-size: .66rem; white-space: nowrap; }
+.bookmaker .odds-btn.odds-btn-wide { min-width: 86px; }
+.bookmaker .odds-more-btn {
+  min-width: 80px;
+  height: 44px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid #c7d8e8;
+  border-radius: 8px;
+  background: #fff;
+  color: #276aa5;
+  font-size: .64rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bookmaker .odds-more-btn:hover, .bookmaker .odds-more-btn.active { background: #eef4fa; border-color: #276aa5; }
+.bookmaker .odds-more-btn span { white-space: nowrap; }
+.bookmaker .slip-pick.wide { width: auto; min-width: 30px; padding: 0 6px; font-size: .6rem; letter-spacing: .02em; }
+.bookmaker .slip-rail-row small { display: block; color: #52718a; font-size: .62rem; font-weight: 400; }
+
+/* Blackjack split / double hands */
+.bookmaker .bj-hands { display: grid; gap: 10px; width: 100%; }
+.bookmaker .bj-hands.multi { grid-template-columns: repeat(auto-fit, minmax(174px, 1fr)); }
+.bookmaker .bj-hand {
+  display: grid;
+  gap: 6px;
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 9px;
+  background: rgba(4, 20, 34, .25);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.bookmaker .bj-hand.active { border-color: #7eac2f; box-shadow: 0 0 0 1px rgba(126, 172, 47, .45); background: rgba(126, 172, 47, .1); }
+.bookmaker .bj-hand.done { opacity: .72; }
+.bookmaker .bj-hand.result-win, .bookmaker .bj-hand.result-blackjack { border-color: #7eac2f; }
+.bookmaker .bj-hand.result-loss, .bookmaker .bj-hand.result-bust, .bookmaker .bj-hand.result-dealer_blackjack { border-color: #e07a86; }
+.bookmaker .bj-hand.result-push { border-color: #c7d8e8; }
+.bookmaker .bj-hand .table-cards { flex-wrap: wrap; }
+.bookmaker .bj-hand-bet { color: #b9d2e8; font-size: .66rem; font-weight: 600; }
+.bookmaker .bj-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.bookmaker .bj-actions .btn { flex: 1 1 118px; }
+@media (max-width: 900px) {
+  .bookmaker .match-markets-panel { grid-template-columns: 1fr; }
+  .bookmaker .match-row.has-markets .match-odds { width: 100%; flex-wrap: wrap; }
+}
+@media (max-width: 640px) {
+  .bookmaker .match-row.has-markets .match-odds .odds-btn { flex: 1 1 28%; min-width: 0; }
+  .bookmaker .odds-more-btn { flex: 1 1 100%; height: 36px; }
+  .bookmaker .bj-hands.multi { grid-template-columns: 1fr; }
+  .bookmaker .bj-actions .btn { flex: 1 1 45%; }
+}
