@@ -2,7 +2,7 @@
 
 **Date:** 20 December 2026
 **Follows:** `docs/PRODUCTION_QA_REPORT_2026-12-20.md`
-**Live revision:** `xbet365-00011-zhj` (Cloud Run `xbet365`, `us-central1`, project `xbet365-ab8fb`)
+**Live revision:** `xbet365-00012-ttd` (Cloud Run `xbet365`, `us-central1`, project `xbet365-ab8fb`; original release in sections 1–4 was `xbet365-00011-zhj`)
 **URL:** https://xbet365-yf3vte6pka-uc.a.run.app
 
 This addendum records the P0/P1 code-level rework, the real live sports feed and cricket match centre release, the new automated checks, and the live deployment QA. It keeps the earlier report's honest verdict: the product is substantially stronger and the code-level blockers are largely closed, but licensed **real-money** operations remain **NO-GO** until the external legal, payment, KYC/AML, MFA/email and resilience items are completed.
@@ -158,8 +158,15 @@ This release supersedes the earlier token/placeholder-QR state described in sect
 | `backend/db/audit.js` (`audit:db`) | Pass - reconciliation, immutability, **8 versioned migrations** (`002`–`009`) |
 | `scripts/test-qr.mjs` | Generates a real scannable collection QR PNG data URL for test uploads (`ensureCollectionQr(base)` used by deposit/UI/API suites) |
 
-### 5.4 Deployment status
+### 5.4 Live deployment status
 
-- Migration `009_admin_payment_qr_upload.sql` is included in bootstrap and applied to the live Cloud SQL database.
-- Live settings ship with `depositQrImageData=""` and `depositUpiId=""`; the public Deposit page shows the collection-not-ready notice and Admin → Deposits warns until the operator uploads the legal entity's real collection QR in **Configuration → Deposit QR & payment collection**. The live collection QR was intentionally not populated with a test QR.
-- The earlier P0-1 blocker is now narrowed: the upload workflow is implemented and verified, but a real legal-entity collection QR, a signed bank/UPI relay and licensing/KYC/AML/legal sign-off remain required before accepting real funds.
+- Commit `fc68e19` pushed to `main`; GitHub Actions CI run `50607566502` passed (verify + production image build). Cloud Build image `us-central1-docker.pkg.dev/xbet365-ab8fb/xbet365/app:latest` built (ID `f213a624-9d1f-43b9-8ed5-3a8ce8d3e779`).
+- Bootstrap job execution `xbet365-bootstrap-5cpqb` completed successfully: applied migration `009_admin_payment_qr_upload.sql` and synced the updated INR/QR catalogue, promotions, help articles, legal content and setting descriptions while preserving operator settings.
+- Cloud Run revision **`xbet365-00012-ttd`** deployed and serving 100% of traffic at https://xbet365-yf3vte6pka-uc.a.run.app with the existing environment and Secret Manager mounts (`xbet-database-url`, `xbet-internal-task-token`, `xbet-qr-webhook-secret`, `xbet-bank-encryption-key`).
+- Live settings were updated through the audited Master Admin API: `depositUpiId` cleared from the old placeholder `19xbet365@upi` to `""`, `depositQrImageData=""`, `licenseStatus="Play responsibly · 18+"`, `depositInstructions` updated to collection-QR + UTR + INR verification wording. No test QR was uploaded to live; the operator must upload the legal entity's real collection QR in **Configuration → Deposit QR & payment collection** before accepting payments. The Deposit page shows the collection-not-ready notice and Admin → Deposits warns until then.
+- Verified live after deployment:
+  - `production-smoke.mjs`: **14/14** (CSP/HSTS, health/readiness, bootstrap 55 games, origin rejection, Master Admin sign-in, audit chain intact 286 events, QR deposit mode `collection=awaiting admin QR upload wager=3`, webhook configured, verification queue reachable).
+  - `production-browser-audit.mjs`: **20/20** (live page 58 ESPN matches, cricket match centre/scorecard, home live band, accurate sports counts/Results, Admin System INR posture + live feed service, Admin Deposits webhook reconciliation log, Admin Revenue INR/QR copy without token wording, Admin Settings enforceable controls + **collection QR upload control present**, zero console errors, zero mobile overflow; screenshots/report in `capture/live-2026-12-20/`).
+  - `live-feed-smoke.mjs` vs live: **29/29** (ESPN feed fresh, match centre tabs, mobile overflow 0, home live band, zero console errors).
+  - Unsigned `POST /api/deposits/qr/webhook` remains rejected `401 invalid_signature`; public `/api/deposits/config` requires a player session.
+- The earlier P0-1 blocker is now narrowed: the upload workflow is implemented, deployed and verified, but a real legal-entity collection QR, a signed bank/UPI relay and licensing/KYC/AML/legal sign-off remain required before accepting real funds.

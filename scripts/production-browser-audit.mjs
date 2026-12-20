@@ -63,7 +63,7 @@ try {
   await go("/");
   await page.waitForTimeout(1200);
   const homeText = await page.locator("body").innerText();
-  check("production home shows real live sport band", /Live cricket & real scores/i.test(homeText) && /Internal QR deposits/i.test(homeText), "home band");
+  check("production home shows real live sport band", /Live cricket & real scores/i.test(homeText) && /UPI QR deposits/i.test(homeText), "home band");
   check("home uses token terminology", !/\bcoins\b/i.test(homeText), "tokens only");
   await page.screenshot({ path: `${OUT}/home-live-band-1440.jpeg` });
 
@@ -101,6 +101,9 @@ try {
     await go("/admin/settings");
     const settingsText = await page.locator("body").innerText();
     check("live admin settings lists enforceable operational controls", /maintenanceMode/i.test(settingsText) && /registrationsEnabled/i.test(settingsText) && /maxGameStake/i.test(settingsText) && /BANK_DETAILS_ENCRYPTION_KEY is required/i.test(settingsText) === false, "settings");
+    check("live admin settings exposes collection QR upload", /Deposit QR & payment collection/i.test(settingsText) && /Upload QR/i.test(settingsText) && (await page.locator(".qr-upload-control").count()) > 0, "QR upload control");
+    const settingsHtml = await page.locator("body").innerText();
+    check("live admin settings has no placeholder UPI baked into page", !/Payment collection is being set up/i.test(settingsHtml), "settings clean");
     await page.screenshot({ path: `${OUT}/admin-settings-1440.jpeg`, fullPage: true });
     await page.evaluate(() => fetch("/api/auth/logout", { method: "POST" }));
   }

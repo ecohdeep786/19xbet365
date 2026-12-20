@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-20T08:36:05.675Z",
+  "generatedAt": "2026-12-20T09:33:02.396Z",
   "base": "https://xbet365-yf3vte6pka-uc.a.run.app",
   "checks": [
     {
       "name": "production live feed is fresh and attributed",
       "pass": true,
-      "detail": "58 total / 28 live"
+      "detail": "58 total / 27 live"
     },
     {
       "name": "live page shows real ESPN match cards",
@@ -13,9 +13,9 @@
       "detail": "58"
     },
     {
-      "name": "live page separates simulated sportsbook",
+      "name": "live page separates 19X in-play sportsbook",
       "pass": true,
-      "detail": "simulated section"
+      "detail": "in-play section"
     },
     {
       "name": "live page uses token terminology",
@@ -48,7 +48,7 @@
       "detail": "sports counts"
     },
     {
-      "name": "live admin system shows token platform and enforced controls",
+      "name": "live admin system shows INR platform and enforced controls",
       "pass": true,
       "detail": "system posture"
     },
@@ -63,19 +63,29 @@
       "detail": "reconciliation panel"
     },
     {
-      "name": "live admin revenue uses token/QR copy",
+      "name": "live admin revenue uses INR/QR copy",
       "pass": true,
       "detail": "revenue copy"
     },
     {
-      "name": "live admin revenue uses token values",
+      "name": "live admin revenue uses INR values",
       "pass": true,
-      "detail": "tokens terminology"
+      "detail": "INR terminology"
     },
     {
       "name": "live admin settings lists enforceable operational controls",
       "pass": true,
       "detail": "settings"
+    },
+    {
+      "name": "live admin settings exposes collection QR upload",
+      "pass": true,
+      "detail": "QR upload control"
+    },
+    {
+      "name": "live admin settings has no placeholder UPI baked into page",
+      "pass": true,
+      "detail": "settings clean"
     },
     {
       "name": "production mobile live page has no horizontal overflow",
