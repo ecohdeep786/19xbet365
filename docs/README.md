@@ -1,5 +1,6 @@
 # 19xbet365 Documentation Index
 
+- [Production QA & Readiness Report — 20 Dec 2026](PRODUCTION_QA_REPORT_2026-12-20.md)
 - [Real-User Audit — 25 Nov 2026](REAL_USER_AUDIT_2026-11-25.md)
 - [Fantasy Product Plan](FANTASY_PRODUCT_PLAN.md)
 - [1xBet Revenue and Control Model](IXBET_REVENUE_AND_CONTROL_MODEL.md)

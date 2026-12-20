@@ -1,12 +1,12 @@
 {
-  "email": "audit.1797704524034@19xbet365.test",
+  "email": "audit.1797750349486@19xbet365.test",
   "password": "Audit#2026",
   "state": {
     "publicRoutesChecked": 26,
     "startBalance": "0.00 coins",
-    "ref1": "19X-JVLYRVS3",
-    "ref2": "19X-7QHKYGSH",
-    "balanceBeforeWithdrawal": 1970
+    "ref1": "19X-HGHQG7E4",
+    "ref2": "19X-5ULNCXT8",
+    "balanceBeforeWithdrawal": 1834
   },
   "pass": 62,
   "total": 62,
@@ -74,7 +74,7 @@
     {
       "name": "QR order reference and amount displayed",
       "pass": true,
-      "detail": "19X-JVLYRVS3"
+      "detail": "19X-HGHQG7E4"
     },
     {
       "name": "UTR submission moves order to verification",
@@ -84,12 +84,12 @@
     {
       "name": "signed QR notification credits the order",
       "pass": true,
-      "detail": "{\"ok\":true,\"duplicate\":false,\"credited\":1000,\"reference\":\"19X-JVLYRVS3\",\"referenceId\":\"10d29510-2632-4a5c-ae11-58d1385ad806\",\"status\":\"approved\",\"balance\":1000}"
+      "detail": "{\"ok\":true,\"duplicate\":false,\"credited\":1000,\"reference\":\"19X-HGHQG7E4\",\"referenceId\":\"05dd1ec9-df08-4d99-b850-db70452b120a\",\"status\":\"approved\",\"balance\":1000}"
     },
     {
       "name": "player page auto-updates to credited",
       "pass": true,
-      "detail": "1,000.00 tokens credited\n\nPayment for order 19X-JVLYRVS3 was verified and the paid amount is now in your wallet.\n\nPLAY N"
+      "detail": "1,000.00 tokens credited\n\nPayment for order 19X-HGHQG7E4 was verified and the paid amount is now in your wallet.\n\nPLAY N"
     },
     {
       "name": "wallet balance updated after auto verification",
@@ -104,7 +104,7 @@
     {
       "name": "second QR order awaiting manual verification",
       "pass": true,
-      "detail": "19X-7QHKYGSH"
+      "detail": "19X-5ULNCXT8"
     },
     {
       "name": "KYC verification submitted",
@@ -114,7 +114,7 @@
     {
       "name": "admin sees QR orders with UTR",
       "pass": true,
-      "detail": "19X-JVLYRVS3/19X-7QHKYGSH"
+      "detail": "19X-HGHQG7E4/19X-5ULNCXT8"
     },
     {
       "name": "admin sees auto-verification indicator",
@@ -124,7 +124,7 @@
     {
       "name": "approval modal prefills UTR and received amount",
       "pass": true,
-      "detail": "370452403402/1000.00/Verify QR payment & credit tokens\n\nConfirm that a payment of ₹1,000.00 for order 19X-7QHKY"
+      "detail": "375034948602/1000.00/Verify QR payment & credit tokens\n\nConfirm that a payment of ₹1,000.00 for order 19X-5ULNC"
     },
     {
       "name": "admin manual verification credits order",
@@ -134,7 +134,7 @@
     {
       "name": "admin order now shows credited with verification source",
       "pass": true,
-      "detail": "1,000.00 coins\n₹1000.00 · 1:1 tokens\nAudit Player\naudit.1797704524034@19xbet365.test · @audit1797704524034\nOrder reference\n19X-7QHKYGSH\nPayment UTR\n370452403402\nCreated\n19 Dec 2026"
+      "detail": "1,000.00 coins\n₹1000.00 · 1:1 tokens\nAudit Player\naudit.1797750349486@19xbet365.test · @audit1797750349486\nOrder reference\n19X-5ULNCXT8\nPayment UTR\n375034948602\nCreated\n20 Dec 2026"
     },
     {
       "name": "admin sees KYC submission",
@@ -164,7 +164,7 @@
     {
       "name": "sports bet placed through UI",
       "pass": true,
-      "detail": "Dice Roll\nDice Roll: no win this time.\nBet placed\nBet placed with coins. Potential return 205.00 coins."
+      "detail": "Dice Roll\nDice Roll: Rolled 90.79 — win at 1.98x\nBet placed\nBet placed with coins. Potential return 205.00 coins."
     },
     {
       "name": "football fixture exposes extra markets",
@@ -189,7 +189,7 @@
     {
       "name": "blackjack table exposes Hit, Stand, Double and Split controls",
       "pass": true,
-      "detail": "Your stake\n1,790.00 coins\ncoins\n10\n25\n50\n100\n250\nMax\nMin 5 · Max 5000 coins\n19X tokens\nHIT\nSTAND\nDOUBLE\nSPLIT\nMax win\n2.5x\nVolatility\nLow\nTarget RTP\n95.7%\nRules\nDealer stands on 17 · Double & split (u"
+      "detail": "Your stake\n1,889.00 coins\ncoins\n10\n25\n50\n100\n250\nMax\nMin 5 · Max 5000 coins\n19X tokens\nHIT\nSTAND\nDOUBLE\nSPLIT\nMax win\n2.5x\nVolatility\nLow\nTarget RTP\n95.7%\nRules\nDealer stands on 17 · Double & split (u"
     },
     {
       "name": "blackjack hand settles from the table UI",
@@ -204,7 +204,7 @@
     {
       "name": "120 limbo rounds settled for turnover",
       "pass": true,
-      "detail": "{\"ok\":120,\"balance\":1970}"
+      "detail": "{\"ok\":120,\"balance\":1834}"
     },
     {
       "name": "3x wagering unlocks withdrawal",
@@ -259,7 +259,7 @@
     {
       "name": "admin sees complete bank details and wagering snapshot",
       "pass": true,
-      "detail": "Audit Player | audit.1797704524034@19xbet365.test | Amount | 500.00 coins | Requested | 19 Dec 2026, 23:52 | Wagering at request | 6,100.00 coins / 6,000.00 coins (deposited 2,000.00 coins) | PENDING | ACCOUNT HOLDER | Audit Player | BANK N"
+      "detail": "Audit Player | audit.1797750349486@19xbet365.test | Amount | 500.00 coins | Requested | 20 Dec 2026, 12:36 | Wagering at request | 6,100.00 coins / 6,000.00 coins (deposited 2,000.00 coins) | PENDING | ACCOUNT HOLDER | Audit Player | BANK N"
     },
     {
       "name": "admin approves bank withdrawal",
@@ -274,7 +274,7 @@
     {
       "name": "admin marks withdrawal paid with bank reference",
       "pass": true,
-      "detail": "Audit Player | audit.1797704524034@19xbet365.test | Amount | 500.00 coins | Requested | 19 Dec 2026, 23:52 | Wagering at request | 6,100.00 coins / 6,000.00 coins (deposited 2,000.00 coins) | PAID | A"
+      "detail": "Audit Player | audit.1797750349486@19xbet365.test | Amount | 500.00 coins | Requested | 20 Dec 2026, 12:36 | Wagering at request | 6,100.00 coins / 6,000.00 coins (deposited 2,000.00 coins) | PAID | A"
     },
     {
       "name": "audit trail records money-flow actions",
