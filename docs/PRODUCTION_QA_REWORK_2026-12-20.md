@@ -94,6 +94,7 @@ This addendum records the P0/P1 code-level rework, the real live sports feed and
 | `production-smoke.mjs` vs live | Pass - **14/14** |
 | `live-feed-smoke.mjs` vs live | Pass - **29/29** (58 real matches, 27 live, zero console errors) |
 | `production-browser-audit.mjs` vs live | Pass - **18/18** (live page, real cricket match centre/scorecard, home live band, token terminology, sports counts/Results, admin system/deposits/settings, mobile overflow 0, zero console errors) |
+| GitHub Actions CI (commit `b0a4a3f`) | Pass - run `50602004264` (verify job: dependency audit, frontend build, migrations, seed, API/game/security/settlement/sports-markets/rollover/deposit/fantasy/account-lifecycle suites, DB audit; production image build job) |
 
 Live smoke screenshots: `capture/live-2026-12-20/` (`live-sports-1440.jpeg`, `live-cricket-match-centre-1440.jpeg`, `live-cricket-scorecard-1440.jpeg`, `home-live-band-1440.jpeg`, `sports-board-1440.jpeg`, `admin-system-1440.jpeg`, `admin-deposits-reconciliation-1440.jpeg`, `admin-settings-1440.jpeg`, `live-sports-390.jpeg`, `live-cricket-match-centre-390.jpeg`, `production-browser-report.json`).
 
