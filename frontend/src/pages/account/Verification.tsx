@@ -67,7 +67,7 @@ export function AccountVerification() {
         <div className="account-callout"><Clock3 size={18} /><div><strong>Verification is under review.</strong><span>Submitted {verification.submittedAt ? dateTime(verification.submittedAt) : "recently"}. You will receive a notification when the review is complete.</span></div></div>
       )}
       {verification.status === "approved" && (
-        <div className="account-callout success"><BadgeCheck size={18} /><div><strong>Identity verified.</strong><span>You can now request withdrawals from your wallet. KYC approval does not enable real-money play by itself.</span><Link to="/account/withdraw" className="text-btn">Request a withdrawal</Link></div></div>
+        <div className="account-callout success"><BadgeCheck size={18} /><div><strong>Identity verified.</strong><span>You can now request bank withdrawals from your wallet once your wagering requirement is met.</span><Link to="/account/withdraw" className="text-btn">Request a withdrawal</Link></div></div>
       )}
       {verification.status === "rejected" && (
         <div className="account-callout danger"><ShieldCheck size={18} /><div><strong>Verification needs attention.</strong><span>{verification.reviewNote || "Please resubmit your details."}</span></div></div>

@@ -43,7 +43,7 @@ export function AccountBets() {
       <div className="subpage-head">
         <span className="eyebrow">Sportsbook</span>
         <h2>My bets</h2>
-        <p>Every token sports bet you place is recorded here with its selections, odds, and settlement state.</p>
+        <p>Every sports bet you place is recorded here with its selections, odds, and settlement state.</p>
       </div>
       <div className="bet-summary-grid">
         <div className="panel summary-tile"><span><Ticket size={15} /> Open bets</span><strong>{open.length}</strong><small>Awaiting fixture settlement</small></div>
@@ -52,11 +52,11 @@ export function AccountBets() {
       </div>
       <div className="panel bets-panel">
         <div className="bets-toolbar">
-          <div className="panel-head"><span><Ticket size={15} /> Bet history</span><Badge tone="outline">Tokens</Badge></div>
+          <div className="panel-head"><span><Ticket size={15} /> Bet history</span><Badge tone="outline">INR</Badge></div>
           <Segmented size="sm" value={tab} onChange={setTab} options={TABS} />
         </div>
         {loading ? <div className="table-loading"><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div> : error ? <ErrorState message={error} onRetry={load} /> : filtered.length === 0 ? (
-          <EmptyState icon={<Ticket size={22} />} title="No bets in this view" body="Build a slip from the sportsbook and place a token bet. Singles and accumulators are supported." action={<Link to="/sports" className="btn btn-secondary btn-sm">Open sportsbook <ArrowRight size={15} /></Link>} />
+          <EmptyState icon={<Ticket size={22} />} title="No bets in this view" body="Build a slip from the sportsbook and place a bet. Singles and accumulators are supported." action={<Link to="/sports" className="btn btn-secondary btn-sm">Open sportsbook <ArrowRight size={15} /></Link>} />
         ) : (
           <div className="bet-list">
             {filtered.map((bet) => (
@@ -77,7 +77,7 @@ export function AccountBets() {
                   {bet.selections.map((selection) => (
                     <div className="bet-selection" key={selection.id || `${selection.matchId}-${selection.selection}`}>
                       <div>
-                        <span className="selection-league">{selection.league || selection.sport || "Simulated fixture"}</span>
+                        <span className="selection-league">{selection.league || selection.sport || "19X Sports event"}</span>
                         <strong>{selection.selectionLabel || `${selection.homeTeam} vs ${selection.awayTeam}`}</strong>
                         <span className="selection-match">{selection.homeTeam && selection.awayTeam ? `${selection.homeTeam} vs ${selection.awayTeam}` : selection.matchId}</span>
                       </div>
@@ -90,7 +90,7 @@ export function AccountBets() {
                   ))}
                 </div>
                 <div className="bet-card-foot">
-                  <span>{bet.status === "open" ? "Settlement will be applied when the simulated fixture is resolved." : bet.status === "won" ? `Paid ${vc(bet.payout)} to your token wallet.` : "This bet returned no tokens."}</span>
+                  <span>{bet.status === "open" ? "Settlement is applied when the event is resolved." : bet.status === "won" ? `Paid ${vc(bet.payout)} to your wallet.` : "This bet did not win."}</span>
                   <span className="bet-id">Ref {bet.id.slice(0, 8).toUpperCase()}</span>
                 </div>
               </article>
@@ -98,7 +98,7 @@ export function AccountBets() {
           </div>
         )}
       </div>
-      <div className="account-fineprint">All fixtures and prices are illustrative simulated data. Stakes settle in 19X tokens from your verified deposit balance.</div>
+      <div className="account-fineprint">19X Sports events are priced by 19X; stakes settle in your INR wallet from your verified deposit balance.</div>
     </div>
   );
 }

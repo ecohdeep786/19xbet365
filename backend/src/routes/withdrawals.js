@@ -125,19 +125,19 @@ router.post("/", requireAuth, async (req, res, next) => {
     }
     if (!config.wagering.hasDeposit) {
       throw Object.assign(
-        new Error("Deposit tokens via QR first. Withdrawals unlock after you wager 3× your deposited amount."),
+        new Error("Add money via UPI QR first. Withdrawals unlock after you wager 3× your deposited amount."),
         { status: 403, code: "deposit_required", details: { wagering: config.wagering } }
       );
     }
     if (!config.wagering.eligible) {
       throw Object.assign(
-        new Error(`Wager ${config.wagering.remaining.toFixed(2)} more tokens to reach the ${config.wagerMultiplier}× wagering requirement (${config.wagering.wagered.toFixed(2)} / ${config.wagering.required.toFixed(2)}).`),
+        new Error(`Wager ₹${config.wagering.remaining.toFixed(2)} more to reach the ${config.wagerMultiplier}× wagering requirement (₹${config.wagering.wagered.toFixed(2)} / ₹${config.wagering.required.toFixed(2)}).`),
         { status: 403, code: "wagering_required", details: { wagering: config.wagering } }
       );
     }
     const amount = round2(Number(req.body?.amount));
     if (!Number.isFinite(amount) || amount < config.min || amount > config.max) {
-      throw Object.assign(new Error(`Withdrawal amount must be between ${config.min} and ${config.max} tokens.`), { status: 400, code: "invalid_amount" });
+      throw Object.assign(new Error(`Withdrawal amount must be between ₹${config.min} and ₹${config.max}.`), { status: 400, code: "invalid_amount" });
     }
 
     const accountHolderName = String(req.body?.accountHolderName || "").trim().replace(/\s+/g, " ").slice(0, 120);
@@ -169,7 +169,7 @@ router.post("/", requireAuth, async (req, res, next) => {
     const result = await withTransaction(async (client) => {
       const account = await lockAccount(client, req.account.id);
       if (!account || account.status !== "active") throw Object.assign(new Error("This account cannot request a withdrawal."), { status: 403, code: "account_restricted" });
-      if (Number(account.balance) < amount) throw Object.assign(new Error("Your token balance is too low for this withdrawal."), { status: 400, code: "insufficient_balance" });
+      if (Number(account.balance) < amount) throw Object.assign(new Error("Your wallet balance is too low for this withdrawal."), { status: 400, code: "insufficient_balance" });
       const progress = await getWageringProgress(req.account.id, client);
       if (!progress.hasDeposit || !progress.eligible) {
         throw Object.assign(new Error("The 3× wagering requirement is no longer met."), { status: 403, code: "wagering_required" });
@@ -207,14 +207,14 @@ router.post("/", requireAuth, async (req, res, next) => {
       );
       await client.query(
         "INSERT INTO notifications (account_id, title, body, type, link) VALUES ($1,$2,$3,'system',$4)",
-        [req.account.id, "Withdrawal requested", `${amount.toFixed(2)} tokens requested to ${bankName} ${destinationMasked}. Master Admin approval is required before the bank transfer is made.`, "/account/withdraw"]
+        [req.account.id, "Withdrawal requested", `₹${amount.toFixed(2)} withdrawal requested to ${bankName} ${destinationMasked}. Master Admin approval is required before the bank transfer is made.`, "/account/withdraw"]
       );
       await appendAudit(client, {
         actorId: req.account.id,
         action: "withdrawal.requested",
         entityType: "withdrawal_request",
         entityId: request.rows[0].id,
-        summary: `Requested ${amount.toFixed(2)} token bank withdrawal`,
+        summary: `Requested ₹${amount.toFixed(2)} bank withdrawal`,
         after: {
           amount, method: "bank", bankName, accountHolderName,
           accountNumberMasked: maskAccountNumber(accountNumber), ifscCode,
@@ -255,7 +255,7 @@ router.post("/:id/cancel", requireAuth, async (req, res, next) => {
       await appendAudit(client, { actorId: req.account.id, action: "withdrawal.cancelled", entityType: "withdrawal_request", entityId: request.id, summary: "Cancelled withdrawal request", ip: requestMeta(req).ip });
       return { request: { ...request, status: "cancelled" }, balance };
     });
-    res.json({ request: serialize(result.request), balance: result.balance, message: "Withdrawal request cancelled and tokens returned." });
+    res.json({ request: serialize(result.request), balance: result.balance, message: "Withdrawal request cancelled and amount returned to your wallet." });
   } catch (error) { next(error); }
 });
 

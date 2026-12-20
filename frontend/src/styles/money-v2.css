@@ -105,3 +105,10 @@
   .withdrawal-review-head { grid-template-columns: 1fr 1fr; }
   .payout-bank-grid { grid-template-columns: 1fr; }
 }
+.bookmaker .qr-upload-control { display: grid; gap: 8px; justify-items: end; max-width: 320px; }
+.bookmaker .qr-upload-preview { width: 150px !important; height: 150px !important; max-width: 150px !important; object-fit: contain; border: 1px solid #d7e2ee; border-radius: 8px; background: #fff; padding: 6px; }
+.bookmaker .qr-upload-empty { width: 150px; height: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px dashed #c7d8e8; border-radius: 8px; color: #52718a; font-size: .7rem; background: #f8fafc; }
+.bookmaker .qr-upload-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.bookmaker .qr-upload-btn { cursor: pointer; }
+.bookmaker .qr-upload-control small { color: #52718a; font-size: .66rem; line-height: 1.4; text-align: right; }
+@media (max-width: 700px) { .bookmaker .qr-upload-control { max-width: 100%; justify-items: start; } .bookmaker .qr-upload-control small { text-align: left; } }

@@ -1,33 +1,41 @@
 # Internal QR Deposits, Wagering and Bank Withdrawals
 
-**Status:** implemented end-to-end (API, PostgreSQL migration `004`, player UI, Master Admin review, tests). Operators remain responsible for licensing, KYC/AML, tax and payment compliance in the jurisdictions they serve.
+**Status:** implemented end-to-end (API, PostgreSQL migrations `004` and `009`, player UI, Master Admin review, tests). Operators remain responsible for licensing, KYC/AML, tax and payment compliance in the jurisdictions they serve.
 
 ## Model
 
-19xbet365 does not use a Razorpay-style hosted checkout or PSP SDK. The product has its own wallet flow:
+19xbet365 does not use a Razorpay-style hosted checkout or PSP SDK. The product has its own wallet flow held in **INR (₹)**:
 
-1. **Token rate:** `1 token = INR 1`. Tokens are credited 1:1 against a verified QR payment.
-2. **Deposit:** the platform generates a unique UPI payment QR for the chosen amount. The player pays it with any UPI app and submits the UTR. When the payment is verified, the paid amount is credited to the player's token wallet and they can play.
-3. **New players start empty:** registration credits `0` tokens. There is no welcome allocation; a player must complete a verified deposit before playing.
+1. **Credit rate:** verified UPI QR payments are credited 1:1 in INR to the player's wallet.
+2. **Deposit:** the player chooses an amount and gets a payment QR. Master Admin uploads the real collection QR image in **Configuration → Deposit QR & payment collection**; every order shows that uploaded QR. The player scans it, pays the exact amount with any UPI app and submits the UTR. When the payment is verified, the paid amount is credited in INR to the player's wallet and they can play.
+3. **New players start empty:** registration credits `₹0`. There is no welcome allocation; a player must complete a verified deposit before playing.
 4. **Withdrawal:** bank withdrawals unlock only when the player has deposited at least once, has wagered at least `withdrawalWagerMultiplier` × total verified deposits (default **3×**), has an approved KYC record, and submits full bank details. The request debits the wallet immediately. Master Admin approves it, transfers the funds to the registered bank account, and records the bank/UPI reference as paid.
 
-`realMoneyEnabled` remains a legacy hard-locked flag and is not used to gate this internal QR flow.
+`realMoneyEnabled` remains a legacy hard-locked flag and is not used to gate this internal QR flow. There is no automatic PSP/bank payout API; payouts are manual bank transfers approved and recorded by Master Admin.
 
-## Deposit QR generation
+## Deposit QR generation and admin QR upload
+
+Master Admin uploads the collection QR image in **Configuration → Deposit QR & payment collection** (`platform_settings.depositQrImageData`). The browser resizes/compresses the PNG/JPG/WebP image (max 720px, ≤700,000-char data URL) and saves it through `PATCH /api/admin/settings/depositQrImageData`. The backend only accepts image data URLs (`data:image/png|jpeg|webp;base64,...`) or an empty string, rejects payloads over 900,000 chars, and audits the change without recording the base64 image. The Express JSON body limit is `1mb`.
+
+QR priority when an order is created:
+
+1. `depositQrImageData` — the admin-uploaded collection QR image (preferred; shown on every deposit order).
+2. `depositQrImageUrl` — an optional static QR URL if no upload exists.
+3. Dynamic UPI QR generated from `depositUpiId` / `depositPayeeName` for the exact order amount.
+
+If none of these is configured, order creation fails closed with `503 qr_not_configured`. Fresh seed/bootstrap defaults ship with blank `depositUpiId` and `depositQrImageData`; live deployment shows a "collection is being set up" notice until the operator uploads the real QR and the Admin Deposits page warns when no QR is published.
 
 Each `POST /api/deposits` creates a unique `deposit_requests` order:
 
 | Field | Description |
 | --- | --- |
-| `reference` | Server-generated `19X-XXXXXXXX` (unambiguous alphabet, unique). Shown on the page and copied into the QR `tr` / `tn` fields. |
-| `amount` | Player-chosen token amount (INR equivalent), between `depositMin` and `depositMax`. |
+| `reference` | Server-generated `19X-XXXXXXXX` (unambiguous alphabet, unique). Also shown on the page (copied into the dynamic QR `tr` / `tn` fields when a dynamic QR is used). |
+| `amount` | Player-chosen INR amount, between `depositMin` and `depositMax`. |
 | `payment_currency` | `INR`. |
-| `qr_payload` | UPI intent string: `upi://pay?pa=<depositUpiId>&pn=<depositPayeeName>&am=<amount>&cu=INR&tr=<reference>&tn=19xbet365 <reference>`. |
-| `qr_image_data` | Server-rendered PNG data URL of the QR (`qrcode`, navy `#1d4268` on white), returned to the player and stored with the order. |
+| `qr_payload` | UPI intent string built when `depositUpiId` is configured: `upi://pay?pa=<depositUpiId>&pn=<depositPayeeName>&am=<amount>&cu=INR&tr=<reference>&tn=19xbet365 <reference>`. Informational when an uploaded static QR is used. |
+| `qr_image_data` | Admin-uploaded collection QR data URL when configured; otherwise a server-rendered PNG data URL of the amount QR (`qrcode`, navy `#1d4268` on white). Returned to the player and stored with the order. |
 | `qr_expires_at` | `now() + depositQrExpiryMinutes` (default 20 minutes). After expiry the UI shows "QR expired"; a fresh QR can be generated. |
 | `status` | `pending` until verified/cancelled/rejected. |
-
-If `depositUpiId` is blank and `depositQrImageUrl` is configured, the platform shows the operator's static QR image while still creating a unique order reference. If neither is configured, order creation fails closed with `qr_not_configured`.
 
 Guards:
 
@@ -72,7 +80,7 @@ Behaviour:
 - The order reference is matched case-insensitively; ambiguous references are rejected.
 - A UTR can only be attached to one pending/approved deposit (`duplicate_utr`).
 - An already-approved order with the same UTR returns `200` idempotently; a different UTR for an already credited order is rejected as `already_credited` for review.
-- Credited amount equals the order/paid amount (1:1 tokens). No deposit bonus is applied.
+- Credited amount equals the order/paid amount (1:1 in INR). No deposit bonus is applied.
 
 The player's Deposit page polls `GET /api/deposits/:id` every three seconds while an order is pending and refreshes the session balance when it becomes `credited`.
 
@@ -85,7 +93,7 @@ The player's Deposit page polls `GET /api/deposits/:id` every three seconds whil
 ```
 
 - The UTR must already be submitted by the player or supplied by the admin.
-- `paidAmount` defaults to the order amount; the received amount is what gets credited 1:1 as tokens.
+- `paidAmount` defaults to the order amount; the received amount is what gets credited 1:1 in INR.
 - The admin UI (`Control room → Deposit review`) shows order reference, submitted UTR, amount, stage and a verification modal prefilled with the UTR and received amount.
 - Rejection (`POST /api/admin/deposits/:id/reject`) requires a reason and notifies the player; nothing is credited.
 
@@ -115,7 +123,7 @@ The Withdraw page displays deposited, required, wagered, remaining and a progres
 
 | Field | Rule |
 | --- | --- |
-| `amount` | `withdrawalMin`–`withdrawalMax` (default 500–50,000 tokens), ≤ available balance |
+| `amount` | `withdrawalMin`–`withdrawalMax` (default ₹500–₹50,000), ≤ available balance |
 | `accountHolderName` | 2–120 chars, must contain a letter |
 | `bankName` | 2–100 chars |
 | `accountNumber` | 6–34 digits |
@@ -129,7 +137,7 @@ On request:
 - The `withdrawal_requests` row stores the full bank fields (`bank_account_holder`, `bank_name`, `bank_account_number`, `bank_ifsc`, `upi_id`), a masked destination (`********9012 · SBIN0001234`) for player history/audit, and a snapshot of `wagering_required`, `wagering_completed` and `deposit_total`.
 - Only one pending/approved withdrawal per player is allowed.
 - Player history exposes only masked account details.
-- Player cancellation (`POST /api/withdrawals/:id/cancel`) is allowed while pending and refunds the tokens.
+- Player cancellation (`POST /api/withdrawals/:id/cancel`) is allowed while pending and refunds the debited INR amount.
 
 ### Master Admin payout flow
 
@@ -137,7 +145,7 @@ On request:
 
 1. `POST /api/admin/compliance/withdrawals/:id/approve` — moves `pending → approved`; notifies player.
 2. Master Admin transfers the amount to the bank account outside the platform and calls `POST /api/admin/compliance/withdrawals/:id/paid` with `{ paymentReference }` → `approved → paid`; notifies player with the bank reference.
-3. `POST /api/admin/compliance/withdrawals/:id/reject` — allowed from `pending` or `approved`; refunds the tokens to the wallet and notifies the player.
+3. `POST /api/admin/compliance/withdrawals/:id/reject` — allowed from `pending` or `approved`; refunds the debited INR amount to the wallet and notifies the player.
 
 All review, approval, rejection and paid actions are Master-only and appended to the hash-chained audit trail (audit summaries mask full account numbers; full details remain only in the Master-only withdrawal table/API).
 
@@ -148,10 +156,11 @@ Platform settings (Master Admin → Configuration):
 | Key | Default | Purpose |
 | --- | --- | --- |
 | `depositMode` | `qr` | `qr`, `manual_review`, `sandbox` (all enable the internal QR flow; `sandbox` shows a test-mode notice) or `disabled` |
-| `depositUpiId` | env `DEPOSIT_UPI_ID` or `19xbet365@upi` | Collection UPI ID embedded in generated QRs; replace with the operator's real collection UPI ID |
-| `depositPayeeName` | env `DEPOSIT_PAYEE_NAME` or `19xbet365` | Payee name embedded in the QR |
+| `depositQrImageData` | env `DEPOSIT_QR_IMAGE_DATA` or empty (upload in Admin UI) | Admin-uploaded real collection QR image (PNG/JPG/WebP data URL). When set, every deposit order displays this QR. |
+| `depositUpiId` | env `DEPOSIT_UPI_ID` or empty | Optional collection UPI ID used to build a dynamic amount QR (and `qr_payload`) when no QR image is uploaded |
+| `depositPayeeName` | env `DEPOSIT_PAYEE_NAME` or `19xbet365` | Payee name in the dynamic QR and deposit page |
 | `depositQrExpiryMinutes` | `20` | QR validity window (1–1440) |
-| `depositQrImageUrl` | env `DEPOSIT_QR_IMAGE_URL` or empty | Optional static QR fallback when `depositUpiId` is blank |
+| `depositQrImageUrl` | env `DEPOSIT_QR_IMAGE_URL` or empty | Optional static QR URL fallback when no QR is uploaded |
 | `depositInstructions` | env or default | Instructions shown on the deposit page |
 | `depositMin` / `depositMax` | `50` / `100000` | Deposit range |
 | `withdrawalsEnabled` | env `WITHDRAWALS_ENABLED` or `true` | Enable bank withdrawal requests |
@@ -169,7 +178,9 @@ Local development/QA: `QR_PAYMENT_WEBHOOK_SECRET=19x-local-qr-webhook-secret` is
 
 The legacy `depositBonusTiers` setting is removed by migration `004`; deposits credit the paid amount only. Legacy `bonus_grants` rows remain in the schema for historical data.
 
-## Database tables/columns (migration `004`)
+## Database tables/columns (migrations `004` and `009`)
+
+Migration `009_admin_payment_qr_upload.sql` inserts `depositQrImageData` and updates the `depositUpiId` / `depositQrImageUrl` setting descriptions. Migration `004` added:
 
 - `deposit_requests`: `qr_payload`, `qr_image_data`, `qr_expires_at`, `utr`, `utr_submitted_at`, `payment_currency`, `paid_amount`, `credited_amount`, `verification_source`; status check includes `expired`; unique partial index on UTR for pending/approved orders.
 - `qr_payment_events`: append-style log of signed webhook callbacks (`provider_event_id` unique, `reference`, `utr`, `amount`, `currency`, `status`, `reason`, `deposit_id`, `payload`, `received_at`); unique processed UTR index.
@@ -180,18 +191,20 @@ Existing immutability triggers still protect deposit amount/reference and withdr
 ## Verification
 
 ```bash
-node scripts/deposit-smoke.mjs        # full API money flow (41 checks)
-node scripts/live-user-audit.mjs      # full browser journey incl. every public/account/admin section (62 checks)
-node scripts/compliance-ui-audit.mjs  # KYC + bank withdrawal UI review
-node scripts/production-smoke.mjs     # live header/auth/DB/QR settings checks
+node scripts/deposit-smoke.mjs         # full API money flow
+node scripts/live-user-audit.mjs       # full browser journey incl. every public/account/admin section (63 checks)
+node scripts/qr-upload-journey-smoke.mjs # real browser journey: admin QR upload -> player UPI deposit -> game -> wallet
+node scripts/all-games-play-ui-qa.mjs  # all 55 games played and settled through the UI
+node scripts/compliance-ui-audit.mjs   # KYC + bank withdrawal UI review
+node scripts/production-smoke.mjs      # live header/auth/DB/QR settings checks
 ```
 
-`deposit-smoke.mjs` covers: empty starting wallet and deposit-first play block; QR config, generated PNG and UPI payload with amount/reference; UTR submission; bad/missing signature; amount mismatch; idempotent webhook credit; duplicate UTR; cancellation; admin manual approval with UTR/paid amount; rejection; disabled mode; KYC; 3× wagering gate; IFSC/account confirmation validation; bank withdrawal request with masked history; admin seeing full bank details + wagering snapshot; approve/mark-paid; ledger reconciliation.
+`deposit-smoke.mjs` uploads a generated collection QR via the admin API (`scripts/test-qr.mjs` `ensureCollectionQr`) because seed defaults have no QR/UPI, then covers: empty starting wallet and deposit-first play block; uploaded QR precedence and config; generated PNG / UPI payload when no upload; UTR submission; bad/missing signature; amount mismatch; idempotent webhook credit; duplicate UTR; cancellation; admin manual approval with UTR/paid amount; rejection; disabled mode; KYC; 3× wagering gate; IFSC/account confirmation validation; bank withdrawal request with masked history; admin seeing masked bank details with audited reveal + wagering snapshot; approve/mark-paid; ledger reconciliation. `qr-upload-journey-smoke.mjs` drives the real Admin Settings upload control, checks the uploaded QR persists and is shown pixel-identical on the player Deposit page, submits a UTR, verifies + credits in Deposit review, waits for the live wallet update, plays Dice Roll and reconciles the settled round with the wallet ledger (`capture/qr-upload-journey/`).
 
 ## Operational checklist before collecting real funds
 
 1. Gaming/legal sign-off for the operating jurisdiction; terms, privacy and AML/KYC policies reviewed.
-2. Collection account/UPI owned by the legal entity (never a personal QR); replace the default `depositUpiId` in Master Admin → Configuration.
+2. Collection account/UPI owned by the legal entity (never a personal QR); upload the real collection QR image in Master Admin → Configuration → Deposit QR & payment collection (or set `depositUpiId` for dynamic QRs).
 3. Bank/UPI notification relay configured to POST signed callbacks to `/api/deposits/qr/webhook`; rotate `QR_PAYMENT_WEBHOOK_SECRET` in Secret Manager and redeploy.
 4. Daily reconciliation of `deposit_requests` and `qr_payment_events` against the bank statement, including rejected/mismatched events and late payments.
 5. Payout SOP for Master Admin bank transfers, rejection refunds and customer support for unmatched UTRs.

@@ -154,7 +154,7 @@ export function AccountProfile() {
               <Input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} placeholder="+91 98765 43210" />
             </Field>
           </div>
-          <label className="checkline"><input type="checkbox" checked={form.marketingOptIn} onChange={(event) => setForm({ ...form, marketingOptIn: event.target.checked })} /> Send me token promotions and tournament news.</label>
+          <label className="checkline"><input type="checkbox" checked={form.marketingOptIn} onChange={(event) => setForm({ ...form, marketingOptIn: event.target.checked })} /> Send me promotions and tournament news.</label>
           <div className="form-actions">
             <Button variant="lime" loading={busy} type="submit">{saved ? <><Check size={16} /> Saved</> : "Save changes"}</Button>
             <span className="form-note">Username changes require support verification.</span>
@@ -219,7 +219,7 @@ export function AccountProfile() {
         title="Close your 19xbet365 account"
         footer={<><Button variant="secondary" onClick={() => setCloseOpen(false)}>Cancel</Button><Button variant="danger" loading={closeBusy} disabled={closeConfirm.trim().toUpperCase() !== "CLOSE MY ACCOUNT"} onClick={closeAccount}>Close account</Button></>}
       >
-        <p className="modal-copy">This signs you out everywhere and permanently closes your account. Withdraw any remaining tokens and settle open bets/entries first. Financial ledger and audit records are retained for legal and compliance purposes.</p>
+        <p className="modal-copy">This signs you out everywhere and permanently closes your account. Withdraw any remaining balance and settle open bets/entries first. Financial ledger and audit records are retained for legal and compliance purposes.</p>
         {closeError && <div className="form-error">{closeError}</div>}
         <Field label='Type "CLOSE MY ACCOUNT" to confirm' required>
           <Input value={closeConfirm} onChange={(event) => setCloseConfirm(event.target.value)} placeholder="CLOSE MY ACCOUNT" autoComplete="off" />

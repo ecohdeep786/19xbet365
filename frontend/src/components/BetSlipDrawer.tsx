@@ -74,7 +74,7 @@ export function BetSlipDrawer() {
                     value={stake || ""}
                     onChange={(event) => setStake(Number(event.target.value))}
                   />
-                  <span>tokens</span>
+                  <span>INR</span>
                 </div>
                 <div className="quick-stakes">
                   {[50, 100, 250, 500].map((amount) => (
@@ -90,21 +90,21 @@ export function BetSlipDrawer() {
               {!user && (
                 <div className="slip-signin">
                   <ShieldCheck size={17} />
-                  <div><strong>Sign in to place your bet</strong><span>Tokens, real server records.</span></div>
+                  <div><strong>Sign in to place your bet</strong><span>Real money. Real server records.</span></div>
                   <Link to="/login" onClick={() => setOpen(false)}>Sign in</Link>
                 </div>
               )}
               {user && stake > user.balance && (
                 <div className="slip-low-balance">
                   <Coins size={16} />
-                  <div><strong>Not enough tokens</strong><span>Your balance is {vc(user.balance)}. Deposit tokens via QR to top up.</span></div>
+                  <div><strong>Insufficient balance</strong><span>Your balance is {vc(user.balance)}. Add money via QR to top up.</span></div>
                   <Link to="/account/deposit" onClick={() => setOpen(false)}>Deposit QR</Link>
                 </div>
               )}
               <Button variant="lime" size="lg" loading={busy} onClick={placeBet} className="slip-place" disabled={Boolean(user && stake > user.balance)}>
-                {user && stake > user.balance ? "Deposit tokens to place bet" : "Place token bet"} <ArrowRight size={17} />
+                {user && stake > user.balance ? "Add money to place bet" : "Place bet"} <ArrowRight size={17} />
               </Button>
-              <p className="slip-disclaimer">Simulated fixtures only. Stakes and returns settle in 19X tokens credited from verified QR deposits.</p>
+              <p className="slip-disclaimer">19X Sports events are priced by 19X and settle in your INR wallet from verified deposits.</p>
             </>
           )}
         </div>

@@ -14,7 +14,7 @@ const LINKS = [
   { to: "/account", label: "Overview", icon: Activity, end: true },
   { to: "/account/profile", label: "Profile", icon: UserRound },
   { to: "/account/wallet", label: "Wallet & history", icon: WalletCards },
-  { to: "/account/deposit", label: "Add tokens", icon: ArrowDownToLine },
+  { to: "/account/deposit", label: "Add money", icon: ArrowDownToLine },
   { to: "/account/withdraw", label: "Withdraw", icon: ArrowUpFromLine },
   { to: "/account/verification", label: "Verification", icon: BadgeCheck },
   { to: "/account/bets", label: "My bets", icon: Ticket },
@@ -55,7 +55,7 @@ export function AccountLayout() {
             </div>
           </div>
           <div className="account-balance-block">
-            <span>Token balance</span>
+            <span>Wallet balance</span>
             <strong>{vc(user.balance)}</strong>
             <Link to="/account/wallet" className="text-btn">Wallet history <ArrowRight size={14} /></Link>
           </div>
@@ -84,7 +84,7 @@ export function AccountLayout() {
             <span>Support is open for account, game, and responsible-play questions.</span>
             <Link to="/support" className="text-btn">Contact support <ArrowRight size={13} /></Link>
           </div>
-          <div className="account-nav-note"><ShieldCheck size={15} /> QR token deposits · bank withdrawals after 3× wagering.</div>
+          <div className="account-nav-note"><ShieldCheck size={15} /> UPI QR deposits · bank withdrawals after 3× wagering.</div>
         </aside>
         <main className="account-main"><EmailVerificationBanner /><Suspense fallback={<div className="route-loading" aria-busy="true"><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div>}><Outlet /></Suspense></main>
       </div>

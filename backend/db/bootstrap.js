@@ -64,7 +64,7 @@ const ROLES = [
   },
   {
     code: "player", name: "Player", rank: 4,
-    description: "Self-service access to sports, games, coins, history, responsible-play tools, and support.",
+    description: "Self-service access to sports, games, wallet, history, responsible-play tools, and support.",
     permissions: []
   }
 ];
@@ -78,15 +78,16 @@ function productionSettings() {
     ["platformTagline", "Play beyond the ordinary.", "Brand tagline"],
     ["maintenanceMode", false, "Pauses public playable actions when enabled"],
     ["registrationsEnabled", true, "Allows new player registration"],
-    ["maxGameStake", 5000, "Maximum token stake per game round"],
-    ["maxSportsStake", 5000, "Maximum token stake per sports bet"],
+    ["maxGameStake", 5000, "Maximum INR stake per game round"],
+    ["maxSportsStake", 5000, "Maximum INR stake per sports bet"],
     ["maxSportsPayout", 50000, "Maximum potential return per sports bet"],
     ["depositMode", depositMode, "Deposit mode: qr, manual_review, sandbox or disabled"],
-    ["depositUpiId", process.env.DEPOSIT_UPI_ID || "19xbet365@upi", "UPI ID encoded into each generated deposit QR (replace with your real collection UPI ID)"],
-    ["depositPayeeName", process.env.DEPOSIT_PAYEE_NAME || "19xbet365", "Payee name encoded into each generated deposit QR"],
+    ["depositUpiId", process.env.DEPOSIT_UPI_ID || "", "Collection UPI ID (optional; uploading a collection QR image is preferred)"],
+    ["depositPayeeName", process.env.DEPOSIT_PAYEE_NAME || "19xbet365", "Payee name shown to players on the deposit page"],
     ["depositQrExpiryMinutes", 20, "Minutes before an unpaid deposit QR is shown as expired"],
-    ["depositQrImageUrl", process.env.DEPOSIT_QR_IMAGE_URL || "", "Optional static QR image fallback when no UPI ID is configured"],
-    ["depositInstructions", process.env.DEPOSIT_INSTRUCTIONS || "Scan the QR with any UPI app and pay the exact amount shown. Then submit the 12-digit UTR from your payment app. Tokens are credited automatically once the payment is verified.", "Instructions shown on the deposit page"],
+    ["depositQrImageUrl", process.env.DEPOSIT_QR_IMAGE_URL || "", "Payment QR image URL fallback (optional; prefer uploading a collection QR image)"],
+    ["depositQrImageData", "", "Uploaded collection QR image (data URL) shown to players on the deposit page"],
+    ["depositInstructions", process.env.DEPOSIT_INSTRUCTIONS || "Scan the payment QR with any UPI app and pay the exact INR amount shown. Submit the UTR from your payment app. Your wallet is credited in INR once the payment is verified.", "Instructions shown on the deposit page"],
     ["depositMin", 50, "Minimum deposit amount"],
     ["depositMax", 100000, "Maximum deposit amount"],
     ["withdrawalsEnabled", process.env.WITHDRAWALS_ENABLED !== "false", "Allow bank withdrawal requests after 3x wagering"],
@@ -94,9 +95,9 @@ function productionSettings() {
     ["withdrawalMax", 50000, "Maximum withdrawal request amount"],
     ["withdrawalWagerMultiplier", 3, "Times the total deposited amount that must be wagered before a bank withdrawal"],
     ["supportEmail", config.supportEmail, "Support contact"],
-    ["licenseStatus", process.env.LICENSE_STATUS || "Operator-configured QR token platform", "Regulatory status shown in the footer"],
-    ["thirdPartyIntegrations", "disabled", "Certified provider connections"],
-    ["realMoneyEnabled", false, "Hard-disabled pending licensing"],
+    ["licenseStatus", process.env.LICENSE_STATUS || "Play responsibly · 18+", "Regulatory status shown in the footer"],
+    ["thirdPartyIntegrations", "disabled", "Third-party provider connections"],
+    ["realMoneyEnabled", false, "Legacy PSP rail flag (UPI QR + bank transfer flow is active)"],
     ["responsibleGaming", "enabled", "Responsible-play tooling (always enabled; session limits and reality checks are enforced server-side)"],
     ["auditRetentionDays", 2555, "Retention window for operational logs and raw payment payloads; the audit ledger is immutable and preserved"],
     ["liveUpdates", true, "WebSocket activity channel"],
@@ -250,7 +251,7 @@ async function main() {
         action: "platform.bootstrap_initialized",
         entityType: "platform",
         entityId: "19xbet365",
-        summary: "Production reference data initialized with two-factor guard on Master Admin and QR token controls enabled.",
+        summary: "Production reference data initialized with Master Admin controls and UPI QR deposit settings enabled.",
         after: { catalogue: catalog.games.length, fixtures: catalog.matches.length, depositMode: process.env.DEPOSIT_MODE || "qr" },
         ip: "bootstrap"
       });
@@ -259,7 +260,7 @@ async function main() {
         action: "real_money.disabled",
         entityType: "configuration",
         entityId: "realMoneyEnabled",
-        summary: "Legacy PSP flag remains locked. Internal QR token deposits and Master Admin approved bank withdrawals are configured through platform settings.",
+        summary: "UPI QR deposits and Master Admin approved bank withdrawals are configured through platform settings.",
         ip: "bootstrap"
       });
     }

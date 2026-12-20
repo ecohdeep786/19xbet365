@@ -42,7 +42,7 @@ try {
   await page.waitForSelector(".live-match-card", { timeout: 25000 });
   const liveText = await page.locator("body").innerText();
   check("live page shows real ESPN match cards", (await page.locator(".live-match-card").count()) > 0 && /REAL FEED/i.test(liveText) && /ESPN/i.test(liveText), await page.locator(".live-match-card").count());
-  check("live page separates simulated sportsbook", /Simulated in-play fixtures/i.test(liveText), "simulated section");
+  check("live page separates 19X in-play sportsbook", /In-play sports markets/i.test(liveText) && /19X Sports/i.test(liveText), "in-play section");
   check("live page uses token terminology", !/\bcoins\b/i.test(liveText), "tokens only");
   await page.screenshot({ path: `${OUT}/live-sports-1440.jpeg` });
 
@@ -82,7 +82,7 @@ try {
     await page.waitForTimeout(1300);
     await go("/admin/system");
     const systemText = await page.locator("body").innerText();
-    check("live admin system shows token platform and enforced controls", /Token economy/i.test(systemText) && /Active platform controls/i.test(systemText) && !/Real money disabled|foundation/i.test(systemText), "system posture");
+    check("live admin system shows INR platform and enforced controls", /INR wallet/i.test(systemText) && /Active platform controls/i.test(systemText) && !/Real money disabled|foundation/i.test(systemText), "system posture");
     check("live admin system shows live sports feed service", /Live sports feed/i.test(systemText), "feed service");
     await page.screenshot({ path: `${OUT}/admin-system-1440.jpeg`, fullPage: true });
 
@@ -95,8 +95,8 @@ try {
 
     await go("/admin/revenue");
     const revenueText = await page.locator("body").innerText();
-    check("live admin revenue uses token/QR copy", /Internal QR deposits are verified 1:1 into tokens/i.test(revenueText) && !/sandboxed|sandbox\/manual-review/i.test(revenueText), "revenue copy");
-    check("live admin revenue uses token values", /\btokens\b/i.test(revenueText) && !/\bcoins\b/i.test(revenueText), "tokens terminology");
+    check("live admin revenue uses INR/QR copy", /UPI QR deposits are verified and credited to the player wallet in INR/i.test(revenueText) && !/sandboxed|sandbox\/manual-review/i.test(revenueText), "revenue copy");
+    check("live admin revenue uses INR values", /INR|₹/.test(revenueText) && !/\bcoins\b/i.test(revenueText) && !/\btokens\b/i.test(revenueText), "INR terminology");
 
     await go("/admin/settings");
     const settingsText = await page.locator("body").innerText();

@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Check, LockKeyhole, RefreshCcw, Save, Settings, ShieldAlert, ShieldCheck } from "lucide-react";
+import { useEffect, useState, type ChangeEvent } from "react";
+import { Check, LockKeyhole, QrCode, RefreshCcw, Save, Settings, ShieldAlert, ShieldCheck, Upload } from "lucide-react";
 import { api } from "../../lib/api";
 import { useToast } from "../../state/ToastContext";
 import { Badge, Button, ErrorState, Input, Select, Skeleton } from "../../components/UI";
@@ -11,14 +11,48 @@ interface Setting { key: string; value: unknown; description: string; updated_at
 const GROUPS: { title: string; description: string; keys: string[] }[] = [
   { title: "Platform identity", description: "Brand copy shown across the public site.", keys: ["platformName", "platformTagline", "supportEmail", "licenseStatus"] },
   { title: "Operations", description: "Availability, gameplay and deposit controls.", keys: ["maintenanceMode", "registrationsEnabled", "liveUpdates", "responsibleGaming", "depositMode", "depositMin", "depositMax"] },
-  { title: "Internal QR deposits", description: "Collection UPI details encoded into each generated payment QR, expiry and instructions.", keys: ["depositUpiId", "depositPayeeName", "depositQrExpiryMinutes", "depositInstructions", "depositQrImageUrl"] },
+  { title: "Deposit QR & payment collection", description: "Upload your real collection QR image (preferred), or configure collection UPI details, expiry and instructions.", keys: ["depositQrImageData", "depositUpiId", "depositPayeeName", "depositQrImageUrl", "depositQrExpiryMinutes", "depositInstructions"] },
   { title: "Withdrawals", description: "Bank withdrawal range, availability, KYC and the wagering rule (default 3× total deposits).", keys: ["withdrawalsEnabled", "withdrawalMin", "withdrawalMax", "withdrawalWagerMultiplier", "kycRequired"] },
   { title: "Risk controls", description: "Stake and payout caps that protect the platform and its players.", keys: ["maxSportsStake", "maxSportsPayout", "maxGameStake"] },
-  { title: "Integrations & financial rails", description: "Provider and legacy real-money flags. Hard-locked where licensing is absent.", keys: ["thirdPartyIntegrations", "realMoneyEnabled"] },
   { title: "Governance", description: "Operational log retention window (365-3,650 days). The audit ledger is immutable and preserved permanently.", keys: ["auditRetentionDays"] }
 ];
 
-const LOCKED = new Set(["realMoneyEnabled", "responsibleGaming"]);
+const LOCKED = new Set(["responsibleGaming"]);
+const HIDDEN_KEYS = new Set(["realMoneyEnabled", "thirdPartyIntegrations"]);
+
+async function fileToQrDataUrl(file: File): Promise<string> {
+  if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) throw new Error("Upload a PNG, JPG or WebP QR image.");
+  if (file.size > 2_000_000) throw new Error("Image is too large (max 2 MB).");
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Could not read the image file."));
+    reader.readAsDataURL(file);
+  });
+  const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const element = new Image();
+    element.onload = () => resolve(element);
+    element.onerror = () => reject(new Error("Could not load the image."));
+    element.src = dataUrl;
+  });
+  const maxDim = 720;
+  const scale = Math.min(1, maxDim / Math.max(image.width || 1, image.height || 1));
+  const width = Math.max(1, Math.round((image.width || 1) * scale));
+  const height = Math.max(1, Math.round((image.height || 1) * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) return dataUrl;
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, width, height);
+  context.drawImage(image, 0, 0, width, height);
+  const png = canvas.toDataURL("image/png");
+  if (png.length <= 700_000) return png;
+  const jpeg = canvas.toDataURL("image/jpeg", 0.9);
+  if (jpeg.length <= 700_000) return jpeg;
+  throw new Error("QR image is too large after compression. Use a smaller image.");
+}
 
 export function AdminSettingsPage() {
   const { push } = useToast();
@@ -49,17 +83,29 @@ export function AdminSettingsPage() {
   };
 
   const setDraft = (key: string, value: unknown) => setDrafts((current) => ({ ...current, [key]: value }));
+  const handleQrUpload = async (event: ChangeEvent<HTMLInputElement>, key: string) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      const dataUrl = await fileToQrDataUrl(file);
+      setDraft(key, dataUrl);
+      push("QR image ready. Press Save to publish it on the deposit page.", "info");
+    } catch (err) {
+      push(err instanceof Error ? err.message : "Could not read the QR image.", "error");
+    }
+  };
   const valueOf = (setting: Setting) => (setting.key in drafts ? drafts[setting.key] : setting.value);
 
   return (
     <div className="admin-page">
       <AdminHeader kicker="Governance" title="Platform configuration" body="Master-only controls for platform identity, operations, integrations, and audit retention. Every change is audited." actions={<><Badge tone="outline"><LockKeyhole size={12} /> Master-only</Badge><Button variant="secondary" size="sm" icon={<RefreshCcw size={15} />} onClick={load}>Refresh</Button></>} />
-      <div className="settings-warning"><ShieldAlert size={18} /><div><strong>Internal QR deposits use the collection UPI ID configured here.</strong><span>Every generated QR embeds <code>depositUpiId</code>, <code>depositPayeeName</code>, the exact amount and a unique order reference. Automatic verification activates when <code>QR_PAYMENT_WEBHOOK_SECRET</code> is set on the server; otherwise Master Admin verifies each UTR in Deposit review. Bank withdrawals unlock after <code>withdrawalWagerMultiplier</code>× total verified deposits (default 3×). <code>realMoneyEnabled</code> remains hard-locked.</span></div></div>
+      <div className="settings-warning"><ShieldAlert size={18} /><div><strong>Upload your real payment collection QR image here.</strong><span>Players see the uploaded QR on the deposit page, pay with any UPI app and submit the UTR. Master Admin verifies each payment against the collection account statement in Deposit review; an optional signed webhook can credit matching payments automatically. If no QR image is uploaded, a UPI ID configured here can generate a dynamic amount QR. Bank withdrawals unlock after <code>withdrawalWagerMultiplier</code>× total verified deposits (default 3×).</span></div></div>
       {loading ? <div className="settings-groups">{Array.from({ length: 3 }).map((_, index) => <div className="panel" key={index}><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div>)}</div> : error ? <ErrorState message={error} onRetry={load} /> : (
         <div className="settings-groups">
           {GROUPS.map((group) => {
             const items = group.keys.map((key) => settings.find((setting) => setting.key === key)).filter(Boolean) as Setting[];
-            const extra = settings.filter((setting) => !GROUPS.some((item) => item.keys.includes(setting.key)));
+            const extra = settings.filter((setting) => !HIDDEN_KEYS.has(setting.key) && !GROUPS.some((item) => item.keys.includes(setting.key)));
             return (
               <section className="panel settings-group" key={group.title}>
                 <div className="panel-head"><span><Settings size={15} /> {group.title}</span><span className="panel-note">{group.description}</span></div>
@@ -79,6 +125,18 @@ export function AdminSettingsPage() {
                           <Select aria-label={setting.key} value={String(value)} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value)}><option value="disabled">disabled</option><option value="simulation">simulation</option></Select>
                         ) : setting.key === "depositMode" ? (
                           <Select aria-label={setting.key} value={String(value)} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value)}><option value="qr">qr</option><option value="manual_review">manual_review</option><option value="sandbox">sandbox</option><option value="disabled">disabled</option></Select>
+                        ) : setting.key === "depositQrImageData" ? (
+                          <div className="qr-upload-control">
+                            {(value as string) ? <img className="qr-upload-preview" src={String(value)} alt="Uploaded collection QR preview" /> : <div className="qr-upload-empty"><QrCode size={22} /><span>No QR uploaded</span></div>}
+                            <div className="qr-upload-actions">
+                              <label className="btn btn-secondary btn-sm qr-upload-btn">
+                                <Upload size={14} /> Upload QR
+                                <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label="Upload payment QR image" onChange={(event) => handleQrUpload(event, setting.key)} />
+                              </label>
+                              {(value as string) && <Button variant="ghost" size="sm" onClick={() => setDraft(setting.key, "")}>Remove</Button>}
+                            </div>
+                            <small>PNG, JPG or WebP under 650 KB. This image is shown on the player deposit page as the payment QR.</small>
+                          </div>
                         ) : setting.key === "depositInstructions" ? (
                           <Input aria-label={setting.key} value={String(value ?? "")} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value)} />
                         ) : (

@@ -115,7 +115,7 @@ export function AccountWithdraw() {
     <div className="account-page-stack">
       <div className="account-page-head">
         <div>
-          <span className="eyebrow">Token wallet</span>
+          <span className="eyebrow">Wallet</span>
           <h2>Withdraw to your bank account</h2>
           <p>Withdrawals unlock after you wager {config.wagerMultiplier}× your deposited amount. Enter your full bank details; Master Admin verifies and approves the request, then transfers the amount to your bank account.</p>
         </div>
@@ -137,7 +137,7 @@ export function AccountWithdraw() {
             <LockKeyhole size={18} />
             <div>
               <strong>Deposit first to unlock withdrawals.</strong>
-              <span>Your verified deposits total {vc(0)}. Add tokens via QR, wager {config.wagerMultiplier}× the deposited amount, then request a bank withdrawal.</span>
+              <span>Your verified deposits total {vc(0)}. Add money via UPI QR, wager {config.wagerMultiplier}× the deposited amount, then request a bank withdrawal.</span>
               <Link to="/account/deposit" className="text-btn">Open deposit QR</Link>
             </div>
           </div>
@@ -154,8 +154,8 @@ export function AccountWithdraw() {
             </div>
             <p className="wager-note">
               {wagering.eligible
-                ? <><CheckCircle2 size={14} /> Wagering complete. You have wagered {num(wagering.wagered)} tokens against a {num(wagering.required)} token requirement.</>
-                : <><Clock3 size={14} /> Wager {num(wagering.remaining)} more tokens on any 19X game or sports market to unlock your bank withdrawal. Every settled stake counts toward turnover.</>}
+                ? <><CheckCircle2 size={14} /> Wagering complete. You have wagered {vc(wagering.wagered)} against a {vc(wagering.required)} requirement.</>
+                : <><Clock3 size={14} /> Wager {vc(wagering.remaining)} more on any 19X game or 19X Sports market to unlock your bank withdrawal. Every settled stake counts toward turnover.</>}
             </p>
           </>
         )}

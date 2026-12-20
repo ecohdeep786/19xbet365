@@ -1,3 +1,4 @@
+import { ensureCollectionQr } from "./test-qr.mjs";
 const base = process.env.SMOKE_BASE_URL || "http://127.0.0.1:4000";
 const stamp = Date.now();
 
@@ -18,6 +19,7 @@ function makeClient() {
 }
 
 try {
+  await ensureCollectionQr(base);
   // Referrer code comes from the seeded QA player.
   const seeded = makeClient();
   await seeded.req("/api/auth/login", { method: "POST", body: JSON.stringify({ email: "player@19xbet365.test", password: "19X#2026" }) });

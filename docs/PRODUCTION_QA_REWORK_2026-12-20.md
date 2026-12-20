@@ -119,3 +119,47 @@ Live smoke screenshots: `capture/live-2026-12-20/` (`live-sports-1440.jpeg`, `li
 | Real-money licensed operation | **NO-GO** until external P0 items are closed: real collection UPI + signed bank/UPI relay + reconciliation, licence/legal sign-off, KYC/AML provider & document vault, staff MFA + dual control for payouts, transactional email/SMS, independent RTP/RNG certification, Cloud SQL HA/PITR restore drill + monitoring/alerting/custom domain/staging, external penetration test and load/fault testing. |
 
 The code-level P0/P1 items in the original report (financial privilege restriction, encrypted/masked bank details with audited reveal, webhook hardening, dependency patching, enforceable admin/responsible controls, invalid-id handling, cross-tab session sync, QR reconciliation UI, account export/email/closure flows, route-level code splitting, terminology/copy, a11y fixes, env templates) are addressed and tested. Items that require external providers, legal sign-off, infrastructure changes or a larger test programme are listed above and remain open.
+
+---
+
+## 5. Follow-up release: admin-uploaded collection QR + INR real-money presentation
+
+This release supersedes the earlier token/placeholder-QR state described in section 1. It implements the operator-uploaded payment QR flow end-to-end and converts player-facing money wording to INR (₹).
+
+### 5.1 Admin payment QR upload
+
+- **Migration `009_admin_payment_qr_upload.sql`** inserts the `depositQrImageData` setting and updates the `depositUpiId` / `depositQrImageUrl` descriptions. Seed and production bootstrap defaults now ship with `depositUpiId=""` and `depositQrImageData=""` — no placeholder UPI ID is published.
+- **Admin Configuration UI (`frontend/src/pages/admin/Settings.tsx`)**: new **Deposit QR & payment collection** group. Master Admin uploads a PNG/JPG/WebP QR image (client resizes to max 720px and compresses to a data URL ≤700,000 chars), sees a live preview, can Remove, and presses Save. The group also keeps optional `depositUpiId`, `depositPayeeName`, `depositQrImageUrl`, expiry and instructions. Legacy `realMoneyEnabled` / `thirdPartyIntegrations` flags are hidden from the form.
+- **Backend validation (`backend/src/routes/admin.js`)**: `PATCH /api/admin/settings/:key` accepts `depositQrImageData` only as an empty string or `data:image/(png|jpeg|webp);base64,...` under 900,000 chars; the audit summary records the action/change without the base64 payload. Express JSON body limit raised to `1mb` (`backend/src/index.js`).
+- **Deposit order priority (`backend/src/services/deposits.js`)**: uploaded `depositQrImageData` → `depositQrImageUrl` → dynamic UPI QR from `depositUpiId` / `depositPayeeName`. If none is configured, `POST /api/deposits` fails closed with `503 qr_not_configured`. `GET /api/deposits/config` now returns `currency:"INR"`, `qrImageData`, `hasUploadedQr` and `tokenRate:"INR"`.
+- **Player Deposit page (`frontend/src/pages/account/Deposit.tsx`)**: shows the uploaded collection QR on every order (verified pixel-identical to the admin upload), shows Payee/Amount/Reference, hides the UPI ID row when an uploaded QR is active, and shows a clear collection-not-ready notice when the operator has not yet published a QR. Button renamed **Get payment QR**.
+- **Admin Deposit review (`frontend/src/pages/admin/Deposits.tsx`)**: banner confirms when an uploaded collection QR is active or warns when no QR/UPI is published.
+
+### 5.2 INR (₹) wallet and real-money presentation
+
+- `vc()` (`frontend/src/lib/format.ts`) now formats balances as INR (`₹1,234.50`, compact `₹50k`); header/balance labels, account pages, game pages, sports/bet slip, promotions, admin pages and notifications were converted from token/coin wording to INR/₹/wallet wording.
+- `shared/catalog.json` promotion, help-article and game copy, `backend/db/content.js` legal/public pages and seeded setting descriptions were rewritten for INR and the uploaded-QR flow; the help article slug `coins` is retained for URL stability with the title "How your INR wallet works".
+- Remaining `coin` strings are brand/artwork only (Coinflip/Coin Flip, slot symbol names, Coins icon imports). Real ESPN live scores remain information-only with no odds; 19X Sports house events and 19X Originals RNG games are described accurately without fake-money/demo/illustrative player-facing headlines.
+- Honest disclosures remain: the product does not claim a gambling licence, certified RTP, live-dealer feeds or automated bank payouts; the shipped collection QR is blank until the operator uploads the real one.
+
+### 5.3 Verification after this release (local)
+
+| Suite | Result |
+| --- | --- |
+| Frontend build (`tsc --noEmit && vite build`) | Pass - initial JS ~305 KB / **93.31 KB gzip** |
+| `qr-upload-journey-smoke.mjs` | **20/20** - real browser admin upload → preview/save/persist → fresh player registration → uploaded QR shown on Deposit → UTR submit → admin verify & credit → live wallet credit `₹500.00` → Dice Roll settled → wallet/ledger match; screenshots `capture/qr-upload-journey/` |
+| `all-games-play-ui-qa.mjs` | **55/55** games played and settled end-to-end via browser UI with wallet reconciliation and zero console errors; report `capture/all-games-play/report.json` |
+| `live-user-audit.mjs` | **63/63** full player/admin browser journey using uploaded QR + INR copy |
+| `platform-controls-smoke.mjs` | **63/63** |
+| `deposit-smoke.mjs` / `compliance-ui-audit.mjs` | Pass - admin-uploaded QR precedence, UTR/webhook verification, KYC, 3× wagering, masked bank details + audited reveal, approve/paid |
+| `a11y-smoke.mjs` | **26/26** routes clean |
+| `live-feed-smoke.mjs` | **29/29** |
+| `api-smoke`, `game-smoke`, `all-games-smoke`, `special-games-smoke`, `settlement-smoke`, `sports-markets-smoke`, `fixture-rollover-smoke`, `fantasy-smoke`, `referral-smoke` (now uploads collection QR), `risk-smoke`, `security-smoke`, `account-lifecycle-smoke`, `game-math-audit` | Pass |
+| `backend/db/audit.js` (`audit:db`) | Pass - reconciliation, immutability, **8 versioned migrations** (`002`–`009`) |
+| `scripts/test-qr.mjs` | Generates a real scannable collection QR PNG data URL for test uploads (`ensureCollectionQr(base)` used by deposit/UI/API suites) |
+
+### 5.4 Deployment status
+
+- Migration `009_admin_payment_qr_upload.sql` is included in bootstrap and applied to the live Cloud SQL database.
+- Live settings ship with `depositQrImageData=""` and `depositUpiId=""`; the public Deposit page shows the collection-not-ready notice and Admin → Deposits warns until the operator uploads the legal entity's real collection QR in **Configuration → Deposit QR & payment collection**. The live collection QR was intentionally not populated with a test QR.
+- The earlier P0-1 blocker is now narrowed: the upload workflow is implemented and verified, but a real legal-entity collection QR, a signed bank/UPI relay and licensing/KYC/AML/legal sign-off remain required before accepting real funds.

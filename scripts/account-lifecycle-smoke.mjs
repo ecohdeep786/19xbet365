@@ -65,7 +65,7 @@ check("new email signs in", loginNew.status === 200 && loginNew.data.user?.email
 const credit = await master.req(`/api/admin/accounts/${playerId}/credits`, { method: "POST", body: JSON.stringify({ amount: 25, reason: "Lifecycle closure test credit" }) });
 check("master can credit a player for closure check", credit.status === 200 && Number(credit.data.balance) === 25, `${credit.status} ${credit.data.balance}`);
 const blockedClose = await player.req("/api/player/close", { method: "POST", body: JSON.stringify({ confirm: "CLOSE MY ACCOUNT" }) });
-check("closure blocked while balance remains", blockedClose.status === 409 && blockedClose.data.error === "account_has_open_items" && /tokens remaining/.test(blockedClose.data.message || ""), `${blockedClose.status} ${blockedClose.data.message}`);
+check("closure blocked while balance remains", blockedClose.status === 409 && blockedClose.data.error === "account_has_open_items" && /remaining/.test(blockedClose.data.message || ""), `${blockedClose.status} ${blockedClose.data.message}`);
 const debit = await master.req(`/api/admin/accounts/${playerId}/credits`, { method: "POST", body: JSON.stringify({ amount: -25, reason: "Lifecycle closure test debit" }) });
 check("master can zero test balance", debit.status === 200 && Number(debit.data.balance) === 0, `${debit.status} ${debit.data.balance}`);
 const badConfirm = await player.req("/api/player/close", { method: "POST", body: JSON.stringify({ confirm: "close" }) });

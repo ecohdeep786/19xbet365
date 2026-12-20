@@ -11,12 +11,12 @@ export async function lockAccount(client, accountId) {
 export async function ensureCanWager(accountRow, bet, maxStake = 5000) {
   if (!accountRow) throw Object.assign(new Error("Account not found."), { status: 404, code: "not_found" });
   if (accountRow.status !== "active") throw Object.assign(new Error("This account cannot place wagers right now."), { status: 403, code: "account_restricted" });
-  if (!Number.isFinite(bet) || bet <= 0) throw Object.assign(new Error("Enter a valid token stake."), { status: 400, code: "invalid_stake" });
-  if (bet > maxStake) throw Object.assign(new Error(`The maximum stake per round is ${Number(maxStake).toLocaleString("en-GB")} tokens.`), { status: 400, code: "stake_limit" });
+  if (!Number.isFinite(bet) || bet <= 0) throw Object.assign(new Error("Enter a valid stake."), { status: 400, code: "invalid_stake" });
+  if (bet > maxStake) throw Object.assign(new Error(`The maximum stake per round is ₹${Number(maxStake).toLocaleString("en-IN")}.`), { status: 400, code: "stake_limit" });
   if (Number(accountRow.balance) < bet) {
     const message = Number(accountRow.balance) <= 0
-      ? "Your token wallet is empty. Deposit tokens via QR before playing."
-      : "Your token balance is too low for that stake. Deposit tokens via QR to top up.";
+      ? "Your wallet is empty. Add money via UPI QR before playing."
+      : "Your wallet balance is too low for that stake. Add money via UPI QR to top up.";
     throw Object.assign(new Error(message), { status: 400, code: "insufficient_balance" });
   }
 }
@@ -39,7 +39,7 @@ export async function checkDailyLimit(client, accountId, bet) {
       [accountId]
     );
     if (Number(spent.rows[0].total) + bet > Number(limit.daily_bet_limit)) {
-      throw Object.assign(new Error("This wager would exceed your daily token limit."), { status: 403, code: "responsible_limit" });
+      throw Object.assign(new Error("This wager would exceed your daily limit."), { status: 403, code: "responsible_limit" });
     }
   }
 }

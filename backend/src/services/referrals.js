@@ -39,7 +39,7 @@ export async function rewardReferralIfEligible(client, refereeId) {
     await client.query(
       `INSERT INTO notifications (account_id, title, body, type, link)
        VALUES ($1, 'Referral reward credited', $2, 'promo', '/account/referrals')`,
-      [accountId, `${REWARD.toFixed(0)} tokens were added for a completed referral. Reward tokens follow the 3x wagering rule before bank withdrawal.`]
+      [accountId, `₹${REWARD.toFixed(0)} was added for a completed referral. Referral rewards follow the 3× wagering rule before bank withdrawal.`]
     );
   }
   await appendAudit(client, {
@@ -47,7 +47,7 @@ export async function rewardReferralIfEligible(client, refereeId) {
     action: "referral.rewarded",
     entityType: "referral",
     entityId: referral.id,
-    summary: `Referral qualified; ${REWARD.toFixed(0)} tokens credited to both accounts`,
+    summary: `Referral qualified; ₹${REWARD.toFixed(0)} credited to both accounts`,
     after: { referrerId: referral.referrer_id, refereeId: referral.referee_id, amount: REWARD },
     ip: null
   });

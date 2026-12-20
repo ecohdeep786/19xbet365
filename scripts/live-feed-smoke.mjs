@@ -57,7 +57,7 @@ try {
   const bodyText = await page.locator("body").innerText();
   check("live page renders real match cards", cardCount > 0, cardCount);
   check("live page shows real feed attribution", /REAL FEED/i.test(bodyText) && /ESPN/i.test(bodyText), "badge + attribution");
-  check("live page separates simulated sportsbook", /Simulated in-play fixtures/i.test(bodyText) && /not real sports matches/i.test(bodyText), "simulated section");
+  check("live page separates 19X in-play sportsbook", /In-play sports markets/i.test(bodyText) && /19X Sports/i.test(bodyText), "in-play section");
   check("live page has sport filters", (await page.getByRole("button", { name: /Cricket/i }).count()) > 0 && (await page.getByRole("button", { name: /Football/i }).count()) > 0, "filters");
   await page.screenshot({ path: `${OUT}/live-page-1440.jpeg`, fullPage: false });
 

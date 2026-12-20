@@ -1,0 +1,107 @@
+{
+  "generatedAt": "2026-12-20T09:22:31.903Z",
+  "checks": [
+    {
+      "name": "admin sees uploaded QR preview before saving",
+      "pass": true,
+      "detail": "preview"
+    },
+    {
+      "name": "admin saves upload collection QR",
+      "pass": true,
+      "detail": "Welcome back, Nadia.\nQR image ready. Press Save to publish it on the deposit page.\nConfiguration sav"
+    },
+    {
+      "name": "uploaded QR persists after reload",
+      "pass": true,
+      "detail": "persisted"
+    },
+    {
+      "name": "new player starts with zero balance",
+      "pass": true,
+      "detail": "0.00"
+    },
+    {
+      "name": "deposit page shows collection QR notice",
+      "pass": true,
+      "detail": "collection notice"
+    },
+    {
+      "name": "player deposit page displays the admin-uploaded QR",
+      "pass": true,
+      "detail": "data:image/png;base64,iVBORw0KGgoAAAANSU"
+    },
+    {
+      "name": "deposit order shows INR amount and reference",
+      "pass": true,
+      "detail": "19X-75CUT2PY Amount to pay | ₹500.00 | Order reference | 19X-75CUT2PY | Payee | 19xbet365"
+    },
+    {
+      "name": "player UTR submitted for verification",
+      "pass": true,
+      "detail": "597758535748"
+    },
+    {
+      "name": "admin deposits page shows uploaded QR active",
+      "pass": true,
+      "detail": "QR active callout"
+    },
+    {
+      "name": "admin sees player deposit order with UTR",
+      "pass": true,
+      "detail": "19X-75CUT2PY"
+    },
+    {
+      "name": "admin credits the verified payment",
+      "pass": true,
+      "detail": "Deposit verified\nDeposit verified and ₹500.00 credited to the wallet."
+    },
+    {
+      "name": "player wallet credits ₹500 after verification",
+      "pass": true,
+      "detail": "₹500.00 credited\n\nPayment for order 19X-75CUT2PY was verified and the paid amount is now in your wal"
+    },
+    {
+      "name": "player wallet balance is 500 INR",
+      "pass": true,
+      "detail": "500"
+    },
+    {
+      "name": "game page shows INR wallet and stake",
+      "pass": true,
+      "detail": "wallet ₹500"
+    },
+    {
+      "name": "game page has no fake-money/demo wording",
+      "pass": true,
+      "detail": "clean game copy"
+    },
+    {
+      "name": "game round settles end to end",
+      "pass": true,
+      "detail": "settled bet=50 payout=99"
+    },
+    {
+      "name": "game shows win/loss result and updated wallet",
+      "pass": true,
+      "detail": "ive channel connected | Payment verified | ₹500.00 credited to your wallet. | Dice Roll | Dice Roll: Rolled 56.01 — win at 1.98x"
+    },
+    {
+      "name": "wallet balance matches settled game round",
+      "pass": true,
+      "detail": "500 -> 549 expected 549"
+    },
+    {
+      "name": "wallet ledger shows deposit and game stake in INR",
+      "pass": true,
+      "detail": "wallet ledger"
+    },
+    {
+      "name": "no browser console/page errors",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "errors": [],
+  "pass": true
+}

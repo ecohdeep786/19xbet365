@@ -2,7 +2,7 @@
 
 This guide takes 19xbet365 from the repository to a public, single-region production deployment. The application ships as one Docker image: the Express API serves both `/api` and the built React SPA from the same origin.
 
-> **Commercial position:** the deployable product is a **coin-only entertainment platform**. Real-money deposits, withdrawals and wagering remain hard-gated. Enabling them requires licensing, KYC/AML, a merchant/PSP account, reconciliation and legal sign-off. See [Payments and Bonuses](PAYMENTS_AND_BONUSES.md) and [Production Readiness](PRODUCTION_READINESS.md).
+> **Commercial position:** the deployable product implements the inward UPI QR deposit → play → KYC/3× wagering → Master Admin-approved bank withdrawal flow with an **INR (₹) wallet**. Licensed real-money operation still requires an operator-owned collection account/QR, a signed bank/UPI verification relay, jurisdiction licensing, KYC/AML provider, legal sign-off and the remaining external prerequisites in [Production Readiness](PRODUCTION_READINESS.md). The shipped defaults intentionally contain no collection QR or UPI ID. See [Payments and Bonuses](PAYMENTS_AND_BONUSES.md).
 
 ## 1. What you need
 
@@ -50,7 +50,7 @@ Notes:
 - `TRUST_PROXY=1` matches one reverse proxy (Caddy or a cloud load balancer) in front of the app. If you expose the app port directly to the internet without a proxy, set `TRUST_PROXY=false` so clients cannot spoof `X-Forwarded-For` and evade IP limits.
 - `BOOTSTRAP_ADMIN_PASSWORD` is only consumed while the `accounts` table is empty. After first boot you may remove it from `.env.production`; the bootstrap step is idempotent and never resets an existing admin.
 - Compose builds `DATABASE_URL` from the `POSTGRES_*` values. URL-encode special characters in the password, or set an explicit `DATABASE_URL` in the compose override.
-- Keep `PAYMENTS_LIVE_ENABLED=false` unless licensing, KYC/AML and legal sign-off are complete. Configure `QR_PAYMENT_WEBHOOK_SECRET` for signed QR verification and set `DEPOSIT_UPI_ID` / `DEPOSIT_PAYEE_NAME` (or change them in Master Admin → Configuration) before showing live payment QRs.
+- Keep `PAYMENTS_LIVE_ENABLED=false` unless licensing, KYC/AML and legal sign-off are complete. Configure `QR_PAYMENT_WEBHOOK_SECRET` for signed QR verification, then sign in as Master Admin → **Configuration → Deposit QR & payment collection** and upload the legal entity's real collection QR image (`depositQrImageData`). Optionally set `DEPOSIT_UPI_ID` / `DEPOSIT_PAYEE_NAME` only if you want dynamic amount UPI QRs instead of an uploaded QR. Until a QR is uploaded the deposit page shows a collection-not-ready notice and Admin → Deposits warns that no QR is published.
 
 Generate strong secrets:
 
@@ -76,7 +76,7 @@ docker compose up -d --build
 What happens on first start:
 
 1. `db` starts PostgreSQL 16 on a private network with a persistent volume.
-2. `bootstrap` runs `db/bootstrap.js`: it creates the base schema and applies all versioned migrations, installs roles, the 55-game catalogue, 42 simulated fixtures, promotions, tournaments, settings and content pages, and creates one **Master Admin** from `BOOTSTRAP_ADMIN_*`. No demo players or fixed QA passwords are created.
+2. `bootstrap` runs `db/bootstrap.js`: it creates the base schema and applies all versioned migrations, installs roles, the 55-game catalogue, 42 house sports events, promotions, tournaments, settings and content pages, and creates one **Master Admin** from `BOOTSTRAP_ADMIN_*`. No demo players or fixed QA passwords are created.
 3. `app` starts only after bootstrap succeeds and serves the SPA and `/api` on `${APP_PORT}`.
 4. `caddy` (TLS profile) obtains a certificate for `SITE_ADDRESS` and proxies HTTPS to `app:4000`.
 
@@ -98,7 +98,7 @@ The production smoke checks CSP/HSTS headers, health and readiness, the storefro
 ## 5. After first boot
 
 1. Sign in at `https://play.example.com/#/login` with the bootstrap Master Admin.
-2. Review **Admin → Settings** (support email, limits, deposit mode) and **Admin → System** (audit chain, database, integrations).
+2. Open **Admin → Configuration → Deposit QR & payment collection** and upload the legal entity's real UPI collection QR image (PNG/JPG/WebP), preview it and press Save. Review the other settings (support email, limits, deposit mode) and **Admin → System** (audit chain, database, integrations).
 3. Create staff through **Admin → Roles / Accounts → staff invitation**. Admin and Agent roles are scoped to their own branch; only Master Admin can issue staff credentials, change roles, review deposits/KYC/withdrawals, or edit platform settings.
 4. Test a real player journey with a fresh email address: register → verify email → play a game → place a sports bet → check wallet/activity.
 5. Confirm Firebase verification and reset emails arrive from your production domain.
@@ -149,7 +149,7 @@ Built in:
 Operational checklist:
 
 - [ ] `PAYMENTS_LIVE_ENABLED=false` unless licensing, KYC/AML and legal sign-off are complete (the internal QR flow is controlled separately by `depositMode`; the signed verification relay uses `QR_PAYMENT_WEBHOOK_SECRET`).
-- [ ] Replace the default `depositUpiId` / `depositPayeeName` in Master Admin → Configuration with the legal entity's real collection UPI ID; never use a personal QR.
+- [ ] Upload the legal entity's real collection QR image in Master Admin → Configuration → Deposit QR & payment collection (`depositQrImageData`), or configure a legal-entity `depositUpiId` / `depositPayeeName` for dynamic QRs; never use a personal QR. Shipping defaults are blank.
 - [ ] Store `QR_PAYMENT_WEBHOOK_SECRET` in Secret Manager and configure the bank/UPI notification relay to POST signed callbacks to `/api/deposits/qr/webhook`. Without a relay, Master Admin verifies every UTR + received amount in Deposit review.
 - [ ] Keep `withdrawalWagerMultiplier=3` (or the jurisdiction-approved value); bank payouts are manual transfers recorded with a bank/UPI reference in KYC & withdrawals.
 - [ ] Secrets only in `.env.production` / secret manager; `.env*` is git-ignored.
@@ -190,7 +190,7 @@ The production deployment created on 19 December 2026 runs in Google Cloud proje
 | Database | Cloud SQL PostgreSQL 16 `astra-play-db` (`db-f1-micro`, Enterprise edition, 10 GB SSD, zonal, backups 03:00 UTC, 7 retained); database `astra_play`, user `xbet` |
 | Secret Manager | `xbet-database-url` (socket DSN `postgres://xbet:***@localhost/astra_play?host=/cloudsql/xbet365-ab8fb:us-central1:astra-play-db`), `xbet-admin-password`, `xbet-internal-task-token`, `xbet-qr-webhook-secret` (HMAC secret for `POST /api/deposits/qr/webhook`, injected as `QR_PAYMENT_WEBHOOK_SECRET`), `xbet-bank-encryption-key` (AES-256-GCM key material for bank payout details at rest, injected as `BANK_DETAILS_ENCRYPTION_KEY`, required in production) |
 | Runtime SA | `xbet365-run@xbet365-ab8fb.iam.gserviceaccount.com` with `roles/cloudsql.client`, `roles/secretmanager.secretAccessor` on those secrets, plus logging/metrics writers |
-| Bootstrap | Cloud Run job `xbet365-bootstrap` (same image, `node db/bootstrap.js`) created the schema, migrations `002`-`008`, catalogue and Master Admin `admin@19xbet365.com`; job is idempotent and updates catalogue/content copy while preserving operator-configured setting values |
+| Bootstrap | Cloud Run job `xbet365-bootstrap` (same image, `node db/bootstrap.js`) created the schema, migrations `002`-`009`, catalogue and Master Admin `admin@19xbet365.com`; job is idempotent and updates catalogue/content copy while preserving operator-configured setting values |
 | Scheduler | Cloud Scheduler `xbet365-maintenance`, every 2 minutes, POSTs `/api/internal/maintenance` with the `x-internal-task-token` header to settle simulated fixtures and refresh fantasy states |
 | Firebase | Cloud Run hostnames added to Firebase Authentication → Authorized domains |
 | Billing | Linked to billing account `01D320-7266D7-96E5A9`; Cloud SQL and Cloud Run charges apply |
@@ -205,7 +205,7 @@ Operational notes:
 - A custom domain can be mapped later with `gcloud run domain-mappings create --service xbet365 --domain play.example.com --region us-central1`, followed by updating `APP_ORIGIN`, adding the domain to Firebase Authorized domains, and redeploying.
 - To publish a new build: `gcloud builds submit --tag us-central1-docker.pkg.dev/xbet365-ab8fb/xbet365/app:latest .` then repeat the `gcloud run deploy` command (or use `gcloud run deploy xbet365 --source .`). Re-run the `xbet365-bootstrap` job after schema migrations. The Cloud Run deploy must include `--set-secrets=DATABASE_URL=xbet-database-url:latest,INTERNAL_TASK_TOKEN=xbet-internal-task-token:latest,QR_PAYMENT_WEBHOOK_SECRET=xbet-qr-webhook-secret:latest,BANK_DETAILS_ENCRYPTION_KEY=xbet-bank-encryption-key:latest`.
 - Signed QR webhook test on a deployment (never leaves data): an unsigned POST to `/api/deposits/qr/webhook` must return `401 invalid_signature`; an unsigned request when the secret is not configured returns `503 verification_not_configured`.
-- Internal QR flow settings are edited in Master Admin → Configuration: `depositMode=qr`, `depositUpiId`, `depositPayeeName`, `depositQrExpiryMinutes`, `depositInstructions`, `withdrawalWagerMultiplier=3`.
+- Internal QR flow settings are edited in Master Admin → Configuration: `depositMode=qr`, `depositQrImageData` (uploaded collection QR — preferred), optional `depositUpiId`, `depositPayeeName`, `depositQrImageUrl`, `depositQrExpiryMinutes`, `depositInstructions`, `withdrawalWagerMultiplier=3`. When `depositQrImageData` is set, every deposit order displays that uploaded QR; when it is blank and no UPI ID/QR URL is set, order creation fails closed with `qr_not_configured`.
 - The bootstrap admin password is generated once and stored in Secret Manager; retrieve it with `gcloud secrets versions access latest --secret=xbet-admin-password --project=xbet365-ab8fb`. Change it from Account → Security after first sign-in.
 - Blackjack + multi-market sportsbook release (20 Dec 2026): Cloud Run revision **`xbet365-00009-9kk`** runs migration `005_sports_markets.sql`; Blackjack Azure supports hit, stand, double down and split (up to 4 hands, split aces one card, natural 3:2); football fixtures expose Double Chance, Total Goals 2.5 and BTTS with derived demo odds and market-aware settlement; the settlement worker replenishes the demo board to 12 open fixtures (4 live + 8 upcoming) when it runs low. GitHub Actions CI run #11 for `3edbe30` passed (verify includes `sports-markets-smoke.mjs` and `fixture-rollover-smoke.mjs`; image build passed); production smoke **14/14**; live browser pass verified expanded football markets at 1440/390, updated Blackjack rules/How-to-play and zero console errors/overflow (`capture/live-2026-12-19/live-sports-markets-*.jpeg`, `live-blackjack-1440.jpeg`).
 - Internal QR money-flow release (19 Dec 2026): Cloud Run revision **`xbet365-00006-rx9`** runs migration `004`; Secret Manager `xbet-qr-webhook-secret` is mounted as `QR_PAYMENT_WEBHOOK_SECRET`; the `xbet365-bootstrap` job applied migration `004` and synced the content/catalogue copy. Live settings were updated to `depositMode=qr`, `depositInstructions` (QR + UTR verification text), `licenseStatus=Operator-configured QR token platform`; `depositUpiId=19xbet365@upi`, `depositPayeeName=19xbet365`, `depositQrExpiryMinutes=20`, `withdrawalWagerMultiplier=3` are active. **Replace `depositUpiId` with the legal entity's real collection UPI ID in Master Admin → Configuration before accepting live payments.** Verified live: production smoke **14/14**, unsigned webhook `401 invalid_signature`, browser QR generation/cancel, Deposit/Withdraw mobile overflow 0, Admin QR deposit review with auto-verification indicator, KYC & withdrawals page, and Configuration QR/wagering fields.
@@ -221,4 +221,4 @@ These cannot be completed by code alone and remain required for a real-money lic
 - Real live scores/commentary use the ESPN public API with attribution and are information-only (no betting odds); commercial reliance/terms review and a licensed real-time betting odds/data feed are still required for a real-money sportsbook. External notification relay, legal licensing, KYC/AML provider, staff MFA/dual control, monitoring/DR and independent RTP certification remain open (see `PRODUCTION_QA_REWORK_2026-12-20.md`).
 - Transactional email/SMS for non-Firebase (staff) recovery flows and 2FA provisioning.
 
-The public product today is a fully working coin platform. Do not enable real money until the compliance checklist in [Production Readiness](PRODUCTION_READINESS.md) is signed off.
+The product today implements the complete inward UPI QR deposit → play → KYC/3× wagering → Master Admin-approved bank withdrawal journey in INR, with an admin-uploaded collection QR and honest player-facing disclosures. Do not accept real funds until the operator uploads the legal entity's own collection QR, connects a signed payment relay and completes the compliance checklist in [Production Readiness](PRODUCTION_READINESS.md).

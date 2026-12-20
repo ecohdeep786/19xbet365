@@ -817,6 +817,9 @@ export interface DepositConfig {
   upiId: string;
   payeeName: string;
   qrImageUrl: string;
+  qrImageData?: string;
+  hasUploadedQr?: boolean;
+  currency?: string;
   instructions: string;
   min: number;
   max: number;

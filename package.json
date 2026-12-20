@@ -31,6 +31,12 @@
     "smoke:sports-markets": "node scripts/sports-markets-smoke.mjs",
     "smoke:rollover": "node scripts/fixture-rollover-smoke.mjs",
     "smoke:deposits": "node scripts/deposit-smoke.mjs",
-    "capture": "node scripts/capture-screenshots.mjs"
+    "capture": "node scripts/capture-screenshots.mjs",
+    "smoke:live-feed": "node scripts/live-feed-smoke.mjs",
+    "smoke:controls": "node scripts/platform-controls-smoke.mjs",
+    "smoke:lifecycle": "node scripts/account-lifecycle-smoke.mjs",
+    "smoke:a11y": "node scripts/a11y-smoke.mjs",
+    "smoke:qr-upload": "node scripts/qr-upload-journey-smoke.mjs",
+    "smoke:games-ui": "node scripts/all-games-play-ui-qa.mjs"
   }
 }

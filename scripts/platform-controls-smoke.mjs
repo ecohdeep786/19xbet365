@@ -115,7 +115,7 @@ try {
   const stakeClosed = await setSetting("maxGameStake", 100);
   check("master can set maxGameStake", stakeClosed.status === 200, stakeClosed.status);
   const overStake = await player.req("/api/games/limbo-velocity/play", { method: "POST", body: JSON.stringify({ stake: 101, params: { target: 2 } }) });
-  check("stake above maxGameStake is rejected", overStake.status === 400 && /100 tokens/.test(overStake.data.message || ""), `${overStake.status} ${overStake.data.message}`);
+  check("stake above maxGameStake is rejected", overStake.status === 400 && /₹100|100/.test(overStake.data.message || ""), `${overStake.status} ${overStake.data.message}`);
   const atStake = await player.req("/api/games/limbo-velocity/play", { method: "POST", body: JSON.stringify({ stake: 100, params: { target: 2 } }) });
   check("stake equal to maxGameStake is accepted", atStake.status === 201, atStake.status);
   const stakeRestored = await setSetting("maxGameStake", originalSettings.maxGameStake);
@@ -216,7 +216,7 @@ try {
   await page.goto(`${BASE}/#/admin/system`, { waitUntil: "networkidle" });
   await page.waitForTimeout(700);
   const systemText = await page.locator("body").innerText();
-  check("admin system shows token platform posture", /Token economy/i.test(systemText) && /QR collection active/i.test(systemText), "token posture");
+  check("admin system shows INR platform posture", /INR wallet/i.test(systemText) && /QR collection active/i.test(systemText), "INR posture");
   check("admin system lists enforced platform controls", /Active platform controls/i.test(systemText) && /Enforced server-side/i.test(systemText), "controls panel");
   check("stale real-money disabled copy removed from system page", !/Real money disabled|Real-money deposits\s+Disabled|foundation/i.test(systemText), "no stale copy");
   await page.screenshot({ path: `${OUT}/admin-system-1440.jpeg`, fullPage: true });
@@ -224,8 +224,8 @@ try {
   await page.goto(`${BASE}/#/admin/revenue`, { waitUntil: "networkidle" });
   await page.waitForTimeout(700);
   const revenueText = await page.locator("body").innerText();
-  check("admin revenue uses token/QR copy", /Internal QR deposits are verified 1:1 into tokens/i.test(revenueText) && !/sandboxed|sandbox\/manual-review/i.test(revenueText), "revenue copy");
-  check("admin revenue displays token values", /tokens/.test(revenueText) && !/\bcoins\b/i.test(revenueText), "tokens terminology");
+  check("admin revenue uses INR/QR copy", /UPI QR deposits are verified and credited to the player wallet in INR/i.test(revenueText) && !/sandboxed|sandbox\/manual-review/i.test(revenueText), "revenue copy");
+  check("admin revenue displays INR values", /INR|₹/.test(revenueText) && !/\bcoins\b/i.test(revenueText) && !/\btokens\b/i.test(revenueText), "INR terminology");
 
   // Reality-check modal in a live browser session.
   const modalEmail = `modal.${stamp}@19xbet365.test`;

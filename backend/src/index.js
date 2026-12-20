@@ -52,7 +52,7 @@ app.use(helmet({
 }));
 app.use(compression());
 app.use(express.json({
-  limit: "256kb",
+  limit: "1mb",
   verify: (req, _res, buffer) => {
     // Kept in memory only long enough for signed webhook verification.
     if (req.originalUrl.startsWith("/api/deposits/qr/webhook")) req.rawBody = Buffer.from(buffer);
@@ -213,7 +213,7 @@ server.listen(config.port, config.host, () => {
   if (config.allowLoopbackDatabase || config.allowLocalOrigin || config.allowInsecureCookie) {
     console.warn("[19xbet365] Local rehearsal overrides are active. Do not use these flags on the public deployment.");
   }
-  console.log("[19xbet365] Token platform active: internal QR deposits credit 1:1; withdrawals require KYC, 3x wagering and Master Admin approval.");
+  console.log("[19xbet365] INR gaming platform active: internal QR deposits credit 1:1; withdrawals require KYC, 3x wagering and Master Admin approval.");
   if (config.demoSettlementEnabled) startDemoSettlementWorker();
   startFantasyWorker();
   startLiveFeedWorker();

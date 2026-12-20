@@ -46,7 +46,7 @@ export function EmailVerificationBanner() {
       <span className="verify-banner-icon"><MailWarning size={20} /></span>
       <div className="verify-banner-copy">
         <strong>Verify your email to unlock money flows</strong>
-        <span>You can keep playing with tokens. Email verification is required before adding tokens or requesting a withdrawal.</span>
+        <span>You can keep playing. Email verification is required before adding money or requesting a withdrawal.</span>
         {note && <em>{note}</em>}
         {error && <em className="verify-error">{error}</em>}
       </div>

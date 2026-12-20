@@ -47,7 +47,7 @@ try {
     body: JSON.stringify({ idToken: created.body.idToken, marketingOptIn: false })
   }, 201);
   check("Firebase identity creates a server player", secured.user?.email === created.body.email && secured.isNew === true, secured.user?.email);
-  check("New players start with an empty token wallet", Number(secured.user.balance) === 0, secured.user.balance);
+  check("New players start with an empty INR wallet", Number(secured.user.balance) === 0, secured.user.balance);
   check("Account is marked Firebase-managed", secured.user.authProvider === "firebase" && secured.user.firebaseLinked === true, secured.user.authProvider);
   check("Unverified email is recorded", secured.user.emailVerified === false, secured.user.emailVerified);
 

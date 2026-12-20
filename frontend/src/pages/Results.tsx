@@ -29,7 +29,7 @@ export function ResultsPage() {
     <div className="page-shell results-page">
       <div className="page-hero compact-hero">
         <div className="page-hero-inner">
-          <div><span className="eyebrow"><ListChecks size={13} /> Results</span><h1>Settled fixtures, final scores, no ambiguity.</h1><p>Completed simulated events and their final scores. Every settlement is recorded by the server.</p></div>
+          <div><span className="eyebrow"><ListChecks size={13} /> Results</span><h1>Settled fixtures, final scores, no ambiguity.</h1><p>Completed 19X Sports events and their final scores. Every settlement is recorded by the server.</p></div>
           <div className="hero-stat-panel"><span>Finished events</span><strong>{source.length}</strong><small>recorded results</small></div>
         </div>
       </div>

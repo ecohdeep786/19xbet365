@@ -34,7 +34,7 @@ export function StatisticsPage() {
         <div className="panel statistic-card"><Gamepad2 size={18} /><span>Games</span><strong>{stats ? number(stats.games.total) : "—"}</strong><small>{stats ? `${stats.games.playable} playable` : "loading"}</small></div>
         <div className="panel statistic-card"><Layers3 size={18} /><span>Categories</span><strong>{totalCategories}</strong><small>19X Originals</small></div>
         <div className="panel statistic-card"><Trophy size={18} /><span>Sports</span><strong>{stats ? stats.sports : "—"}</strong><small>{stats ? `${stats.fixtures.finished}/${stats.fixtures.total} fixtures settled` : "loading"}</small></div>
-        <div className="panel statistic-card"><Coins size={18} /><span>Tokens wagered</span><strong>{stats ? number(stats.rounds.wagered) : "—"}</strong><small>across settled rounds</small></div>
+        <div className="panel statistic-card"><Coins size={18} /><span>Total wagered</span><strong>{stats ? number(stats.rounds.wagered) : "—"}</strong><small>across settled rounds</small></div>
       </div>
       <div className="statistics-lower">
         <section className="panel statistics-breakdown">
@@ -46,8 +46,8 @@ export function StatisticsPage() {
         </section>
         <section className="panel statistics-note">
           <div className="panel-head"><span><Trophy size={15} /> Player activity</span></div>
-          <p>Player counts are seeded simulated activity. Settled rounds, wagers and prizes are read from the server ledger and settle in 19X tokens.</p>
-          <div className="stat-mini-list"><div><span>Settled rounds</span><strong>{stats ? number(stats.rounds.settled) : "—"}</strong></div><div><span>Tokens returned</span><strong>{stats ? number(stats.rounds.paid) : "—"}</strong></div><div><span>Playable titles</span><strong>{stats ? stats.games.playable : "—"}</strong></div></div>
+          <p>Settled rounds, wagers and prizes are read from the server ledger and settle in INR.</p>
+          <div className="stat-mini-list"><div><span>Settled rounds</span><strong>{stats ? number(stats.rounds.settled) : "—"}</strong></div><div><span>Total returned</span><strong>{stats ? number(stats.rounds.paid) : "—"}</strong></div><div><span>Playable titles</span><strong>{stats ? stats.games.playable : "—"}</strong></div></div>
         </section>
       </div>
       <div className="lobby-head"><div><span className="eyebrow">Most in lobby</span><h2>Popular originals</h2></div></div>

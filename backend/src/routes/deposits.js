@@ -40,7 +40,7 @@ router.get("/:id", requireAuth, async (req, res, next) => {
 router.post("/", requireAuth, async (req, res, next) => {
   try {
     if (req.account.emailVerified === false) {
-      throw Object.assign(new Error("Verify your email address before adding tokens. Resend the verification link from your account."), { status: 403, code: "email_verification_required" });
+      throw Object.assign(new Error("Verify your email address before adding money. Resend the verification link from your account."), { status: 403, code: "email_verification_required" });
     }
     const depositSettings = await getDepositSettings();
     assertDepositAvailable(depositSettings);
@@ -61,7 +61,7 @@ router.post("/", requireAuth, async (req, res, next) => {
 router.post("/:id/utr", requireAuth, async (req, res, next) => {
   try {
     if (req.account.emailVerified === false) {
-      throw Object.assign(new Error("Verify your email address before adding tokens. Resend the verification link from your account."), { status: 403, code: "email_verification_required" });
+      throw Object.assign(new Error("Verify your email address before adding money. Resend the verification link from your account."), { status: 403, code: "email_verification_required" });
     }
     const result = await submitDepositUtr({
       id: req.params.id,
@@ -73,7 +73,7 @@ router.post("/:id/utr", requireAuth, async (req, res, next) => {
       deposit: serializeDeposit(result.deposit),
       message: result.unchanged
         ? "This payment reference is already being verified."
-        : "UTR submitted. Your payment is now being verified; tokens are credited automatically once confirmed."
+        : "UTR submitted. Your payment is now being verified; funds are credited to your wallet automatically once confirmed."
     });
   } catch (error) {
     next(error);

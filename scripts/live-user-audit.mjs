@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { ensureCollectionQr } from "./test-qr.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "file:///C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs";
 
@@ -75,6 +76,7 @@ async function overflow(page) {
 }
 
 try {
+  const uploadedQr = await ensureCollectionQr(BASE);
   // -------------------------------------------------------------------------
   // 1. Visitor: public sections
   // -------------------------------------------------------------------------
@@ -82,7 +84,7 @@ try {
   await go(visitor, "/#/");
   const homeText = await txt(visitor);
   check("home renders", /Play beyond|Live right now/i.test(homeText));
-  check("home shows internal QR deposit message", /Internal QR deposits/i.test(homeText), "QR trust band");
+  check("home shows UPI QR deposit message", /UPI QR deposits|Internal QR deposits/i.test(homeText), "QR trust band");
   check("home game count still present", /55/.test(homeText));
   await shot(visitor, "01-home-visitor");
 
@@ -103,7 +105,7 @@ try {
     ["/#/scratch-cards", /Scratch/i, "scratch category"],
     ["/#/hunting-fishing", /Fishing|Hunting/i, "fishing category"],
     ["/#/quick-play", /Quick/i, "quick play category"],
-    ["/#/promotions", /Internal QR Token Deposits|Tokens/i, "promotions"],
+    ["/#/promotions", /Instant UPI Deposits|UPI|Promotions/i, "promotions"],
     ["/#/tournaments", /Tournament/i, "tournaments"],
     ["/#/statistics", /settled|Statistics/i, "statistics"],
     ["/#/help", /Help|Getting started/i, "help"],
@@ -155,22 +157,22 @@ try {
   await visitor.waitForTimeout(1200);
   const blockedBody = await txt(visitor);
   const blockedToast = await visitor.locator(".toast-stack").innerText().catch(() => "");
-  check("playing before deposit is blocked with deposit instruction", /Deposit tokens via QR|wallet is empty|Deposit first/i.test(`${blockedBody} ${blockedToast}`), `${blockedToast.slice(0, 160)}`);
+  check("playing before deposit is blocked with deposit instruction", /Add money via UPI QR|wallet is empty|Deposit first/i.test(`${blockedBody} ${blockedToast}`), `${blockedToast.slice(0, 160)}`);
   await shot(visitor, "03-deposit-required-gate");
 
   // 3. Deposit flow 1: generate QR -> submit UTR -> signed QR webhook auto-verifies.
   await go(visitor, "/#/account/deposit");
   const depositInitialText = await txt(visitor);
-  check("deposit page explains internal QR flow and rate", /Pay by internal QR/i.test(depositInitialText) && /1 token = ₹1/i.test(depositInitialText));
+  check("deposit page explains UPI QR flow and INR wallet", /Add money via UPI QR|Choose an amount, generate a payment QR/i.test(depositInitialText) && /INR|Indian Rupees/i.test(depositInitialText));
   await visitor.locator(".deposit-form input[type='number']").fill("1000");
-  await visitor.getByRole("button", { name: /Generate payment QR/i }).click();
+  await visitor.getByRole("button", { name: /Get payment QR/i }).click();
   await visitor.waitForSelector(".qr-order .qr-frame img", { timeout: 15000 });
   await visitor.waitForTimeout(400);
   const qrSrc = await visitor.locator(".qr-order .qr-frame img").getAttribute("src");
   const ref1Text = await visitor.locator(".qr-reference").innerText();
   const ref1 = (ref1Text.match(/19X-[A-Z0-9]{8}/) || [])[0] || "";
   state.ref1 = ref1;
-  check("payment QR image generated inside the platform", typeof qrSrc === "string" && qrSrc.startsWith("data:image/png;base64,"), String(qrSrc).slice(0, 40));
+  check("admin-uploaded collection QR is shown on the deposit page", typeof qrSrc === "string" && qrSrc === uploadedQr && qrSrc.startsWith("data:image/png;base64,"), String(qrSrc).slice(0, 40));
   check("QR order reference and amount displayed", /^19X-[A-Z0-9]{8}$/.test(ref1) && /₹1,000\.00/.test(await visitor.locator(".qr-order-meta").innerText()), ref1);
   await shot(visitor, "04-deposit-qr");
 
@@ -186,16 +188,16 @@ try {
   await visitor.waitForTimeout(600);
   const successText = await visitor.locator(".qr-order").innerText();
   const balanceAfterAuto = await visitor.locator(".account-balance-block strong").first().innerText();
-  check("player page auto-updates to credited", /Tokens credited/i.test(successText) && /1,000\.00/.test(successText), successText.slice(0, 120));
+  check("player page auto-updates to credited", /1,000\.00 credited|Payment credited/i.test(successText), successText.slice(0, 120));
   check("wallet balance updated after auto verification", /1,000\.00/.test(balanceAfterAuto), balanceAfterAuto);
-  check("order history shows credited stage", /Tokens credited/i.test(await visitor.locator(".deposit-history").innerText()));
+  check("order history shows credited stage", /Payment credited/i.test(await visitor.locator(".deposit-history").innerText()));
   await shot(visitor, "06-deposit-credited");
 
   // 4. Deposit flow 2: player submits UTR; Master Admin verifies & credits manually.
   await visitor.getByRole("button", { name: /New deposit/i }).click();
   await visitor.waitForTimeout(400);
   await visitor.locator(".deposit-form input[type='number']").fill("1000");
-  await visitor.getByRole("button", { name: /Generate payment QR/i }).click();
+  await visitor.getByRole("button", { name: /Get payment QR/i }).click();
   await visitor.waitForTimeout(1000);
   const ref2 = ((await visitor.locator(".qr-reference").innerText()).match(/19X-[A-Z0-9]{8}/) || [])[0] || "";
   state.ref2 = ref2;
@@ -235,10 +237,10 @@ try {
   const modalUtr = await admin1.locator(".modal input").first().inputValue();
   const modalAmount = await admin1.locator(".modal input[type='number']").inputValue();
   check("approval modal prefills UTR and received amount", modalUtr === utr2 && Number(modalAmount) === 1000 && /₹1,000\.00/.test(modalText), `${modalUtr}/${modalAmount}/${modalText.slice(0, 90)}`);
-  await admin1.locator(".modal").getByRole("button", { name: /Verify & credit tokens/i }).click();
+  await admin1.locator(".modal").getByRole("button", { name: /Verify & credit wallet/i }).click();
   await admin1.waitForTimeout(1300);
   const adminToast = await admin1.locator(".toast-stack").innerText().catch(() => "");
-  check("admin manual verification credits order", /Deposit verified|tokens credited/i.test(adminToast), adminToast.slice(0, 160));
+  check("admin manual verification credits order", /Deposit verified|credited/i.test(adminToast), adminToast.slice(0, 160));
   const queueAfter = await txt(admin1);
   const row2After = admin1.locator(".deposit-admin-row").filter({ hasText: ref2 }).first();
   check("admin order now shows credited with verification source", /Credited/i.test(await row2After.innerText()) && /Master Admin verification/i.test(await row2After.innerText()), (await row2After.innerText()).slice(0, 180));
@@ -280,7 +282,7 @@ try {
   await player2.waitForSelector(".bet-slip[role='dialog']", { timeout: 10000 });
   await player2.locator("#slip-stake").fill("100");
   await player2.waitForTimeout(200);
-  await player2.getByRole("button", { name: /Place token bet/i }).click();
+  await player2.getByRole("button", { name: /^Place bet$/i }).click();
   await player2.waitForTimeout(1400);
   const betToast = await player2.locator(".toast-stack").innerText().catch(() => "");
   check("sports bet placed through UI", /Bet placed|Potential return/i.test(betToast), betToast.slice(0, 180));
@@ -301,7 +303,7 @@ try {
     const extraSlipText = await player2.locator(".bet-slip").innerText();
     check("bet slip shows the selected Double Chance market", /Double Chance/i.test(extraSlipText) && /Home or Draw/i.test(extraSlipText), extraSlipText.slice(0, 160));
     await player2.locator("#slip-stake").fill("10");
-    await player2.getByRole("button", { name: /Place token bet/i }).click();
+    await player2.getByRole("button", { name: /^Place bet$/i }).click();
     await player2.waitForTimeout(1300);
     const extraToast = await player2.locator(".toast-stack").innerText().catch(() => "");
     check("extra-market bet placed through UI", /Bet placed|Potential return/i.test(extraToast), extraToast.slice(0, 160));
@@ -455,7 +457,7 @@ try {
   check("audit trail records money-flow actions", /deposit\.credited|withdrawal\.paid|withdrawal\.approved/i.test(auditText), auditText.slice(0, 180));
   await go(admin2, "/#/admin/settings");
   const settingsText = await txt(admin2);
-  check("admin settings expose QR and wagering controls", /depositUpiId/i.test(settingsText) && /withdrawalWagerMultiplier/i.test(settingsText) && /depositQrExpiryMinutes/i.test(settingsText));
+  check("admin settings expose QR upload and wagering controls", /depositQrImageData/i.test(settingsText) && /withdrawalWagerMultiplier/i.test(settingsText) && /depositQrExpiryMinutes/i.test(settingsText));
   await go(admin2, "/#/admin");
   await admin2.waitForTimeout(600);
   check("admin command centre loads", /Command centre|Overview/i.test(await txt(admin2)));

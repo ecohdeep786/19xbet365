@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { ensureCollectionQr } from "./test-qr.mjs";
 import { mkdirSync } from "node:fs";
 import { chromium } from "file:///C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs";
 
@@ -43,6 +44,7 @@ async function login(emailValue, passwordValue) {
 
 try {
   // API setup: fresh player, verified deposit, 3x wagering, KYC submitted.
+  await ensureCollectionQr(BASE);
   const player = apiClient();
   await player.req("/api/auth/register", { method: "POST", body: JSON.stringify({ email, password, displayName: "Compliance QA" }) });
   const order = await player.req("/api/deposits", { method: "POST", body: JSON.stringify({ amount: 1000 }) });

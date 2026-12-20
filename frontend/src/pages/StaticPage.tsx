@@ -66,7 +66,7 @@ export function StaticPage({ slug }: { slug: string }) {
           <span className="eyebrow">{KICKERS[slug] || "19xbet365"}{page?.category && page.category.toLowerCase() !== (KICKERS[slug] || "").toLowerCase() ? ` · ${page.category}` : ""}</span>
           <h1>{page?.title || "19xbet365"}</h1>
           <p>{slug === "responsible-gaming" ? "Tools, limits, and support for keeping play in its place." : "Clear, plain-language information about how 19xbet365 works and what is enabled."}</p>
-          <div className="static-hero-meta"><Badge tone="outline">QR token platform</Badge><span><ShieldCheck size={14} /> 19X tokens</span>{page?.updated_at && <span>Updated {dateShort(page.updated_at)}</span>}</div>
+          <div className="static-hero-meta"><Badge tone="outline">UPI QR gaming platform</Badge><span><ShieldCheck size={14} /> Indian Rupees (INR)</span>{page?.updated_at && <span>Updated {dateShort(page.updated_at)}</span>}</div>
         </div>
       </div>
       <div className="page-shell static-shell">
@@ -84,7 +84,7 @@ export function StaticPage({ slug }: { slug: string }) {
               </div>
               {slug === "about" && (
                 <div className="about-values">
-                  <div><span><ShieldCheck size={18} /></span><strong>Internal QR money flow</strong><p>Tokens are credited 1:1 after verified QR deposits. Bank withdrawals require KYC, 3× wagering and Master Admin approval.</p></div>
+                  <div><span><ShieldCheck size={18} /></span><strong>Internal QR money flow</strong><p>Payments are credited in INR after verified QR deposits. Bank withdrawals require KYC, 3× wagering and Master Admin approval.</p></div>
                   <div><span><Check size={18} /></span><strong>Server-recorded</strong><p>Every playable round is generated and stored by the game engine, with immutable settlement.</p></div>
                   <div><span><Sparkles size={18} /></span><strong>Honest catalogue</strong><p>Every title is labelled with its real engine and RTP. No title is presented as a certified third-party product.</p></div>
                 </div>
@@ -95,7 +95,7 @@ export function StaticPage({ slug }: { slug: string }) {
                   <div><h3>If play stops feeling like entertainment</h3><p>Take a break, use self-exclusion, or contact our support team. Independent gambling-support services can provide confidential help in your region.</p><div className="safety-callout-actions"><Link to="/account/responsible" className="btn btn-lime btn-sm">Open my controls</Link><a href="https://www.begambleaware.org/" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">Independent support <ArrowRight size={14} /></a></div></div>
                 </div>
               )}
-              <div className="static-legal-note"><ShieldCheck size={16} /><span>This document explains how the token platform operates. It is not legal advice; operators must complete jurisdiction-specific licensing, KYC/AML and payment compliance reviews.</span></div>
+              <div className="static-legal-note"><ShieldCheck size={16} /><span>This document explains how the 19xbet365 platform operates. It is not legal advice; operators must complete jurisdiction-specific licensing, KYC/AML and payment compliance reviews.</span></div>
             </article>
           )}
           <div className="static-footer-links">

@@ -15,14 +15,14 @@ export function Promotions() {
         <div className="page-shell page-hero-inner">
           <div>
             <span className="eyebrow">Rewards, without the fine print</span>
-            <h1>Tokens.<br /><em>Real reasons to play.</em></h1>
-            <p>Generate an internal payment QR, pay with UPI, and tokens credit 1:1 after verification. Promotions and tournament prizes add extra tokens, and bank withdrawals unlock after 3× wagering. The terms are written to be read.</p>
+            <h1>Real money.<br /><em>Real reasons to play.</em></h1>
+            <p>Scan the UPI payment QR, pay in INR, and your wallet is credited after verification. Promotions and tournament prizes add extra cash rewards, and bank withdrawals unlock after 3× wagering. The terms are written to be read.</p>
             <div className="hero-actions">
               <Link to="/account/deposit" className="btn btn-lime">Open deposit QR <ArrowRight size={16} /></Link>
               <Link to="/help" className="btn btn-ghost">Promotion rules</Link>
             </div>
           </div>
-          <div className="promo-hero-mark"><Gift size={54} /><span>1 token = ₹1</span><small>credited 1:1 after QR verification</small></div>
+          <div className="promo-hero-mark"><Gift size={54} /><span>Indian Rupees (INR)</span><small>credited 1:1 after QR verification</small></div>
         </div>
       </div>
       <div className="page-shell">
@@ -39,7 +39,7 @@ export function Promotions() {
                   </div>
                   <h2>{promo.title}</h2>
                   <p>{promo.description}</p>
-                  <div className="promo-prize-line"><Coins size={16} /> {promo.prize || "Token reward"}</div>
+                  <div className="promo-prize-line"><Coins size={16} /> {promo.prize || "Cash reward"}</div>
                   <div className="promo-bottom">
                     <span className={promo.endsAt ? "promo-deadline" : "promo-deadline open"}>
                       {promo.endsAt ? <><CalendarClock size={13} /> Ends {relative(promo.endsAt)}</> : <><Sparkles size={13} /> Always available</>}
@@ -54,9 +54,9 @@ export function Promotions() {
               ))}
             </div>
             <div className="promo-info-band">
-              <div><Info size={18} /><span><strong>Token rewards.</strong> Promotional and tournament tokens follow the same 3× wagering turnover rule before a bank withdrawal can be requested.</span></div>
+              <div><Info size={18} /><span><strong>Cash rewards.</strong> Promotional and tournament rewards follow the same 3× wagering turnover rule before a bank withdrawal can be requested.</span></div>
               <div><ShieldCheck size={18} /><span><strong>One account per verified player.</strong> Abuse, duplicate accounts, or attempts to manipulate outcomes are reviewed by platform operations.</span></div>
-              <div><Trophy size={18} /><span><strong>Leaderboards are final after settlement.</strong> Tournament prizes are awarded as tokens and recorded in the audit trail.</span></div>
+              <div><Trophy size={18} /><span><strong>Leaderboards are final after settlement.</strong> Tournament prizes are paid in INR and recorded in the audit trail.</span></div>
             </div>
           </>
         )}
@@ -79,7 +79,7 @@ export function Tournaments() {
           <div>
             <span className="eyebrow">19X tournament series</span>
             <h1>Make the board.<br /><em>Take the pool.</em></h1>
-            <p>Leaderboards built from completed 19X Original rounds. Prize pools are paid in tokens; standings are recorded from settled game history.</p>
+            <p>Leaderboards built from completed 19X Original rounds. Prize pools are paid in INR; standings are recorded from settled game history.</p>
           </div>
           <div className="tournament-totals">
             <div><strong>{number(live.length)}</strong><span>live now</span></div>
@@ -115,7 +115,7 @@ export function Tournaments() {
                 </div>
               </section>
             )}
-            {!tournaments.length && <EmptyState icon={<Trophy size={22} />} title="No tournaments scheduled" body="New token leaderboards appear here when platform operations publishes them." />}
+            {!tournaments.length && <EmptyState icon={<Trophy size={22} />} title="No tournaments scheduled" body="New leaderboards appear here when platform operations publishes them." />}
             <div className="tournament-rules panel">
               <div>
                 <span className="eyebrow"><ShieldCheck size={13} /> How standings work</span>
@@ -123,7 +123,7 @@ export function Tournaments() {
                 <p>Only settled 19X Original rounds count toward a tournament. The leaderboard is generated from the game-round ledger; no staff member can edit a payout or outcome after settlement.</p>
               </div>
               <ul>
-                <li><Coins size={15} /> Prize pools are awarded as tokens; bank withdrawals require 3× wagering.</li>
+                <li><Coins size={15} /> Prize pools are paid in INR; bank withdrawals require 3× wagering.</li>
                 <li><Users size={15} /> One account per participant. Referral activity never grants administrative access.</li>
                 <li><CalendarClock size={15} /> Qualifying windows are fixed and shown on each event.</li>
               </ul>

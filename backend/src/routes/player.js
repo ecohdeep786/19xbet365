@@ -542,7 +542,7 @@ router.post("/close", requireAuth, async (req, res, next) => {
       ]);
       const balance = Number(account.balance);
       const blockers = [];
-      if (balance > 0.005) blockers.push(`${balance.toFixed(2)} tokens remaining (withdraw them first)`);
+      if (balance > 0.005) blockers.push(`₹${balance.toFixed(2)} remaining (withdraw it first)`);
       if (openBets.rows[0].count > 0) blockers.push(`${openBets.rows[0].count} open sports bet(s)`);
       if (openRounds.rows[0].count > 0) blockers.push(`${openRounds.rows[0].count} open game round(s)`);
       if (pendingDeposits.rows[0].count > 0) blockers.push(`${pendingDeposits.rows[0].count} pending deposit order(s)`);

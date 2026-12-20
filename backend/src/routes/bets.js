@@ -24,13 +24,13 @@ router.post("/", requireAuth, async (req, res, next) => {
       throw Object.assign(new Error("Add between 1 and 20 selections to your bet slip."), { status: 400, code: "invalid_selections" });
     }
     if (!Number.isFinite(stake) || stake < 10) {
-      throw Object.assign(new Error("The minimum token stake is 10 tokens."), { status: 400, code: "invalid_stake" });
+      throw Object.assign(new Error("The minimum stake is ₹10."), { status: 400, code: "invalid_stake" });
     }
     const riskSettings = await getPlatformSettings(["maxSportsStake", "maxSportsPayout"]);
     const maxStake = Number(riskSettings.maxSportsStake ?? 5000);
     const maxPayout = Number(riskSettings.maxSportsPayout ?? 50000);
     if (Number.isFinite(maxStake) && stake > maxStake) {
-      throw Object.assign(new Error(`The maximum sports stake is ${maxStake.toLocaleString("en-GB")} tokens.`), { status: 400, code: "stake_limit" });
+      throw Object.assign(new Error(`The maximum sports stake is ₹${maxStake.toLocaleString("en-IN")}.`), { status: 400, code: "stake_limit" });
     }
     if (selections.length > 1 && req.body?.mode === "singles") {
       throw Object.assign(new Error("Multiple singles are not enabled in this build. Place a single bet or use an accumulator."), { status: 400, code: "unsupported_mode" });
@@ -53,7 +53,7 @@ router.post("/", requireAuth, async (req, res, next) => {
       const prepared = selections.map((item) => {
         const match = byId.get(String(item.matchId));
         if (match.source === "espn") {
-          throw Object.assign(new Error("Real live sport scores are for information only and are not priced for betting. Use simulated fixtures in the sportsbook."), { status: 400, code: "real_feed_not_priceable" });
+          throw Object.assign(new Error("Real live sport scores are for information only and are not priced for betting. Use 19X Sports events in the sportsbook."), { status: 400, code: "real_feed_not_priceable" });
         }
         if (match.status === "finished" || match.status === "suspended") {
           throw Object.assign(new Error(`${match.home_team} vs ${match.away_team} is not accepting bets.`), { status: 400, code: "market_closed" });
@@ -81,7 +81,7 @@ router.post("/", requireAuth, async (req, res, next) => {
       const totalOdds = round2(prepared.reduce((product, item) => product * item.odds, 1));
       const potentialReturn = round2(stake * totalOdds);
       if (Number.isFinite(maxPayout) && potentialReturn > maxPayout) {
-        throw Object.assign(new Error(`The maximum potential return is ${maxPayout.toLocaleString("en-GB")} tokens. Reduce the stake or remove selections.`), { status: 400, code: "payout_limit" });
+        throw Object.assign(new Error(`The maximum potential return is ₹${maxPayout.toLocaleString("en-IN")}. Reduce the stake or remove selections.`), { status: 400, code: "payout_limit" });
       }
       const betId = crypto.randomUUID();
       const balance = await debitStake(client, req.account.id, stake, `Sports ${prepared.length > 1 ? "accumulator" : "single"} · ${prepared.length} selection${prepared.length > 1 ? "s" : ""}`, "sports_bet", betId, null, { maxStake });
@@ -100,7 +100,7 @@ router.post("/", requireAuth, async (req, res, next) => {
       await client.query(
         `INSERT INTO notifications (account_id, title, body, type, link)
          VALUES ($1,$2,$3,'game','/account/bets')`,
-        [req.account.id, "Token bet placed", `${prepared.length > 1 ? "Accumulator" : "Single"} · ${stake.toFixed(2)} tokens at ${totalOdds.toFixed(2)} total odds. Potential return ${potentialReturn.toFixed(2)} tokens.`]
+        [req.account.id, "Bet placed", `${prepared.length > 1 ? "Accumulator" : "Single"} · ₹${stake.toFixed(2)} at ${totalOdds.toFixed(2)} total odds. Potential return ₹${potentialReturn.toFixed(2)}.`]
       );
       return { betId, totalOdds, potentialReturn, balance: balance.balance, prepared };
     });
@@ -117,7 +117,7 @@ router.post("/", requireAuth, async (req, res, next) => {
         placedAt: new Date().toISOString()
       },
       balance: result.balance,
-      message: "Bet placed with tokens."
+      message: "Bet placed."
     });
   } catch (error) {
     next(error);

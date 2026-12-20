@@ -54,7 +54,7 @@ export async function createPlayerAccount(client, {
   while ((await client.query("SELECT 1 FROM accounts WHERE referral_code = $1", [referral])).rows[0]) referral = randomReferral();
 
   const passwordHash = password ? hashPassword(password) : hashPassword(randomToken(32));
-  // Players start with an empty wallet. Tokens are credited 1:1 only after an
+  // Players start with an empty wallet. Payments are credited in INR only after an
   // internal QR deposit is verified, so a new player must deposit before play.
   const startingBalance = 0;
   const account = await client.query(
@@ -66,7 +66,7 @@ export async function createPlayerAccount(client, {
   await client.query(
     `INSERT INTO notifications (account_id, title, body, type, link)
      VALUES ($1,'Welcome to 19xbet365',$2,'system','/account/deposit')`,
-    [created.id, "Your account is ready. Scan the deposit QR to add tokens, then play any 19X game or sport. Your first bank withdrawal unlocks after 3× wagering."]
+    [created.id, "Your account is ready. Scan the deposit QR to add money, then play any 19X game or sport. Your first bank withdrawal unlocks after 3× wagering."]
   );
   await client.query(
     `INSERT INTO responsible_limits (account_id, reality_check_minutes) VALUES ($1, 60) ON CONFLICT DO NOTHING`,

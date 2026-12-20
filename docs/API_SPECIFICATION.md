@@ -69,10 +69,10 @@ Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{stat
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
-| GET | `/deposits/config` | session | `mode`, `upiId`, `payeeName`, `qrImageUrl`, `instructions`, `min`, `max`, `expiryMinutes`, `webhookConfigured`, `tokenRate` |
+| GET | `/deposits/config` | session | `mode`, `upiId`, `payeeName`, `qrImageUrl`, `qrImageData` (admin-uploaded collection QR data URL), `hasUploadedQr`, `currency` (`INR`), `instructions`, `min`, `max`, `expiryMinutes`, `webhookConfigured`, `tokenRate` (legacy field name, value `INR`; 1:1 credit) |
 | GET | `/deposits` | session | own deposit orders with `stage` (`awaiting_payment`, `verifying`, `credited`, `expired`, `rejected`, `cancelled`), QR, UTR and credited amount |
 | GET | `/deposits/:id` | session | one own order (used for 3-second polling while pending) |
-| POST | `/deposits` | session | `{amount}`; generates a unique `19X-XXXXXXXX` reference, UPI payload (`upi://pay?...`), PNG QR data URL and expiry; returns order |
+| POST | `/deposits` | session | `{amount}`; generates a unique `19X-XXXXXXXX` reference and expiry. Payment QR priority: admin-uploaded `depositQrImageData` → `depositQrImageUrl` → dynamic PNG QR built from `depositUpiId`/`depositPayeeName` with `qr_payload` (`upi://pay?...`). Fails closed with `503 qr_not_configured` if no QR image and no UPI ID are configured; returns order |
 | POST | `/deposits/:id/utr` | session | `{utr}`; attach payment UTR (6–40 letters/digits, unique across pending/approved orders); moves stage to `verifying` |
 | POST | `/deposits/:id/cancel` | session | cancel own pending order before UTR submission |
 | POST | `/deposits/qr/webhook` | HMAC signature | signed QR payment notification; recommended `x-19x-timestamp` + `x-19x-signature: sha256=<hex HMAC-SHA256 of `${timestamp}.${rawBody}`>` or combined `t=<unix>,v1=<hex>` within `QR_PAYMENT_WEBHOOK_TOLERANCE_SECONDS` (default 300s); legacy raw-body HMAC accepted; current and `QR_PAYMENT_WEBHOOK_SECRET_PREVIOUS` secrets accepted for rotation. Body `{eventId,reference,utr,amount,currency:"INR"}`; idempotent, credits matching order 1:1; failures return `400`/`401` (`invalid_signature`, `stale_timestamp`)/`404`/`409`/`422`/`503` and are stored in `qr_payment_events` |
@@ -81,7 +81,7 @@ Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{stat
 | POST | `/admin/deposits/:id/approve` | Master Admin | `{utr?, paidAmount?, note?}`; verifies and credits the received amount 1:1; requires a UTR; notify + audit |
 | POST | `/admin/deposits/:id/reject` | Master Admin | `{reason}`; reject pending order, notify, audit |
 
-`depositMode` accepts `qr`, `manual_review`, `sandbox` (all enable the internal QR flow; sandbox shows a test-mode notice) or `disabled`. `depositUpiId` / `depositPayeeName` are embedded into each generated QR. There is no deposit bonus; tokens are credited 1:1 against the verified paid amount. See `docs/PAYMENTS_AND_BONUSES.md`.
+`depositMode` accepts `qr`, `manual_review`, `sandbox` (all enable the internal QR flow; sandbox shows a test-mode notice) or `disabled`. Master Admin uploads the collection QR image in **Configuration → Deposit QR & payment collection** (`platform_settings.depositQrImageData`, PNG/JPG/WebP data URL, validated by `PATCH /api/admin/settings/depositQrImageData`, audited without base64 payload). When an uploaded QR exists, every deposit order uses it as `qr_image_data`; optional `depositUpiId` / `depositPayeeName` then only build the informational `qr_payload`. Without an uploaded QR, `depositQrImageUrl` or a dynamic UPI QR from `depositUpiId` / `depositPayeeName` is used; blank shipping defaults mean a fresh deployment has no collection QR until the operator uploads one. There is no deposit bonus; the verified paid amount is credited 1:1 in INR. See `docs/PAYMENTS_AND_BONUSES.md`.
 
 ## KYC, wagering and bank withdrawals
 
@@ -92,14 +92,14 @@ Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{stat
 | GET | `/withdrawals/config` | session | `enabled`, `min`, `max`, `kycRequired`, `kycStatus`, `wagerMultiplier`, `wagering {deposited,required,wagered,remaining,hasDeposit,eligible}`, `canRequest` |
 | GET | `/withdrawals` | session | own withdrawal history with masked bank account |
 | POST | `/withdrawals` | session | `{amount,accountHolderName,bankName,accountNumber,confirmAccountNumber,ifscCode,upiId?}`; requires verified deposit, KYC approved (if required), wagering `>= multiplier × deposited`, balance, no open request; debits balance immediately; stores full bank details + wagering snapshot |
-| POST | `/withdrawals/:id/cancel` | session | cancel own pending request and refund tokens |
+| POST | `/withdrawals/:id/cancel` | session | cancel own pending request and refund the debited INR amount to the wallet |
 | GET | `/admin/compliance/kyc` | Master Admin | KYC review queue |
 | POST | `/admin/compliance/kyc/:id/approve` | Master Admin | approve KYC |
 | POST | `/admin/compliance/kyc/:id/reject` | Master Admin | `{reason}`; reject KYC |
 | GET | `/admin/compliance/withdrawals` | Master Admin | masked bank details by default (account number and UPI masked), wagering snapshot and status for all requests |
 | POST | `/admin/compliance/withdrawals/:id/reveal-bank` | Master Admin | `{reason}` (min 4 chars); returns full decrypted bank details after appending immutable audit event `withdrawal.bank_details_revealed` |
 | POST | `/admin/compliance/withdrawals/:id/approve` | Master Admin | `pending → approved` |
-| POST | `/admin/compliance/withdrawals/:id/reject` | Master Admin | `{reason}`; refund tokens and reject from pending/approved |
+| POST | `/admin/compliance/withdrawals/:id/reject` | Master Admin | `{reason}`; refund the debited INR amount and reject from pending/approved |
 | POST | `/admin/compliance/withdrawals/:id/paid` | Master Admin | `{paymentReference}`; `approved → paid` with bank reference |
 
 Withdrawal errors: `403 deposit_required`, `403 wagering_required`, `403 kyc_required`, `400 invalid_ifsc`, `400 account_number_mismatch`, `409 withdrawal_pending`.
@@ -169,7 +169,7 @@ All admin routes pass `requireStaff`; most also require a named permission.
 | GET | `/admin/accounts` | network.view.scope | filter/search/paginate |
 | POST | `/admin/accounts/:id/suspend` | accounts.suspend | reason required; sessions revoked |
 | POST | `/admin/accounts/:id/restore` | accounts.restore | restore account |
-| POST | `/admin/accounts/:id/credits` | Master Admin only | player-only token adjustment with reason (also `credits.adjust` is removed from non-master roles by migration 006) |
+| POST | `/admin/accounts/:id/credits` | Master Admin only | player-only wallet adjustment (INR) with reason (also `credits.adjust` is removed from non-master roles by migration 006) |
 | POST | `/admin/accounts/:id/role` | Master | role change |
 | POST | `/admin/accounts/:id/revoke-sessions` | security.view | revoke sessions |
 | POST | `/admin/staff` | network.manage | invite/create staff or player, temporary credentials |

@@ -105,7 +105,7 @@ export function AdminLayout() {
           <button className="icon-btn admin-menu-btn" onClick={() => setOpen(true)} aria-label="Open control room navigation"><Menu size={20} /></button>
           <div className="admin-topbar-copy">
             <span className="admin-live"><span className="status-dot status-active" /> Platform operational</span>
-            <span className="admin-env">TOKEN PLATFORM</span>
+            <span className="admin-env">INR GAMING</span>
           </div>
           <div className="admin-topbar-actions">
             <Link to="/support" className="icon-btn" aria-label="Support"><CircleHelp size={18} /></Link>
@@ -118,7 +118,7 @@ export function AdminLayout() {
               </button>
               {menuOpen && (
                 <div className="popover admin-account-menu">
-                  <div className="account-menu-balance"><span>Token balance</span><strong>{vc(user.balance)}</strong></div>
+                  <div className="account-menu-balance"><span>Wallet balance</span><strong>{vc(user.balance)}</strong></div>
                   <Link to="/account" onClick={() => setMenuOpen(false)}><Activity size={15} /> Player dashboard</Link>
                   <Link to="/" onClick={() => setMenuOpen(false)}><Gamepad2 size={15} /> Public site</Link>
                   <button onClick={signOut}><LogOut size={15} /> Sign out</button>

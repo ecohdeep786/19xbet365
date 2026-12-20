@@ -11,7 +11,7 @@ import { classNames } from "../../lib/format";
 const GROUP_LABELS: Record<string, string> = {
   network: "Network visibility",
   accounts: "Account operations",
-  credits: "Tokens",
+  credits: "INR",
   games: "Game catalogue",
   content: "Content & promotions",
   promotions: "Content & promotions",

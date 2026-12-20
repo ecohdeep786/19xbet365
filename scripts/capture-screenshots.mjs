@@ -158,7 +158,7 @@ try {
     await goto(route, 900);
     if (name === "deposit-1440") {
       // Capture the generated internal payment QR, not only the empty form.
-      await evaluate(`(() => { const input = document.querySelector(".deposit-form input[type='number']"); if (input) { const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; setter.call(input, '500'); input.dispatchEvent(new Event('input', { bubbles: true })); } const btn = [...document.querySelectorAll('.deposit-form button')].find((b) => /Generate payment QR/i.test(b.textContent || '')); if (btn) btn.click(); return true; })()`);
+      await evaluate(`(() => { const input = document.querySelector(".deposit-form input[type='number']"); if (input) { const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; setter.call(input, '500'); input.dispatchEvent(new Event('input', { bubbles: true })); } const btn = [...document.querySelectorAll('.deposit-form button')].find((b) => /Get payment QR/i.test(b.textContent || '')); if (btn) btn.click(); return true; })()`);
       await delay(1400);
     }
     await evaluate("window.scrollTo(0,0); true");

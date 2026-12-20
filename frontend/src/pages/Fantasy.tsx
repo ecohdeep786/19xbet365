@@ -79,8 +79,8 @@ export function FantasyPage() {
         </section>
 
         <div className="section-heading">
-          <div><span className="eyebrow">Live lobby</span><h2>Open contests</h2><p>Entries lock five minutes before the first ball. Prizes are paid into your token wallet after settlement.</p></div>
-          <Badge tone="lime">Token contests</Badge>
+          <div><span className="eyebrow">Live lobby</span><h2>Open contests</h2><p>Entries lock five minutes before the first ball. Prizes are paid into your wallet after settlement.</p></div>
+          <Badge tone="lime">Paid contests</Badge>
         </div>
 
         {loading ? (
@@ -145,7 +145,7 @@ export function FantasyPage() {
             <div><strong>Captain &amp; vice</strong><span>Captain scores 2×, vice-captain 1.5×. They must be in your XI.</span></div>
             <div><strong>Settlement</strong><span>Leaderboard is ordered by points; earlier entry wins an exact score tie.</span></div>
             <div><strong>Cancellation</strong><span>If a contest is cancelled before settlement, every entry is refunded.</span></div>
-            <div><strong>Token contests</strong><span>Entry fees are paid from your token wallet, credited 1:1 from verified QR deposits. Bank withdrawals require KYC, 3× wagering and admin approval.</span></div>
+            <div><strong>Paid contests</strong><span>Entry fees are paid from your wallet, credited 1:1 from verified QR deposits. Bank withdrawals require KYC, 3× wagering and admin approval.</span></div>
           </div>
         </section>
       </div>

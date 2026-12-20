@@ -110,7 +110,7 @@ export function AccountSecurity() {
           </div>
         )}
       </section>
-      <div className="security-note panel"><LockKeyhole size={18} /><div><strong>Session cookies are HttpOnly</strong><p>19X uses a server session cookie. Tokens are hashed in PostgreSQL and never stored as plaintext in the browser.</p></div></div>
+      <div className="security-note panel"><LockKeyhole size={18} /><div><strong>Session cookies are HttpOnly</strong><p>19X uses a server session cookie. Session tokens are hashed in PostgreSQL and never stored as plaintext in the browser.</p></div></div>
     </div>
   );
 }

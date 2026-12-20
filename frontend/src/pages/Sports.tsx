@@ -15,22 +15,22 @@ const COPY: Record<Mode, { kicker: string; title: string; body: string }> = {
   all: {
     kicker: "The sportsbook",
     title: "Every fixture. One clean board.",
-    body: "Browse simulated fixtures across 12 sports. Odds are illustrative, every selection settles into a transparent token record."
+    body: "Browse events across 12 sports. Every selection is priced by 19X and settles into your transparent INR wallet."
   },
   live: {
     kicker: "In-play",
     title: "Live betting, without the noise.",
-    body: "Follow the simulated feed, see the score, and build a token bet slip while the action is moving."
+    body: "Follow the in-play board, see the score, and build your bet slip while the action is moving."
   },
   esports: {
     kicker: "Competitive gaming",
     title: "Esports with a sharper edge.",
-    body: "Simulated esports fixtures with clean markets. No live provider feed — status and scores come from the recorded match state."
+    body: "19X esports events with clean markets. Status and scores come from the recorded match state."
   },
   virtuals: {
     kicker: "Virtual sports",
     title: "Fast events. Instant outcomes.",
-    body: "Original virtual racing and simulated sports titles, all playable. The events are server-generated; no real teams or live feed are involved."
+    body: "Original virtual racing and sports titles, all playable. Virtual events run on the 19X server."
   }
 };
 
@@ -93,7 +93,7 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
           </div>
           <div className="page-hero-stats">
             <div><strong>{number(filtered.length)}</strong><span>fixtures showing</span></div>
-            <div><strong>{number(liveCount)}</strong><span>simulated live</span></div>
+            <div><strong>{number(liveCount)}</strong><span>live now</span></div>
             <div><strong>{number(sports.length)}</strong><span>sports</span></div>
           </div>
         </div>
@@ -128,7 +128,7 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
           })}
           <div className="sidebar-note">
             <ShieldCheck size={16} />
-            <div><strong>Illustrative prices</strong><span>All fixtures and odds are simulated. Stakes settle in 19X tokens.</span></div>
+            <div><strong>19X Sports prices</strong><span>All prices are set by 19X Sports. Stakes settle in your INR wallet.</span></div>
           </div>
         </aside>
 
@@ -162,7 +162,7 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
             <div className="league-list">
               {!grouped.length && (
                 <div className="panel">
-                  <EmptyState icon={<Search size={22} />} title="No fixtures match those filters" body="Clear the search or choose another sport. New simulated events are seeded regularly." action={<Button variant="secondary" size="sm" onClick={() => { setQuery(""); setStatus("all"); params.delete("sport"); setParams(params); }}>Reset filters</Button>} />
+                  <EmptyState icon={<Search size={22} />} title="No fixtures match those filters" body="Clear the search or choose another sport. New events are added regularly." action={<Button variant="secondary" size="sm" onClick={() => { setQuery(""); setStatus("all"); params.delete("sport"); setParams(params); }}>Reset filters</Button>} />
                 </div>
               )}
               {grouped.map(([key, rows]) => {
@@ -188,7 +188,7 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
 
           <div className="sports-footnote">
             <ShieldCheck size={16} />
-            <span>All prices are illustrative simulated data. Token stakes are settled in your account ledger and count toward the 3× wagering rule.</span>
+            <span>Prices are set by 19X Sports and settle in your account ledger. Stakes count toward the 3× wagering rule.</span>
           </div>
         </main>
 
@@ -202,17 +202,17 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
           </div>
           <div className="panel rail-panel help-panel">
             <span className="eyebrow">First time here?</span>
-            <h3>How token betting works</h3>
+            <h3>How betting works</h3>
             <ol>
               <li>Pick a fixture and tap 1, X, or 2.</li>
-              <li>Set a token stake in your slip.</li>
+              <li>Set a stake in your slip.</li>
               <li>Your bet is recorded server-side. Open bets appear in your dashboard.</li>
             </ol>
             <Link to="/help/getting-started" className="text-btn">Read the quick start <ArrowRight size={14} /></Link>
           </div>
           <div className="panel rail-panel limits-panel">
             <Zap size={18} />
-            <div><strong>Play within limits</strong><span>Set a daily token limit in Responsible Gaming.</span></div>
+            <div><strong>Play within limits</strong><span>Set a daily limit in Responsible Gaming.</span></div>
             <Link to="/account/responsible" className="text-btn">Manage</Link>
           </div>
         </aside>
@@ -255,7 +255,7 @@ export function BetSlipRail() {
         <div className="slip-rail-empty">
           <ReceiptText size={20} />
           <strong>No selections yet</strong>
-          <span>Tap 1, X, or 2 on any fixture to start a token slip.</span>
+          <span>Tap 1, X, or 2 on any fixture to start a bet slip.</span>
         </div>
       ) : (
         <div className="slip-rail-body">
@@ -274,7 +274,7 @@ function VirtualsContent({ games, matches }: { games: ReturnType<typeof useData>
     <div className="virtuals-content">
       <section className="panel virtuals-hero">
         <div>
-          <span className="eyebrow"><Zap size={13} /> Simulated sport</span>
+          <span className="eyebrow"><Zap size={13} /> Virtual sport</span>
           <h2>Short cycles. Fast results.</h2>
           <p>Virtual events run on compressed schedules. Every event settles instantly and is recorded by the server.</p>
         </div>
@@ -289,8 +289,8 @@ function VirtualsContent({ games, matches }: { games: ReturnType<typeof useData>
       </div>
       <section className="league-block panel">
         <div className="league-head">
-          <div><span className="league-icon"><SportIcon sport="horse-racing" size={17} /></span><strong>Virtual racing schedule</strong><span className="league-sport">simulated</span></div>
-          <Badge tone="outline">Simulated</Badge>
+          <div><span className="league-icon"><SportIcon sport="horse-racing" size={17} /></span><strong>Virtual racing schedule</strong><span className="league-sport">virtual</span></div>
+          <Badge tone="outline">Virtual</Badge>
         </div>
         {matches.map((match) => <MatchRow key={match.id} match={match} showLeague />)}
       </section>

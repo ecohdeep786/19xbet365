@@ -37,8 +37,8 @@ export function CrashGame({ game, stake, setStake, balance, onBalance, onSettled
   }, []);
 
   const launch = async () => {
-    if (stake < 5) { setError("Stake must be at least 5 tokens."); return; }
-    if (stake > balance) { setError("Your token balance is too low. Deposit tokens via QR to play."); return; }
+    if (stake < 5) { setError("Minimum stake is ₹5."); return; }
+    if (stake > balance) { setError("Insufficient balance. Add money via UPI QR to play."); return; }
     setError(null);
     setResult(null);
     setCrashPoint(null);

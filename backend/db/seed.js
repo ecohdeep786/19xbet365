@@ -65,7 +65,7 @@ const ROLES = [
   },
   {
     code: "player", name: "Player", rank: 4,
-    description: "Self-service access to sports, games, coins, history, responsible-play tools, and support.",
+    description: "Self-service access to sports, games, wallet, history, responsible-play tools, and support.",
     permissions: []
   }
 ];
@@ -173,7 +173,7 @@ async function main() {
       if (balance > 0) {
         await client.query(
           `INSERT INTO transactions (account_id, type, amount, balance_after, description, reference_type, reference_id, created_at)
-           VALUES ($1,'welcome_bonus',$2,$2,'Welcome coin allocation','welcome',$1,$3)`,
+           VALUES ($1,'welcome_bonus',$2,$2,'Welcome credit','welcome',$1,$3)`,
           [ids[key], balance, created]
         );
       }
@@ -314,15 +314,16 @@ async function main() {
       ["platformTagline", "Play beyond the ordinary.", "Brand tagline"],
       ["maintenanceMode", false, "Pauses public playable actions when enabled"],
       ["registrationsEnabled", true, "Allows new player registration"],
-      ["maxGameStake", 5000, "Maximum token stake per game round"],
-      ["maxSportsStake", 5000, "Maximum token stake per sports bet"],
+      ["maxGameStake", 5000, "Maximum INR stake per game round"],
+      ["maxSportsStake", 5000, "Maximum INR stake per sports bet"],
       ["maxSportsPayout", 50000, "Maximum potential return per sports bet"],
       ["depositMode", "qr", "Deposit mode: qr, manual_review, sandbox or disabled"],
-      ["depositUpiId", "19xbet365@upi", "UPI ID encoded into each generated deposit QR (replace with your real collection UPI ID)"],
-      ["depositPayeeName", "19xbet365", "Payee name encoded into each generated deposit QR"],
+      ["depositUpiId", "", "Collection UPI ID (optional; uploading a collection QR image is preferred)"],
+      ["depositPayeeName", "19xbet365", "Payee name shown to players on the deposit page"],
       ["depositQrExpiryMinutes", 20, "Minutes before an unpaid deposit QR is shown as expired"],
-      ["depositQrImageUrl", "", "Optional static QR image fallback when no UPI ID is configured"],
-      ["depositInstructions", "Scan the QR with any UPI app and pay the exact amount shown. Then submit the 12-digit UTR from your payment app. Tokens are credited automatically once the payment is verified.", "Instructions shown on the deposit page"],
+      ["depositQrImageUrl", "", "Payment QR image URL fallback (optional; prefer uploading a collection QR image)"],
+      ["depositQrImageData", "", "Uploaded collection QR image (data URL) shown to players on the deposit page"],
+      ["depositInstructions", "Scan the payment QR with any UPI app and pay the exact INR amount shown. Submit the UTR from your payment app. Your wallet is credited in INR once the payment is verified.", "Instructions shown on the deposit page"],
       ["depositMin", 50, "Minimum deposit amount"],
       ["depositMax", 100000, "Maximum deposit amount"],
       ["withdrawalsEnabled", true, "Allow bank withdrawal requests after 3x wagering"],
@@ -330,9 +331,9 @@ async function main() {
       ["withdrawalMax", 50000, "Maximum withdrawal request amount"],
       ["withdrawalWagerMultiplier", 3, "Times the total deposited amount that must be wagered before a bank withdrawal"],
       ["supportEmail", "support@19xbet365.test", "Support contact"],
-      ["licenseStatus", "Operator-configured QR token platform", "Regulatory status shown in the footer"],
-      ["thirdPartyIntegrations", "disabled", "Certified provider connections"],
-      ["realMoneyEnabled", false, "Hard-disabled pending licensing"],
+      ["licenseStatus", "Play responsibly · 18+", "Regulatory status shown in the footer"],
+      ["thirdPartyIntegrations", "disabled", "Third-party provider connections"],
+      ["realMoneyEnabled", false, "Legacy PSP rail flag (UPI QR + bank transfer flow is active)"],
       ["responsibleGaming", "enabled", "Responsible-play tooling (always enabled; session limits and reality checks are enforced server-side)"],
       ["auditRetentionDays", 2555, "Retention window for operational logs and raw payment payloads; the audit ledger is immutable and preserved"],
       ["liveUpdates", true, "WebSocket activity channel"],
@@ -448,7 +449,7 @@ async function main() {
       const created = isoDaysAgo(player.daysAgo, 10);
       await client.query(
         `INSERT INTO transactions (account_id,type,amount,balance_after,description,reference_type,created_at)
-         VALUES ($1,'welcome_bonus',$2,$2,'Welcome coin allocation','welcome',$3)`,
+         VALUES ($1,'welcome_bonus',$2,$2,'Welcome credit','welcome',$3)`,
         [accountId, welcome, created]
       );
       const rounds = randomInt(3, 9);
@@ -498,10 +499,10 @@ async function main() {
       [ids.alexrowan]
     );
     const notes = [
-      ["Crash Orbit tournament is live", "Altitude Week is underway. Your best completed cash-out this week is 1.86x. The top ten share 250,000 coins.", "promo", "/promotions", false, 1],
+      ["Crash Orbit tournament is live", "Altitude Week is underway. Your best completed cash-out this week is 1.86x. The top ten share ₹250,000.", "promo", "/promotions", false, 1],
       ["New sign-in detected", "A sign-in to your account was recorded from your current browser. If this was not you, change your password and sign out other sessions.", "security", "/account/security", false, 2],
-      ["Your Mines Vault round settled", "A 150.00-coin round ended on a mine. Review the full round in game activity.", "game", "/account/activity", true, 3],
-      ["Welcome to 19xbet365", "Your token wallet is ready. Explore sports, originals, and responsible-play tools.", "system", "/account", true, 30]
+      ["Your Mines Vault round settled", "A ₹150.00 round ended on a mine. Review the full round in game activity.", "game", "/account/activity", true, 3],
+      ["Welcome to 19xbet365", "Your wallet is ready. Explore sports, 19X Originals and responsible-play tools.", "system", "/account", true, 30]
     ];
     for (const [title, body, type, link, read, days] of notes) {
       await client.query(
@@ -556,12 +557,12 @@ async function main() {
 
     // Seed audit trail (hash-chained, append-only) ---------------------------
     const auditSeed = [
-      { actor: "master", action: "platform.foundation_initialized", entityType: "platform", entityId: "19xbet365", summary: "19xbet365 token platform initialized with QR deposit controls enabled." },
+      { actor: "master", action: "platform.foundation_initialized", entityType: "platform", entityId: "19xbet365", summary: "19xbet365 INR wallet platform initialized with UPI QR deposit controls enabled." },
       { actor: "master", action: "real_money.disabled", entityType: "configuration", entityId: "realMoneyEnabled", summary: "Licensed real-money operations hard-disabled pending legal, KYC/AML and payment partner sign-off." },
       { actor: "mercer", action: "account.suspended", entityType: "account", entityId: ids.sofialind, summary: "Suspended Sofia Lind pending ownership verification." },
-      { actor: "owen", action: "credits.credited", entityType: "account", entityId: ids.mateocruz, summary: "Credited 2,500.00 coins to Mateo Cruz: tournament correction." },
+      { actor: "owen", action: "credits.credited", entityType: "account", entityId: ids.mateocruz, summary: "Credited ₹2,500.00 to Mateo Cruz: tournament correction." },
       { actor: "chen", action: "network.branch_reviewed", entityType: "network", entityId: ids.chen, summary: "Reviewed the Chen branch hierarchy and direct-player assignments." },
-      { actor: "master", action: "settings.updated", entityType: "setting", entityId: "licenseStatus", summary: "Confirmed demonstration licensing status in platform settings." },
+      { actor: "master", action: "settings.updated", entityType: "setting", entityId: "licenseStatus", summary: "Configured platform licensing status in platform settings." },
       { actor: "priya", action: "support.ticket_updated", entityType: "support_ticket", entityId: null, summary: "Resolved a support ticket in the Nair delegated network." },
       { actor: "master", action: "roles.permissions_updated", entityType: "role", entityId: "sub_admin", summary: "Reviewed delegated permissions for the Sub-admin role." },
       { actor: "luca", action: "player.onboarded", entityType: "account", entityId: ids.niawilliams, summary: "Onboarded Nia Williams under the Moretti branch." },

@@ -1,0 +1,889 @@
+{
+  "generatedAt": "2026-12-20T09:26:46.979Z",
+  "total": 55,
+  "passed": 55,
+  "failed": [],
+  "results": [
+    {
+      "id": "crash-orbit",
+      "name": "Crash Orbit",
+      "category": "crash",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 55.5,
+        "status": "settled",
+        "outcome": "Cashed out at 1.11x"
+      },
+      "before": 22500,
+      "after": 22505.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "mines-vault",
+      "name": "Mines Vault",
+      "category": "mines",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 55,
+        "status": "settled",
+        "outcome": "Cashed out at 1.10x"
+      },
+      "before": 22505.5,
+      "after": 22510.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "plinko-drop",
+      "name": "Plinko Drop",
+      "category": "plinko",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 30,
+        "status": "settled",
+        "outcome": "Landed in bucket 5 at 0.60x"
+      },
+      "before": 22510.5,
+      "after": 22490.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "dice-roll",
+      "name": "Dice Roll",
+      "category": "dice",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "Rolled 28.36 — no win at 1.98x"
+      },
+      "before": 22490.5,
+      "after": 22440.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "wheel-of-astra",
+      "name": "Wheel of 19X",
+      "category": "wheel",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 75,
+        "status": "settled",
+        "outcome": "Wheel stopped at 1.50x"
+      },
+      "before": 22440.5,
+      "after": 22465.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "coin-flip",
+      "name": "Coinflip",
+      "category": "coinflip",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "Coin landed tails — no win"
+      },
+      "before": 22465.5,
+      "after": 22415.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "hi-lo",
+      "name": "Hi-Lo",
+      "category": "cards",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "5 → 3 — incorrect call"
+      },
+      "before": 22415.5,
+      "after": 22365.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "lucky-ten",
+      "name": "Lucky Ten",
+      "category": "lucky",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "Draw: 1 — no match"
+      },
+      "before": 22365.5,
+      "after": 22315.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "nova-fruits",
+      "name": "Nova Fruits",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "No winning line this spin"
+      },
+      "before": 22315.5,
+      "after": 22265.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "velocity-derby",
+      "name": "Velocity Derby",
+      "category": "virtuals",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "Orion Dash won — your pick finished 4 of 6"
+      },
+      "before": 22265.5,
+      "after": 22215.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "keno-blitz",
+      "name": "Keno Blitz",
+      "category": "instant",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 125,
+        "status": "settled",
+        "outcome": "2 of 3 numbers matched — 2.50x"
+      },
+      "before": 22215.5,
+      "after": 22290.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "scratch-nova",
+      "name": "Scratch Nova",
+      "category": "instant",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "No matching trio"
+      },
+      "before": 22290.5,
+      "after": 22240.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "limbo-velocity",
+      "name": "Limbo Velocity",
+      "category": "instant",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "Limbo at 1.06x — target 2.00x missed"
+      },
+      "before": 22240.5,
+      "after": 22190.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "airball-crash",
+      "name": "Airball",
+      "category": "crash",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 55.5,
+        "status": "settled",
+        "outcome": "Cashed out at 1.11x"
+      },
+      "before": 22190.5,
+      "after": 22196,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "tower-climb",
+      "name": "Tower Climb",
+      "category": "instant",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 130,
+        "status": "settled",
+        "outcome": "Tower cleared — 3 floors at 2.60x"
+      },
+      "before": 22196,
+      "after": 22276,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "neon-fortune",
+      "name": "Neon Fortune",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "No winning line this spin"
+      },
+      "before": 22276,
+      "after": 22226,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "starlight-lines",
+      "name": "Starlight Lines",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 32.5,
+        "status": "settled",
+        "outcome": "5 winning lines — 0.65x"
+      },
+      "before": 22226,
+      "after": 22208.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "golden-nova",
+      "name": "Golden Nova",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "No winning line this spin"
+      },
+      "before": 22208.5,
+      "after": 22158.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "mystic-temple",
+      "name": "Mystic Temple",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 30,
+        "status": "settled",
+        "outcome": "2 winning lines — 0.60x"
+      },
+      "before": 22158.5,
+      "after": 22138.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "sakura-fortune",
+      "name": "Sakura Fortune",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 2156,
+        "status": "settled",
+        "outcome": "10 free spins at 2x — total 43.12x"
+      },
+      "before": 22138.5,
+      "after": 24244.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "cyber-heist",
+      "name": "Cyber Heist",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "No winning line this spin"
+      },
+      "before": 24244.5,
+      "after": 24194.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "dragons-vault",
+      "name": "Dragon's Vault",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 163.5,
+        "status": "settled",
+        "outcome": "5 winning lines — 3.27x"
+      },
+      "before": 24194.5,
+      "after": 24308,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "frost-queen",
+      "name": "Frost Queen",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "No winning line this spin"
+      },
+      "before": 24308,
+      "after": 24258,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "cairo-nights",
+      "name": "Cairo Nights",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "No winning line this spin"
+      },
+      "before": 24258,
+      "after": 24208,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "jungle-spirit",
+      "name": "Jungle Spirit",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "No winning line this spin"
+      },
+      "before": 24208,
+      "after": 24158,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "aztec-eclipse",
+      "name": "Aztec Eclipse",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "No winning line this spin"
+      },
+      "before": 24158,
+      "after": 24108,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "neon-reels",
+      "name": "Neon Reels",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 119.5,
+        "status": "settled",
+        "outcome": "1 winning line — 2.39x"
+      },
+      "before": 24108,
+      "after": 24177.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "gilded-crown",
+      "name": "Gilded Crown",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 1106,
+        "status": "settled",
+        "outcome": "10 free spins at 2x — total 22.12x"
+      },
+      "before": 24177.5,
+      "after": 25233.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "titans-gate",
+      "name": "Titan's Gate",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "No winning line this spin"
+      },
+      "before": 25233.5,
+      "after": 25183.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "lucky-lanterns",
+      "name": "Lucky Lanterns",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 88,
+        "status": "settled",
+        "outcome": "1 winning line — 1.76x"
+      },
+      "before": 25183.5,
+      "after": 25221.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "crystal-cavern",
+      "name": "Crystal Cavern",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "No winning line this spin"
+      },
+      "before": 25221.5,
+      "after": 25171.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "phoenix-fire",
+      "name": "Phoenix Fire",
+      "category": "slots",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 258,
+        "status": "settled",
+        "outcome": "2 winning lines — 5.16x"
+      },
+      "before": 25171.5,
+      "after": 25379.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "astra-roulette-live",
+      "name": "19X Roulette",
+      "category": "live-casino",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 100,
+        "status": "settled",
+        "outcome": "Roulette 32 red — Red paid 2x"
+      },
+      "before": 25379.5,
+      "after": 25429.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "blackjack-azure",
+      "name": "Blackjack Azure",
+      "category": "live-casino",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 100,
+        "status": "settled",
+        "outcome": "Dealer loses"
+      },
+      "before": 25429.5,
+      "after": 25479.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "baccarat-royale",
+      "name": "Baccarat Royale",
+      "category": "live-casino",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 100,
+        "status": "settled",
+        "outcome": "Player 2 · Banker 1 — Player paid 2x"
+      },
+      "before": 25479.5,
+      "after": 25529.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "dream-wheel-live",
+      "name": "Dream Wheel",
+      "category": "live-casino",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "Wheel stopped at 0.00x"
+      },
+      "before": 25529.5,
+      "after": 25479.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "holdem-prime",
+      "name": "Texas Hold'em Prime",
+      "category": "live-casino",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 97.5,
+        "status": "settled",
+        "outcome": "Pair vs High card — win 1.95x"
+      },
+      "before": 25479.5,
+      "after": 25527,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "sicbo-nova",
+      "name": "Sic Bo Nova",
+      "category": "live-casino",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 100,
+        "status": "settled",
+        "outcome": "Sic Bo 3+4+4 = 11 — Big 11-17 paid 2x"
+      },
+      "before": 25527,
+      "after": 25577,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "speed-baccarat",
+      "name": "Speed Baccarat",
+      "category": "live-casino",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 50,
+        "status": "settled",
+        "outcome": "Player 7 · Banker 7 — tie, stake pushed"
+      },
+      "before": 25577,
+      "after": 25577,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "virtual-football",
+      "name": "Virtual Football League",
+      "category": "virtuals",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "Northbridge FC 0-0 Real Valera — Northbridge FC did not land"
+      },
+      "before": 25577,
+      "after": 25527,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "speed-derby",
+      "name": "Speed Derby",
+      "category": "virtuals",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "Atlas Wind won — your pick finished 7 of 8"
+      },
+      "before": 25527,
+      "after": 25477,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "greyhound-sprint",
+      "name": "Greyhound Sprint",
+      "category": "virtuals",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 125,
+        "status": "settled",
+        "outcome": "Rapid Ember won — your pick paid 2.50x"
+      },
+      "before": 25477,
+      "after": 25552,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "virtual-basketball",
+      "name": "Virtual Basketball",
+      "category": "virtuals",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "Coastal Hawks 94-99 Metro Kings — Coastal Hawks did not win"
+      },
+      "before": 25552,
+      "after": 25502,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "virtual-tennis",
+      "name": "Virtual Tennis Open",
+      "category": "virtuals",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 61,
+        "status": "settled",
+        "outcome": "A. Petrov 2-0 M. Silva — A. Petrov won 1.22x"
+      },
+      "before": 25502,
+      "after": 25513,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "bingo-bonanza",
+      "name": "Bingo Bonanza",
+      "category": "bingo",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "No completed line"
+      },
+      "before": 25513,
+      "after": 25463,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "bingo-neon",
+      "name": "Neon Bingo",
+      "category": "bingo",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "No completed line"
+      },
+      "before": 25463,
+      "after": 25413,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "video-poker-deluxe",
+      "name": "Video Poker Deluxe",
+      "category": "poker",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "Low pair"
+      },
+      "before": 25413,
+      "after": 25363,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "tv-wheelbet",
+      "name": "WheelBet",
+      "category": "tv",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "Wheel 11 black — Red did not win"
+      },
+      "before": 25363,
+      "after": 25313,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "war-of-elements",
+      "name": "War of Elements",
+      "category": "tv",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 90,
+        "status": "settled",
+        "outcome": "Fire won — 1.80x"
+      },
+      "before": 25313,
+      "after": 25353,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "toto-fifteen",
+      "name": "Toto 15",
+      "category": "toto",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "4 of 15 correct — no prize"
+      },
+      "before": 25353,
+      "after": 25303,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "lotto-636",
+      "name": "Lotto 6/36",
+      "category": "lotto",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "0 of 6 matched — no prize"
+      },
+      "before": 25303,
+      "after": 25253,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "scratch-gold",
+      "name": "Scratch Gold",
+      "category": "scratch",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "No matching trio"
+      },
+      "before": 25253,
+      "after": 25203,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "scratch-lucky",
+      "name": "Scratch Lucky",
+      "category": "scratch",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 181.5,
+        "status": "settled",
+        "outcome": "Three Lucky Coin symbols — 3.63x"
+      },
+      "before": 25203,
+      "after": 25334.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "reef-hunter",
+      "name": "Reef Hunter",
+      "category": "fishing",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 100,
+        "status": "settled",
+        "outcome": "Sardine caught — 2x"
+      },
+      "before": 25334.5,
+      "after": 25384.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    },
+    {
+      "id": "shadow-hunt",
+      "name": "Shadow Hunt",
+      "category": "fishing",
+      "ok": true,
+      "round": {
+        "bet": 50,
+        "payout": 0,
+        "status": "settled",
+        "outcome": "Fox spotted — no catch"
+      },
+      "before": 25384.5,
+      "after": 25334.5,
+      "fakeMoney": false,
+      "hasResultUi": true
+    }
+  ],
+  "consoleErrors": []
+}

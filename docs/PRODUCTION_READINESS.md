@@ -1,7 +1,7 @@
 # Production Readiness
 
-**Status: LIVE on Google Cloud Run (19 Dec 2026) at https://xbet365-yf3vte6pka-uc.a.run.app with internal QR token deposits (1 token = INR 1), 3× wagering and Master Admin approved bank withdrawals.**
-The product flow is implemented end-to-end. Operators remain responsible for licensing, KYC/AML, tax and payment compliance in the jurisdictions they serve; `realMoneyEnabled` stays hard-locked and no PSP/card checkout or automated bank payout API is connected. The deployment runbook is in [`DEPLOYMENT.md`](DEPLOYMENT.md); money-flow details are in [`PAYMENTS_AND_BONUSES.md`](PAYMENTS_AND_BONUSES.md).
+**Status: LIVE on Google Cloud Run (20 Dec 2026) at https://xbet365-yf3vte6pka-uc.a.run.app with an INR (₹) wallet, admin-uploaded UPI collection QR, 1:1 verified deposit credit, 3× wagering and Master Admin approved bank withdrawals.**
+The product flow is implemented end-to-end and tested in API and browser QA. Operators remain responsible for licensing, KYC/AML, tax and payment compliance in the jurisdictions they serve; the shipped collection QR is intentionally blank until the operator uploads the legal entity's real QR in **Configuration → Deposit QR & payment collection**, and no card/PSP checkout or automated bank payout API is connected. The deployment runbook is in [`DEPLOYMENT.md`](DEPLOYMENT.md); money-flow details are in [`PAYMENTS_AND_BONUSES.md`](PAYMENTS_AND_BONUSES.md).
 
 ## Acceptance checklist
 
@@ -15,7 +15,7 @@ The product flow is implemented end-to-end. Operators remain responsible for lic
 | Device layouts tested | PASS (widths) | 320–2560, 0 overflow; physical devices not tested |
 | Game interfaces function | PASS | 55 server-authoritative 19X Originals. 45 rule-driven engines calibrated in `shared/game-rules.json` (18 distinct slots, 3 race + 3 match virtual sports, 7 tables/wheels, 6 instant/scratch, 2 bingo, 2 TV, Toto, Lotto, 2 fishing) + 10 dedicated originals; `game-math-audit`, all-games API/UI smoke, responsive 205-check audit and 23-page Playwright preview pass |
 | Demo sports settlement | PASS | 1X2 singles/accumulators and football Double Chance (1X/12/X2), Total Goals 2.5 (Over/Under) and BTTS (Yes/No) markets auto-settle with generated scores, wallet credit, notification and audit; `settlement-smoke.mjs`, `sports-markets-smoke.mjs` |
-| Internal QR deposit flow | PASS | Server-generated UPI QR with amount + `19X-XXXXXXXX` reference, UTR submission, HMAC-signed auto-verification webhook (idempotent, amount/UTR checks) and Master Admin UTR + received-amount verification; 1:1 credit, ledger/notification/audit; new accounts start empty; `deposit-smoke.mjs` **41/41**, `live-user-audit.mjs` **62/62** |
+| Internal QR deposit flow | PASS | Master Admin uploads the real collection QR image (`depositQrImageData`, PNG/JPG/WebP preview/save, audited); every deposit order shows the uploaded QR; fallback UPI ID / QR URL / dynamic QR; UTR submission, HMAC-signed auto-verification webhook (idempotent, amount/UTR checks) and Master Admin UTR + received-amount verification; 1:1 INR credit, ledger/notification/audit; new accounts start empty; `deposit-smoke.mjs` pass, `qr-upload-journey-smoke.mjs` **pass** (admin upload → player QR → UTR → verify → wallet → game), `live-user-audit.mjs` **63/63** |
 | Fantasy contests | PASS (sandbox) | Salary-cap lineup builder, transactional entries, scoring, settlement, cancel/refund, admin controls; `fantasy-smoke.mjs` |
 | KYC flow | PASS (manual) | Player submission, Master review queue, approve/reject, withdrawal gate; provider/encrypted document handling still required |
 | Withdrawal flow | PASS (bank transfer, admin approval) | Live wagering progress (default 3× total verified deposits), KYC gate, full bank details (holder, bank, account number + confirmation, IFSC, optional UPI), wallet debit on request, Master Admin sees full details + wagering snapshot, approve/reject refund/mark paid with bank reference; player history masked; `deposit-smoke.mjs`, `live-user-audit.mjs`, `compliance-ui-audit.mjs` |
@@ -44,18 +44,18 @@ The product flow is implemented end-to-end. Operators remain responsible for lic
 | Live Firebase configuration | PARTIAL | Cloud Run hostnames added to Firebase Authorized domains; email templates/API key restrictions/App Check still to verify in Firebase console |
 | Live scheduled maintenance | LIVE | Cloud Scheduler `*/2 * * * *` → `/api/internal/maintenance` (200 in Cloud Run logs); lazy settlement fallback on `/api/bootstrap` |
 | CI/CD pipeline | GREEN | GitHub Actions runs #9 (`e4f9dc4`, blackjack/markets) and #11 (`3edbe30`, fixture rollover polish) passed verify (math audit + migrations `001`–`005` + seed + API/game/special/security/financial smokes including 41-check QR money flow, sports-markets settlement and fixture rollover + DB audit) and Docker image build; Cloud Build images built, bootstrap job applied migration `005` and synced catalogue copy, Cloud Run revision `xbet365-00009-9kk` deployed |
-| Legal/licensing satisfied | FAIL / BLOCKED | no licence; no real-money operation; coin-only public launch |
+| Legal/licensing satisfied | FAIL / BLOCKED | no licence; operator must upload real collection QR and complete KYC/AML/payment/legal prerequisites before accepting real funds |
 
 ## Go/no-go by capability
 
 | Capability | Decision |
 | --- | --- |
-| Public launch (internal QR token deposits + admin-approved bank withdrawals) | **GO** in code; operator must set the real collection `depositUpiId`, configure `QR_PAYMENT_WEBHOOK_SECRET` relay, and complete licensing/KYC/AML/legal review |
-| Player account + coin wallet | **GO** (with deploy-time TLS and security checklist) |
+| Public launch (admin-uploaded UPI QR deposits + INR wallet + admin-approved bank withdrawals) | **GO** in code; operator must upload the real collection QR (`depositQrImageData`) or set a legal-entity `depositUpiId`, configure the `QR_PAYMENT_WEBHOOK_SECRET` relay, and complete licensing/KYC/AML/legal review |
+| Player account + INR wallet | **GO** (with deploy-time TLS and security checklist) |
 | Firebase player authentication | **GO** for player identity; PostgreSQL remains the wallet authority. Add authorized domains and App Check before public traffic. |
 | 19X Originals | **GO** for demo; all 55 catalogue titles playable; independent certification not done |
 | 1X2 demo sportsbook settlement | **GO** for demo; results are server-generated demonstration data |
-| Internal QR deposits (signed auto-verification + Master Admin verification) | **GO** in product; replace default `19xbet365@upi` with the entity's own collection UPI ID before accepting funds; reconcile `qr_payment_events` daily |
+| Internal QR deposits (signed auto-verification + Master Admin verification) | **GO** in product; upload the entity's own collection QR (or set a legal-entity `depositUpiId`) before accepting funds; reconcile `qr_payment_events` daily |
 | Fantasy contests | **GO** for sandbox coins; **NO-GO** for paid contests until legal review, real player data and scoring provider |
 | Manual KYC review | **GO** for sandbox; production requires an approved KYC provider, encrypted documents and sanctions screening |
 | Bank withdrawals (KYC + 3× wagering + Master Admin approval + manual bank transfer) | **GO** in product; Master Admin must transfer from the operator bank account and record the bank/UPI reference; `withdrawalWagerMultiplier=3` enforced server-side |

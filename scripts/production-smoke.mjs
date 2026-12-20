@@ -75,10 +75,11 @@ if (email && password) {
     check("Audit chain verifies", audit.status === 200 && audit.data?.chain?.intact === true, JSON.stringify(audit.data?.chain || {}).slice(0, 100));
     const settings = await request("/api/admin/settings");
     const settingValue = (key) => (settings.data?.settings || []).find((item) => item.key === key)?.value;
+    const collectionMode = settingValue("depositQrImageData") ? "uploaded QR" : settingValue("depositUpiId") ? `UPI ${settingValue("depositUpiId")}` : settingValue("depositQrImageUrl") ? "QR URL" : "awaiting admin QR upload";
     check(
-      "QR deposit and 3x withdrawal settings configured",
-      settings.status === 200 && settingValue("withdrawalWagerMultiplier") === 3 && Boolean(settingValue("depositUpiId")) && Boolean(settingValue("depositPayeeName")),
-      `upi=${settingValue("depositUpiId") || "missing"} wager=${settingValue("withdrawalWagerMultiplier")}`
+      "QR deposit mode and 3x withdrawal settings configured",
+      settings.status === 200 && settingValue("depositMode") === "qr" && settingValue("withdrawalWagerMultiplier") === 3 && Boolean(settingValue("depositPayeeName")),
+      `collection=${collectionMode} wager=${settingValue("withdrawalWagerMultiplier")}`
     );
     const depositQueue = await request("/api/admin/deposits?status=pending");
     check(

@@ -102,9 +102,9 @@ async function settleBetsForMatch(client, match) {
 
     const title = status === "won" ? "Sports bet won" : status === "void" ? "Sports bet voided" : "Sports bet settled";
     const body = status === "won"
-      ? `Your ${bet.type === "acca" ? "accumulator" : "single"} returned ${payout.toFixed(2)} tokens.`
+      ? `Your ${bet.type === "acca" ? "accumulator" : "single"} returned ₹${payout.toFixed(2)}.`
       : status === "void"
-        ? `Your ${bet.type === "acca" ? "accumulator" : "single"} was voided and ${payout.toFixed(2)} tokens was returned.`
+        ? `Your ${bet.type === "acca" ? "accumulator" : "single"} was voided and ₹${payout.toFixed(2)} was returned.`
         : `Your ${bet.type === "acca" ? "accumulator" : "single"} did not win.`;
     await client.query(
       `INSERT INTO notifications (account_id, title, body, type, link)
@@ -116,9 +116,9 @@ async function settleBetsForMatch(client, match) {
       action: "sportsbook.bet_settled",
       entityType: "bet",
       entityId: bet.id,
-      summary: `${title} · ${payout.toFixed(2)} tokens · fixture ${match.id}`,
+      summary: `${title} · ₹${payout.toFixed(2)} · fixture ${match.id}`,
       after: { status, payout, outcome, matchId: match.id },
-      ip: "demo-settlement-worker"
+      ip: "19x-sportsbook-worker"
     });
 
     settled.push({ betId: bet.id, accountId: bet.account_id, status, payout, balance });
@@ -171,9 +171,9 @@ async function replenishDemoFixtures(client) {
       action: "sportsbook.fixture_rescheduled",
       entityType: "match",
       entityId: row.id,
-      summary: `Rolled demo fixture into a new ${live ? "live" : "upcoming"} cycle`,
+      summary: `Rolled 19X Sports event into a new ${live ? "live" : "upcoming"} cycle`,
       after: { status: live ? "live" : "upcoming", startOffsetMinutes: offsetMinutes },
-      ip: "demo-settlement-worker"
+      ip: "19x-sportsbook-worker"
     });
     index += 1;
   }
@@ -222,9 +222,9 @@ export async function runDemoSettlementCycle() {
         action: "sportsbook.fixture_settled",
         entityType: "match",
         entityId: match.id,
-        summary: `Simulated fixture settled ${home}–${away} (${outcomeFor(home, away)}) · ${bets.length} bet${bets.length === 1 ? "" : "s"}`,
+        summary: `19X Sports event settled ${home}–${away} (${outcomeFor(home, away)}) · ${bets.length} bet${bets.length === 1 ? "" : "s"}`,
         after: { home, away, outcome: outcomeFor(home, away), bets: bets.length },
-        ip: "demo-settlement-worker"
+        ip: "19x-sportsbook-worker"
       });
     }
 

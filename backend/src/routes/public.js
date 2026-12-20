@@ -117,8 +117,8 @@ export async function buildBootstrap() {
     registrationsEnabled: settingBool(settingsMap.registrationsEnabled, true),
     helpArticles: catalog.helpArticles || [],
     announcements: [
-      { type: "info", title: "Internal QR token deposits", body: "Tokens are credited 1:1 after a QR payment is verified. Bank withdrawals require KYC, a 3× wagering turnover and Master Admin approval." },
-      { type: "integrity", title: "Server-authoritative rounds", body: "Every playable 19X Original round is generated and recorded on the server. Real live sports scores are clearly attributed to ESPN; simulated fixtures are labelled." }
+      { type: "info", title: "UPI QR deposits", body: "Payments are credited to your wallet in INR after a UPI QR payment is verified. Bank withdrawals require KYC, 3× wagering turnover and Master Admin approval." },
+      { type: "integrity", title: "Server-authoritative rounds", body: "Every playable 19X Original round is generated and recorded on the server. Real live sports scores are attributed to ESPN and kept separate from 19X Sports events." }
     ]
   };
 }
@@ -319,9 +319,9 @@ router.get("/settings/public", async (req, res, next) => {
 
 router.get("/responsible", async (req, res) => {
   res.json({
-    headline: "19xbet365 is token-based entertainment.",
+    headline: "19xbet365 is an INR wallet gaming platform.",
     points: [
-      "Tokens are credited 1:1 from verified internal QR deposits; bank withdrawals require KYC, 3× wagering and Master Admin approval.",
+      "Payments are credited to your wallet in INR from verified UPI QR deposits; bank withdrawals require KYC, 3× wagering and Master Admin approval.",
       "Players must be 18 or older to create an account.",
       "Daily limits, cool-offs and self-exclusion are enforced by the server; session reminders and reality checks are available in your account.",
       "If play stops feeling like entertainment, take a break and contact support."

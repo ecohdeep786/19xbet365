@@ -20,7 +20,7 @@ async function assertGameStake(stake) {
   const maxStake = await getMaxGameStake();
   if (!Number.isFinite(stake) || stake < MIN_GAME_STAKE || stake > maxStake) {
     throw Object.assign(
-      new Error(`Stake must be between ${MIN_GAME_STAKE} and ${maxStake.toLocaleString("en-GB")} tokens.`),
+      new Error(`Stake must be between ₹${MIN_GAME_STAKE} and ₹${maxStake.toLocaleString("en-IN")}.`),
       { status: 400, code: "invalid_stake" }
     );
   }
@@ -32,7 +32,7 @@ async function requirePlayableGame(gameId) {
   const game = result.rows[0];
   if (!game) throw Object.assign(new Error("Game not found."), { status: 404, code: "not_found" });
   if (!game.playable) {
-    throw Object.assign(new Error("This title is integration-ready. A certified provider session is required before play can be enabled."), {
+    throw Object.assign(new Error("This title is not available to play right now."), {
       status: 409,
       code: "provider_required"
     });
@@ -135,7 +135,7 @@ router.post("/:gameId/play", requireAuth, async (req, res, next) => {
       throw Object.assign(new Error("Use the multi-step endpoint for this game."), { status: 400, code: "invalid_endpoint" });
     }
     const stake = round2(Number(req.body?.stake));
-    if (!Number.isFinite(stake) || stake < MIN_GAME_STAKE) throw Object.assign(new Error("The minimum game stake is 5 tokens."), { status: 400, code: "invalid_stake" });
+    if (!Number.isFinite(stake) || stake < MIN_GAME_STAKE) throw Object.assign(new Error("The minimum game stake is ₹5."), { status: 400, code: "invalid_stake" });
     await assertGameStake(stake);
     const result = await withTransaction(async (client) => {
       const account = await lockAccount(client, req.account.id);
@@ -143,8 +143,8 @@ router.post("/:gameId/play", requireAuth, async (req, res, next) => {
       if (account.status !== "active") throw Object.assign(new Error("Account is restricted."), { status: 403, code: "account_restricted" });
       if (Number(account.balance) < stake) {
         const message = Number(account.balance) <= 0
-          ? "Your token wallet is empty. Deposit tokens via QR before playing."
-          : "Your token balance is too low for that stake. Deposit tokens via QR to top up.";
+          ? "Your wallet is empty. Add money via UPI QR before playing."
+          : "Your wallet balance is too low for that stake. Add money via UPI QR to top up.";
         throw Object.assign(new Error(message), { status: 400, code: "insufficient_balance" });
       }
       const roundId = crypto.randomUUID();
@@ -332,7 +332,7 @@ router.post(["/crash-orbit/:roundId/cashout", "/airball-crash/:roundId/cashout"]
     if (result.busted) {
       return res.json({ status: "busted", crashPoint: result.crashPoint, multiplier: result.current, payout: 0, balance: result.balance, message: `Too late — crash at ${result.crashPoint.toFixed(2)}x.` });
     }
-    res.json({ status: "cashed_out", multiplier: result.multiplier, payout: result.payout, balance: result.balance, crashPoint: result.crashPoint, message: `Cashed out at ${result.multiplier.toFixed(2)}x for ${result.payout.toFixed(2)} tokens.` });
+    res.json({ status: "cashed_out", multiplier: result.multiplier, payout: result.payout, balance: result.balance, crashPoint: result.crashPoint, message: `Cashed out at ${result.multiplier.toFixed(2)}x for ${result.payout.toFixed(2)} INR.` });
   } catch (error) {
     next(error);
   }
@@ -422,7 +422,7 @@ router.post("/mines-vault/:roundId/reveal", requireAuth, async (req, res, next) 
       multiplier: result.multiplier,
       payout: result.payout ?? 0,
       balance: result.balance,
-      message: result.complete ? `Vault cleared for ${result.payout.toFixed(2)} tokens.` : `Safe. Current multiplier ${result.multiplier.toFixed(2)}x.`
+      message: result.complete ? `Vault cleared for ${result.payout.toFixed(2)} INR.` : `Safe. Current multiplier ${result.multiplier.toFixed(2)}x.`
     });
   } catch (error) {
     next(error);
@@ -454,7 +454,7 @@ router.post("/mines-vault/:roundId/cashout", requireAuth, async (req, res, next)
       return { multiplier, payout: settled.payout, balance: referralReward?.refereeBalance ?? settled.balance, mines: state.mines };
     });
     broadcast({ type: "game.settled", accountId: req.account.id, gameId: "mines-vault", payout: result.payout });
-    res.json({ status: "settled", multiplier: result.multiplier, payout: result.payout, balance: result.balance, mines: result.mines, message: `Cashed out at ${result.multiplier.toFixed(2)}x for ${result.payout.toFixed(2)} tokens.` });
+    res.json({ status: "settled", multiplier: result.multiplier, payout: result.payout, balance: result.balance, mines: result.mines, message: `Cashed out at ${result.multiplier.toFixed(2)}x for ${result.payout.toFixed(2)} INR.` });
   } catch (error) {
     next(error);
   }
@@ -517,11 +517,11 @@ function blackjackOpenResponse(state, balance, message) {
 function blackjackResultMessage(outcome, payout) {
   if (outcome.hands.length > 1) {
     const parts = outcome.hands.map((hand, index) => `Hand ${index + 1} ${hand.result === "dealer_blackjack" ? "dealer BJ" : hand.result}`);
-    return `${parts.join(" · ")}. Dealer ${outcome.dealerTotal}. Total payout ${payout.toFixed(2)} tokens.`;
+    return `${parts.join(" · ")}. Dealer ${outcome.dealerTotal}. Total payout ${payout.toFixed(2)} INR.`;
   }
   if (outcome.result === "push") return `Push at ${outcome.playerTotal}. Stake returned.`;
-  if (outcome.result === "blackjack") return `Blackjack! You won ${payout.toFixed(2)} tokens.`;
-  if (outcome.result === "win") return `You won ${payout.toFixed(2)} tokens. Dealer had ${outcome.dealerTotal}.`;
+  if (outcome.result === "blackjack") return `Blackjack! You won ${payout.toFixed(2)} INR.`;
+  if (outcome.result === "win") return `You won ${payout.toFixed(2)} INR. Dealer had ${outcome.dealerTotal}.`;
   if (outcome.result === "dealer_blackjack") return `Dealer blackjack. You had ${outcome.playerTotal}.`;
   if (outcome.result === "bust") return `Bust at ${outcome.playerTotal}. Dealer had ${outcome.dealerTotal}.`;
   return `Dealer wins with ${outcome.dealerTotal} against ${outcome.playerTotal}.`;
@@ -794,7 +794,7 @@ router.post("/video-poker-deluxe/:roundId/draw", requireAuth, async (req, res, n
       payout,
       balance,
       message: draw.multiplier > 1
-        ? `${draw.label} — ${draw.multiplier}x paid ${payout.toFixed(2)} tokens.`
+        ? `${draw.label} — ${draw.multiplier}x paid ${payout.toFixed(2)} INR.`
         : draw.multiplier === 1
           ? `${draw.label} — stake returned.`
           : `${draw.label} — no winning hand.`

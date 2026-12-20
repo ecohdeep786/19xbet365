@@ -117,7 +117,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       if (!user || !detail || detail.accountId !== user.id) return;
       const won = detail.status === "won";
       const body = won
-        ? `Sports bet settled · ${Number(detail.payout || 0).toFixed(2)} tokens returned.`
+        ? `Sports bet settled · ₹${Number(detail.payout || 0).toFixed(2)} returned.`
         : detail.status === "void"
           ? "Sports bet voided · stake returned."
           : "Sports bet settled · no return this time.";

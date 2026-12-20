@@ -1,9 +1,11 @@
 export function vc(value: number | string | null | undefined, options: { compact?: boolean; sign?: boolean } = {}) {
   const amount = Number(value || 0);
-  if (options.compact && Math.abs(amount) >= 1000) {
-    return `${amount < 0 ? "-" : options.sign && amount > 0 ? "+" : ""}${(Math.abs(amount) / 1000).toFixed(Math.abs(amount) >= 10000 ? 0 : 1)}k tokens`;
+  const sign = amount < 0 ? "-" : options.sign && amount > 0 ? "+" : "";
+  const abs = Math.abs(amount);
+  if (options.compact && abs >= 1000) {
+    return `${sign}₹${(abs / 1000).toFixed(abs >= 10000 ? 0 : 1)}k`;
   }
-  return `${amount < 0 ? "-" : options.sign && amount > 0 ? "+" : ""}${Math.abs(amount).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} tokens`;
+  return `${sign}₹${abs.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 export function number(value: number | string | null | undefined) {

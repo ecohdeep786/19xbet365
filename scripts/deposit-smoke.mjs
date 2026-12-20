@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { ensureCollectionQr } from "./test-qr.mjs";
 
 const base = process.env.SMOKE_BASE_URL || "http://127.0.0.1:4000";
 const webhookSecret = process.env.QR_PAYMENT_WEBHOOK_SECRET || "19x-local-qr-webhook-secret";
@@ -52,6 +53,7 @@ let webhookResponse = null;
 try {
   const player = makeClient();
   const admin = makeClient();
+  const uploadedQr = await ensureCollectionQr(base);
 
   // 1. New player starts empty and must deposit before playing.
   const registered = await player.expect("/api/auth/register", {
@@ -60,18 +62,16 @@ try {
   }, 201);
   checks.newPlayerStartsEmpty = Number(registered.user.balance) === 0;
   const noFundsPlay = await player.raw("/api/games/limbo-velocity/play", { method: "POST", body: { stake: 10, params: { target: 2 } } });
-  checks.depositRequiredBeforePlay = noFundsPlay.status === 400 && noFundsPlay.data.error === "insufficient_balance" && /deposit/i.test(noFundsPlay.data.message);
+  checks.depositRequiredBeforePlay = noFundsPlay.status === 400 && noFundsPlay.data.error === "insufficient_balance" && /deposit|add money/i.test(noFundsPlay.data.message);
 
   // 2. QR config + generated order.
   const config = await player.expect("/api/deposits/config", {}, 200);
-  checks.qrConfig = config.mode === "qr" && /@/.test(config.upiId) && config.min === 50 && config.max === 100000 && config.webhookConfigured === true;
+  checks.qrConfig = config.mode === "qr" && config.hasUploadedQr === true && config.min === 50 && config.max === 100000 && config.webhookConfigured === true;
   const first = await player.expect("/api/deposits", { method: "POST", body: { amount: 500 } }, 201);
   const order1 = first.deposit;
   checks.qrOrderCreated = order1.stage === "awaiting_payment" && order1.status === "pending" && /^19X-[A-Z0-9]{8}$/.test(order1.reference);
-  checks.qrImageGenerated = typeof order1.qrImage === "string" && order1.qrImage.startsWith("data:image/png;base64,");
-  checks.qrPayloadEncodesAmountAndRef = String(order1.qrPayload).startsWith("upi://pay?")
-    && String(order1.qrPayload).includes("am=500.00") && String(order1.qrPayload).includes(encodeURIComponent(order1.reference))
-    && String(order1.qrPayload).includes(encodeURIComponent(config.upiId));
+  checks.adminUploadedQrUsedOnOrder = order1.qrImage === uploadedQr && order1.qrImage.startsWith("data:image/png;base64,");
+  checks.qrOrderHasUniqueReferenceAndAmount = order1.reference !== "" && Number(order1.amount) === 500 && order1.qrExpiresAt;
 
   // 3. Submit UTR, block duplicate while verifying, bad webhook signatures/amounts.
   const utrBase = String(stamp).slice(-9);
@@ -118,7 +118,7 @@ try {
   const order2 = second.deposit;
   const queue = await admin.expect("/api/admin/deposits?status=pending", {}, 200);
   const queued = queue.deposits.find((item) => item.id === order2.id);
-  checks.adminQueueShowsOrder = Boolean(queued) && queued.stage === "awaiting_payment" && queued.qrImage?.startsWith("data:image/png");
+  checks.adminQueueShowsOrder = Boolean(queued) && queued.stage === "awaiting_payment" && queued.qrImage === uploadedQr;
   checks.adminWebhookIndicator = queue.verification?.webhookConfigured === true;
   const approveWithoutUtr = await admin.raw(`/api/admin/deposits/${order2.id}/approve`, { method: "POST", body: { paidAmount: 250, note: "No UTR" } });
   checks.manualApproveRequiresUtr = approveWithoutUtr.status === 400 && approveWithoutUtr.data.error === "utr_required";

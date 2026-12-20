@@ -10,7 +10,7 @@ import { classNames, dateTime, vc } from "../../lib/format";
 const TYPE_LABELS: Record<string, string> = {
   welcome_bonus: "Welcome allocation",
   promo_credit: "Promotion bonus",
-  deposit: "QR token deposit",
+  deposit: "UPI QR deposit",
   deposit_bonus: "Deposit bonus",
   withdrawal_request: "Withdrawal request",
   withdrawal_refund: "Withdrawal refund",
@@ -81,7 +81,7 @@ export function AccountWallet() {
     <div className="account-subpage">
       <div className="subpage-head">
         <span className="eyebrow">Wallet</span>
-        <h2>Token wallet</h2>
+        <h2>Wallet</h2>
         <p>A complete ledger of QR deposits, stakes, wins, bank withdrawals and platform adjustments.</p>
       </div>
 
@@ -89,8 +89,8 @@ export function AccountWallet() {
         <div className="account-callout">
           <Info size={18} />
           <div>
-            <strong>Your token wallet is empty.</strong>
-            <span>Deposit tokens first using the internal payment QR to start playing. Paid amounts are credited 1:1 after verification.</span>
+            <strong>Your wallet is empty.</strong>
+            <span>Add money first using the UPI payment QR to start playing. Paid amounts are credited after verification.</span>
             <Link to="/account/deposit" className="text-btn">Open deposit QR</Link>
           </div>
         </div>
@@ -100,12 +100,12 @@ export function AccountWallet() {
         <div className="wallet-balance">
           <span>Available balance</span>
           <strong>{vc(user?.balance || 0)}</strong>
-          <small><ShieldCheck size={13} /> 1 token = ₹1 · bank withdrawals after 3× wagering</small>
+          <small><ShieldCheck size={13} /> Amounts in Indian Rupees (INR) · withdrawals after KYC and 3× wagering</small>
         </div>
         <div className="wallet-actions">
-          <Link to="/account/deposit" className="btn btn-primary"><Download size={16} /> Add tokens</Link>
+          <Link to="/account/deposit" className="btn btn-primary"><Download size={16} /> Add money</Link>
           <Link to="/account/withdraw" className="btn btn-secondary"><ArrowUpRight size={16} /> Withdraw</Link>
-          <div className="wallet-disabled-note"><Info size={14} /><span>Internal QR deposits credit the paid amount 1:1 once verified. Bank withdrawals require 3× wagering, KYC and Master Admin approval.</span></div>
+          <div className="wallet-disabled-note"><Info size={14} /><span>UPI QR deposits credit the paid amount 1:1 once verified. Bank withdrawals require 3× wagering, KYC and Master Admin approval.</span></div>
         </div>
       </div>
 
@@ -129,8 +129,8 @@ export function AccountWallet() {
       )}
 
       <div className="wallet-summary">
-        <div><span><ArrowDownLeft size={15} /> Tokens in</span><strong className="lime-text">{vc(credited)}</strong></div>
-        <div><span><ArrowUpRight size={15} /> Tokens out</span><strong>{vc(debited)}</strong></div>
+        <div><span><ArrowDownLeft size={15} /> Money in</span><strong className="lime-text">{vc(credited)}</strong></div>
+        <div><span><ArrowUpRight size={15} /> Money out</span><strong>{vc(debited)}</strong></div>
         <div><span><WalletCards size={15} /> Entries loaded</span><strong>{filtered.length} / {total}</strong></div>
       </div>
 

@@ -401,8 +401,8 @@ export function VideoPokerGame(props: GameProps) {
   const [error, setError] = useState<string | null>(null);
 
   const deal = async () => {
-    if (stake < 5) { setError("Stake must be at least 5 tokens."); return; }
-    if (stake > balance) { setError("Your token balance is too low. Deposit tokens via QR to play."); return; }
+    if (stake < 5) { setError("Minimum stake is ₹5."); return; }
+    if (stake > balance) { setError("Insufficient balance. Add money via UPI QR to play."); return; }
     setBusy(true); setError(null);
     try {
       const data = await api.videoPokerStart(stake);

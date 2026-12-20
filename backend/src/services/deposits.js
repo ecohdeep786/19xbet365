@@ -36,7 +36,7 @@ export async function getDepositSettings(client = null) {
   const result = await runner.query(
     "SELECT key, value FROM platform_settings WHERE key = ANY($1::text[])",
     [[
-      "depositMode", "depositUpiId", "depositPayeeName", "depositQrImageUrl",
+      "depositMode", "depositUpiId", "depositPayeeName", "depositQrImageUrl", "depositQrImageData",
       "depositInstructions", "depositMin", "depositMax", "depositQrExpiryMinutes"
     ]]
   );
@@ -48,6 +48,7 @@ export async function getDepositSettings(client = null) {
     upiId: String(map.depositUpiId || "").trim(),
     payeeName: String(map.depositPayeeName || "19xbet365").trim(),
     qrImageUrl: String(map.depositQrImageUrl || "").trim(),
+    qrImageData: String(map.depositQrImageData || "").trim(),
     instructions: String(map.depositInstructions || ""),
     min: Math.max(1, Number(map.depositMin) || 50),
     max: Math.max(1, Number(map.depositMax) || 100000),
@@ -111,16 +112,19 @@ export function serializeDeposit(row, now = new Date()) {
 export function publicDepositConfig(depositSettings) {
   return {
     mode: depositSettings.mode,
+    currency: "INR",
     upiId: depositSettings.upiId,
     payeeName: depositSettings.payeeName,
     qrImageUrl: depositSettings.qrImageUrl,
+    qrImageData: depositSettings.qrImageData,
+    hasUploadedQr: Boolean(depositSettings.qrImageData || depositSettings.qrImageUrl),
     instructions: depositSettings.instructions,
     min: depositSettings.min,
     max: depositSettings.max,
     expiryMinutes: depositSettings.expiryMinutes,
     webhookConfigured: Boolean(config.qrWebhookSecret),
     livePaymentsEnabled: config.paymentsLive,
-    tokenRate: "1 token = INR 1"
+    tokenRate: "INR"
   };
 }
 
@@ -130,13 +134,14 @@ export async function createDepositOrder({ accountId, amount: rawAmount, ip = nu
   const amount = round2(Number(rawAmount));
   if (!Number.isFinite(amount) || amount < depositSettings.min || amount > depositSettings.max) {
     throw Object.assign(
-      new Error(`Enter a deposit between ${depositSettings.min.toLocaleString("en-IN")} and ${depositSettings.max.toLocaleString("en-IN")} tokens.`),
+      new Error(`Enter a deposit between ₹${depositSettings.min.toLocaleString("en-IN")} and ₹${depositSettings.max.toLocaleString("en-IN")}.`),
       { status: 400, code: "invalid_amount" }
     );
   }
-  if (!depositSettings.upiId && !depositSettings.qrImageUrl) {
+  const staticQrImage = depositSettings.qrImageData || depositSettings.qrImageUrl || "";
+  if (!depositSettings.upiId && !staticQrImage) {
     throw Object.assign(
-      new Error("The collection UPI ID is not configured yet. Ask platform operations to set the deposit UPI ID."),
+      new Error("The payment collection QR is not configured yet. Ask platform operations to upload the collection QR in Configuration."),
       { status: 503, code: "qr_not_configured" }
     );
   }
@@ -162,36 +167,41 @@ export async function createDepositOrder({ accountId, amount: rawAmount, ip = nu
   }
 
   const expiresAt = new Date(Date.now() + depositSettings.expiryMinutes * 60_000).toISOString();
+  let reference = randomReference();
+  let attempts = 0;
+  while (attempts < 6) {
+    const clash = await query("SELECT 1 FROM deposit_requests WHERE upper(btrim(reference)) = upper($1) LIMIT 1", [reference]);
+    if (!clash.rows[0]) break;
+    reference = randomReference();
+    attempts += 1;
+  }
   let payload = null;
   let qrImageData = null;
-  if (depositSettings.upiId) {
-    let reference = randomReference();
-    let attempts = 0;
-    while (attempts < 6) {
-      const clash = await query("SELECT 1 FROM deposit_requests WHERE upper(btrim(reference)) = upper($1) LIMIT 1", [reference]);
-      if (!clash.rows[0]) break;
-      reference = randomReference();
-      attempts += 1;
-    }
-    payload = buildUpiPayload({
-      upiId: depositSettings.upiId,
-      payeeName: depositSettings.payeeName,
-      amount,
-      reference
-    });
-    qrImageData = await QRCode.toDataURL(payload, {
-      errorCorrectionLevel: "M",
-      margin: 1,
-      width: 360,
-      color: { dark: "#1d4268", light: "#ffffff" }
-    });
-    if (qrImageData.length > MAX_QR_IMAGE_BYTES) {
-      throw Object.assign(new Error("Could not generate a compact payment QR. Contact support."), { status: 500, code: "qr_generation_failed" });
-    }
+  if (staticQrImage) {
+    // The operator uploads the real collection QR (bank/UPI QR). Each order
+    // still gets a unique reference and expiry for UTR verification.
+    payload = depositSettings.upiId
+      ? buildUpiPayload({ upiId: depositSettings.upiId, payeeName: depositSettings.payeeName, amount, reference })
+      : null;
+    qrImageData = staticQrImage;
     return insertDepositOrder({ accountId, amount, reference, payload, qrImageData, expiresAt, ip });
   }
-  const reference = randomReference();
-  return insertDepositOrder({ accountId, amount, reference, payload: null, qrImageData: null, expiresAt, ip });
+  payload = buildUpiPayload({
+    upiId: depositSettings.upiId,
+    payeeName: depositSettings.payeeName,
+    amount,
+    reference
+  });
+  qrImageData = await QRCode.toDataURL(payload, {
+    errorCorrectionLevel: "M",
+    margin: 1,
+    width: 360,
+    color: { dark: "#1d4268", light: "#ffffff" }
+  });
+  if (qrImageData.length > MAX_QR_IMAGE_BYTES) {
+    throw Object.assign(new Error("Could not generate a compact payment QR. Contact support."), { status: 500, code: "qr_generation_failed" });
+  }
+  return insertDepositOrder({ accountId, amount, reference, payload, qrImageData, expiresAt, ip });
 }
 
 async function insertDepositOrder({ accountId, amount, reference, payload, qrImageData, expiresAt, ip }) {
@@ -208,14 +218,14 @@ async function insertDepositOrder({ accountId, amount, reference, payload, qrIma
     await client.query(
       `INSERT INTO notifications (account_id, title, body, type, link)
        VALUES ($1,$2,$3,'system','/account/deposit')`,
-      [accountId, "Payment QR generated", `Scan the QR and pay INR ${amount.toFixed(2)} for ${reference}. Your tokens are credited automatically once the payment is verified.`]
+      [accountId, "Payment QR generated", `Scan the QR and pay ₹${amount.toFixed(2)} for ${reference}. Your wallet is credited automatically once the payment is verified.`]
     );
     await appendAudit(client, {
       actorId: accountId,
       action: "deposit.qr_created",
       entityType: "deposit_request",
       entityId: row.id,
-      summary: `Generated payment QR for ${amount.toFixed(2)} tokens · ${reference}`,
+      summary: `Generated payment QR for ₹${amount.toFixed(2)} · ${reference}`,
       after: { amount, reference, expiresAt },
       ip
     });
@@ -256,14 +266,14 @@ export async function submitDepositUtr({ id, accountId, utr: rawUtr, ip = null }
     await client.query(
       `INSERT INTO notifications (account_id, title, body, type, link)
        VALUES ($1,$2,$3,'system','/account/deposit')`,
-      [accountId, "Payment reference received", `We are verifying UTR ${utr} for order ${deposit.reference}. Tokens are credited automatically after verification.`]
+      [accountId, "Payment reference received", `We are verifying UTR ${utr} for order ${deposit.reference}. Funds are credited to your wallet automatically after verification.`]
     );
     await appendAudit(client, {
       actorId: accountId,
       action: "deposit.utr_submitted",
       entityType: "deposit_request",
       entityId: deposit.id,
-      summary: `Submitted payment UTR for ${Number(deposit.amount).toFixed(2)} token order ${deposit.reference}`,
+      summary: `Submitted payment UTR for ₹${Number(deposit.amount).toFixed(2)} deposit order ${deposit.reference}`,
       after: { utr: maskUtr(utr), reference: deposit.reference },
       ip
     });
@@ -293,7 +303,7 @@ export async function cancelDepositOrder({ id, accountId, ip = null }) {
       action: "deposit.cancelled",
       entityType: "deposit_request",
       entityId: deposit.id,
-      summary: `Cancelled payment QR for ${Number(deposit.amount).toFixed(2)} tokens · ${deposit.reference}`,
+      summary: `Cancelled payment QR for ₹${Number(deposit.amount).toFixed(2)} · ${deposit.reference}`,
       ip
     });
     return updated.rows[0];
@@ -343,14 +353,14 @@ async function creditLockedDeposit(client, deposit, { reviewerId = null, source,
   await client.query(
     `INSERT INTO notifications (account_id, title, body, type, link)
      VALUES ($1,$2,$3,'game','/account/wallet')`,
-    [deposit.account_id, "Deposit credited", `${creditedAmount.toFixed(2)} tokens were credited after QR payment verification (order ${deposit.reference}).`]
+    [deposit.account_id, "Deposit credited", `₹${creditedAmount.toFixed(2)} was credited to your wallet after QR payment verification (order ${deposit.reference}).`]
   );
   await appendAudit(client, {
     actorId: reviewerId,
     action: "deposit.credited",
     entityType: "deposit_request",
     entityId: deposit.id,
-    summary: `Credited ${creditedAmount.toFixed(2)} tokens for verified QR deposit ${deposit.reference}`,
+    summary: `Credited ₹${creditedAmount.toFixed(2)} for verified QR deposit ${deposit.reference}`,
     before: { status: deposit.status, balance: Number(account.balance) },
     after: { status: "approved", balance, creditedAmount, utr: normalizedUtr, reference: deposit.reference, source },
     ip
@@ -399,7 +409,7 @@ export async function rejectDeposit({ id, reviewerId, reason, ip = null }) {
       action: "deposit.rejected",
       entityType: "deposit_request",
       entityId: request.id,
-      summary: `Rejected ${Number(request.amount).toFixed(2)} token QR deposit ${request.reference}: ${reason}`,
+      summary: `Rejected ₹${Number(request.amount).toFixed(2)} QR deposit ${request.reference}: ${reason}`,
       before: { status: request.status },
       after: { status: "rejected", reason, reference: request.reference },
       ip

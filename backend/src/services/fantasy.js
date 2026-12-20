@@ -115,7 +115,7 @@ export async function joinFantasyContest({ contestId, accountId, lineup, captain
     if (Number(userEntries.rows[0].count) >= contest.max_entries_per_user) throw Object.assign(new Error("You have reached the entry limit for this contest."), { status: 409, code: "entry_limit" });
     const account = await lockAccount(client, accountId);
     if (!account || account.status !== "active") throw Object.assign(new Error("This account cannot enter contests right now."), { status: 403, code: "account_restricted" });
-    if (Number(account.balance) < Number(contest.entry_fee)) throw Object.assign(new Error("Your token balance is too low for this entry. Deposit tokens via QR to top up."), { status: 400, code: "insufficient_balance" });
+    if (Number(account.balance) < Number(contest.entry_fee)) throw Object.assign(new Error("Your wallet balance is too low for this entry. Add money via UPI QR to top up."), { status: 400, code: "insufficient_balance" });
     await checkDailyLimit(client, accountId, Number(contest.entry_fee));
     const entryId = crypto.randomUUID();
     const debit = await debitStake(client, accountId, Number(contest.entry_fee), `Fantasy entry · ${contest.name}`, "fantasy_entry", entryId, "fantasy_entry");
@@ -126,7 +126,7 @@ export async function joinFantasyContest({ contestId, accountId, lineup, captain
     );
     await client.query(
       "INSERT INTO notifications (account_id, title, body, type, link) VALUES ($1,$2,$3,'game',$4)",
-      [accountId, "Fantasy entry confirmed", `${contest.name}: ${Number(contest.entry_fee).toFixed(2)} tokens entered. Your lineup locks 5 minutes before the match.`, `/fantasy/${contestId}`]
+      [accountId, "Fantasy entry confirmed", `${contest.name}: ₹${Number(contest.entry_fee).toFixed(2)} entry confirmed. Your lineup locks 5 minutes before the match.`, `/fantasy/${contestId}`]
     );
     await appendAudit(client, {
       actorId: accountId,
@@ -154,7 +154,7 @@ export async function cancelFantasyContest({ contestId, actorId, ip = null }) {
       await client.query("UPDATE fantasy_entries SET status='cancelled', settled_at=now() WHERE id=$1", [entry.id]);
       await client.query(
         "INSERT INTO notifications (account_id, title, body, type, link) VALUES ($1,$2,$3,'system',$4)",
-        [entry.account_id, "Fantasy contest cancelled", `${contest.name} was cancelled. Your ${Number(entry.entry_fee).toFixed(2)} token entry was refunded.`, "/fantasy"]
+        [entry.account_id, "Fantasy contest cancelled", `${contest.name} was cancelled. Your ₹${Number(entry.entry_fee).toFixed(2)} entry was refunded.`, "/fantasy"]
       );
     }
     await client.query("UPDATE fantasy_contests SET status='cancelled', updated_at=now() WHERE id=$1", [contestId]);
@@ -276,7 +276,7 @@ export async function settleFantasyContest({ contestId, actorId, ip = null }) {
         await creditWin(client, entry.account_id, payout, `Fantasy prize · ${contest.name}`, "fantasy_entry", entry.id, "fantasy_win");
         await client.query(
           "INSERT INTO notifications (account_id, title, body, type, link) VALUES ($1,$2,$3,'game',$4)",
-          [entry.account_id, "Fantasy prize credited", `${contest.name}: rank ${entry._rank} with ${entry._score.toFixed(2)} points. ${payout.toFixed(2)} tokens credited.`, `/fantasy/${contestId}`]
+          [entry.account_id, "Fantasy prize credited", `${contest.name}: rank ${entry._rank} with ${entry._score.toFixed(2)} points. ₹${payout.toFixed(2)} credited.`, `/fantasy/${contestId}`]
         );
       }
     }
@@ -291,7 +291,7 @@ export async function settleFantasyContest({ contestId, actorId, ip = null }) {
       action: "fantasy.contest_settled",
       entityType: "fantasy_contest",
       entityId: contestId,
-      summary: `Settled ${contest.name}: ${entries.length} entries, ${totalPaid.toFixed(2)} tokens paid`,
+      summary: `Settled ${contest.name}: ${entries.length} entries, ₹${totalPaid.toFixed(2)} paid`,
       after: { entries: entries.length, totalPaid: round2(totalPaid) },
       ip
     });

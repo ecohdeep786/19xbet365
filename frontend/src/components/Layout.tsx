@@ -48,9 +48,9 @@ const NAV: NavItem[] = [
     sport: "football",
     children: [
       { to: "/sports", label: "Sportsbook", body: "All fixtures and markets", icon: Goal },
-      { to: "/live", label: "Live sport", body: "Real scores, cricket match centre & simulated in-play", icon: Radio },
+      { to: "/live", label: "Live sport", body: "Real scores, cricket match centre & 19X in-play", icon: Radio },
       { to: "/esports", label: "Esports", body: "Competitive gaming lines", icon: Gamepad2 },
-      { to: "/virtuals", label: "Virtual sports", body: "Fast simulated events", icon: Timer }
+      { to: "/virtuals", label: "Virtual sports", body: "Fast virtual events", icon: Timer }
     ]
   },
   { label: "Live", to: "/live", icon: Radio },
@@ -79,7 +79,7 @@ const NAV: NavItem[] = [
     base: "/promotions",
     icon: LayoutGrid,
     children: [
-      { to: "/promotions", label: "Promotions", body: "Token campaigns", icon: Gift },
+      { to: "/promotions", label: "Promotions", body: "Promotions & rewards", icon: Gift },
       { to: "/tournaments", label: "Tournaments", body: "Leaderboards and prize pools", icon: Trophy },
       { to: "/results", label: "Results", body: "Settled fixtures and rounds", icon: ListChecks },
       { to: "/statistics", label: "Statistics", body: "Catalogue and game activity", icon: BarChart3 },
@@ -178,7 +178,7 @@ export function Header() {
                 <div className="nav-panel">
                   <div className="nav-panel-head">
                     <span className="eyebrow">Explore {item.label}</span>
-                    <span className="nav-panel-note">19X tokens</span>
+                    <span className="nav-panel-note">19X INR wallet</span>
                   </div>
                   <div className="nav-panel-grid">
                     {item.children.map((child) => (
@@ -200,13 +200,13 @@ export function Header() {
             ))}
           </nav>
           <div className="header-actions">
-            <span className="header-locale" title="English interface - token play">EN - TOKENS</span>
+            <span className="header-locale" title="English interface - real-money play">EN - INR</span>
             <button className="icon-btn header-search-btn" onClick={() => setSearchOpen((open) => !open)} aria-label="Search games and fixtures" aria-expanded={searchOpen} aria-controls="header-search">
               <Search size={19} />
             </button>
             {user ? (
               <>
-                <div className="header-balance" title="Token balance">
+                <div className="header-balance" title="Wallet balance">
                   <Coins size={15} />
                   <span>{vc(user.balance)}</span>
                 </div>
@@ -269,7 +269,7 @@ export function Header() {
                         <Avatar name={user.displayName} seed={user.avatarSeed} size={42} />
                         <div><strong>{user.displayName}</strong><small>{user.email}</small></div>
                       </div>
-                      <div className="account-menu-balance"><span>Token balance</span><strong>{vc(user.balance)}</strong></div>
+                      <div className="account-menu-balance"><span>Wallet balance</span><strong>{vc(user.balance)}</strong></div>
                       <Link to="/account" onClick={() => setAccountOpen(false)}><LayoutDashboard size={15} /> Dashboard</Link>
                       <Link to="/account/wallet" onClick={() => setAccountOpen(false)}><WalletCards size={15} /> Wallet & history</Link>
                       <Link to="/account/bets" onClick={() => setAccountOpen(false)}><Ticket size={15} /> My bets</Link>
@@ -307,7 +307,7 @@ export function Header() {
         <div className="header-ticker">
           <div className="ticker-track">
             <span><Zap size={12} /> Server-authoritative 19X play</span>
-            <span><Gift size={12} /> Internal QR deposits · tokens credited after verification</span>
+            <span><Gift size={12} /> UPI QR deposits · wallet credited after verification</span>
             <span><ShieldCheck size={12} /> Bank withdrawals after 3× wagering and admin approval</span>
             <span><Trophy size={12} /> Altitude Week is live</span>
             <span><Gamepad2 size={12} /> 55 playable 19X Originals</span>
@@ -397,15 +397,15 @@ export function Footer() {
       <div className="footer-shell">
         <div className="footer-brand">
           <Logo />
-          <p>An independent token gaming platform. Built with server-authoritative play, internal QR token deposits, 3× wagering bank withdrawals, and a clear line between playable 19X Originals and certified provider integration.</p>
+          <p>A real-money sportsbook, casino and original games platform. Built with server-authoritative play, UPI QR deposits, 3× wagering bank withdrawals and transparent INR wallet records.</p>
           <div className="footer-trust">
             <span><ServerCog size={15} /> Server-authoritative</span>
-            <span><Coins size={15} /> QR deposits · 1 token = ₹1</span>
+            <span><Coins size={15} /> UPI QR deposits · Indian Rupees (INR)</span>
             <span><ShieldCheck size={15} /> 18+ responsible play</span>
           </div>
           <div className="footer-badges">
             <span className="age-badge">18+</span>
-            <Badge tone="outline">QR token deposits</Badge>
+            <Badge tone="outline">UPI QR deposits</Badge>
             <Badge tone="lime">Bank withdrawals</Badge>
           </div>
         </div>
@@ -444,7 +444,7 @@ export function Footer() {
         </div>
       </div>
       <div className="footer-bottom">
-        <span>© 2026 19xbet365. Tokens are credited 1:1 after verified QR deposits. Bank withdrawals require 3× wagering and admin approval.</span>
+        <span>© 2026 19xbet365. UPI QR payments are credited to your wallet after verification. Bank withdrawals require KYC, 3× wagering and admin approval.</span>
         <span className="footer-status"><span className={`status-dot ${liveConnected ? "status-active" : "status-pending"}`} /> {liveConnected ? "Live channel connected" : "API + game engine online"}</span>
       </div>
     </footer>

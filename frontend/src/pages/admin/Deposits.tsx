@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { CheckCircle2, Clock3, Coins, Download, QrCode, RefreshCcw, ShieldAlert, ShieldCheck, XCircle, Zap } from "lucide-react";
 import { api } from "../../lib/api";
-import type { AdminDeposit, QrPaymentEvent } from "../../types";
+import type { AdminDeposit, DepositConfig, QrPaymentEvent } from "../../types";
 import { useToast } from "../../state/ToastContext";
 import { AdminHeader } from "./AdminLayout";
 import { Badge, Button, EmptyState, ErrorState, Field, Input, Modal, Skeleton, Textarea } from "../../components/UI";
@@ -28,6 +29,7 @@ export function AdminDepositsPage() {
   const { push } = useToast();
   const [deposits, setDeposits] = useState<AdminDeposit[]>([]);
   const [verification, setVerification] = useState<{ webhookConfigured: boolean; mode: string }>({ webhookConfigured: false, mode: "qr" });
+  const [qrConfig, setQrConfig] = useState<DepositConfig | null>(null);
   const [filter, setFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -64,6 +66,7 @@ export function AdminDepositsPage() {
       const data = await api.adminDeposits(filter || undefined);
       setDeposits(data.deposits);
       setVerification(data.verification || { webhookConfigured: false, mode: "qr" });
+      setQrConfig(data.qrConfig || null);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load deposit orders.");
@@ -149,9 +152,22 @@ export function AdminDepositsPage() {
       <AdminHeader
         kicker="Operations"
         title="QR deposit verification"
-        body="Verify internal QR payment orders before tokens are credited 1:1. Matching orders are credited automatically when a signed payment notification arrives; otherwise confirm the UTR and received amount against the collection account statement. Master Admin only."
+        body="Verify UPI QR payment orders before funds are credited to the wallet in INR. Matching orders are credited automatically when a signed payment notification arrives; otherwise confirm the UTR and received amount against the collection account statement. Master Admin only."
         actions={<Button variant="secondary" size="sm" icon={<RefreshCcw size={15} />} onClick={refreshAll}>Refresh</Button>}
       />
+
+      {qrConfig && !qrConfig.hasUploadedQr && !qrConfig.upiId && (
+        <div className="admin-callout">
+          <ShieldAlert size={17} />
+          <div><strong>No payment QR is published yet.</strong><span>Upload your real collection QR image in Configuration and press Save so players can add money. <Link to="/admin/settings" className="text-btn">Open Configuration</Link></span></div>
+        </div>
+      )}
+      {qrConfig && qrConfig.hasUploadedQr && (
+        <div className="admin-callout verified">
+          <ShieldCheck size={17} />
+          <div><strong>Uploaded collection QR is active on the deposit page.</strong><span>Players scan your uploaded QR, pay with any UPI app and submit the UTR for verification.</span></div>
+        </div>
+      )}
 
       <div className="admin-stat-grid deposit-admin-stats">
         <div className="stat"><div className="stat-top"><span>Pending orders</span><Clock3 size={16} /></div><strong>{pending.length}</strong><small>{awaitingVerification.length} with UTR submitted</small></div>
@@ -185,7 +201,7 @@ export function AdminDepositsPage() {
               return (
                 <article className={classNames("deposit-admin-row", `status-${deposit.status}`)} key={deposit.id}>
                   <div className="deposit-admin-main deposit-admin-main-v2">
-                    <div className="deposit-admin-amount">{vc(deposit.amount)}<span>₹{Number(deposit.amount).toFixed(2)} · 1:1 tokens</span></div>
+                    <div className="deposit-admin-amount">{vc(deposit.amount)}<span>credited to wallet in INR</span></div>
                     <div><strong>{deposit.player}</strong><span>{deposit.email} · @{deposit.username}</span></div>
                     <div><span>Order reference</span><strong>{deposit.reference}</strong></div>
                     <div><span>Payment UTR</span><strong>{deposit.utr || "Not submitted"}</strong></div>
@@ -257,17 +273,17 @@ export function AdminDepositsPage() {
       <Modal
         open={!!approving}
         onClose={() => setApproving(null)}
-        title="Verify QR payment & credit tokens"
-        footer={<><Button variant="secondary" onClick={() => setApproving(null)}>Cancel</Button><Button variant="primary" loading={busyId === approving?.id} onClick={approve} disabled={approveUtr.trim().replace(/[\s-]+/g, "").length < 6 || !(Number(approveAmount) > 0)} icon={<CheckCircle2 size={15} />}>Verify &amp; credit tokens</Button></>}
+        title="Verify QR payment & credit wallet"
+        footer={<><Button variant="secondary" onClick={() => setApproving(null)}>Cancel</Button><Button variant="primary" loading={busyId === approving?.id} onClick={approve} disabled={approveUtr.trim().replace(/[\s-]+/g, "").length < 6 || !(Number(approveAmount) > 0)} icon={<CheckCircle2 size={15} />}>Verify &amp; credit wallet</Button></>}
       >
         {approving && (
           <>
-            <p className="modal-copy">Confirm that a payment of <strong>₹{Number(approveAmount || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> for order <strong>{approving.reference}</strong> ({approving.player}) is present in the collection account statement. The received amount is credited 1:1 as tokens.</p>
+            <p className="modal-copy">Confirm that a payment of <strong>₹{Number(approveAmount || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> for order <strong>{approving.reference}</strong> ({approving.player}) is present in the collection account statement. The received amount is credited to the player wallet in INR.</p>
             <div className="form-grid">
               <Field label="Payment UTR / bank reference" required>
                 <Input value={approveUtr} onChange={(event) => setApproveUtr(event.target.value)} placeholder="12-digit UTR from the statement" />
               </Field>
-              <Field label="Amount received (₹)" required hint="Credited 1:1 as tokens.">
+              <Field label="Amount received (₹)" required hint="Credited to the player wallet.">
                 <Input type="number" min={1} step="0.01" value={approveAmount} onChange={(event) => setApproveAmount(event.target.value)} />
               </Field>
             </div>
@@ -284,7 +300,7 @@ export function AdminDepositsPage() {
         title="Reject QR deposit order"
         footer={<><Button variant="secondary" onClick={() => setRejecting(null)}>Cancel</Button><Button variant="danger" loading={busyId === rejecting?.id} onClick={reject} disabled={reason.trim().length < 4}>Reject order</Button></>}
       >
-        <p className="modal-copy">Explain why the payment could not be verified. The player receives a notification with this reason and no tokens are credited.</p>
+        <p className="modal-copy">Explain why the payment could not be verified. The player receives a notification with this reason and no funds are credited.</p>
         <Textarea rows={4} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="e.g. UTR not found in the collection account statement." />
       </Modal>
     </div>

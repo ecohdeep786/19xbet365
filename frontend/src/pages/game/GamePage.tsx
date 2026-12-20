@@ -162,9 +162,9 @@ export function GamePage() {
             <div className="game-stage-panel panel">
               <div className="stage-toolbar">
                 <div className="stage-toolbar-left">
-                  <span className={classNames("stage-status", game.playable && "online")}><span className="status-dot" /> {game.playable ? "Game engine online" : "Provider session not configured"}</span>
+                  <span className={classNames("stage-status", game.playable && "online")}><span className="status-dot" /> {game.playable ? "Game engine online" : "Not available"}</span>
                   <span className="stage-divider" />
-                  <span className="stage-balance"><span>{user ? "Token balance" : "Player session"}</span><strong>{user ? vc(user.balance) : "Sign in required"}</strong></span>
+                  <span className="stage-balance"><span>{user ? "Wallet balance" : "Player session"}</span><strong>{user ? vc(user.balance) : "Sign in required"}</strong></span>
                 </div>
                 <div className="stage-toolbar-right">
                   <Badge tone="outline"><ShieldCheck size={12} /> Server records</Badge>
@@ -174,8 +174,8 @@ export function GamePage() {
               {user && game.playable && user.balance < stake && (
                 <div className="game-low-balance">
                   <Coins size={17} />
-                  <div><strong>Your token balance is below the current stake</strong><span>Add tokens or lower your stake in the game panel.</span></div>
-                  <Link to="/account/deposit">Add tokens</Link>
+                  <div><strong>Your wallet balance is below the current stake</strong><span>Add money or lower your stake in the game panel.</span></div>
+                  <Link to="/account/deposit">Add money</Link>
                 </div>
               )}
 
@@ -208,7 +208,7 @@ export function GamePage() {
                 <div className="detail-copy">
                   <p>{game.description}</p>
                   {!game.playable && (
-                    <div className="detail-warning"><Info size={16} /><span>This is an integration-ready catalogue page. No certified provider session, live dealer feed, or real wagering is active.</span></div>
+                    <div className="detail-warning"><Info size={16} /><span>This game is not available to play right now.</span></div>
                   )}
                 </div>
               )}
@@ -229,7 +229,7 @@ export function GamePage() {
             <div className="panel game-facts-panel">
               <div className="panel-head"><span><Info size={15} /> Game facts</span></div>
               <div className="fact-list">
-                <div><span>Provider</span><strong>{game.provider}</strong></div>
+                <div><span>Studio</span><strong>{game.provider}</strong></div>
                 <div><span>Category</span><strong>{gameCategoryLabel(game.category)}</strong></div>
                 <div><span>Target RTP</span><strong>{game.rtp ? `${game.rtp}%` : "Not disclosed"}</strong></div>
                 <div><span>Volatility</span><strong>{game.volatility}</strong></div>
@@ -237,7 +237,7 @@ export function GamePage() {
                 <div><span>Integration</span><strong className={game.playable ? "lime-text" : "amber-text"}>{game.playable ? "19X server RNG" : "Provider required"}</strong></div>
                 <div><span>Audit status</span><strong>Server-recorded rounds</strong></div>
               </div>
-              <div className="fact-panel-note"><BadgeCheck size={15} /><span>{game.playable ? "Settled rounds are immutable and recorded in your activity." : "Catalogue details only. A certified provider must be connected before play."}</span></div>
+              <div className="fact-panel-note"><BadgeCheck size={15} /><span>{game.playable ? "Settled rounds are immutable and recorded in your activity." : "Game details only. This title is not available to play right now."}</span></div>
             </div>
 
             <div className="panel activity-panel">
@@ -274,7 +274,7 @@ export function GamePage() {
 
             <div className="panel responsible-mini">
               <ShieldCheck size={18} />
-              <div><strong>Play with limits</strong><span>Every stake is deducted from your token wallet, credited from verified QR deposits. Set a daily wager limit whenever you need one.</span></div>
+              <div><strong>Play with limits</strong><span>Every stake is deducted from your wallet, funded by verified UPI QR deposits. Set a daily wager limit whenever you need one.</span></div>
               <Link to="/account/responsible" className="text-btn">Limits</Link>
             </div>
           </aside>
@@ -301,12 +301,12 @@ function GameSignIn({ gameName }: { gameName: string }) {
       <span className="game-signin-icon"><LockKeyhole size={25} /></span>
       <span className="eyebrow">Account required</span>
       <h2>Sign in to play {gameName}</h2>
-      <p>Your token balance, game rounds, and payouts are recorded against your player account. Sign in or create an account, deposit via internal QR, and play.</p>
+      <p>Your wallet balance, game rounds, and payouts are recorded against your player account. Sign in or create an account, add money via UPI QR and play.</p>
       <div className="game-signin-actions">
         <Link to="/login" state={{ from: location.pathname }} className="btn btn-primary">Sign in to play <ArrowRight size={16} /></Link>
         <Link to="/register" className="btn btn-secondary">Create account</Link>
       </div>
-      <span className="game-signin-note"><ShieldCheck size={14} /> Deposit via QR · tokens credited 1:1 after verification · bank withdrawals after 3× wagering</span>
+      <span className="game-signin-note"><ShieldCheck size={14} /> Add money via UPI QR · wallet credited after verification · bank withdrawals after 3× wagering</span>
     </div>
   );
 }
@@ -316,7 +316,7 @@ function ProviderPreview({ game }: { game: ReturnType<typeof useData>["games"][n
     <div className="provider-preview">
       <GameArt game={game} className="provider-art" />
       <div className="provider-overlay">
-        <Badge tone="amber"><Info size={13} /> PROVIDER SESSION REQUIRED</Badge>
+        <Badge tone="amber"><Info size={13} /> COMING SOON</Badge>
         <h2>{game.name} is integration-ready.</h2>
         <p>{game.description}</p>
         <div className="provider-checklist">
@@ -326,7 +326,7 @@ function ProviderPreview({ game }: { game: ReturnType<typeof useData>["games"][n
           <Button variant="secondary" disabled><Play size={16} /> Play unavailable</Button>
           <Link to="/support" className="btn btn-ghost">Ask about integrations <ArrowRight size={15} /></Link>
         </div>
-        <p className="provider-fineprint">No certified provider, live feed, real-money stake, or payout is connected. This page is a catalogue preview and cannot be played.</p>
+        <p className="provider-fineprint">This title is not available for play right now.</p>
       </div>
     </div>
   );

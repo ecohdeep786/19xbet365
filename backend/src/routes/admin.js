@@ -524,7 +524,7 @@ router.post("/accounts/:id/restore", requirePermission("accounts.restore"), asyn
   }
 });
 
-// Token minting / manual balance adjustment is a Master Admin-only financial
+// Balance adjustments are a Master Admin-only financial
 // control. Other staff roles never receive credits.adjust (see migration 006
 // and role bootstrap), and this route enforces requireMaster as defence in depth.
 router.post("/accounts/:id/credits", requireMaster, async (req, res, next) => {
@@ -532,13 +532,13 @@ router.post("/accounts/:id/credits", requireMaster, async (req, res, next) => {
     const amount = round2(Number(req.body?.amount));
     const reason = String(req.body?.reason || "").trim().slice(0, 300);
     if (!Number.isFinite(amount) || amount === 0 || Math.abs(amount) > 100000) {
-      throw Object.assign(new Error("Enter an adjustment between -100,000 and +100,000 tokens."), { status: 400, code: "invalid_amount" });
+      throw Object.assign(new Error("Enter an adjustment between -100,000 and +100,000 INR."), { status: 400, code: "invalid_amount" });
     }
     if (reason.length < 8) throw Object.assign(new Error("A reason of at least 8 characters is required for every credit adjustment."), { status: 400, code: "reason_required" });
     if (req.params.id === req.account.id) throw Object.assign(new Error("Use a separate authorized account for adjustments."), { status: 400, code: "self_action" });
     const result = await withTransaction(async (client) => {
       const target = await requireTarget(req, client, "credits.adjust");
-      if (target.role_code !== "player") throw Object.assign(new Error("Token adjustments are limited to player accounts."), { status: 403, code: "target_role" });
+      if (target.role_code !== "player") throw Object.assign(new Error("Balance adjustments are limited to player accounts."), { status: 403, code: "target_role" });
       if (target.status === "closed") throw Object.assign(new Error("Closed accounts cannot receive adjustments."), { status: 400, code: "account_closed" });
       const locked = await client.query("SELECT balance, status FROM accounts WHERE id = $1 FOR UPDATE", [target.id]);
       const before = Number(locked.rows[0].balance);
@@ -552,21 +552,21 @@ router.post("/accounts/:id/credits", requireMaster, async (req, res, next) => {
       );
       await client.query(
         `INSERT INTO notifications (account_id, title, body, type, link) VALUES ($1,$2,$3,'security','/account/wallet')`,
-        [target.id, "Token balance adjusted", `${amount > 0 ? "+" : ""}${amount.toFixed(2)} tokens were ${amount > 0 ? "added to" : "deducted from"} your account by Master Admin. Reason: ${reason}.`]
+        [target.id, "Wallet balance adjusted", `₹${Math.abs(amount).toFixed(2)} was ${amount > 0 ? "added to" : "deducted from"} your account by Master Admin. Reason: ${reason}.`]
       );
       await appendAudit(client, {
         actorId: req.account.id,
         action: amount > 0 ? "credits.credited" : "credits.debited",
         entityType: "account",
         entityId: target.id,
-        summary: `${amount > 0 ? "Credited" : "Debited"} ${Math.abs(amount).toFixed(2)} tokens to ${target.display_name}: ${reason}`,
+        summary: `${amount > 0 ? "Credited" : "Debited"} ₹${Math.abs(amount).toFixed(2)} to ${target.display_name}: ${reason}`,
         before: { balance: before },
         after: { balance: after, amount, reason },
         ip: requestMeta(req).ip
       });
       return { balance: after, before, target };
     });
-    res.json({ ok: true, balance: result.balance, message: `Adjustment recorded. New balance: ${result.balance.toFixed(2)} tokens.` });
+    res.json({ ok: true, balance: result.balance, message: `Adjustment recorded. New balance: ₹${result.balance.toFixed(2)}.` });
   } catch (error) {
     next(error);
   }
@@ -1351,7 +1351,7 @@ router.post("/deposits/:id/approve", requireMaster, async (req, res, next) => {
       deposit: serializeDeposit(result.request),
       balance: result.balance,
       credited: result.credited,
-      message: `Deposit verified and ${Number(result.credited).toFixed(2)} tokens credited.`
+      message: `Deposit verified and ₹${Number(result.credited).toFixed(2)} credited to the wallet.`
     });
   } catch (error) {
     next(error);
@@ -1392,7 +1392,7 @@ router.patch("/settings/:key", requireMaster, async (req, res, next) => {
     if (["maxGameStake", "maxSportsStake", "maxSportsPayout", "withdrawalMin", "withdrawalMax", "depositMin", "depositMax"].includes(req.params.key)) {
       const amount = Number(req.body.value);
       if (!Number.isFinite(amount) || amount <= 0) {
-        throw Object.assign(new Error("Enter a positive token amount."), { status: 400, code: "invalid_value" });
+        throw Object.assign(new Error("Enter a positive amount."), { status: 400, code: "invalid_value" });
       }
     }
     if (req.params.key === "withdrawalWagerMultiplier") {
@@ -1422,6 +1422,13 @@ router.patch("/settings/:key", requireMaster, async (req, res, next) => {
         throw Object.assign(new Error("Payee name must be between 2 and 80 characters."), { status: 400, code: "invalid_value" });
       }
     }
+    if (req.params.key === "depositQrImageData") {
+      const image = String(req.body.value || "").trim();
+      if (image && (!/^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/i.test(image) || image.length > 900_000)) {
+        throw Object.assign(new Error("Upload a PNG, JPG or WebP QR image under 650 KB, or leave it blank."), { status: 400, code: "invalid_value" });
+      }
+      req.body.value = image;
+    }
     if (req.params.key === "realMoneyEnabled" && req.body.value !== false) {
       throw Object.assign(new Error("Licensed real-money rails are hard-disabled pending legal and payment sign-off."), { status: 403, code: "real_money_locked" });
     }
@@ -1441,21 +1448,27 @@ router.patch("/settings/:key", requireMaster, async (req, res, next) => {
     if (req.params.key === "maxGameStake") {
       const maxStake = Number(req.body.value);
       if (!Number.isFinite(maxStake) || maxStake < 5 || maxStake > 1000000) {
-        throw Object.assign(new Error("Maximum game stake must be between 5 and 1,000,000 tokens."), { status: 400, code: "invalid_value" });
+        throw Object.assign(new Error("Maximum game stake must be between ₹5 and ₹10,00,000."), { status: 400, code: "invalid_value" });
       }
     }
     await withTransaction(async (client) => {
       const before = await client.query("SELECT * FROM platform_settings WHERE key = $1", [req.params.key]);
       if (!before.rows[0]) throw Object.assign(new Error("Setting not found."), { status: 404, code: "not_found" });
       await client.query("UPDATE platform_settings SET value = $1, updated_by = $2, updated_at = now() WHERE key = $3", [JSON.stringify(req.body.value), req.account.id, req.params.key]);
+      const auditBefore = req.params.key === "depositQrImageData"
+        ? { hasImage: Boolean(before.rows[0].value), length: String(before.rows[0].value || "").length }
+        : { value: before.rows[0].value };
+      const auditAfter = req.params.key === "depositQrImageData"
+        ? { hasImage: Boolean(req.body.value), length: String(req.body.value || "").length }
+        : { value: req.body.value };
       await appendAudit(client, {
         actorId: req.account.id,
         action: "settings.updated",
         entityType: "setting",
         entityId: req.params.key,
         summary: `Updated platform setting ${req.params.key}`,
-        before: { value: before.rows[0].value },
-        after: { value: req.body.value },
+        before: auditBefore,
+        after: auditAfter,
         ip: requestMeta(req).ip
       });
     });
@@ -1498,7 +1511,7 @@ router.get("/system", requirePermission("system.view"), async (req, res, next) =
       integrations: integrations.rows.map((row) => ({ status: row.integration_status, count: Number(row.count) })),
       auditChain: chain,
       realMoneyRails: {
-        tokenPlatform: true,
+        inrWallet: true,
         paymentMode: depositSettings.mode,
         qrCollection: depositSettings.mode === "qr",
         webhookConfigured: Boolean(runtimeConfig.qrWebhookSecret),
@@ -1519,11 +1532,11 @@ router.get("/system", requirePermission("system.view"), async (req, res, next) =
         { name: "PostgreSQL", status: "operational", detail: `Query ${Date.now() - started} ms` },
         { name: "Realtime", status: "operational", detail: "WebSocket activity channel" },
         { name: "Game engine", status: "operational", detail: "Server-authoritative 19X Originals" },
-        { name: "Live sports feed", status: "operational", detail: "ESPN public feed: cricket scorecards, commentary and live scores" },
+        { name: "Live sports feed", status: "operational", detail: "ESPN live feed: cricket scorecards, commentary and live scores" },
         {
-          name: "QR token deposits",
+          name: "UPI QR deposits",
           status: depositSettings.mode === "qr" ? (runtimeConfig.qrWebhookSecret ? "operational" : "manual_review") : depositSettings.mode,
-          detail: runtimeConfig.qrWebhookSecret ? "Signed webhook auto-verification active; 1 token = INR 1" : "Manual Master Admin verification active; 1 token = INR 1"
+          detail: runtimeConfig.qrWebhookSecret ? "Signed UPI webhook auto-verification active; wallet credited in INR" : "Manual Master Admin verification active; wallet credited in INR"
         },
         {
           name: "Bank withdrawals",

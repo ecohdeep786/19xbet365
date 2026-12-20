@@ -142,7 +142,7 @@ export function LiveFeedPage() {
             <h1>Real scores. Real action.</h1>
             <p>
               Follow real cricket, football and basketball from the ESPN public feed. Open any cricket match for the
-              live scorecard, playing XI and ball-by-ball commentary. House-simulated betting fixtures are kept separate below.
+              live scorecard, playing XI and ball-by-ball commentary. 19X in-play sports markets are kept separate below.
             </p>
           </div>
           <div className="page-hero-stats">
@@ -252,22 +252,21 @@ export function LiveFeedPage() {
           )}
         </section>
 
-        <section className="live-demo-section" aria-label="Simulated in-play betting">
+        <section className="live-demo-section" aria-label="19X in-play sportsbook">
           <div className="live-demo-head">
             <div>
-              <span className="eyebrow"><ShieldCheck size={13} /> Simulated sportsbook</span>
-              <h2>Simulated in-play fixtures</h2>
+              <span className="eyebrow"><ShieldCheck size={13} /> 19X in-play sportsbook</span>
+              <h2>In-play sports markets</h2>
               <p>
-                These are house-generated simulated events with illustrative token odds — not real sports matches.
-                Real scores above are for information and are not priced.
+                Server-priced in-play markets from 19X Sports. Real live scores above are information-only and carry no odds.
               </p>
             </div>
-            <Badge tone="outline">Simulated fixtures</Badge>
+            <Badge tone="outline">19X Sports</Badge>
           </div>
           <div className="live-demo-grid">
             <div className="panel live-demo-matches">
               <div className="panel-head">
-                <span><Radio size={15} /> Simulated live betting</span>
+                <span><Radio size={15} /> In-play betting</span>
                 <Link to="/sports" className="text-btn">Full sportsbook <ArrowRight size={14} /></Link>
               </div>
               {demoLive.length ? (
@@ -275,8 +274,8 @@ export function LiveFeedPage() {
               ) : (
                 <EmptyState
                   icon={<Clock3 size={20} />}
-                  title="No simulated fixtures in play"
-                  body="New simulated fixtures roll onto the board automatically. Browse the full sportsbook for upcoming events."
+                  title="No in-play events right now"
+                  body="New 19X in-play events appear automatically. Browse the full sportsbook for upcoming events."
                   action={<Link to="/sports" className="btn btn-secondary btn-sm">Open sportsbook</Link>}
                 />
               )}
@@ -287,8 +286,8 @@ export function LiveFeedPage() {
                 <div className="panel-head"><span><ShieldCheck size={15} /> How this page works</span></div>
                 <div className="live-about-body">
                   <p><strong>Real feed:</strong> scores, scorecards and commentary come from ESPN. No odds are shown or accepted for real-feed matches.</p>
-                  <p><strong>Simulated fixtures:</strong> house-generated events with illustrative odds that settle in 19X tokens.</p>
-                  <p><strong>Responsible play:</strong> tokens are credited 1:1 from verified QR deposits. Bank withdrawals need KYC, 3× wagering and admin approval.</p>
+                  <p><strong>19X Sports markets:</strong> server-priced events that settle in your INR wallet.</p>
+                  <p><strong>Responsible play:</strong> payments are credited to your INR wallet after QR verification. Bank withdrawals need KYC, 3× wagering and admin approval.</p>
                   <Link to="/account/responsible" className="text-btn">Responsible gaming <ArrowRight size={13} /></Link>
                 </div>
               </div>
@@ -632,10 +631,9 @@ export function LiveMatchPage() {
                     and refresh automatically while play is live.
                   </p>
                   <p>
-                    Real-feed matches are for information only and are not priced. Simulated betting fixtures live in the
-                    sportsbook and are clearly labelled.
+                    Real-feed matches are for information only and are not priced. 19X in-play sports markets live in the sportsbook.
                   </p>
-                  <Link to="/sports" className="text-btn">Open simulated sportsbook <ArrowRight size={13} /></Link>
+                  <Link to="/sports" className="text-btn">Open sportsbook <ArrowRight size={13} /></Link>
                 </div>
               </div>
             </aside>
