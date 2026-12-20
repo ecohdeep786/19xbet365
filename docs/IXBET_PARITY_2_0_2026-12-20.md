@@ -121,9 +121,10 @@ Screenshots/evidence:
 
 ## 4. Deployment status
 
-- Migrations `010_sportsbook_v2.sql`, `011_account_totp_2fa.sql` and `012_tournament_engine.sql` are included in bootstrap.
-- Live deployment verified after publishing this release (revision and live smoke results are recorded in `docs/PRODUCTION_QA_REWORK_2026-12-20.md` section 6 and `docs/DEPLOYMENT.md`).
-- Live collection QR remains blank until the operator uploads the real entity QR; no test QR or placeholder UPI is published. Real-money licensing/legal/KYC/relay prerequisites remain external.
+- Commit `c5df891` pushed to `main`; GitHub Actions CI run **`50639678998`** passed verify (build, dependency audit, game-math audit, migrations `002`–`012` applied twice on empty DB, seed, API/game/sportsbook-v2/tournaments/two-factor/referral/deposit/fantasy/account-lifecycle smokes, DB audit) and image build.
+- Cloud Build image `us-central1-docker.pkg.dev/xbet365-ab8fb/xbet365/app:latest` built (ID `c837e12c-ee57-41d1-93af-173b53a9fc5c`); bootstrap execution `xbet365-bootstrap-7r5bb` applied migrations `010_sportsbook_v2.sql`, `011_account_totp_2fa.sql`, `012_tournament_engine.sql` and synced the 59-game catalogue, promotions, help articles, legal content and settings descriptions.
+- Cloud Run revision **`xbet365-00013-sbs`** is serving 100% of traffic at https://xbet365-yf3vte6pka-uc.a.run.app with existing env/secrets (including `BANK_DETAILS_ENCRYPTION_KEY`, now also encrypting TOTP secrets).
+- Live verified: production smoke **17/17** (59 games, 13 sports incl. Kabaddi, 72 events, 10 football market groups, match centre API, 4 computed tournaments, audit chain intact), production browser audit **25/25** (hero carousel/quick games, Kabaddi + football market panel, match centre, live ESPN feed/cricket match centre, admin QR/settings/revenue/reconciliation, mobile bottom nav, zero overflow/console errors; `capture/live-2026-12-20/`), `live-feed-smoke.mjs` **29/29**. Live settings remain `depositUpiId=""`, `depositQrImageData=""`, `licenseStatus="Play responsibly · 18+"` — collection QR is intentionally blank until the operator uploads the legal entity's real QR. Real-money licensing/legal/KYC/relay prerequisites remain external.
 
 ---
 

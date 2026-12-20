@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-20T09:33:02.396Z",
+  "generatedAt": "2026-12-20T14:54:18.567Z",
   "base": "https://xbet365-yf3vte6pka-uc.a.run.app",
   "checks": [
     {
       "name": "production live feed is fresh and attributed",
       "pass": true,
-      "detail": "58 total / 27 live"
+      "detail": "60 total / 17 live"
     },
     {
       "name": "live page shows real ESPN match cards",
       "pass": true,
-      "detail": "58"
+      "detail": "60"
     },
     {
       "name": "live page separates 19X in-play sportsbook",
@@ -38,6 +38,11 @@
       "detail": "home band"
     },
     {
+      "name": "production home shows hero carousel and quick games",
+      "pass": true,
+      "detail": "dots=3 quick=8"
+    },
+    {
       "name": "home uses token terminology",
       "pass": true,
       "detail": "tokens only"
@@ -46,6 +51,16 @@
       "name": "sportsbook shows accurate counts and Results tab",
       "pass": true,
       "detail": "sports counts"
+    },
+    {
+      "name": "production sportsbook exposes Kabaddi and Sportsbook 2.0 markets",
+      "pass": true,
+      "detail": "markets panel"
+    },
+    {
+      "name": "production match centre renders all markets and 19X tracker",
+      "pass": true,
+      "detail": "markets=10"
     },
     {
       "name": "live admin system shows INR platform and enforced controls",
@@ -94,6 +109,16 @@
     },
     {
       "name": "production mobile cricket match centre has no horizontal overflow",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "production mobile home shows bottom navigation without overflow",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "production mobile match centre has no horizontal overflow",
       "pass": true,
       "detail": "0"
     },

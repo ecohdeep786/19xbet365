@@ -2,7 +2,7 @@
 
 **Date:** 20 December 2026
 **Follows:** `docs/PRODUCTION_QA_REPORT_2026-12-20.md`
-**Live revision:** `xbet365-00012-ttd` (Cloud Run `xbet365`, `us-central1`, project `xbet365-ab8fb`; original release in sections 1–4 was `xbet365-00011-zhj`)
+**Live revision:** `xbet365-00013-sbs` (Cloud Run `xbet365`, `us-central1`, project `xbet365-ab8fb`; earlier releases in sections 1–5 were `xbet365-00011-zhj` and `xbet365-00012-ttd`)
 **URL:** https://xbet365-yf3vte6pka-uc.a.run.app
 
 This addendum records the P0/P1 code-level rework, the real live sports feed and cricket match centre release, the new automated checks, and the live deployment QA. It keeps the earlier report's honest verdict: the product is substantially stronger and the code-level blockers are largely closed, but licensed **real-money** operations remain **NO-GO** until the external legal, payment, KYC/AML, MFA/email and resilience items are completed.
@@ -170,3 +170,29 @@ This release supersedes the earlier token/placeholder-QR state described in sect
   - `live-feed-smoke.mjs` vs live: **29/29** (ESPN feed fresh, match centre tabs, mobile overflow 0, home live band, zero console errors).
   - Unsigned `POST /api/deposits/qr/webhook` remains rejected `401 invalid_signature`; public `/api/deposits/config` requires a player session.
 - The earlier P0-1 blocker is now narrowed: the upload workflow is implemented, deployed and verified, but a real legal-entity collection QR, a signed bank/UPI relay and licensing/KYC/AML/legal sign-off remain required before accepting real funds.
+
+
+---
+
+## 6. Parity 2.0 follow-up release — Sportsbook 2.0, 59 originals, tournaments, TOTP 2FA
+
+Public 1xBet India pages were reviewed read-only on 20 Dec 2026 and the closable design/function parity gaps were implemented as original 19X work; full details and the remaining honest external gaps are in `docs/IXBET_PARITY_2_0_2026-12-20.md`.
+
+### 6.1 Shipped
+
+- **Sportsbook 2.0**: 13 sports / 72 house events incl. Kabaddi; football 10 market families / 37 selections (1X2, Double Chance, Draw No Bet, Total Goals 1.5/2.5/3.5, BTTS, Team Totals 1.5, Odd/Even, Correct Score 15); 3-way sports 1X2/DC/DNB/Total; 2-way sports 1X2/Total. Live prices move with score/clock, impossible outcomes are hidden, board refreshes every 15s. Bet types: single, accumulator, multiple singles, system (2/3, 3/4 …, max 30 combinations). DNB void legs refund singles and are dropped from accumulators with remaining odds paid. Cash out quotes (10% margin, 98% cap) + immediate `bet_cashout` settlement and double-settle guards. New `/event/:id` match centre with full markets, 19X tracker stats/form/H2H/timeline (honest empty timeline for upcoming events).
+- **59 playable originals**: Andar Bahar, Teen Patti, Dragon Tiger and 7 Up 7 Down added with original server RNG engines, calibrated payouts, responsive card/dice tables and full UI play/settlement tests.
+- **Real tournament engine**: standings computed from settled qualifying rounds/bets in the tournament window; finished tournaments automatically pay the top five 40/25/15/12/8% (normalised) via idempotent `promo_credit` ledger entries + notifications + `tournament.settled` audits. Promotion copy corrected to only advertise implemented features (removed unimplemented 10% net-loss and prediction-points claims; added System Bet Builder and Cash Out Control).
+- **TOTP 2FA**: RFC6238 authenticator setup with QR/secret (AES-256-GCM encrypted at rest), 8 single-use hashed recovery codes, 10-minute hashed login challenges, 5 attempts, login step for local and Firebase accounts, disable flow, audit events and Security/Login UI.
+- **UX**: three-slide homepage hero carousel, 8-game quick strip, expanded More menu, mobile bottom navigation, redesigned bet slip (tabs, modes, open-bets cash out) and My bets cash-out UI.
+- **DB**: migrations `010_sportsbook_v2.sql`, `011_account_totp_2fa.sql`, `012_tournament_engine.sql`; schema/legacy constraint cleanup so seed/reseed and new markets coexist; seed/bootstrap relative tournament windows.
+
+### 6.2 Verification (local + live)
+
+- Local: frontend build pass (initial JS ~320 KB / 96.97 KB gzip); `game-math-audit` pass (45 rule + 14 dedicated = 59); `sportsbook-v2-smoke` **42/42**; `sportsbook-v2-ui-qa` **25/25**; `all-games-play-ui-qa` **59/59**; `card-games-ui-qa` **14/14**; `tournaments-smoke` **11/11**; `two-factor-smoke` **22/22**; `two-factor-ui-qa` **10/10**; `live-user-audit` **63/63**; `platform-controls-smoke` **63/63**; `qr-upload-journey-smoke` **20/20**; `a11y-smoke` **28–29 routes clean**; `responsive-game-audit` **258/258**; `live-feed-smoke` **29/29**; `firebase-smoke` pass; `audit:db` pass (11 migrations); npm audit 0 vulnerabilities.
+- Deployment: commit `c5df891` pushed; CI run `50639678998` green; Cloud Build `c837e12c-ee57-41d1-93af-173b53a9fc5c`; bootstrap execution `xbet365-bootstrap-7r5bb` applied migrations `010`–`012` and synced catalogue/content; Cloud Run revision **`xbet365-00013-sbs`** serving 100%.
+- Live verified: production smoke **17/17** (59 games, 13 sports, Kabaddi, 72 events, football 10 market groups, match centre API, 4 computed tournaments, audit chain intact 381 events, QR awaiting admin upload), production browser audit **25/25** (carousel/quick games, football markets panel, match centre, live ESPN feed/cricket match centre, admin QR/settings/revenue/reconciliation, mobile bottom nav, zero overflow/console errors; `capture/live-2026-12-20/match-centre-1440.jpeg`), `live-feed-smoke.mjs` **29/29**; live settings confirmed `depositUpiId=""`, `depositQrImageData=""`, `licenseStatus="Play responsibly · 18+"`.
+
+### 6.3 Remaining external gaps
+
+Licensed sports odds/streaming and provider games, certified third-party/live-dealer content, full translation/localisation, real collection QR upload by the operator, signed bank/UPI relay, KYC/AML provider/document vault, email/SMS, licensing/legal sign-off, HA/PITR/monitoring/custom domain/pen test and independent RTP certification remain external/operator prerequisites. See `docs/IXBET_PARITY_2_0_2026-12-20.md` section 5.

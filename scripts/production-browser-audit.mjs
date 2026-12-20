@@ -78,11 +78,12 @@ try {
   const sportsText = await page.locator("body").innerText();
   check("sportsbook shows accurate counts and Results tab", !/1,568/.test(sportsText) && /Results/i.test(sportsText), "sports counts");
   let marketPanelOk = false;
-  const moreButton = page.locator(".match-row .odds-more-btn").first();
+  const footballRow = page.locator(".match-row").filter({ hasText: /football/i }).first();
+  const moreButton = (await footballRow.count()) ? footballRow.locator(".odds-more-btn").first() : page.locator(".match-row .odds-more-btn").first();
   if (await moreButton.count()) {
     await moreButton.scrollIntoViewIfNeeded();
     await moreButton.click();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(350);
     const panelText = await page.locator(".match-markets-panel").first().innerText().catch(() => "");
     marketPanelOk = /Draw No Bet/i.test(panelText) && /Total Goals|Correct Score/i.test(panelText);
   }
