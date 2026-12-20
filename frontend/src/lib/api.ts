@@ -1,7 +1,7 @@
 import type {
-  Account, AdminAccount, AdminDeposit, AdminDepositQueue, AdminFantasyContest, AdminFantasyDetail, AdminOverview, AdminRevenue, AdminTicket, AdminVerification, AdminWithdrawal, AuditEvent, Bet, BlackjackResponse, BootstrapData,
+  Account, AdminAccount, AdminDeposit, AdminDepositEvents, AdminDepositQueue, AdminFantasyContest, AdminFantasyDetail, AdminOverview, AdminRevenue, AdminTicket, AdminVerification, AdminWithdrawal, AuditEvent, Bet, BlackjackResponse, BootstrapData,
   DepositConfig, DepositRequest, FantasyContest, FantasyDetail, FantasyEntry, Game, GameActivity, GameRound, Limits, Match, NetworkNode, Notification,
-  PlayerOverview, Promotion, RoleInfo, SessionInfo, SupportMessage, SupportTicket, SystemHealth,
+  LiveFeedResponse, LiveMatchDetailResponse, PlayerOverview, Promotion, RoleInfo, SessionInfo, SessionStatus, SupportMessage, SupportTicket, SystemHealth,
   Tournament, Transaction, Transfer, Verification, WithdrawalConfig, WithdrawalRequest
 } from "../types";
 
@@ -42,10 +42,13 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     try { data = JSON.parse(text); } catch { data = { message: text }; }
   }
   if (!response.ok) {
-    if (response.status === 401 && !path.startsWith("/auth/login") && !path.startsWith("/auth/register")) {
-      window.dispatchEvent(new Event("19x:unauthorized"));
-    }
     const shape = (data || {}) as { error?: string; message?: string };
+    if (response.status === 401 && !path.startsWith("/auth/login") && !path.startsWith("/auth/register")) {
+      window.dispatchEvent(new CustomEvent("19x:unauthorized", { detail: { code: shape.error || "authentication_required", message: shape.message || "" } }));
+    }
+    if (response.status === 403 && shape.error === "reality_check_due") {
+      window.dispatchEvent(new Event("19x:reality-check"));
+    }
     throw new ApiError(shape.message || "Something went wrong.", response.status, shape.error || "request_failed");
   }
   return data as T;
@@ -74,10 +77,14 @@ export const api = {
   revokeSession: (id: string) => request<{ ok: boolean }>(`/auth/sessions/${id}`, { method: "DELETE" }),
   updateProfile: (payload: { displayName: string; country: string; phone?: string; marketingOptIn?: boolean }) =>
     request<{ user: Account }>("/auth/profile", { method: "PATCH", body: json(payload) }),
+  changeEmail: (newEmail: string, currentPassword: string) =>
+    request<{ user: Account; message: string }>("/auth/change-email", { method: "POST", body: json({ newEmail, currentPassword }) }),
 
   bootstrap: () => request<BootstrapData>("/bootstrap"),
   statistics: () => request<{ games: { total: number; playable: number; players: number }; categories: { category: string; count: number }[]; sports: number; fixtures: { total: number; finished: number }; rounds: { settled: number; wagered: number; paid: number } }>("/statistics"),
   publicMatches: (params = "") => request<{ matches: Match[] }>(`/matches${params}`),
+  liveFeed: () => request<LiveFeedResponse>("/live"),
+  liveMatch: (id: string) => request<LiveMatchDetailResponse>(`/live/matches/${encodeURIComponent(id)}`),
   publicGames: (params = "") => request<{ games: Game[] }>(`/games${params}`),
   fantasyContests: () => request<{ contests: FantasyContest[] }>("/fantasy/contests"),
   fantasyContest: (id: string) => request<FantasyDetail>(`/fantasy/contests/${id}`),
@@ -90,6 +97,10 @@ export const api = {
   contentPage: (slug: string) => request<{ page: { slug: string; title: string; category: string; body: string; status: string; updated_at: string } }>(`/content/${slug}`),
 
   overview: () => request<PlayerOverview>("/player/overview"),
+  sessionStatus: () => request<{ session: SessionStatus }>("/player/session-status"),
+  confirmRealityCheck: () => request<{ session: SessionStatus; message: string }>("/player/reality-check", { method: "POST" }),
+  exportData: () => request<Record<string, unknown>>("/player/export"),
+  closeAccount: (confirm: string) => request<{ ok: boolean; message: string }>("/player/close", { method: "POST", body: json({ confirm }) }),
   transactions: (limit = 30, offset = 0, type?: string) =>
     request<{ transactions: Transaction[]; total: number }>(`/player/transactions?limit=${limit}&offset=${offset}${type ? `&type=${encodeURIComponent(type)}` : ""}`),
   bets: (status?: string) => request<{ bets: Bet[] }>(`/player/bets${status ? `?status=${status}` : ""}`),
@@ -235,6 +246,8 @@ export const api = {
     request<{ ok: boolean; message: string }>(`/admin/content/promotions/${id}`, { method: "PATCH", body: json(payload) }),
   adminCreditsLedger: () => request<{ summary: { credited: number; debited: number; adjustments: number }; activity: (Transaction & { account_name: string; account_email: string; actor_name: string | null })[]; series: { day: string; credited: number; debited: number }[] }>("/admin/credits"),
   adminDeposits: (status?: string) => request<AdminDepositQueue>(`/admin/deposits${status ? `?status=${encodeURIComponent(status)}` : ""}`),
+  adminDepositEvents: (status?: string) => request<AdminDepositEvents>(`/admin/deposits/events${status ? `?status=${encodeURIComponent(status)}` : ""}`),
+  adminRevealWithdrawalBank: (id: string, reason: string) => request<{ request: AdminWithdrawal; bankDetails: { accountHolderName: string | null; bankName: string | null; accountNumber: string | null; ifscCode: string | null; upiId: string | null }; message: string }>(`/admin/compliance/withdrawals/${id}/reveal-bank`, { method: "POST", body: json({ reason }) }),
   adminApproveDeposit: (id: string, payload: { note?: string; utr?: string; paidAmount?: number }) =>
     request<{ deposit: DepositRequest; balance: number; credited: number; message: string }>(`/admin/deposits/${id}/approve`, { method: "POST", body: json(payload) }),
   adminRejectDeposit: (id: string, reason: string) =>

@@ -1,0 +1,98 @@
+{
+  "generatedAt": "2026-12-20T08:27:26.211Z",
+  "base": "https://xbet365-yf3vte6pka-uc.a.run.app",
+  "checks": [
+    {
+      "name": "production live feed is fresh and attributed",
+      "pass": true,
+      "detail": "58 total / 27 live"
+    },
+    {
+      "name": "live page shows real ESPN match cards",
+      "pass": true,
+      "detail": "58"
+    },
+    {
+      "name": "live page separates simulated sportsbook",
+      "pass": true,
+      "detail": "simulated section"
+    },
+    {
+      "name": "live page uses token terminology",
+      "pass": true,
+      "detail": "tokens only"
+    },
+    {
+      "name": "live cricket match centre renders real scorecard header",
+      "pass": true,
+      "detail": "New Zealand tour of Australia 2026/27 | Test · Adelaide Oval | LIVE | REFRESH | AU | Australia | AUS | 3"
+    },
+    {
+      "name": "live cricket scorecard tab renders innings",
+      "pass": true,
+      "detail": "SCORECARD | TEST | AU | Australia | 363 & 9/0 (3 ov, target 351) | INNINGS\tR\tW\tOVERS\tRUN RATE\t4S\t6S\t"
+    },
+    {
+      "name": "production home shows real live sport band",
+      "pass": true,
+      "detail": "home band"
+    },
+    {
+      "name": "home uses token terminology",
+      "pass": true,
+      "detail": "tokens only"
+    },
+    {
+      "name": "sportsbook shows accurate counts and Results tab",
+      "pass": true,
+      "detail": "sports counts"
+    },
+    {
+      "name": "live admin system shows token platform and enforced controls",
+      "pass": true,
+      "detail": "system posture"
+    },
+    {
+      "name": "live admin system shows live sports feed service",
+      "pass": true,
+      "detail": "feed service"
+    },
+    {
+      "name": "live admin deposits shows webhook reconciliation log",
+      "pass": true,
+      "detail": "reconciliation panel"
+    },
+    {
+      "name": "live admin revenue uses token/QR copy",
+      "pass": true,
+      "detail": "revenue copy"
+    },
+    {
+      "name": "live admin revenue uses token values",
+      "pass": true,
+      "detail": "tokens terminology"
+    },
+    {
+      "name": "live admin settings lists enforceable operational controls",
+      "pass": true,
+      "detail": "settings"
+    },
+    {
+      "name": "production mobile live page has no horizontal overflow",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "production mobile cricket match centre has no horizontal overflow",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "no production browser console/page errors",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "errors": [],
+  "pass": true
+}

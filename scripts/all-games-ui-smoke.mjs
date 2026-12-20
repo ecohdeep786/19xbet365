@@ -52,7 +52,7 @@ for (const id of samples) {
     }
     await p.waitForTimeout(id.startsWith("virtual") ? 2400 : 1000);
     const text = await p.locator(".game-stage-panel").innerText();
-    played.push({ id, result: /win|no win|push|settled|target|floors|matched|credits|coins/i.test(text), text: text.slice(-180).replace(/\n/g, " | ") });
+    played.push({ id, result: /win|no win|push|settled|target|floors|matched|credits|tokens|coins/i.test(text), text: text.slice(-180).replace(/\n/g, " | ") });
   } catch (error) {
     played.push({ id, result: false, error: String(error).slice(0, 160) });
   }

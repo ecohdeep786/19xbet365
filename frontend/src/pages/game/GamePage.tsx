@@ -164,7 +164,7 @@ export function GamePage() {
                 <div className="stage-toolbar-left">
                   <span className={classNames("stage-status", game.playable && "online")}><span className="status-dot" /> {game.playable ? "Game engine online" : "Provider session not configured"}</span>
                   <span className="stage-divider" />
-                  <span className="stage-balance"><span>{user ? "Coin balance" : "Player session"}</span><strong>{user ? vc(user.balance) : "Sign in required"}</strong></span>
+                  <span className="stage-balance"><span>{user ? "Token balance" : "Player session"}</span><strong>{user ? vc(user.balance) : "Sign in required"}</strong></span>
                 </div>
                 <div className="stage-toolbar-right">
                   <Badge tone="outline"><ShieldCheck size={12} /> Server records</Badge>
@@ -174,8 +174,8 @@ export function GamePage() {
               {user && game.playable && user.balance < stake && (
                 <div className="game-low-balance">
                   <Coins size={17} />
-                  <div><strong>Your coin balance is below the current stake</strong><span>Add coins or lower your stake in the game panel.</span></div>
-                  <Link to="/account/deposit">Add coins</Link>
+                  <div><strong>Your token balance is below the current stake</strong><span>Add tokens or lower your stake in the game panel.</span></div>
+                  <Link to="/account/deposit">Add tokens</Link>
                 </div>
               )}
 
@@ -235,7 +235,7 @@ export function GamePage() {
                 <div><span>Volatility</span><strong>{game.volatility}</strong></div>
                 <div><span>Max win</span><strong>{game.maxWin}</strong></div>
                 <div><span>Integration</span><strong className={game.playable ? "lime-text" : "amber-text"}>{game.playable ? "19X server RNG" : "Provider required"}</strong></div>
-                <div><span>Last verified</span><strong>Today</strong></div>
+                <div><span>Audit status</span><strong>Server-recorded rounds</strong></div>
               </div>
               <div className="fact-panel-note"><BadgeCheck size={15} /><span>{game.playable ? "Settled rounds are immutable and recorded in your activity." : "Catalogue details only. A certified provider must be connected before play."}</span></div>
             </div>

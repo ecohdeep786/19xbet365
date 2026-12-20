@@ -8,11 +8,11 @@ export async function lockAccount(client, accountId) {
   return result.rows[0];
 }
 
-export async function ensureCanWager(accountRow, bet) {
+export async function ensureCanWager(accountRow, bet, maxStake = 5000) {
   if (!accountRow) throw Object.assign(new Error("Account not found."), { status: 404, code: "not_found" });
   if (accountRow.status !== "active") throw Object.assign(new Error("This account cannot place wagers right now."), { status: 403, code: "account_restricted" });
-  if (!Number.isFinite(bet) || bet <= 0) throw Object.assign(new Error("Enter a valid coin stake."), { status: 400, code: "invalid_stake" });
-  if (bet > 5000) throw Object.assign(new Error("The maximum stake per round is 5,000 coins."), { status: 400, code: "stake_limit" });
+  if (!Number.isFinite(bet) || bet <= 0) throw Object.assign(new Error("Enter a valid token stake."), { status: 400, code: "invalid_stake" });
+  if (bet > maxStake) throw Object.assign(new Error(`The maximum stake per round is ${Number(maxStake).toLocaleString("en-GB")} tokens.`), { status: 400, code: "stake_limit" });
   if (Number(accountRow.balance) < bet) {
     const message = Number(accountRow.balance) <= 0
       ? "Your token wallet is empty. Deposit tokens via QR before playing."
@@ -39,7 +39,7 @@ export async function checkDailyLimit(client, accountId, bet) {
       [accountId]
     );
     if (Number(spent.rows[0].total) + bet > Number(limit.daily_bet_limit)) {
-      throw Object.assign(new Error("This wager would exceed your daily coin limit."), { status: 403, code: "responsible_limit" });
+      throw Object.assign(new Error("This wager would exceed your daily token limit."), { status: 403, code: "responsible_limit" });
     }
   }
 }
@@ -52,9 +52,16 @@ export async function walletTransaction(client, { accountId, type, amount, balan
   );
 }
 
-export async function debitStake(client, accountId, stake, description, referenceType, referenceId, transactionType = null) {
+export async function debitStake(client, accountId, stake, description, referenceType, referenceId, transactionType = null, options = {}) {
   const account = await lockAccount(client, accountId);
-  await ensureCanWager(account, stake);
+  let maxStake = options.maxStake == null ? null : Number(options.maxStake);
+  if (maxStake == null) {
+    const settingKey = referenceType === "sports_bet" ? "maxSportsStake" : "maxGameStake";
+    const setting = await client.query("SELECT value FROM platform_settings WHERE key = $1", [settingKey]);
+    maxStake = Number(setting.rows[0]?.value ?? 5000);
+    if (!Number.isFinite(maxStake) || maxStake <= 0) maxStake = 5000;
+  }
+  await ensureCanWager(account, stake, maxStake);
   const balance = round2(Number(account.balance) - stake);
   const type = transactionType
     || (referenceType === "sports_bet" ? "bet_stake" : referenceType === "fantasy_contest" ? "fantasy_entry" : "game_stake");

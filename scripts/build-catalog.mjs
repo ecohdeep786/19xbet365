@@ -98,7 +98,7 @@ const G = (id, name, category, provider, playable, rtp, volatility, tagline, des
   rtp, volatility,
   tagline, description,
   howTo: playable ? [
-    "Set your coin stake using the controls on the right.",
+    "Set your token stake using the controls on the right.",
     "Start the round and follow the on-screen action.",
     "Cash out or let the round complete, then review the result in your activity.",
     "Use the history panel to see your last rounds. Settled in 19X tokens."
@@ -177,11 +177,11 @@ const games = [
 
 const promotions = [
   { id: "p1", title: "Internal QR Token Deposits", kicker: "INSTANT TOP-UP", description: "Generate a payment QR inside 19xbet365, pay the exact amount with any UPI app, and receive tokens 1:1 once the payment is verified. New players deposit first, then play.", type: "welcome", badge: "QR PAY", theme: "lime", endsAt: null, cta: "Open deposit QR", terms: "Tokens are credited 1:1 after QR payment verification. Bank withdrawals require KYC, a 3x wagering turnover of your deposited amount, and Master Admin approval.", prize: "1 token = INR 1" },
-  { id: "p2", title: "Crash Orbit: Altitude Week", kicker: "TOURNAMENT · LIVE", description: "The ten highest cash-out multipliers this week share a 250,000 coin prize pool.", type: "tournament", badge: "25 HOURS LEFT", theme: "cyan", endsAt: iso(25 * 60), cta: "View tournament", terms: "Open to registered players aged 18+. Minimum qualifying stake 50 coins. Leaderboard is based on the highest completed cash-out multiplier.", prize: "250,000 coins" },
-  { id: "p3", title: "Weekend Multiplier", kicker: "CASINO", description: "Play any 19X Originals game on Saturday or Sunday and collect a 10% coin top-up on net losses.", type: "casino", badge: "SAT & SUN", theme: "violet", endsAt: iso(96 * 60), cta: "Explore originals", terms: "Maximum top-up 1,000 tokens per day. Bonus tokens follow the same 3x wagering rule before bank withdrawal.", prize: "10% back" },
+  { id: "p2", title: "Crash Orbit: Altitude Week", kicker: "TOURNAMENT · LIVE", description: "The ten highest cash-out multipliers this week share a 250,000 token prize pool.", type: "tournament", badge: "25 HOURS LEFT", theme: "cyan", endsAt: iso(25 * 60), cta: "View tournament", terms: "Open to registered players aged 18+. Minimum qualifying stake 50 coins. Leaderboard is based on the highest completed cash-out multiplier.", prize: "250,000 coins" },
+  { id: "p3", title: "Weekend Multiplier", kicker: "CASINO", description: "Play any 19X Originals game on Saturday or Sunday and collect a 10% token top-up on net losses.", type: "casino", badge: "SAT & SUN", theme: "violet", endsAt: iso(96 * 60), cta: "Explore originals", terms: "Maximum top-up 1,000 tokens per day. Bonus tokens follow the same 3x wagering rule before bank withdrawal.", prize: "10% back" },
   { id: "p4", title: "Prediction Points", kicker: "SPORTS", description: "Build a five-selection football accumulator and earn double loyalty points when all five settle as winners.", type: "sports", badge: "DOUBLE XP", theme: "gold", endsAt: iso(7 * 24 * 60), cta: "View football", terms: "Minimum combined odds 3.00. Token stakes only. Loyalty points are promotional.", prize: "2× XP" },
-  { id: "p5", title: "Mines Vault: Deep Run", kicker: "TOURNAMENT · STARTS SOON", description: "Clear the most tiles without a bust. The top 50 vault runners win from a 100,000 coin pool.", type: "tournament", badge: "STARTS FRIDAY", theme: "emerald", endsAt: iso(2 * 24 * 60), cta: "Open Mines Vault", terms: "Each round is recorded. Leaderboard ranks by total tiles cleared across qualifying rounds.", prize: "100,000 coins" },
-  { id: "p6", title: "Bring a Friend", kicker: "REFERRALS", description: "Invite a friend to 19xbet365. You both receive 1,000 coins after their first game round.", type: "referral", badge: "BOTH WIN", theme: "rose", endsAt: null, cta: "Get your invite code", terms: "Referrals do not grant administrative access. One reward per verified new account. Reward tokens follow the 3x wagering rule before bank withdrawal.", prize: "1,000 tokens each" }
+  { id: "p5", title: "Mines Vault: Deep Run", kicker: "TOURNAMENT · STARTS SOON", description: "Clear the most tiles without a bust. The top 50 vault runners win from a 100,000 token pool.", type: "tournament", badge: "STARTS FRIDAY", theme: "emerald", endsAt: iso(2 * 24 * 60), cta: "Open Mines Vault", terms: "Each round is recorded. Leaderboard ranks by total tiles cleared across qualifying rounds.", prize: "100,000 coins" },
+  { id: "p6", title: "Bring a Friend", kicker: "REFERRALS", description: "Invite a friend to 19xbet365. You both receive 1,000 tokens after their first game round.", type: "referral", badge: "BOTH WIN", theme: "rose", endsAt: null, cta: "Get your invite code", terms: "Referrals do not grant administrative access. One reward per verified new account. Reward tokens follow the 3x wagering rule before bank withdrawal.", prize: "1,000 tokens each" }
 ];
 
 const tournaments = [
@@ -215,7 +215,7 @@ for (const game of games) {
   game.tagline = game.tagline.replace(/five-reel/gi, "three-reel");
   game.description = `An original 19X three-reel slot with three horizontal paylines. Set a coin stake, spin the reels, and settle matching symbols instantly. Every outcome is generated by the server and recorded in your game history.`;
   game.howTo = [
-    "Set your coin stake in the game panel.",
+    "Set your token stake in the game panel.",
     "Spin the three reels and watch the paylines settle.",
     "Three matching symbols on a line pay the top prize; pairs pay smaller returns.",
     "Review every settled spin in your game activity. Settled in 19X tokens."
@@ -230,9 +230,9 @@ for (const game of games) {
     game.provider = "19X Originals";
     game.integrationStatus = "playable_demo";
     game.tagline = game.tagline.replace(/provider|licensed/gi, "simulated");
-    game.description = "A simulated 19X virtual event with server-generated finishing order. Pick a competitor, watch the visual replay, and settle the result into your coin wallet. No real teams, animals or live events are involved.";
+    game.description = "A simulated 19X virtual event with server-generated finishing order. Pick a competitor, watch the visual replay, and settle the result into your token wallet. No real teams, animals or live events are involved.";
     game.howTo = [
-      "Pick a competitor and set your coin stake.",
+      "Pick a competitor and set your token stake.",
       "Start the event and watch the visual replay.",
       "The server-generated finishing order determines the payout.",
       "Review the result in your game activity. Settled in 19X tokens."
@@ -252,9 +252,9 @@ for (const game of games) {
     game.tagline = game.tagline.replace(/provider|licensed/gi, "server-generated");
     game.description = "An original 19X instant game with a cryptographically random server outcome. Set a coin stake, start the round, and review the result in your activity history.";
     game.howTo = [
-      "Set your coin stake.",
+      "Set your token stake.",
       "Start the round and reveal the server-generated result.",
-      "Winning outcomes are credited to your coin balance.",
+      "Winning outcomes are credited to your token balance.",
       "Review the result in game activity. Settled in 19X tokens."
     ];
     game.features = ["Server-generated outcome", "Instant settlement", "Responsive game stage", "Round history"];
@@ -274,9 +274,9 @@ for (const game of games) {
     game.tagline = "An RNG table game built for 19X. Not a live dealer feed.";
     game.description = "An original 19X RNG table game. Choose a bet, play the round, and receive a server-generated result. This is not a live dealer or certified provider table.";
     game.howTo = [
-      "Choose a bet option and set your coin stake.",
+      "Choose a bet option and set your token stake.",
       "Play the round and reveal the server-generated result.",
-      "Winning bets are credited to your coin balance.",
+      "Winning bets are credited to your token balance.",
       "Review the result in game activity. Settled in 19X tokens."
     ];
     game.features = ["Server-generated RNG table", "Instant settlement", "Responsive table stage", "Round history"];
@@ -293,7 +293,7 @@ for (const game of games) {
     if (tableMeta) Object.assign(game, tableMeta);
     if (game.id === "blackjack-azure") {
       game.howTo = [
-        "Set your coin stake and deal a hand. Dealer stands on soft 17.",
+        "Set your token stake and deal a hand. Dealer stands on soft 17.",
         "Hit, stand, double down on any first two cards, or split a pair (up to four hands).",
         "Double down doubles your stake, draws exactly one card and ends that hand. Split aces receive one card each.",
         "Blackjack pays 3:2 on the original hand; other wins pay even money; equal totals push."
@@ -308,7 +308,7 @@ for (const game of games) {
     game.tagline = "A second crash curve. Cash out before it bursts.";
     game.description = "An original 19X crash game. The multiplier climbs from 1.00x and the server-generated crash point ends the round. Cash out at any time to bank the current multiplier.";
     game.howTo = [
-      "Set your coin stake and optional auto cash-out.",
+      "Set your token stake and optional auto cash-out.",
       "Launch the round and watch the multiplier climb.",
       "Cash out before the server-generated crash point.",
       "Review settled rounds in your activity. Settled in 19X tokens."
@@ -322,43 +322,43 @@ for (const game of games) {
 
 const NEW_CATEGORY_HOWTO = {
   bingo: [
-    "Set your coin stake and buy a 3×3 bingo card.",
+    "Set your token stake and buy a 3×3 bingo card.",
     "The server draws 12 numbers from 30.",
     "Complete a row, column or diagonal for a line prize; mark the whole card for the top prize.",
     "Review the ticket and every call in your game activity. Settled in 19X tokens."
   ],
   poker: [
-    "Set your coin stake and deal five cards.",
+    "Set your token stake and deal five cards.",
     "Choose the cards to hold, then draw replacements.",
     "Jacks or better returns your stake; stronger hands pay up to 250x.",
     "Review the settled hand in your game activity. Settled in 19X tokens."
   ],
   tv: [
-    "Choose a bet and set your coin stake.",
+    "Choose a bet and set your token stake.",
     "Start the round and watch the server-generated result.",
-    "Winning outcomes are credited to your coin balance.",
+    "Winning outcomes are credited to your token balance.",
     "Review the result in game activity. Settled in 19X tokens."
   ],
   toto: [
     "Choose home, draw or away for all 15 fixtures.",
-    "Set your coin stake and submit the pool ticket.",
+    "Set your token stake and submit the pool ticket.",
     "The server generates the 15 results and counts your correct selections.",
     "Prizes follow the Toto 15 correct-score tiers. Settled in 19X tokens."
   ],
   lotto: [
     "Pick six different numbers from 1 to 36.",
-    "Set your coin stake and start the draw.",
+    "Set your token stake and start the draw.",
     "The server draws six winning numbers; two or more matches pay a tiered prize.",
     "Review the draw in your game activity. Settled in 19X tokens."
   ],
   scratch: [
-    "Set your coin stake and reveal a server-generated scratch card.",
+    "Set your token stake and reveal a server-generated scratch card.",
     "Three matching symbols pay the card's prize; some trios return your stake.",
-    "Winning amounts are credited to your coin balance.",
+    "Winning amounts are credited to your token balance.",
     "Review the card in game activity. Settled in 19X tokens."
   ],
   fishing: [
-    "Choose a reef creature and set your coin stake.",
+    "Choose a reef creature and set your token stake.",
     "The server selects the catch from calibrated weights.",
     "Match the catch to win its multiplier, up to 50x.",
     "Review the result in game activity. Settled in 19X tokens."

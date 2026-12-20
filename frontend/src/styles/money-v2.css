@@ -83,6 +83,10 @@
 .payout-bank-grid strong { color: var(--text-soft); font-size: .72rem; overflow-wrap: anywhere; }
 .mono-value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .02em; }
 .compliance-row.withdrawal-row .compliance-actions { justify-content: flex-end; }
+.deposit-events-panel { overflow: hidden; margin-top: 14px; }
+.deposit-events-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.deposit-events-note { margin: 0; padding: 10px 16px; color: #52718a; font-size: .72rem; line-height: 1.5; border-bottom: 1px solid #eef1f5; }
+.deposit-events-table td .row-sub { display: block; color: #52718a; font-size: .64rem; }
 @media (max-width: 1100px) {
   .bookmaker .wager-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bookmaker .wallet-wager-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -91,6 +95,7 @@
   .payout-bank-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
+  .deposit-events-tools { width: 100%; justify-content: space-between; }
   .bookmaker .qr-utr-row { grid-template-columns: 1fr; }
   .bookmaker .wager-metrics { grid-template-columns: 1fr 1fr; }
   .bookmaker .wallet-wager-strip { grid-template-columns: 1fr 1fr; }

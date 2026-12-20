@@ -133,7 +133,7 @@ export function Register() {
         <Field label="Referral code" hint="Optional. Referrals never grant admin access.">
           <div className="input-with-icon"><Gift size={16} /><Input value={form.referralCode} onChange={(event) => update("referralCode", event.target.value.toUpperCase())} placeholder="19X-XXXXXX" /></div>
         </Field>
-        <label className="checkline"><input type="checkbox" checked={form.marketingOptIn} onChange={(event) => update("marketingOptIn", event.target.checked)} /> Send me coin promotions and tournament news.</label>
+        <label className="checkline"><input type="checkbox" checked={form.marketingOptIn} onChange={(event) => update("marketingOptIn", event.target.checked)} /> Send me token promotions and tournament news.</label>
         <label className="checkline"><input type="checkbox" checked={age} onChange={(event) => setAge(event.target.checked)} /> I am 18 or older and understand tokens are credited from verified QR deposits and withdrawals require 3× wagering.</label>
         {error && <div className="form-error">{error}</div>}
         <Button variant="lime" size="lg" loading={busy} type="submit" className="full-btn">Create account <ArrowRight size={17} /></Button>

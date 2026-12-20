@@ -47,10 +47,14 @@ export async function loadSession(req) {
   const token = req.cookies?.[COOKIE_NAME];
   if (!token || typeof token !== "string" || token.length < 32) return null;
   const result = await query(
-    `SELECT ${ACCOUNT_FIELDS}, s.id AS session_id, s.expires_at, s.ip AS session_ip, s.user_agent AS session_user_agent, s.last_seen_at
+    `SELECT ${ACCOUNT_FIELDS}, s.id AS session_id, s.expires_at, s.ip AS session_ip, s.user_agent AS session_user_agent, s.last_seen_at,
+            s.created_at AS session_created_at,
+            rl.session_limit_minutes, rl.reality_check_minutes, rl.last_reality_check_at,
+            rl.cool_off_until, rl.self_exclusion_until
      FROM sessions s
      JOIN accounts a ON a.id = s.account_id
      JOIN roles r ON r.code = a.role_code
+     LEFT JOIN responsible_limits rl ON rl.account_id = a.id
      WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > now()
      LIMIT 1`,
     [sha256(token)]
@@ -61,10 +65,16 @@ export async function loadSession(req) {
   const account = serializeAccount(row);
   account.session = {
     id: row.session_id,
+    startedAt: row.session_created_at,
     expiresAt: row.expires_at,
     ip: row.session_ip,
     userAgent: row.session_user_agent,
-    lastSeenAt: row.last_seen_at
+    lastSeenAt: row.last_seen_at,
+    sessionLimitMinutes: row.session_limit_minutes == null ? null : Number(row.session_limit_minutes),
+    realityCheckMinutes: row.reality_check_minutes == null ? null : Number(row.reality_check_minutes),
+    lastRealityCheckAt: row.last_reality_check_at || null,
+    coolOffUntil: row.cool_off_until || null,
+    selfExclusionUntil: row.self_exclusion_until || null
   };
   query("UPDATE sessions SET last_seen_at = now() WHERE id = $1", [row.session_id]).catch(() => {});
   return { account };

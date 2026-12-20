@@ -5,6 +5,7 @@ import { appendAudit, requestMeta } from "../lib/audit.js";
 import { lockAccount, walletTransaction } from "../services/wallet.js";
 import { getWageringProgress } from "../services/deposits.js";
 import { round2 } from "../services/gameEngine.js";
+import { decryptJson, encryptJson } from "../lib/fieldCrypto.js";
 
 const router = express.Router();
 
@@ -22,17 +23,44 @@ function maskDestination(row) {
   return row.bank_ifsc ? `${last4} · ${row.bank_ifsc}` : last4;
 }
 
+function maskUpi(value) {
+  const upi = String(value || "");
+  if (!upi) return null;
+  const [name, domain] = upi.split("@");
+  if (!domain) return "***";
+  return `${name.slice(0, 2)}***@${domain}`;
+}
+
+export function withdrawalBankDetails(row) {
+  if (row.bank_details_encrypted) {
+    try {
+      return decryptJson(row.bank_details_encrypted) || {};
+    } catch {
+      return {};
+    }
+  }
+  return {
+    accountHolderName: row.bank_account_holder || null,
+    bankName: row.bank_name || null,
+    accountNumber: row.bank_account_number || row.destination || null,
+    ifscCode: row.bank_ifsc || null,
+    upiId: row.upi_id || null
+  };
+}
+
 function serialize(row) {
+  const details = withdrawalBankDetails(row);
+  const accountNumber = details.accountNumber || row.bank_account_number || row.destination || "";
   return {
     id: row.id,
     amount: Number(row.amount),
     method: row.method,
     destination: maskDestination(row),
-    bankName: row.bank_name || null,
-    accountHolderName: row.bank_account_holder || null,
-    accountNumberMasked: row.bank_account_number ? maskAccountNumber(row.bank_account_number) : maskDestination(row),
-    ifscCode: row.bank_ifsc || null,
-    upiId: row.upi_id || null,
+    bankName: details.bankName || row.bank_name || null,
+    accountHolderName: details.accountHolderName || row.bank_account_holder || null,
+    accountNumberMasked: maskAccountNumber(accountNumber),
+    ifscCode: details.ifscCode || row.bank_ifsc || null,
+    upiId: maskUpi(details.upiId || row.upi_id),
     status: row.status,
     requestedAt: row.requested_at,
     reviewedAt: row.reviewed_at,
@@ -158,15 +186,22 @@ router.post("/", requireAuth, async (req, res, next) => {
         description: `Withdrawal request · Bank transfer · ${destinationMasked}`,
         referenceType: "withdrawal_request"
       });
+      // Sensitive payout details are encrypted at rest (AES-256-GCM). The
+      // legacy plaintext columns are intentionally left NULL for new requests.
+      const encryptedBankDetails = encryptJson({
+        accountHolderName,
+        bankName,
+        accountNumber,
+        ifscCode,
+        upiId
+      });
       const request = await client.query(
         `INSERT INTO withdrawal_requests
           (account_id, amount, method, destination, destination_masked,
-           bank_account_holder, bank_name, bank_account_number, bank_ifsc, upi_id,
-           wagering_required, wagering_completed, deposit_total)
-         VALUES ($1,$2,'bank',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
+           bank_details_encrypted, wagering_required, wagering_completed, deposit_total)
+         VALUES ($1,$2,'bank',$3,$4,$5,$6,$7,$8) RETURNING *`,
         [
-          req.account.id, amount, accountNumber, destinationMasked,
-          accountHolderName, bankName, accountNumber, ifscCode, upiId,
+          req.account.id, amount, destinationMasked, destinationMasked, encryptedBankDetails,
           progress.required, progress.wagered, progress.deposited
         ]
       );

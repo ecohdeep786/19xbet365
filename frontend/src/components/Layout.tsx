@@ -48,7 +48,7 @@ const NAV: NavItem[] = [
     sport: "football",
     children: [
       { to: "/sports", label: "Sportsbook", body: "All fixtures and markets", icon: Goal },
-      { to: "/live", label: "Live betting", body: "In-play virtual fixtures", icon: Radio },
+      { to: "/live", label: "Live sport", body: "Real scores, cricket match centre & simulated in-play", icon: Radio },
       { to: "/esports", label: "Esports", body: "Competitive gaming lines", icon: Gamepad2 },
       { to: "/virtuals", label: "Virtual sports", body: "Fast simulated events", icon: Timer }
     ]
@@ -79,7 +79,7 @@ const NAV: NavItem[] = [
     base: "/promotions",
     icon: LayoutGrid,
     children: [
-      { to: "/promotions", label: "Promotions", body: "Coin campaigns", icon: Gift },
+      { to: "/promotions", label: "Promotions", body: "Token campaigns", icon: Gift },
       { to: "/tournaments", label: "Tournaments", body: "Leaderboards and prize pools", icon: Trophy },
       { to: "/results", label: "Results", body: "Settled fixtures and rounds", icon: ListChecks },
       { to: "/statistics", label: "Statistics", body: "Catalogue and game activity", icon: BarChart3 },
@@ -96,6 +96,17 @@ function NavMark({ item }: { item: NavItem }) {
     return <Icon size={15} className="nav-icon" />;
   }
   return null;
+}
+
+export function MaintenanceBanner() {
+  const { bootstrap } = useData();
+  if (!bootstrap?.maintenanceMode) return null;
+  return (
+    <div className="maintenance-banner" role="status">
+      <ShieldAlert size={14} />
+      <span><strong>Scheduled maintenance:</strong> play, bets, deposits and withdrawals are paused. Browsing remains available.</span>
+    </div>
+  );
 }
 
 export function Header() {
@@ -189,13 +200,13 @@ export function Header() {
             ))}
           </nav>
           <div className="header-actions">
-            <span className="header-locale" title="English interface · coin play">EN · COINS</span>
+            <span className="header-locale" title="English interface - token play">EN - TOKENS</span>
             <button className="icon-btn header-search-btn" onClick={() => setSearchOpen((open) => !open)} aria-label="Search games and fixtures" aria-expanded={searchOpen} aria-controls="header-search">
               <Search size={19} />
             </button>
             {user ? (
               <>
-                <div className="header-balance" title="Coin balance">
+                <div className="header-balance" title="Token balance">
                   <Coins size={15} />
                   <span>{vc(user.balance)}</span>
                 </div>
@@ -258,7 +269,7 @@ export function Header() {
                         <Avatar name={user.displayName} seed={user.avatarSeed} size={42} />
                         <div><strong>{user.displayName}</strong><small>{user.email}</small></div>
                       </div>
-                      <div className="account-menu-balance"><span>Coin balance</span><strong>{vc(user.balance)}</strong></div>
+                      <div className="account-menu-balance"><span>Token balance</span><strong>{vc(user.balance)}</strong></div>
                       <Link to="/account" onClick={() => setAccountOpen(false)}><LayoutDashboard size={15} /> Dashboard</Link>
                       <Link to="/account/wallet" onClick={() => setAccountOpen(false)}><WalletCards size={15} /> Wallet & history</Link>
                       <Link to="/account/bets" onClick={() => setAccountOpen(false)}><Ticket size={15} /> My bets</Link>
@@ -334,7 +345,7 @@ function MobileNav({ open, onClose }: { open: boolean; onClose: () => void }) {
           <span className="eyebrow">Sports</span>
           <Link to="/sports" onClick={onClose}><Goal size={17} /> Sportsbook</Link>
           <Link to="/fantasy" onClick={onClose}><Trophy size={17} /> Fantasy</Link>
-          <Link to="/live" onClick={onClose}><Radio size={17} /> Live betting</Link>
+          <Link to="/live" onClick={onClose}><Radio size={17} /> Live sport</Link>
           <Link to="/esports" onClick={onClose}><Gamepad2 size={17} /> Esports</Link>
           <Link to="/virtuals" onClick={onClose}><Timer size={17} /> Virtual sports</Link>
         </div>
@@ -402,7 +413,7 @@ export function Footer() {
           <strong>Play</strong>
           <Link to="/sports">Sportsbook</Link>
           <Link to="/fantasy">Fantasy</Link>
-          <Link to="/live">Live betting</Link>
+          <Link to="/live">Live sport & scores</Link>
           <Link to="/casino">Casino</Link>
           <Link to="/instant">Instant games</Link>
           <Link to="/virtuals">Virtual sports</Link>

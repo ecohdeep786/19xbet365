@@ -39,7 +39,7 @@ export function Promotions() {
                   </div>
                   <h2>{promo.title}</h2>
                   <p>{promo.description}</p>
-                  <div className="promo-prize-line"><Coins size={16} /> {promo.prize || "Coin reward"}</div>
+                  <div className="promo-prize-line"><Coins size={16} /> {promo.prize || "Token reward"}</div>
                   <div className="promo-bottom">
                     <span className={promo.endsAt ? "promo-deadline" : "promo-deadline open"}>
                       {promo.endsAt ? <><CalendarClock size={13} /> Ends {relative(promo.endsAt)}</> : <><Sparkles size={13} /> Always available</>}
@@ -79,7 +79,7 @@ export function Tournaments() {
           <div>
             <span className="eyebrow">19X tournament series</span>
             <h1>Make the board.<br /><em>Take the pool.</em></h1>
-            <p>Leaderboards built from completed 19X Original rounds. Prize pools are coins; standings are recorded from settled game history.</p>
+            <p>Leaderboards built from completed 19X Original rounds. Prize pools are paid in tokens; standings are recorded from settled game history.</p>
           </div>
           <div className="tournament-totals">
             <div><strong>{number(live.length)}</strong><span>live now</span></div>
@@ -115,7 +115,7 @@ export function Tournaments() {
                 </div>
               </section>
             )}
-            {!tournaments.length && <EmptyState icon={<Trophy size={22} />} title="No tournaments scheduled" body="New coin leaderboards appear here when platform operations publishes them." />}
+            {!tournaments.length && <EmptyState icon={<Trophy size={22} />} title="No tournaments scheduled" body="New token leaderboards appear here when platform operations publishes them." />}
             <div className="tournament-rules panel">
               <div>
                 <span className="eyebrow"><ShieldCheck size={13} /> How standings work</span>

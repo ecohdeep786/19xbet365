@@ -54,7 +54,7 @@ export function AdminContentPage() {
 
   return (
     <div className="admin-page">
-      <AdminHeader kicker="Content operations" title="Content & promotions" body="Edit public content pages and coin promotions. Every change records before/after state in the audit trail." actions={<Button variant="secondary" size="sm" icon={<RefreshCcw size={15} />} onClick={load}>Refresh</Button>} />
+      <AdminHeader kicker="Content operations" title="Content & promotions" body="Edit public content pages and token promotions. Every change records before/after state in the audit trail." actions={<Button variant="secondary" size="sm" icon={<RefreshCcw size={15} />} onClick={load}>Refresh</Button>} />
       <div className="content-tabs"><Segmented value={tab} onChange={setTab} options={[{ value: "pages", label: `Content pages (${pages.length})` }, { value: "promotions", label: `Promotions (${promotions.length})` }]} /></div>
       {loading ? <div className="panel"><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div> : error ? <ErrorState message={error} onRetry={load} /> : tab === "pages" ? (
         <div className="content-page-grid">

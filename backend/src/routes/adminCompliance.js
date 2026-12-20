@@ -4,6 +4,8 @@ import { requireMaster, requireStaff } from "../middleware/auth.js";
 import { appendAudit, requestMeta } from "../lib/audit.js";
 import { lockAccount, walletTransaction } from "../services/wallet.js";
 import { round2 } from "../services/gameEngine.js";
+import { encryptJson } from "../lib/fieldCrypto.js";
+import { withdrawalBankDetails } from "./withdrawals.js";
 
 const router = express.Router();
 router.use(requireStaff);
@@ -12,6 +14,35 @@ router.use(requireMaster);
 function maskAccountNumber(value) {
   const number = String(value || "");
   return number.length > 4 ? `${"*".repeat(Math.min(8, number.length - 4))}${number.slice(-4)}` : "****";
+}
+
+function maskUpi(value) {
+  const upi = String(value || "");
+  if (!upi) return null;
+  const [name, domain] = upi.split("@");
+  if (!domain) return "***";
+  return `${name.slice(0, 2)}***@${domain}`;
+}
+
+/**
+ * Legacy rows created before migration 008 stored plaintext bank fields. When
+ * an admin reads them, encrypt the details into bank_details_encrypted and
+ * scrub the plaintext columns so the database no longer retains clear text.
+ */
+async function migrateLegacyBankRow(row) {
+  if (row.bank_details_encrypted) return row;
+  const hasPlain = row.bank_account_number || row.bank_account_holder || row.bank_name || row.bank_ifsc || row.upi_id;
+  if (!hasPlain) return row;
+  const details = withdrawalBankDetails(row);
+  const encrypted = encryptJson(details);
+  await query(
+    `UPDATE withdrawal_requests
+     SET bank_details_encrypted = $1, destination = destination_masked,
+         bank_account_holder = NULL, bank_name = NULL, bank_account_number = NULL, bank_ifsc = NULL, upi_id = NULL
+     WHERE id = $2 AND bank_details_encrypted IS NULL`,
+    [encrypted, row.id]
+  );
+  return { ...row, bank_details_encrypted: encrypted, bank_account_holder: null, bank_name: null, bank_account_number: null, bank_ifsc: null, upi_id: null };
 }
 
 function serializeKyc(row) {
@@ -23,18 +54,20 @@ function serializeKyc(row) {
   };
 }
 
-export function serializeAdminWithdrawal(row) {
-  const destination = row.bank_account_number || row.destination;
+export function serializeAdminWithdrawal(row, reveal = false) {
+  const details = withdrawalBankDetails(row);
+  const accountNumber = details.accountNumber || row.bank_account_number || row.destination || "";
   return {
     id: row.id, accountId: row.account_id, player: row.display_name, email: row.email,
-    amount: Number(row.amount), method: row.method, destination,
+    amount: Number(row.amount), method: row.method, destination: row.destination_masked || maskAccountNumber(accountNumber),
     destinationMasked: row.destination_masked,
     bankDetails: {
-      accountHolderName: row.bank_account_holder || null,
-      bankName: row.bank_name || null,
-      accountNumber: row.bank_account_number || row.destination,
-      ifscCode: row.bank_ifsc || null,
-      upiId: row.upi_id || null
+      accountHolderName: details.accountHolderName || row.bank_account_holder || null,
+      bankName: details.bankName || row.bank_name || null,
+      accountNumber: reveal ? accountNumber : maskAccountNumber(accountNumber),
+      ifscCode: details.ifscCode || row.bank_ifsc || null,
+      upiId: reveal ? (details.upiId || row.upi_id || null) : maskUpi(details.upiId || row.upi_id),
+      revealed: reveal
     },
     wagering: {
       required: Number(row.wagering_required || 0),
@@ -101,7 +134,48 @@ router.get("/withdrawals", async (req, res, next) => {
        JOIN accounts a ON a.id=w.account_id ORDER BY
        CASE w.status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, w.requested_at DESC LIMIT 100`
     );
-    res.json({ requests: result.rows.map(serializeAdminWithdrawal) });
+    const rows = await Promise.all(result.rows.map((row) => migrateLegacyBankRow(row).catch(() => row)));
+    res.json({ requests: rows.map((row) => serializeAdminWithdrawal(row)) });
+  } catch (error) { next(error); }
+});
+
+// Bank details are masked by default. Revealing the full account number / UPI
+// requires an explicit reason and is written to the immutable audit trail.
+router.post("/withdrawals/:id/reveal-bank", async (req, res, next) => {
+  try {
+    const reason = String(req.body?.reason || "").trim().slice(0, 300);
+    if (reason.length < 4) {
+      throw Object.assign(new Error("Enter a reason for revealing the full bank details (minimum 4 characters)."), { status: 400, code: "reason_required" });
+    }
+    const found = await query(
+      `SELECT w.*, a.display_name, a.email FROM withdrawal_requests w JOIN accounts a ON a.id=w.account_id WHERE w.id = $1`,
+      [req.params.id]
+    );
+    if (!found.rows[0]) throw Object.assign(new Error("Withdrawal request not found."), { status: 404, code: "not_found" });
+    const row = await migrateLegacyBankRow(found.rows[0]);
+    const details = withdrawalBankDetails(row);
+    await withTransaction(async (client) => {
+      await appendAudit(client, {
+        actorId: req.account.id,
+        action: "withdrawal.bank_details_revealed",
+        entityType: "withdrawal_request",
+        entityId: row.id,
+        summary: `Revealed bank payout details for withdrawal ${row.id}: ${reason}`,
+        after: { reason, accountNumberMasked: maskAccountNumber(details.accountNumber), bankName: details.bankName || null },
+        ip: requestMeta(req).ip
+      });
+    });
+    res.json({
+      request: serializeAdminWithdrawal(row, true),
+      bankDetails: {
+        accountHolderName: details.accountHolderName || null,
+        bankName: details.bankName || null,
+        accountNumber: details.accountNumber || null,
+        ifscCode: details.ifscCode || null,
+        upiId: details.upiId || null
+      },
+      message: "Bank details revealed. This access has been recorded in the audit trail."
+    });
   } catch (error) { next(error); }
 });
 
@@ -113,9 +187,10 @@ router.post("/withdrawals/:id/approve", async (req, res, next) => {
       if (!request) throw Object.assign(new Error("Withdrawal request not found."), { status: 404, code: "not_found" });
       if (request.status !== "pending") throw Object.assign(new Error("Only pending requests can be approved."), { status: 409, code: "not_pending" });
       const account = await client.query("SELECT id, display_name, email FROM accounts WHERE id = $1", [request.account_id]);
+      const details = withdrawalBankDetails(request);
       await client.query("UPDATE withdrawal_requests SET status='approved', reviewed_by=$1, reviewed_at=now(), review_note=$2 WHERE id=$3", [req.account.id, String(req.body?.note || "").slice(0, 300) || null, request.id]);
       await client.query("INSERT INTO notifications (account_id, title, body, type, link) VALUES ($1,$2,$3,'system',$4)", [request.account_id, "Withdrawal approved", `${Number(request.amount).toFixed(2)} tokens approved. The amount will be transferred to your bank account.`, "/account/withdraw"]);
-      await appendAudit(client, { actorId: req.account.id, action: "withdrawal.approved", entityType: "withdrawal_request", entityId: request.id, summary: `Approved withdrawal of ${Number(request.amount).toFixed(2)} tokens`, after: { bankName: request.bank_name, accountHolderName: request.bank_account_holder, accountNumberMasked: maskAccountNumber(request.bank_account_number || request.destination), ifscCode: request.bank_ifsc }, ip: requestMeta(req).ip });
+      await appendAudit(client, { actorId: req.account.id, action: "withdrawal.approved", entityType: "withdrawal_request", entityId: request.id, summary: `Approved withdrawal of ${Number(request.amount).toFixed(2)} tokens`, after: { bankName: details.bankName || null, accountHolderName: details.accountHolderName || null, accountNumberMasked: maskAccountNumber(details.accountNumber || request.destination), ifscCode: details.ifscCode || null }, ip: requestMeta(req).ip });
       return { ...request, status: "approved", display_name: account.rows[0]?.display_name, email: account.rows[0]?.email };
     });
     res.json({ request: serializeAdminWithdrawal(result), message: "Withdrawal approved. Transfer the funds and record the bank reference." });

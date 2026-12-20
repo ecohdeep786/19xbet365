@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Clock3, Coins, QrCode, RefreshCcw, ShieldAlert, ShieldCheck, XCircle, Zap } from "lucide-react";
+import { CheckCircle2, Clock3, Coins, Download, QrCode, RefreshCcw, ShieldAlert, ShieldCheck, XCircle, Zap } from "lucide-react";
 import { api } from "../../lib/api";
-import type { AdminDeposit } from "../../types";
+import type { AdminDeposit, QrPaymentEvent } from "../../types";
 import { useToast } from "../../state/ToastContext";
 import { AdminHeader } from "./AdminLayout";
 import { Badge, Button, EmptyState, ErrorState, Field, Input, Modal, Skeleton, Textarea } from "../../components/UI";
@@ -38,6 +38,25 @@ export function AdminDepositsPage() {
   const [approveNote, setApproveNote] = useState("");
   const [rejecting, setRejecting] = useState<AdminDeposit | null>(null);
   const [reason, setReason] = useState("");
+  const [events, setEvents] = useState<QrPaymentEvent[]>([]);
+  const [eventSummary, setEventSummary] = useState({ total: 0, processed: 0, rejected: 0 });
+  const [eventFilter, setEventFilter] = useState("");
+  const [eventsLoading, setEventsLoading] = useState(true);
+  const [eventsError, setEventsError] = useState<string | null>(null);
+
+  const loadEvents = async (status = eventFilter) => {
+    setEventsLoading(true);
+    try {
+      const data = await api.adminDepositEvents(status || undefined);
+      setEvents(data.events);
+      setEventSummary(data.summary);
+      setEventsError(null);
+    } catch (err) {
+      setEventsError(err instanceof Error ? err.message : "Could not load webhook events.");
+    } finally {
+      setEventsLoading(false);
+    }
+  };
 
   const load = async () => {
     setLoading(true);
@@ -54,6 +73,27 @@ export function AdminDepositsPage() {
   };
 
   useEffect(() => { load(); }, [filter]);
+  useEffect(() => { loadEvents(eventFilter); }, [eventFilter]);
+
+  const refreshAll = () => { void load(); void loadEvents(); };
+
+  const exportEventsCsv = () => {
+    const header = ["Received", "Status", "Reference", "UTR", "Amount", "Currency", "Order status", "Player", "Reason", "Event ID"];
+    const rows = events.map((event) => [
+      event.receivedAt, event.status, event.reference, event.utr, Number(event.amount).toFixed(2), event.currency,
+      event.orderStatus || "unmatched", event.playerEmail || event.player || "", event.reason || "matched", event.providerEventId
+    ]);
+    const csv = [header, ...rows].map((row) => row.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `19x-qr-payment-events-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  };
 
   const pending = useMemo(() => deposits.filter((deposit) => deposit.status === "pending"), [deposits]);
   const awaitingVerification = useMemo(() => pending.filter((deposit) => deposit.utr), [pending]);
@@ -110,7 +150,7 @@ export function AdminDepositsPage() {
         kicker="Operations"
         title="QR deposit verification"
         body="Verify internal QR payment orders before tokens are credited 1:1. Matching orders are credited automatically when a signed payment notification arrives; otherwise confirm the UTR and received amount against the collection account statement. Master Admin only."
-        actions={<Button variant="secondary" size="sm" icon={<RefreshCcw size={15} />} onClick={load}>Refresh</Button>}
+        actions={<Button variant="secondary" size="sm" icon={<RefreshCcw size={15} />} onClick={refreshAll}>Refresh</Button>}
       />
 
       <div className="admin-stat-grid deposit-admin-stats">
@@ -167,6 +207,49 @@ export function AdminDepositsPage() {
                 </article>
               );
             })}
+          </div>
+        )}
+      </div>
+
+      <div className="panel deposit-events-panel">
+        <div className="panel-head">
+          <span><ShieldAlert size={15} /> Webhook reconciliation log</span>
+          <div className="deposit-events-tools">
+            <div className="segmented small">
+              {[
+                { value: "", label: `All (${eventSummary.total})` },
+                { value: "processed", label: `Processed (${eventSummary.processed})` },
+                { value: "rejected", label: `Rejected (${eventSummary.rejected})` }
+              ].map((item) => (
+                <button key={item.value} type="button" className={eventFilter === item.value ? "active" : ""} onClick={() => setEventFilter(item.value)}>{item.label}</button>
+              ))}
+            </div>
+            <Button variant="secondary" size="sm" icon={<Download size={14} />} onClick={exportEventsCsv} disabled={!events.length}>Export CSV</Button>
+          </div>
+        </div>
+        <p className="deposit-events-note">Every signed QR payment notification is logged here, including rejected or unmatched callbacks, so they can be reconciled against the collection account statement.</p>
+        {eventsLoading ? <div className="table-loading"><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div> : eventsError ? <ErrorState message={eventsError} onRetry={() => loadEvents()} /> : !events.length ? (
+          <EmptyState icon={<ShieldAlert size={22} />} title="No webhook events yet" body="Signed payment notifications from the bank/UPI relay will appear here for reconciliation." />
+        ) : (
+          <div className="data-table-wrap">
+            <table className="data-table deposit-events-table">
+              <thead>
+                <tr><th>Status</th><th>Order reference</th><th>UTR</th><th>Amount</th><th>Player / order</th><th>Result</th><th>Received</th></tr>
+              </thead>
+              <tbody>
+                {events.map((event) => (
+                  <tr key={event.id}>
+                    <td><Badge tone={event.status === "processed" ? "lime" : "coral"}>{event.status}</Badge></td>
+                    <td><strong>{event.reference}</strong></td>
+                    <td className="mono-value">{event.utr}</td>
+                    <td>{vc(event.amount)}</td>
+                    <td>{event.player ? <><strong>{event.player}</strong><span className="row-sub">{event.playerEmail}</span></> : <span className="muted-cell">No linked order</span>}</td>
+                    <td>{event.status === "processed" ? `Credited order${event.orderStatus ? ` (${event.orderStatus})` : ""}` : (event.reason || "Rejected")}</td>
+                    <td className="muted-cell">{dateTime(event.receivedAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </div>

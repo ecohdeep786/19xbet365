@@ -59,6 +59,57 @@ export interface MatchMarkets {
   btts: { yes: number; no: number };
 }
 
+export interface FeedTeam {
+  id: string;
+  name: string;
+  abbreviation?: string;
+  color?: string | null;
+  score: string;
+  winner?: boolean;
+  homeAway?: string | null;
+  innings?: FeedInnings[];
+}
+
+export interface FeedInnings {
+  period?: number | null;
+  runs: number;
+  wickets: number;
+  overs: number | null;
+  balls?: number | null;
+  isBatting?: boolean;
+  isCurrent?: boolean;
+  target?: number | null;
+  fours?: number;
+  sixes?: number;
+  extras?: number;
+  runRate?: number;
+  description?: string;
+  score?: string;
+  teamId?: string;
+  teamName?: string;
+}
+
+export interface MatchFeedMeta {
+  provider?: string;
+  attribution?: string;
+  leagueId?: string;
+  leagueName?: string;
+  eventId?: string;
+  eventName?: string;
+  shortName?: string;
+  title?: string;
+  description?: string;
+  format?: string;
+  venue?: string;
+  statusSummary?: string;
+  statusDetail?: string;
+  startTime?: string;
+  teams?: FeedTeam[];
+  notes?: string[];
+  sourceUrl?: string | null;
+  cricket?: { format?: string; toss?: string; innings?: FeedInnings[] };
+}
+
 export interface Match {
   id: string;
   sport: string;
@@ -74,8 +125,77 @@ export interface Match {
   resultAway?: number | null;
   odds: { home: number | null; draw: number | null; away: number | null };
   markets?: MatchMarkets | null;
+  source?: string;
+  statusDetail?: string | null;
+  feed?: MatchFeedMeta | null;
+  feedUpdatedAt?: string | null;
   featured: boolean;
   demo: boolean;
+}
+
+export interface LiveFeedResponse {
+  source: string;
+  attribution: string;
+  updatedAt: string | null;
+  stale: boolean;
+  available: boolean;
+  total: number;
+  liveCount: number;
+  lastSync?: { ok: boolean; at: string | null; counts: Record<string, number>; errors: string[] };
+  matches: Match[];
+}
+
+export interface LiveCommentaryItem {
+  id: string;
+  sequence: number | null;
+  over: string | null;
+  text: string;
+  playType: string;
+  periodText: string;
+  innings: number | null;
+  runs: number | null;
+  wickets: number | null;
+  overs: string | null;
+  target: number | null;
+  score: string;
+  batsman: { name: string; runs: number; balls: number; fours: number; sixes: number } | null;
+  otherBatsman: { name: string; runs: number; balls: number; fours: number; sixes: number } | null;
+  bowler: { name: string; overs: number | null; maidens: number; runs: number; wickets: number } | null;
+  team: string | null;
+}
+
+export interface CricketDetail {
+  provider: string;
+  attribution: string;
+  eventId: string;
+  leagueId: string;
+  leagueName: string;
+  title: string;
+  format: string;
+  venue: string;
+  status: "upcoming" | "live" | "finished";
+  statusDetail: string | null;
+  toss: string | null;
+  notes: string[];
+  teams: (FeedTeam & { shortName?: string })[];
+  playingXI: { teamId: string; teamName: string; players: { id: string; name: string; position: string; captain: boolean; keeper: boolean }[] }[];
+  squads: { teamId: string; teamName: string; players: { id: string; name: string; position: string; captain: boolean; keeper: boolean }[] }[];
+  commentary: LiveCommentaryItem[];
+  current: {
+    batsman: LiveCommentaryItem["batsman"];
+    otherBatsman: LiveCommentaryItem["otherBatsman"];
+    bowler: LiveCommentaryItem["bowler"];
+    score: string;
+    over: string | null;
+    text: string;
+  } | null;
+  updatedAt: string;
+}
+
+export interface LiveMatchDetailResponse {
+  match: Match;
+  detail: CricketDetail | null;
+  detailError: string | null;
 }
 
 export type GameCategory =
@@ -176,8 +296,23 @@ export interface BootstrapData {
   promotions: Promotion[];
   tournaments: Tournament[];
   settings: Record<string, unknown>;
+  maintenanceMode?: boolean;
+  registrationsEnabled?: boolean;
   announcements: { type: string; title: string; body: string }[];
   helpArticles?: HelpArticle[];
+}
+
+export interface SessionStatus {
+  sessionStartedAt: string;
+  elapsedMinutes: number;
+  sessionLimitMinutes: number | null;
+  sessionLimitAt: string | null;
+  sessionLimitReached: boolean;
+  realityCheckMinutes: number | null;
+  lastRealityCheckAt: string | null;
+  realityCheckDueAt: string | null;
+  realityCheckDue: boolean;
+  serverTime: string;
 }
 
 export interface Transaction {
@@ -659,6 +794,21 @@ export interface SystemHealth {
   integrations: { status: string; count: number }[];
   auditChain: { checked: number; broken: number; intact: boolean };
   realMoneyRails: Record<string, unknown>;
+  controlPlane?: {
+    maintenanceMode: boolean;
+    registrationsEnabled: boolean;
+    maxGameStake: number;
+    auditRetentionDays: number;
+    responsibleGaming: string;
+  };
+  retention?: {
+    days: number;
+    immutableLedger: boolean;
+    policy: string;
+    oldestEventAt: string | null;
+    eventsBeyondWindow: number;
+    totalEvents: number;
+  };
   services: { name: string; status: string; detail: string }[];
 }
 
@@ -713,6 +863,29 @@ export interface AdminDepositQueue {
   deposits: AdminDeposit[];
   verification: { webhookConfigured: boolean; mode: string };
   qrConfig: DepositConfig;
+}
+
+export interface QrPaymentEvent {
+  id: string;
+  providerEventId: string;
+  reference: string;
+  utr: string;
+  amount: number;
+  currency: string;
+  status: "processed" | "rejected";
+  reason: string | null;
+  depositId: string | null;
+  orderReference: string | null;
+  orderStatus: string | null;
+  orderAmount: number | null;
+  player: string | null;
+  playerEmail: string | null;
+  receivedAt: string;
+}
+
+export interface AdminDepositEvents {
+  events: QrPaymentEvent[];
+  summary: { total: number; processed: number; rejected: number };
 }
 
 export interface ApiErrorShape {

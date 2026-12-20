@@ -8,6 +8,7 @@ import { loginRateLimit, rateLimit } from "../middleware/common.js";
 import { appendAudit, requestMeta } from "../lib/audit.js";
 import { createPlayerAccount } from "../services/playerAccount.js";
 import { verifyFirebaseIdToken } from "../services/firebase.js";
+import { getPlatformSettings, settingBool } from "../lib/settings.js";
 
 const router = express.Router();
 
@@ -22,6 +23,13 @@ router.post("/register", loginRateLimit(), async (req, res, next) => {
       throw Object.assign(
         new Error("New player accounts are created with verified email sign-up. Password registration is disabled on this server."),
         { status: 403, code: "registration_via_firebase_required" }
+      );
+    }
+    const registrationSettings = await getPlatformSettings(["registrationsEnabled"]);
+    if (!settingBool(registrationSettings.registrationsEnabled, true)) {
+      throw Object.assign(
+        new Error("New player registrations are paused by platform operations. Please try again later."),
+        { status: 403, code: "registrations_disabled" }
       );
     }
     const { email, password, displayName, username, referralCode, marketingOptIn } = req.body || {};
@@ -133,6 +141,8 @@ router.post("/firebase", rateLimit({
       throw Object.assign(new Error("Firebase sign-in must include a verified email address."), { status: 400, code: "firebase_email_required" });
     }
     const verified = decoded.email_verified === true;
+    const registrationSettings = await getPlatformSettings(["registrationsEnabled"]);
+    const registrationsOpen = settingBool(registrationSettings.registrationsEnabled, true);
 
     const result = await withTransaction(async (client) => {
       let row = (await client.query(
@@ -180,6 +190,12 @@ router.post("/firebase", rateLimit({
             ip: meta.ip
           });
         } else {
+          if (!registrationsOpen) {
+            throw Object.assign(
+              new Error("New player registrations are paused by platform operations. Please try again later."),
+              { status: 403, code: "registrations_disabled" }
+            );
+          }
           const created = await createPlayerAccount(client, {
             email,
             displayName: decoded.name || req.body?.displayName,
@@ -207,7 +223,26 @@ router.post("/firebase", rateLimit({
       } else if (row.status !== "active") {
         throw Object.assign(new Error("This account is not available. Contact support."), { status: 403, code: "account_unavailable" });
       } else if (String(row.email).toLowerCase() !== email) {
-        throw Object.assign(new Error("The email on this secure identity no longer matches the account. Contact support."), { status: 409, code: "firebase_email_changed" });
+        if (!verified) {
+          throw Object.assign(new Error("Verify your new email address before it can be applied to this account."), { status: 403, code: "email_verification_required" });
+        }
+        const conflict = await client.query("SELECT id FROM accounts WHERE lower(email) = lower($1) AND id <> $2 LIMIT 1", [email, row.id]);
+        if (conflict.rows[0]) {
+          throw Object.assign(new Error("That email is already linked to another account."), { status: 409, code: "email_taken" });
+        }
+        const previousEmail = row.email;
+        await client.query("UPDATE accounts SET email = $1, email_verified = true, updated_at = now() WHERE id = $2", [email, row.id]);
+        row.email = email;
+        await appendAudit(client, {
+          actorId: row.id,
+          action: "auth.email_changed",
+          entityType: "account",
+          entityId: row.id,
+          summary: "Player account email updated from verified Firebase identity",
+          before: { email: previousEmail },
+          after: { email },
+          ip: meta.ip
+        });
       }
 
       await client.query(
@@ -308,6 +343,52 @@ router.delete("/sessions/:id", requireAuth, async (req, res, next) => {
   try {
     await query("UPDATE sessions SET revoked_at = now() WHERE id = $1 AND account_id = $2", [req.params.id, req.account.id]);
     res.json({ ok: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/change-email", requireAuth, async (req, res, next) => {
+  try {
+    const newEmail = String(req.body?.newEmail || "").trim().toLowerCase();
+    const currentPassword = String(req.body?.currentPassword || "");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+      throw Object.assign(new Error("Enter a valid email address."), { status: 400, code: "invalid_email" });
+    }
+    const result = await query("SELECT email, password_hash, auth_provider FROM accounts WHERE id = $1", [req.account.id]);
+    const row = result.rows[0];
+    if (!row) throw Object.assign(new Error("Account not found."), { status: 404, code: "not_found" });
+    if (row.auth_provider === "firebase") {
+      throw Object.assign(
+        new Error("Your sign-in email is managed by Firebase secure sign-in. Change it from Profile & identity using re-authentication."),
+        { status: 409, code: "firebase_email_change_required" }
+      );
+    }
+    if (!verifyPassword(currentPassword, row.password_hash)) {
+      throw Object.assign(new Error("Current password is incorrect."), { status: 401, code: "invalid_credentials" });
+    }
+    if (newEmail === String(row.email).toLowerCase()) {
+      throw Object.assign(new Error("That is already your account email."), { status: 400, code: "same_email" });
+    }
+    const exists = await query("SELECT 1 FROM accounts WHERE lower(email) = lower($1) AND id <> $2 LIMIT 1", [newEmail, req.account.id]);
+    if (exists.rows[0]) {
+      throw Object.assign(new Error("An account with this email already exists."), { status: 409, code: "email_taken" });
+    }
+    await withTransaction(async (client) => {
+      await client.query("UPDATE accounts SET email = $1, updated_at = now() WHERE id = $2", [newEmail, req.account.id]);
+      await appendAudit(client, {
+        actorId: req.account.id,
+        action: "auth.email_changed",
+        entityType: "account",
+        entityId: req.account.id,
+        summary: "Player changed account email",
+        before: { email: row.email },
+        after: { email: newEmail },
+        ip: requestMeta(req).ip
+      });
+    });
+    const fresh = await query(`SELECT ${ACCOUNT_FIELDS} FROM accounts a JOIN roles r ON r.code = a.role_code WHERE a.id = $1`, [req.account.id]);
+    res.json({ user: publicAuth(serializeAccount(fresh.rows[0])), message: "Email updated. Use the new email the next time you sign in." });
   } catch (error) {
     next(error);
   }

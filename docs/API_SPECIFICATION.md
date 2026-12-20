@@ -13,8 +13,10 @@ Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{stat
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
 | GET | `/health` | none | DB latency, server time, version |
-| GET | `/bootstrap` | optional | sports, matches, games, promotions, tournaments, settings, help articles, announcements |
-| GET | `/matches?sport=&live=&search=` | none | fixture catalogue |
+| GET | `/bootstrap` | optional | sports (open simulated fixture counts), simulated matches, games, promotions, tournaments, settings, `maintenanceMode`, `registrationsEnabled`, help articles, announcements |
+| GET | `/matches?sport=&live=&status=&search=&source=` | none | simulated fixture catalogue by default; `source=espn` returns real live-feed matches (no odds); `source=all` returns both |
+| GET | `/live` | none | real live sports feed (ESPN): `source`, `attribution`, `updatedAt`, `stale`, `available`, `total`, `liveCount`, `lastSync`, `matches[]` with `feed` metadata; syncs lazily if stale, never fabricates scores |
+| GET | `/live/matches/:id` | none | real-feed match header + for cricket: `detail` with innings scorecard, run rate, playing XI/full squads, current batters/bowler, ball-by-ball `commentary`, toss/notes; `detailError` when ESPN detail is unavailable |
 | GET | `/games?category=&search=` | none | game catalogue |
 | GET | `/games/:id` | none | one game |
 | GET | `/promotions` | none | active promotions |
@@ -37,6 +39,7 @@ Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{stat
 | GET | `/auth/sessions` | session | active sessions |
 | DELETE | `/auth/sessions/:id` | session | revoke own session |
 | PATCH | `/auth/profile` | session | `{displayName,country,phone?,marketingOptIn?}` |
+| POST | `/auth/change-email` | session | `{newEmail,currentPassword}` for local/staff accounts (password verification, uniqueness); Firebase accounts are rejected with `409 firebase_email_change_required` and update through verified Firebase identity propagation on next secure sign-in |
 
 ## Player
 
@@ -51,7 +54,11 @@ Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{stat
 | POST | `/player/notifications/read-all` | mark all read |
 | GET/POST/DELETE | `/player/favorites...` | saved games |
 | GET | `/player/recent` | recently played, camel-cased |
-| GET/PATCH | `/player/responsible` | limits and self-exclusion |
+| GET/PATCH | `/player/responsible` | limits, session/reality-check settings and self-exclusion (enforced server-side) |
+| GET | `/player/session-status` | current session elapsed/session limit/reality-check due state |
+| POST | `/player/reality-check` | confirm scheduled reality check; clears `403 reality_check_due` wager gate |
+| GET | `/player/export` | download structured JSON copy of own account data (bank details masked) |
+| POST | `/player/close` | `{confirm:"CLOSE MY ACCOUNT"}`; closes account when balance is zero and no open bets/rounds/deposits/withdrawals/fantasy entries exist; revokes sessions, retains financial ledger/audit |
 | GET | `/player/referrals` | code and referred players |
 | GET | `/player/support` | own tickets |
 | POST | `/player/support` | `{subject,category,body}` |
@@ -68,7 +75,8 @@ Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{stat
 | POST | `/deposits` | session | `{amount}`; generates a unique `19X-XXXXXXXX` reference, UPI payload (`upi://pay?...`), PNG QR data URL and expiry; returns order |
 | POST | `/deposits/:id/utr` | session | `{utr}`; attach payment UTR (6–40 letters/digits, unique across pending/approved orders); moves stage to `verifying` |
 | POST | `/deposits/:id/cancel` | session | cancel own pending order before UTR submission |
-| POST | `/deposits/qr/webhook` | HMAC signature | signed QR payment notification (`x-19x-signature` = hex HMAC-SHA256 of raw body with `QR_PAYMENT_WEBHOOK_SECRET`); body `{eventId,reference,utr,amount,currency:"INR"}`; idempotent, credits matching order 1:1, returns `400`/`401`/`404`/`409`/`422`/`503` on failure |
+| POST | `/deposits/qr/webhook` | HMAC signature | signed QR payment notification; recommended `x-19x-timestamp` + `x-19x-signature: sha256=<hex HMAC-SHA256 of `${timestamp}.${rawBody}`>` or combined `t=<unix>,v1=<hex>` within `QR_PAYMENT_WEBHOOK_TOLERANCE_SECONDS` (default 300s); legacy raw-body HMAC accepted; current and `QR_PAYMENT_WEBHOOK_SECRET_PREVIOUS` secrets accepted for rotation. Body `{eventId,reference,utr,amount,currency:"INR"}`; idempotent, credits matching order 1:1; failures return `400`/`401` (`invalid_signature`, `stale_timestamp`)/`404`/`409`/`422`/`503` and are stored in `qr_payment_events` |
+| GET | `/admin/deposits/events?status=&limit=` | Master Admin | QR webhook reconciliation log (`processed`/`rejected` events with reason, linked order/player, summary counts) |
 | GET | `/admin/deposits?status=` | Master Admin | review queue with player identity, stage, QR/UTR, `verification.webhookConfigured` and QR config |
 | POST | `/admin/deposits/:id/approve` | Master Admin | `{utr?, paidAmount?, note?}`; verifies and credits the received amount 1:1; requires a UTR; notify + audit |
 | POST | `/admin/deposits/:id/reject` | Master Admin | `{reason}`; reject pending order, notify, audit |
@@ -88,7 +96,8 @@ Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{stat
 | GET | `/admin/compliance/kyc` | Master Admin | KYC review queue |
 | POST | `/admin/compliance/kyc/:id/approve` | Master Admin | approve KYC |
 | POST | `/admin/compliance/kyc/:id/reject` | Master Admin | `{reason}`; reject KYC |
-| GET | `/admin/compliance/withdrawals` | Master Admin | full bank details, wagering snapshot and status for all requests |
+| GET | `/admin/compliance/withdrawals` | Master Admin | masked bank details by default (account number and UPI masked), wagering snapshot and status for all requests |
+| POST | `/admin/compliance/withdrawals/:id/reveal-bank` | Master Admin | `{reason}` (min 4 chars); returns full decrypted bank details after appending immutable audit event `withdrawal.bank_details_revealed` |
 | POST | `/admin/compliance/withdrawals/:id/approve` | Master Admin | `pending → approved` |
 | POST | `/admin/compliance/withdrawals/:id/reject` | Master Admin | `{reason}`; refund tokens and reject from pending/approved |
 | POST | `/admin/compliance/withdrawals/:id/paid` | Master Admin | `{paymentReference}`; `approved → paid` with bank reference |
@@ -99,11 +108,11 @@ Withdrawal errors: `403 deposit_required`, `403 wagering_required`, `403 kyc_req
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/matches` | Fixture list with `odds` (1X2) and, for football, derived demo `markets` (`doubleChance {1x,12,x2}`, `totals {line:2.5,over,under}`, `btts {yes,no}`) |
+| GET | `/matches` | Simulated fixture list with `odds` (1X2) and, for football, derived demo `markets` (`doubleChance {1x,12,x2}`, `totals {line:2.5,over,under}`, `btts {yes,no}`); real ESPN matches excluded unless `source=espn\|all` |
 | POST | `/bets` | `{selections:[{matchId,selection}],stake,mode}`; single/accumulator, transactional wallet debit, locks and validates fixtures/odds, records notification |
 | GET | `/bets/labels` | Legacy 1X2 label map |
 
-Selection codes: `home` / `draw` / `away` (market `1x2`), `1x` / `12` / `x2` (market `double_chance`), `over25` / `under25` (market `totals_2.5`), `btts_yes` / `btts_no` (market `btts`). Extra football markets are derived deterministically from the fixture's 1X2 odds and fixture id (simulated demo prices); non-football fixtures reject them with `400 invalid_selection`. Each selection stores its `market` and market-labelled `selection_label`; settlement evaluates each market from the final score (Double Chance from the 1X2 result, Total Goals 2.5 from total goals, BTTS from both teams scoring).
+Real-feed ESPN matches (`source="espn"`) have null odds and reject bet placement with `400 real_feed_not_priceable`. Selection codes: `home` / `draw` / `away` (market `1x2`), `1x` / `12` / `x2` (market `double_chance`), `over25` / `under25` (market `totals_2.5`), `btts_yes` / `btts_no` (market `btts`). Extra football markets are derived deterministically from the fixture's 1X2 odds and fixture id (simulated demo prices); non-football fixtures reject them with `400 invalid_selection`. Each selection stores its `market` and market-labelled `selection_label`; settlement evaluates each market from the final score (Double Chance from the 1X2 result, Total Goals 2.5 from total goals, BTTS from both teams scoring).
 
 ### Demo settlement
 
@@ -160,7 +169,7 @@ All admin routes pass `requireStaff`; most also require a named permission.
 | GET | `/admin/accounts` | network.view.scope | filter/search/paginate |
 | POST | `/admin/accounts/:id/suspend` | accounts.suspend | reason required; sessions revoked |
 | POST | `/admin/accounts/:id/restore` | accounts.restore | restore account |
-| POST | `/admin/accounts/:id/credits` | credits.adjust | player-only adjustment with reason |
+| POST | `/admin/accounts/:id/credits` | Master Admin only | player-only token adjustment with reason (also `credits.adjust` is removed from non-master roles by migration 006) |
 | POST | `/admin/accounts/:id/role` | Master | role change |
 | POST | `/admin/accounts/:id/revoke-sessions` | security.view | revoke sessions |
 | POST | `/admin/staff` | network.manage | invite/create staff or player, temporary credentials |
@@ -181,16 +190,17 @@ All admin routes pass `requireStaff`; most also require a named permission.
 | GET | `/admin/security` | security.view | failed logins, sessions, suspensions, chain |
 | GET | `/admin/audit` | audit.view.scope | paginated immutable events |
 | GET | `/admin/settings` | settings.manage | settings |
-| PATCH | `/admin/settings/:key` | Master | update; realMoneyEnabled locked false |
-| GET | `/admin/system` | system.view | health/integrations/rails |
+| PATCH | `/admin/settings/:key` | Master | validated update: booleans must be boolean; `maxGameStake` 5-1,000,000; `auditRetentionDays` 365-3,650; `responsibleGaming` locked `enabled`; `realMoneyEnabled` locked `false` |
+| GET | `/admin/system` | system.view | health/integrations/rails + `controlPlane` (maintenance/registrations/max stake/retention/responsible) + `retention` status |
 | POST | `/admin/notifications` | notifications.broadcast | scoped broadcast |
 
 ## Status codes
 
 - `200` OK, `201` created.
-- `400` validation / invalid stake / closed market.
+- `400` validation / invalid stake / closed market / `invalid_identifier` for malformed UUID params.
 - `401` authentication required.
-- `403` account restricted / permission denied / out of scope / self action / rank violation.
+- `403` account restricted / permission denied / out of scope / self action / rank violation / `reality_check_due` / `registrations_disabled`.
+- `503` `maintenance_mode` (gameplay/bet/deposit/withdrawal writes paused) or `verification_not_configured`.
 - `404` not found.
 - `409` already settled/resolved or provider required.
 - `429` rate limited.

@@ -11,7 +11,8 @@ import { loadSession } from "./middleware/auth.js";
 import { errorHandler, rateLimit } from "./middleware/common.js";
 import { contentSecurityPolicy, originGuard } from "./middleware/security.js";
 import { attachWebSocket } from "./ws.js";
-import { health, pool } from "./db.js";
+import { health, pool, query } from "./db.js";
+import { getAllPlatformSettings, settingBool } from "./lib/settings.js";
 import authRoutes from "./routes/auth.js";
 import publicRoutes from "./routes/public.js";
 import playerRoutes from "./routes/player.js";
@@ -26,6 +27,7 @@ import adminComplianceRoutes from "./routes/adminCompliance.js";
 import adminRoutes from "./routes/admin.js";
 import { startDemoSettlementWorker } from "./services/sportsbook.js";
 import { startFantasyWorker } from "./services/fantasy.js";
+import { startLiveFeedWorker } from "./services/liveFeed.js";
 
 validateConfig();
 
@@ -86,6 +88,57 @@ app.use("/api", async (req, res, next) => {
         error: "account_unavailable",
         message: "This account is not available. Contact support for assistance."
       });
+    }
+
+    const path = req.path || "";
+    const isRead = ["GET", "HEAD", "OPTIONS"].includes(req.method);
+    const isWrite = !isRead;
+    const settings = await getAllPlatformSettings();
+
+    // Maintenance mode pauses every gameplay and money-movement write while
+    // leaving sign-in, staff controls, read-only browsing and signed payment
+    // callbacks available so operations can recover safely.
+    const maintenance = settingBool(settings.maintenanceMode, false);
+    const pausedRoots = ["/games", "/bets", "/fantasy", "/deposits", "/withdrawals"];
+    const hitsPausedRoot = pausedRoots.some((root) => path === root || path.startsWith(`${root}/`));
+    const isPaymentWebhook = path === "/deposits/qr/webhook";
+    if (maintenance && isWrite && hitsPausedRoot && !isPaymentWebhook) {
+      return res.status(503).json({
+        error: "maintenance_mode",
+        message: "19xbet365 is under scheduled maintenance. Play, bets, deposits and withdrawals are paused. Please try again shortly."
+      });
+    }
+
+    if (req.account) {
+      const staffRoles = new Set(["master_admin", "admin", "sub_admin", "agent"]);
+      const isStaff = staffRoles.has(req.account.role);
+      const sessionInfo = req.account.session || {};
+      if (!isStaff) {
+        const startedAt = sessionInfo.startedAt ? new Date(sessionInfo.startedAt).getTime() : null;
+        const sessionLimit = Number(sessionInfo.sessionLimitMinutes || 0);
+        const statusProbe = path === "/player/session-status" || path === "/auth/logout";
+        if (sessionLimit > 0 && startedAt && !statusProbe && Date.now() - startedAt >= sessionLimit * 60_000) {
+          await query("UPDATE sessions SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL", [sessionInfo.id]).catch(() => {});
+          return res.status(401).json({
+            error: "session_limit_reached",
+            message: "Your session time limit has been reached. Sign in again to continue."
+          });
+        }
+
+        const realityMinutes = Number(sessionInfo.realityCheckMinutes || 0);
+        const isPlayOrMoneyWrite = isWrite && hitsPausedRoot && !isPaymentWebhook;
+        if (realityMinutes > 0 && isPlayOrMoneyWrite) {
+          const anchor = sessionInfo.lastRealityCheckAt
+            ? new Date(sessionInfo.lastRealityCheckAt).getTime()
+            : startedAt;
+          if (anchor && Date.now() - anchor >= realityMinutes * 60_000) {
+            return res.status(403).json({
+              error: "reality_check_due",
+              message: "Time for a reality check. Review your session time and limits, then press Continue playing."
+            });
+          }
+        }
+      }
     }
     return next();
   } catch (error) {
@@ -160,11 +213,10 @@ server.listen(config.port, config.host, () => {
   if (config.allowLoopbackDatabase || config.allowLocalOrigin || config.allowInsecureCookie) {
     console.warn("[19xbet365] Local rehearsal overrides are active. Do not use these flags on the public deployment.");
   }
-  if (!config.paymentsLive) {
-    console.log("[19xbet365] Live payments are disabled (PAYMENTS_LIVE_ENABLED=false); coin play only.");
-  }
+  console.log("[19xbet365] Token platform active: internal QR deposits credit 1:1; withdrawals require KYC, 3x wagering and Master Admin approval.");
   if (config.demoSettlementEnabled) startDemoSettlementWorker();
   startFantasyWorker();
+  startLiveFeedWorker();
 });
 
 async function shutdown(signal) {

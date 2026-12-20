@@ -31,6 +31,9 @@ export const config = {
   sessionCookieSecure: truthy(process.env.SESSION_COOKIE_SECURE, isProduction),
   paymentsLive: process.env.PAYMENTS_LIVE_ENABLED === "true",
   qrWebhookSecret: process.env.QR_PAYMENT_WEBHOOK_SECRET || "",
+  qrWebhookSecretPrevious: process.env.QR_PAYMENT_WEBHOOK_SECRET_PREVIOUS || "",
+  qrWebhookToleranceSeconds: Math.max(30, Number(process.env.QR_PAYMENT_WEBHOOK_TOLERANCE_SECONDS || 300)),
+  bankDetailsKey: process.env.BANK_DETAILS_ENCRYPTION_KEY || "",
   allowLoopbackDatabase: truthy(process.env.ALLOW_LOOPBACK_DATABASE, false),
   allowLocalOrigin: truthy(process.env.ALLOW_LOCAL_ORIGIN, false),
   allowInsecureCookie: truthy(process.env.ALLOW_INSECURE_COOKIE, false),
@@ -116,6 +119,9 @@ export function validateConfig() {
     }
     if (config.paymentsLive && config.allowLocalOrigin) {
       errors.push("PAYMENTS_LIVE_ENABLED cannot be combined with a local rehearsal origin.");
+    }
+    if (!config.bankDetailsKey || config.bankDetailsKey.length < 16) {
+      errors.push("BANK_DETAILS_ENCRYPTION_KEY must be set to a strong secret of at least 16 characters in production (used to encrypt bank payout details at rest).");
     }
   }
 

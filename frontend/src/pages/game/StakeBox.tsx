@@ -31,7 +31,7 @@ export function StakeBox({
           disabled={disabled}
           onChange={(event) => setStake(Math.max(0, Math.min(max, Number(event.target.value) || 0)))}
         />
-        <span>coins</span>
+        <span>tokens</span>
       </div>
       <div className="quick-stakes game-stakes">
         {[10, 25, 50, 100, 250].map((amount) => (
@@ -40,7 +40,7 @@ export function StakeBox({
         <button type="button" disabled={disabled} onClick={() => setStake(Math.min(max, Math.floor(balance)))}>Max</button>
       </div>
       <div className="stake-meta">
-        <span>Min {min} · Max {max} coins</span>
+        <span>Min {min} · Max {max} tokens</span>
         <span><Sparkles size={12} /> 19X tokens</span>
       </div>
       {children}

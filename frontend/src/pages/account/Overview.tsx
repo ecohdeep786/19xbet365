@@ -43,7 +43,7 @@ export function AccountOverview() {
         <div>
           <span className="eyebrow">At a glance</span>
           <h2>Welcome back, {user?.displayName.split(" ")[0] || "player"}.</h2>
-          <p>Your coin wallet, open tickets, and recent rounds in one place.</p>
+          <p>Your token wallet, open tickets, and recent rounds in one place.</p>
         </div>
         <div className="account-welcome-actions">
           <Link to="/instant" className="btn btn-primary btn-sm"><Sparkles size={15} /> Play originals</Link>
@@ -123,7 +123,7 @@ export function AccountOverview() {
       </div>
 
       <div className="account-quick-grid">
-        <Link to="/account/bets" className="quick-card"><Ticket size={19} /><div><strong>Open bets</strong><span>{stats.openBets} coin bets waiting to settle</span></div><ArrowRight size={16} /></Link>
+        <Link to="/account/bets" className="quick-card"><Ticket size={19} /><div><strong>Open bets</strong><span>{stats.openBets} token bets waiting to settle</span></div><ArrowRight size={16} /></Link>
         <Link to="/account/referrals" className="quick-card"><Users size={19} /><div><strong>Referrals</strong><span>{stats.referrals} invited · {stats.rewardedReferrals} rewarded</span></div><ArrowRight size={16} /></Link>
         <Link to="/support" className="quick-card"><Bell size={19} /><div><strong>Support tickets</strong><span>{stats.openTickets} open conversation{stats.openTickets === 1 ? "" : "s"}</span></div><ArrowRight size={16} /></Link>
       </div>

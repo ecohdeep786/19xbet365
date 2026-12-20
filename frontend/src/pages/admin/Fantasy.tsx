@@ -172,7 +172,7 @@ export function AdminFantasyPage() {
       <AdminHeader
         kicker="Fantasy operations"
         title="Fantasy contests"
-        body="Create, score, settle and refund salary-cap contests. Entry fees and prizes move through the coin ledger; every action is audited."
+        body="Create, score, settle and refund salary-cap contests. Entry fees and prizes move through the token ledger; every action is audited."
         actions={<><AdminScopePill /><Button variant="secondary" size="sm" icon={<RefreshCcw size={15} />} onClick={load}>Refresh</Button><Button variant="lime" size="sm" icon={<Plus size={15} />} onClick={() => { chooseMatch(matches[0]?.id || ""); setCreateOpen(true); }}>Create contest</Button></>}
       />
       <div className="admin-stat-grid">

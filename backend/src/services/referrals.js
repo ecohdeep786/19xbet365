@@ -47,7 +47,7 @@ export async function rewardReferralIfEligible(client, refereeId) {
     action: "referral.rewarded",
     entityType: "referral",
     entityId: referral.id,
-    summary: `Referral qualified; ${REWARD.toFixed(0)} coins credited to both accounts`,
+    summary: `Referral qualified; ${REWARD.toFixed(0)} tokens credited to both accounts`,
     after: { referrerId: referral.referrer_id, refereeId: referral.referee_id, amount: REWARD },
     ip: null
   });

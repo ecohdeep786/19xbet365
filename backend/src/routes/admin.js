@@ -10,6 +10,8 @@ import { broadcast } from "../ws.js";
 import { round2 } from "../services/gameEngine.js";
 import { approveDeposit, getDepositSettings, publicDepositConfig, rejectDeposit, serializeDeposit } from "../services/deposits.js";
 import { config as runtimeConfig } from "../config.js";
+import { getAllPlatformSettings, settingBool } from "../lib/settings.js";
+import { getRetentionStatus } from "../services/retention.js";
 
 const router = express.Router();
 router.use(requireStaff);
@@ -123,7 +125,7 @@ router.get("/overview", requirePermission("reports.view.scope"), async (req, res
            (SELECT COUNT(*) FROM deposit_requests dr JOIN accounts a ON a.id=dr.account_id WHERE dr.status='pending' ${accountFilter}) AS pending_deposits`,
         param
       ),
-      query("SELECT COUNT(*) AS routes FROM matches WHERE status <> 'finished'"),
+      query("SELECT COUNT(*) AS routes FROM matches WHERE status <> 'finished' AND source <> 'espn'"),
       query("SELECT event_hash, prev_hash FROM audit_events ORDER BY id DESC LIMIT 1")
     ]);
     const wagered = Number(wagering.rows[0].game_wagered);
@@ -522,18 +524,21 @@ router.post("/accounts/:id/restore", requirePermission("accounts.restore"), asyn
   }
 });
 
-router.post("/accounts/:id/credits", requirePermission("credits.adjust"), async (req, res, next) => {
+// Token minting / manual balance adjustment is a Master Admin-only financial
+// control. Other staff roles never receive credits.adjust (see migration 006
+// and role bootstrap), and this route enforces requireMaster as defence in depth.
+router.post("/accounts/:id/credits", requireMaster, async (req, res, next) => {
   try {
     const amount = round2(Number(req.body?.amount));
     const reason = String(req.body?.reason || "").trim().slice(0, 300);
     if (!Number.isFinite(amount) || amount === 0 || Math.abs(amount) > 100000) {
-      throw Object.assign(new Error("Enter an adjustment between -100,000 and +100,000 coins."), { status: 400, code: "invalid_amount" });
+      throw Object.assign(new Error("Enter an adjustment between -100,000 and +100,000 tokens."), { status: 400, code: "invalid_amount" });
     }
     if (reason.length < 8) throw Object.assign(new Error("A reason of at least 8 characters is required for every credit adjustment."), { status: 400, code: "reason_required" });
     if (req.params.id === req.account.id) throw Object.assign(new Error("Use a separate authorized account for adjustments."), { status: 400, code: "self_action" });
     const result = await withTransaction(async (client) => {
       const target = await requireTarget(req, client, "credits.adjust");
-      if (target.role_code !== "player") throw Object.assign(new Error("Coin adjustments are limited to player accounts."), { status: 403, code: "target_role" });
+      if (target.role_code !== "player") throw Object.assign(new Error("Token adjustments are limited to player accounts."), { status: 403, code: "target_role" });
       if (target.status === "closed") throw Object.assign(new Error("Closed accounts cannot receive adjustments."), { status: 400, code: "account_closed" });
       const locked = await client.query("SELECT balance, status FROM accounts WHERE id = $1 FOR UPDATE", [target.id]);
       const before = Number(locked.rows[0].balance);
@@ -547,21 +552,21 @@ router.post("/accounts/:id/credits", requirePermission("credits.adjust"), async 
       );
       await client.query(
         `INSERT INTO notifications (account_id, title, body, type, link) VALUES ($1,$2,$3,'security','/account/wallet')`,
-        [target.id, "Coin balance adjusted", `${amount > 0 ? "+" : ""}${amount.toFixed(2)} coins was added to your account by platform operations. Reason: ${reason}.`]
+        [target.id, "Token balance adjusted", `${amount > 0 ? "+" : ""}${amount.toFixed(2)} tokens were ${amount > 0 ? "added to" : "deducted from"} your account by Master Admin. Reason: ${reason}.`]
       );
       await appendAudit(client, {
         actorId: req.account.id,
         action: amount > 0 ? "credits.credited" : "credits.debited",
         entityType: "account",
         entityId: target.id,
-        summary: `${amount > 0 ? "Credited" : "Debited"} ${Math.abs(amount).toFixed(2)} coins to ${target.display_name}: ${reason}`,
+        summary: `${amount > 0 ? "Credited" : "Debited"} ${Math.abs(amount).toFixed(2)} tokens to ${target.display_name}: ${reason}`,
         before: { balance: before },
         after: { balance: after, amount, reason },
         ip: requestMeta(req).ip
       });
       return { balance: after, before, target };
     });
-    res.json({ ok: true, balance: result.balance, message: `Adjustment recorded. New balance: ${result.balance.toFixed(2)} coins.` });
+    res.json({ ok: true, balance: result.balance, message: `Adjustment recorded. New balance: ${result.balance.toFixed(2)} tokens.` });
   } catch (error) {
     next(error);
   }
@@ -1275,6 +1280,63 @@ router.get("/deposits", requireMaster, async (req, res, next) => {
   }
 });
 
+// QR payment webhook reconciliation log (all signed callbacks, including
+// rejected/mismatched notifications that never became credited orders).
+router.get("/deposits/events", requireMaster, async (req, res, next) => {
+  try {
+    const status = ["processed", "rejected"].includes(String(req.query.status)) ? String(req.query.status) : null;
+    const limit = Math.min(200, Math.max(10, Number(req.query.limit) || 80));
+    const params = [];
+    let where = "";
+    if (status) {
+      params.push(status);
+      where = `WHERE e.status = $${params.length}`;
+    }
+    params.push(limit);
+    const [events, summary] = await Promise.all([
+      query(
+        `SELECT e.*, dr.reference AS order_reference, dr.status AS order_status, dr.amount AS order_amount,
+                a.display_name AS player, a.email AS player_email
+         FROM qr_payment_events e
+         LEFT JOIN deposit_requests dr ON dr.id = e.deposit_id
+         LEFT JOIN accounts a ON a.id = dr.account_id
+         ${where}
+         ORDER BY e.received_at DESC
+         LIMIT $${params.length}`,
+        params
+      ),
+      query(
+        `SELECT COUNT(*)::int AS total,
+                COUNT(*) FILTER (WHERE status = 'processed')::int AS processed,
+                COUNT(*) FILTER (WHERE status = 'rejected')::int AS rejected
+         FROM qr_payment_events`
+      )
+    ]);
+    res.json({
+      events: events.rows.map((row) => ({
+        id: row.id,
+        providerEventId: row.provider_event_id,
+        reference: row.reference,
+        utr: row.utr,
+        amount: Number(row.amount),
+        currency: row.currency,
+        status: row.status,
+        reason: row.reason,
+        depositId: row.deposit_id,
+        orderReference: row.order_reference || null,
+        orderStatus: row.order_status || null,
+        orderAmount: row.order_amount == null ? null : Number(row.order_amount),
+        player: row.player || null,
+        playerEmail: row.player_email || null,
+        receivedAt: row.received_at
+      })),
+      summary: summary.rows[0] || { total: 0, processed: 0, rejected: 0 }
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.post("/deposits/:id/approve", requireMaster, async (req, res, next) => {
   try {
     const result = await approveDeposit({
@@ -1361,7 +1423,26 @@ router.patch("/settings/:key", requireMaster, async (req, res, next) => {
       }
     }
     if (req.params.key === "realMoneyEnabled" && req.body.value !== false) {
-      throw Object.assign(new Error("Real-money rails are hard-disabled in this foundation and cannot be enabled from configuration."), { status: 403, code: "real_money_locked" });
+      throw Object.assign(new Error("Licensed real-money rails are hard-disabled pending legal and payment sign-off."), { status: 403, code: "real_money_locked" });
+    }
+    if (["maintenanceMode", "registrationsEnabled", "liveUpdates", "withdrawalsEnabled", "kycRequired"].includes(req.params.key)
+      && typeof req.body.value !== "boolean") {
+      throw Object.assign(new Error("This setting must be true or false."), { status: 400, code: "invalid_value" });
+    }
+    if (req.params.key === "responsibleGaming" && req.body.value !== "enabled") {
+      throw Object.assign(new Error("Responsible-play controls cannot be disabled."), { status: 403, code: "responsible_gaming_locked" });
+    }
+    if (req.params.key === "auditRetentionDays") {
+      const days = Number(req.body.value);
+      if (!Number.isInteger(days) || days < 365 || days > 3650) {
+        throw Object.assign(new Error("Audit retention must be between 365 and 3,650 days."), { status: 400, code: "invalid_value" });
+      }
+    }
+    if (req.params.key === "maxGameStake") {
+      const maxStake = Number(req.body.value);
+      if (!Number.isFinite(maxStake) || maxStake < 5 || maxStake > 1000000) {
+        throw Object.assign(new Error("Maximum game stake must be between 5 and 1,000,000 tokens."), { status: 400, code: "invalid_value" });
+      }
     }
     await withTransaction(async (client) => {
       const before = await client.query("SELECT * FROM platform_settings WHERE key = $1", [req.params.key]);
@@ -1389,6 +1470,12 @@ router.get("/system", requirePermission("system.view"), async (req, res, next) =
   try {
     const started = Date.now();
     const db = await health();
+    const [depositSettings, platformSettings, retention] = await Promise.all([
+      getDepositSettings(),
+      getAllPlatformSettings(),
+      getRetentionStatus()
+    ]);
+    const withdrawalsEnabled = settingBool(platformSettings.withdrawalsEnabled, true);
     const [counts, integrations, chain, dbSize] = await Promise.all([
       query(`SELECT
         (SELECT COUNT(*) FROM accounts) AS accounts,
@@ -1410,14 +1497,41 @@ router.get("/system", requirePermission("system.view"), async (req, res, next) =
       counts: Object.fromEntries(Object.entries(counts.rows[0]).map(([key, value]) => [key, Number(value)])),
       integrations: integrations.rows.map((row) => ({ status: row.integration_status, count: Number(row.count) })),
       auditChain: chain,
-      realMoneyRails: { enabled: false, reason: "Licensing and regulatory approval required", deposits: false, withdrawals: false, cashRedemption: false },
+      realMoneyRails: {
+        tokenPlatform: true,
+        paymentMode: depositSettings.mode,
+        qrCollection: depositSettings.mode === "qr",
+        webhookConfigured: Boolean(runtimeConfig.qrWebhookSecret),
+        withdrawalsEnabled,
+        licensedRealMoney: false,
+        reason: "Licensed real-money operations require legal, KYC/AML and payment partner sign-off"
+      },
+      controlPlane: {
+        maintenanceMode: settingBool(platformSettings.maintenanceMode, false),
+        registrationsEnabled: settingBool(platformSettings.registrationsEnabled, true),
+        maxGameStake: Number(platformSettings.maxGameStake ?? 5000),
+        auditRetentionDays: retention.days,
+        responsibleGaming: String(platformSettings.responsibleGaming || "enabled")
+      },
+      retention,
       services: [
         { name: "API", status: "operational", detail: "Express REST gateway" },
         { name: "PostgreSQL", status: "operational", detail: `Query ${Date.now() - started} ms` },
         { name: "Realtime", status: "operational", detail: "WebSocket activity channel" },
         { name: "Game engine", status: "operational", detail: "Server-authoritative 19X Originals" },
+        { name: "Live sports feed", status: "operational", detail: "ESPN public feed: cricket scorecards, commentary and live scores" },
+        {
+          name: "QR token deposits",
+          status: depositSettings.mode === "qr" ? (runtimeConfig.qrWebhookSecret ? "operational" : "manual_review") : depositSettings.mode,
+          detail: runtimeConfig.qrWebhookSecret ? "Signed webhook auto-verification active; 1 token = INR 1" : "Manual Master Admin verification active; 1 token = INR 1"
+        },
+        {
+          name: "Bank withdrawals",
+          status: withdrawalsEnabled ? "operational" : "disabled",
+          detail: "KYC + 3x wagering turnover + Master Admin approval"
+        },
         { name: "Third-party providers", status: "not_configured", detail: "Integration-ready titles are disabled" },
-        { name: "Payments", status: "disabled", detail: "Real-money rails require licensing" }
+        { name: "Licensed real-money rails", status: "not_configured", detail: "Legal, KYC/AML and payment partner sign-off pending" }
       ]
     });
   } catch (error) {

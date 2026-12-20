@@ -24,18 +24,22 @@ export function OddsButton({
   const display = label || SELECTION_SHORT[selection];
   const matchLabel = `${match.homeTeam} vs ${match.awayTeam}`;
   const selectionName = selectionDisplayName(selection, matchLabel);
+  // Selections such as "Both Teams to Score - Yes" already carry the market
+  // name; only prefix the market label when it adds context without repeating.
+  const needsMarketPrefix = Boolean(marketLabel) && !selectionName.toLowerCase().startsWith(marketLabel!.toLowerCase().slice(0, 12));
+  const accessibleSelection = needsMarketPrefix ? `${marketLabel}: ${selectionName}` : selectionName;
   return (
     <button
       className={classNames("odds-btn", active && "active", compact && "compact", display.length > 3 && "odds-btn-wide")}
       disabled={value == null || match.status === "finished" || match.status === "suspended"}
       onClick={() => { if (value != null) toggleSelection(match, selection, value); }}
       aria-pressed={active}
-      title={`${marketLabel ? `${marketLabel}: ` : ""}${selectionName} @ ${formatOdds(value)}`}
+      title={`${accessibleSelection} @ ${formatOdds(value)}`}
     >
       <span className="odds-label">{display}</span>
       <strong>{formatOdds(value)}</strong>
       <span className="sr-only">
-        {marketLabel ? `${marketLabel} - ` : ""}{selectionName} odds, {matchLabel}
+        {accessibleSelection} odds, {matchLabel}
       </span>
     </button>
   );

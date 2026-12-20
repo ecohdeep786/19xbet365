@@ -53,12 +53,22 @@ export function jsonError(status, code, message, details = undefined) {
   return error;
 }
 
+const PG_ERROR_MAP = {
+  "22P02": { status: 400, code: "invalid_identifier", message: "That identifier is not valid." },
+  "23505": { status: 409, code: "conflict", message: "That record already exists." },
+  "23503": { status: 400, code: "invalid_reference", message: "A linked record was not found or is still in use." },
+  "23514": { status: 400, code: "invalid_value", message: "One of the submitted values is not allowed." }
+};
+
 export function errorHandler(error, req, res, _next) {
-  const status = error.status || 500;
+  // Database SQLSTATE codes must never leak to clients as 500 responses.
+  const pg = error?.code && PG_ERROR_MAP[error.code] ? PG_ERROR_MAP[error.code] : null;
+  const status = pg ? pg.status : (error.status || 500);
   if (status >= 500) console.error("[api]", error);
+  const isServerError = status >= 500;
   res.status(status).json({
-    error: error.code || "server_error",
-    message: status >= 500 ? "Something went wrong. Please try again." : error.message,
+    error: pg ? pg.code : (isServerError ? "server_error" : (error.code || "request_failed")),
+    message: pg ? pg.message : (isServerError ? "Something went wrong. Please try again." : error.message),
     ...(error.details ? { details: error.details } : {})
   });
 }

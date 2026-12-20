@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { NavLink, Outlet, Link, useLocation } from "react-router-dom";
 import {
   Activity, ArrowDownToLine, ArrowUpFromLine, BadgeCheck, Bell, ChevronRight, Coins, HeartHandshake, ShieldCheck, Ticket, UserRound,
@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../state/AuthContext";
 import { useData } from "../../state/DataContext";
-import { Avatar, Badge, ProgressBar } from "../../components/UI";
+import { Avatar, Badge, ProgressBar, Skeleton } from "../../components/UI";
 import { EmailVerificationBanner } from "../../components/EmailVerificationBanner";
 import { classNames, vc } from "../../lib/format";
 
@@ -14,7 +14,7 @@ const LINKS = [
   { to: "/account", label: "Overview", icon: Activity, end: true },
   { to: "/account/profile", label: "Profile", icon: UserRound },
   { to: "/account/wallet", label: "Wallet & history", icon: WalletCards },
-  { to: "/account/deposit", label: "Add coins", icon: ArrowDownToLine },
+  { to: "/account/deposit", label: "Add tokens", icon: ArrowDownToLine },
   { to: "/account/withdraw", label: "Withdraw", icon: ArrowUpFromLine },
   { to: "/account/verification", label: "Verification", icon: BadgeCheck },
   { to: "/account/bets", label: "My bets", icon: Ticket },
@@ -55,7 +55,7 @@ export function AccountLayout() {
             </div>
           </div>
           <div className="account-balance-block">
-            <span>Coin balance</span>
+            <span>Token balance</span>
             <strong>{vc(user.balance)}</strong>
             <Link to="/account/wallet" className="text-btn">Wallet history <ArrowRight size={14} /></Link>
           </div>
@@ -86,7 +86,7 @@ export function AccountLayout() {
           </div>
           <div className="account-nav-note"><ShieldCheck size={15} /> QR token deposits · bank withdrawals after 3× wagering.</div>
         </aside>
-        <main className="account-main"><EmailVerificationBanner /><Outlet /></main>
+        <main className="account-main"><EmailVerificationBanner /><Suspense fallback={<div className="route-loading" aria-busy="true"><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div>}><Outlet /></Suspense></main>
       </div>
     </div>
   );

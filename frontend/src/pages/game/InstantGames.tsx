@@ -21,7 +21,7 @@ export function useInstantPlay(gameId: string, props: GameProps, minStake = 5) {
 
   const play = useCallback(async (params: Record<string, unknown> = {}) => {
     const { stake, balance, onBalance, onSettled } = props;
-    if (stake < minStake) { setError(`The minimum stake is ${minStake} coins.`); return null; }
+    if (stake < minStake) { setError(`The minimum stake is ${minStake} tokens.`); return null; }
     if (stake > balance) { setError("Your token balance is too low. Deposit tokens via QR to play."); return null; }
     setBusy(true); setError(null);
     try {
@@ -57,7 +57,7 @@ export function ResultBanner({ result, gameName }: { result: InstantResult | nul
       <span>{push ? <><RotateCcw size={15} /> Push</> : result.win ? <><Trophy size={16} /> Win</> : <><RotateCcw size={15} /> No win</>}</span>
       <strong>{push ? `${vc(result.payout)} returned` : result.win ? vc(result.payout) : "Try another round"}</strong>
       <small>{result.message}</small>
-      <em>{gameName} · coins</em>
+      <em>{gameName} · tokens</em>
     </div>
   );
 }

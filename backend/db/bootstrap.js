@@ -38,7 +38,7 @@ const ROLES = [
     description: "Runs an independent network branch with delegated sub-admins, agents, and direct players.",
     permissions: [
       "network.view.scope", "network.manage", "accounts.create.subadmin", "accounts.create.agent",
-      "accounts.create.player", "accounts.suspend", "accounts.restore", "credits.adjust",
+      "accounts.create.player", "accounts.suspend", "accounts.restore",
       "games.view", "games.manage", "content.manage", "promotions.manage", "support.view", "support.manage",
       "security.view", "audit.view.scope", "transfers.approve", "reports.view.scope",
       "notifications.broadcast", "system.view"
@@ -49,7 +49,7 @@ const ROLES = [
     description: "Manages a delegated sub-network of agents and players within an administrator's branch.",
     permissions: [
       "network.view.scope", "network.manage", "accounts.create.agent", "accounts.create.player",
-      "accounts.suspend", "accounts.restore", "credits.adjust", "games.view",
+      "accounts.suspend", "accounts.restore", "games.view",
       "support.view", "support.manage", "security.view", "audit.view.scope",
       "reports.view.scope", "notifications.broadcast"
     ]
@@ -78,8 +78,8 @@ function productionSettings() {
     ["platformTagline", "Play beyond the ordinary.", "Brand tagline"],
     ["maintenanceMode", false, "Pauses public playable actions when enabled"],
     ["registrationsEnabled", true, "Allows new player registration"],
-    ["maxGameStake", 5000, "Maximum coin stake per game round"],
-    ["maxSportsStake", 5000, "Maximum coin stake per sports bet"],
+    ["maxGameStake", 5000, "Maximum token stake per game round"],
+    ["maxSportsStake", 5000, "Maximum token stake per sports bet"],
     ["maxSportsPayout", 50000, "Maximum potential return per sports bet"],
     ["depositMode", depositMode, "Deposit mode: qr, manual_review, sandbox or disabled"],
     ["depositUpiId", process.env.DEPOSIT_UPI_ID || "19xbet365@upi", "UPI ID encoded into each generated deposit QR (replace with your real collection UPI ID)"],
@@ -97,8 +97,8 @@ function productionSettings() {
     ["licenseStatus", process.env.LICENSE_STATUS || "Operator-configured QR token platform", "Regulatory status shown in the footer"],
     ["thirdPartyIntegrations", "disabled", "Certified provider connections"],
     ["realMoneyEnabled", false, "Hard-disabled pending licensing"],
-    ["responsibleGaming", "enabled", "Responsible-play tooling"],
-    ["auditRetentionDays", 2555, "Audit retention policy"],
+    ["responsibleGaming", "enabled", "Responsible-play tooling (always enabled; session limits and reality checks are enforced server-side)"],
+    ["auditRetentionDays", 2555, "Retention window for operational logs and raw payment payloads; the audit ledger is immutable and preserved"],
     ["liveUpdates", true, "WebSocket activity channel"],
     ["kycRequired", true, "Require approved KYC before withdrawal requests"]
   ];
@@ -250,8 +250,8 @@ async function main() {
         action: "platform.bootstrap_initialized",
         entityType: "platform",
         entityId: "19xbet365",
-        summary: "Production reference data initialized with coin-only controls enabled.",
-        after: { catalogue: catalog.games.length, fixtures: catalog.matches.length, depositMode: process.env.DEPOSIT_MODE || "sandbox" },
+        summary: "Production reference data initialized with two-factor guard on Master Admin and QR token controls enabled.",
+        after: { catalogue: catalog.games.length, fixtures: catalog.matches.length, depositMode: process.env.DEPOSIT_MODE || "qr" },
         ip: "bootstrap"
       });
       await appendAudit(client, {

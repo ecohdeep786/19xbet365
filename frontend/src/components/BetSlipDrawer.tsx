@@ -74,7 +74,7 @@ export function BetSlipDrawer() {
                     value={stake || ""}
                     onChange={(event) => setStake(Number(event.target.value))}
                   />
-                  <span>coins</span>
+                  <span>tokens</span>
                 </div>
                 <div className="quick-stakes">
                   {[50, 100, 250, 500].map((amount) => (
@@ -90,7 +90,7 @@ export function BetSlipDrawer() {
               {!user && (
                 <div className="slip-signin">
                   <ShieldCheck size={17} />
-                  <div><strong>Sign in to place your bet</strong><span>Coins, real server records.</span></div>
+                  <div><strong>Sign in to place your bet</strong><span>Tokens, real server records.</span></div>
                   <Link to="/login" onClick={() => setOpen(false)}>Sign in</Link>
                 </div>
               )}
@@ -102,7 +102,7 @@ export function BetSlipDrawer() {
                 </div>
               )}
               <Button variant="lime" size="lg" loading={busy} onClick={placeBet} className="slip-place" disabled={Boolean(user && stake > user.balance)}>
-                {user && stake > user.balance ? "Deposit tokens to place bet" : "Place coin bet"} <ArrowRight size={17} />
+                {user && stake > user.balance ? "Deposit tokens to place bet" : "Place token bet"} <ArrowRight size={17} />
               </Button>
               <p className="slip-disclaimer">Simulated fixtures only. Stakes and returns settle in 19X tokens credited from verified QR deposits.</p>
             </>

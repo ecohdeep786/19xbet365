@@ -103,10 +103,17 @@ router.post("/:id/cancel", requireAuth, async (req, res, next) => {
  */
 router.post("/qr/webhook", async (req, res, next) => {
   try {
-    const signature = verifyWebhookSignature(req.rawBody || Buffer.alloc(0), req.headers["x-19x-signature"]);
+    const signature = verifyWebhookSignature(
+      req.rawBody || Buffer.alloc(0),
+      req.headers["x-19x-signature"],
+      req.headers["x-19x-timestamp"] || null
+    );
     if (!signature.ok) {
       if (signature.reason === "not_configured") {
         return res.status(503).json({ error: "verification_not_configured", message: "QR payment verification webhook is not configured on this server." });
+      }
+      if (signature.reason === "stale_timestamp" || signature.reason === "invalid_timestamp") {
+        return res.status(401).json({ error: signature.reason, message: "Webhook timestamp is missing, invalid or outside the allowed replay window." });
       }
       return res.status(401).json({ error: "invalid_signature", message: "Webhook signature verification failed." });
     }

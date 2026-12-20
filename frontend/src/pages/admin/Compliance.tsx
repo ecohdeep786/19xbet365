@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BadgeCheck, Banknote, Building2, RefreshCcw, ShieldAlert, ShieldCheck, TrendingUp } from "lucide-react";
+import { BadgeCheck, Banknote, Building2, Eye, RefreshCcw, ShieldAlert, ShieldCheck, TrendingUp } from "lucide-react";
 import { api } from "../../lib/api";
 import type { AdminVerification, AdminWithdrawal } from "../../types";
 import { useToast } from "../../state/ToastContext";
@@ -19,6 +19,10 @@ export function AdminCompliancePage() {
   const [reason, setReason] = useState("");
   const [paying, setPaying] = useState<AdminWithdrawal | null>(null);
   const [paymentReference, setPaymentReference] = useState("");
+  const [revealed, setRevealed] = useState<Record<string, AdminWithdrawal["bankDetails"]>>({});
+  const [revealing, setRevealing] = useState<AdminWithdrawal | null>(null);
+  const [revealReason, setRevealReason] = useState("");
+  const [revealBusy, setRevealBusy] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -75,6 +79,22 @@ export function AdminCompliancePage() {
     finally { setBusyId(null); }
   };
 
+  const revealBank = async () => {
+    if (!revealing) return;
+    setRevealBusy(true);
+    try {
+      const data = await api.adminRevealWithdrawalBank(revealing.id, revealReason.trim());
+      setRevealed((current) => ({ ...current, [revealing.id]: { ...data.request.bankDetails, revealed: true } }));
+      push(data.message, "success", "Bank details revealed");
+      setRevealing(null);
+      setRevealReason("");
+    } catch (err) {
+      push(err instanceof Error ? err.message : "Could not reveal bank details.", "error");
+    } finally {
+      setRevealBusy(false);
+    }
+  };
+
   const markPaid = async () => {
     if (!paying) return;
     setBusyId(paying.id);
@@ -86,6 +106,8 @@ export function AdminCompliancePage() {
     } catch (err) { push(err instanceof Error ? err.message : "Could not record payment.", "error"); }
     finally { setBusyId(null); }
   };
+
+  const payingDetails = paying ? { ...paying.bankDetails, ...(revealed[paying.id] || {}) } : null;
 
   return (
     <div className="admin-page">
@@ -119,15 +141,17 @@ export function AdminCompliancePage() {
                   <div className="payout-bank-grid">
                     <div><span><Building2 size={12} /> Account holder</span><strong>{item.bankDetails.accountHolderName || "—"}</strong></div>
                     <div><span>Bank name</span><strong>{item.bankDetails.bankName || "—"}</strong></div>
-                    <div><span>Account number</span><strong className="mono-value">{item.bankDetails.accountNumber || item.destination}</strong></div>
+                    <div><span>Account number</span><strong className="mono-value">{revealed[item.id]?.accountNumber || item.bankDetails.accountNumber || item.destination}</strong></div>
                     <div><span>IFSC code</span><strong className="mono-value">{item.bankDetails.ifscCode || "—"}</strong></div>
-                    <div><span>UPI ID (optional)</span><strong>{item.bankDetails.upiId || "—"}</strong></div>
+                    <div><span>UPI ID (optional)</span><strong>{revealed[item.id]?.upiId || item.bankDetails.upiId || "Not provided"}</strong></div>
                     <div><span>Payout reference</span><strong>{item.paymentReference || "Not paid yet"}</strong></div>
                   </div>
                   {item.reviewNote && <p className="deposit-admin-note">Review: {item.reviewNote}</p>}
                   <div className="compliance-actions">
+                    {!revealed[item.id] && ["pending", "approved"].includes(item.status) && <Button variant="ghost" size="sm" icon={<Eye size={14} />} onClick={() => { setRevealing(item); setRevealReason(""); }}>Reveal bank details</Button>}
+                    {revealed[item.id] && ["pending", "approved"].includes(item.status) && <Badge tone="outline">Bank details revealed (audited)</Badge>}
                     {item.status === "pending" && <Button variant="lime" size="sm" loading={busyId === item.id} onClick={() => approveWithdrawal(item)} icon={<TrendingUp size={14} />}>Approve</Button>}
-                    {item.status === "approved" && <Button variant="primary" size="sm" loading={busyId === item.id} onClick={() => { setPaying(item); setPaymentReference(""); }}>Mark paid</Button>}
+                    {item.status === "approved" && <Button variant="primary" size="sm" loading={busyId === item.id} disabled={!revealed[item.id]} title={!revealed[item.id] ? "Reveal bank details before recording the bank transfer" : undefined} onClick={() => { setPaying(item); setPaymentReference(""); }}>Mark paid</Button>}
                     {["pending", "approved"].includes(item.status) && <Button variant="danger" size="sm" onClick={() => setRejecting({ type: "withdrawal", id: item.id })}>Reject</Button>}
                   </div>
                 </article>
@@ -161,8 +185,14 @@ export function AdminCompliancePage() {
       <Modal open={!!rejecting} onClose={() => setRejecting(null)} title={rejecting?.type === "kyc" ? "Reject verification" : "Reject withdrawal"} footer={<><Button variant="secondary" onClick={() => setRejecting(null)}>Cancel</Button><Button variant="danger" disabled={reason.trim().length < 4} onClick={reject}>Reject</Button></>}>
         <Field label="Reason" required><Textarea rows={4} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Explain the decision. The player will receive this reason." /></Field>
       </Modal>
-      <Modal open={!!paying} onClose={() => setPaying(null)} title="Mark bank withdrawal paid" footer={<><Button variant="secondary" onClick={() => setPaying(null)}>Cancel</Button><Button variant="lime" disabled={paymentReference.trim().length < 4} onClick={markPaid}>Record bank payment</Button></>}>
-        <p className="modal-copy">Transfer <strong>{vc(paying?.amount || 0)}</strong> to <strong>{paying?.bankDetails.accountHolderName}</strong> at <strong>{paying?.bankDetails.bankName}</strong>, account <strong>{paying?.bankDetails.accountNumber}</strong> (IFSC {paying?.bankDetails.ifscCode}). Record the bank/UPI reference after the transfer is sent.</p>
+      <Modal open={!!revealing} onClose={() => setRevealing(null)} title="Reveal bank payout details (audited)" footer={<><Button variant="secondary" onClick={() => setRevealing(null)}>Cancel</Button><Button variant="primary" loading={revealBusy} disabled={revealReason.trim().length < 4} onClick={revealBank} icon={<Eye size={14} />}>Reveal details</Button></>}>
+        <p className="modal-copy">Full bank account details are masked by default. Revealing them for <strong>{revealing?.player}</strong> is recorded in the immutable audit trail with your reason.</p>
+        <Field label="Reason for access" required>
+          <Input value={revealReason} onChange={(event) => setRevealReason(event.target.value)} placeholder="e.g. Verifying payout account against KYC record" maxLength={300} />
+        </Field>
+      </Modal>
+      <Modal open={!!paying} onClose={() => setPaying(null)} title="Mark bank withdrawal paid" footer={<><Button variant="secondary" onClick={() => setPaying(null)}>Cancel</Button><Button variant="lime" disabled={paymentReference.trim().length < 4 || !payingDetails} onClick={markPaid}>Record bank payment</Button></>}>
+        <p className="modal-copy">Transfer <strong>{vc(paying?.amount || 0)}</strong> to <strong>{payingDetails?.accountHolderName}</strong> at <strong>{payingDetails?.bankName}</strong>, account <strong>{payingDetails?.accountNumber}</strong> (IFSC {payingDetails?.ifscCode}{payingDetails?.upiId ? `, UPI ${payingDetails.upiId}` : ""}). Record the bank/UPI reference after the transfer is sent.</p>
         <Field label="Bank payment reference / UTR" required><Input value={paymentReference} onChange={(event) => setPaymentReference(event.target.value)} placeholder="UTR / bank reference" /></Field>
       </Modal>
     </div>

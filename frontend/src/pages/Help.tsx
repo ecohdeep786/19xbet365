@@ -23,8 +23,8 @@ export function HelpPage() {
     <div className="help-page">
       <div className="page-hero compact-hero help-hero">
         <div className="page-shell page-hero-inner">
-          <div><span className="eyebrow"><HelpCircle size={13} /> Help centre</span><h1>Answers, without the runaround.</h1><p>Clear guidance on coins, the 44 playable 19X Originals, game integrity, account security, and responsible play.</p></div>
-          <div className="help-hero-card"><BookOpen size={24} /><strong>{articles.length} articles</strong><span>Updated for the current foundation build</span><div><span className="status-dot status-active" /> API online</div></div>
+          <div><span className="eyebrow"><HelpCircle size={13} /> Help centre</span><h1>Answers, without the runaround.</h1><p>Clear guidance on tokens, the 55 playable 19X Originals, game integrity, account security, and responsible play.</p></div>
+          <div className="help-hero-card"><BookOpen size={24} /><strong>{articles.length} articles</strong><span>Updated for the QR token platform</span><div><span className="status-dot status-active" /> API online</div></div>
         </div>
       </div>
       <div className="page-shell help-shell">

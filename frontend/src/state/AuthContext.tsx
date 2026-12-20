@@ -28,6 +28,28 @@ const AuthContext = createContext<AuthValue | null>(null);
 // disables legacy registration, so this path cannot create accounts on a live
 // deployment; it only keeps automated QA accounts working during verification.
 const QA_EMAIL = /@(19xbet365\.test|example\.com)$/i;
+const AUTH_CHANNEL = "19x-auth";
+const AUTH_EVENT_KEY = "19x-auth-event";
+
+type AuthEventType = "login" | "logout" | "changed";
+
+function emitAuthEvent(type: AuthEventType) {
+  const payload = { type, at: Date.now() };
+  try {
+    if (typeof BroadcastChannel !== "undefined") {
+      const channel = new BroadcastChannel(AUTH_CHANNEL);
+      channel.postMessage(payload);
+      channel.close();
+    }
+  } catch { /* BroadcastChannel unavailable */ }
+  try {
+    window.localStorage.setItem(AUTH_EVENT_KEY, JSON.stringify(payload));
+  } catch { /* storage unavailable */ }
+}
+
+function clearFirebaseMarker() {
+  try { window.localStorage.removeItem(FIREBASE_SESSION_MARKER); } catch { /* ignore */ }
+}
 
 function firebaseCredentialMiss(error: unknown) {
   const code = typeof error === "object" && error && "code" in error ? String((error as { code?: string }).code) : "";
@@ -42,8 +64,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const data = await api.me();
       setUser(data.user);
-    } catch {
-      // Keep the last known account; a later request or reload reconciles it.
+    } catch (error) {
+      // A revoked or replaced session must clear the stale tab state instead
+      // of keeping an account that the server no longer recognizes.
+      if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+        setUser(null);
+        clearFirebaseMarker();
+      }
     }
   }, []);
 
@@ -81,10 +108,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const handleUnauthorized = () => {
       setUser(null);
+      clearFirebaseMarker();
     };
     window.addEventListener("19x:unauthorized", handleUnauthorized);
     return () => window.removeEventListener("19x:unauthorized", handleUnauthorized);
   }, []);
+
+  // Keep every open tab in sync when the shared session cookie is replaced by
+  // a sign-in or sign-out in another tab, and reconcile on focus/visibility.
+  useEffect(() => {
+    let channel: BroadcastChannel | null = null;
+    const applyEvent = (type: string) => {
+      if (type === "logout") {
+        setUser(null);
+        clearFirebaseMarker();
+      } else if (type === "login" || type === "changed") {
+        void refresh();
+      }
+    };
+    if (typeof BroadcastChannel !== "undefined") {
+      channel = new BroadcastChannel(AUTH_CHANNEL);
+      channel.onmessage = (event) => applyEvent(String((event.data as { type?: string } | null)?.type || ""));
+    }
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== AUTH_EVENT_KEY || !event.newValue) return;
+      try { applyEvent(String((JSON.parse(event.newValue) as { type?: string })?.type || "")); } catch { /* ignore malformed event */ }
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    const onFocus = () => { void refresh(); };
+    window.addEventListener("storage", onStorage);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("focus", onFocus);
+    return () => {
+      channel?.close();
+      window.removeEventListener("storage", onStorage);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [refresh]);
 
   const login = useCallback(async (email: string, password: string) => {
     const normalized = email.trim().toLowerCase();
@@ -97,6 +160,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const data = await api.login(email, password);
         if (data.user) {
           setUser(data.user);
+          emitAuthEvent("login");
           return data.user;
         }
         // `requiresFirebase: true` is the normal hand-off for a player identity.
@@ -116,6 +180,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const data = await api.firebaseLogin(await credential.user.getIdToken());
           window.localStorage.setItem(FIREBASE_SESSION_MARKER, "1");
           setUser(data.user);
+          emitAuthEvent("login");
           return data.user;
         }
       } catch (error) {
@@ -130,6 +195,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const data = await api.login(email, password);
     if (!data.user) throw new Error("This account uses secure email sign-in.");
     setUser(data.user);
+    emitAuthEvent("login");
     return data.user;
   }, []);
 
@@ -163,12 +229,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
         window.localStorage.setItem(FIREBASE_SESSION_MARKER, "1");
         setUser(data.user);
+        emitAuthEvent("login");
         return data.user;
       }
     }
 
     const data = await api.register(payload);
     setUser(data.user);
+    emitAuthEvent("login");
     return data.user;
   }, []);
 
@@ -211,6 +279,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const data = await api.firebaseLogin(await auth.currentUser.getIdToken(true));
     window.localStorage.setItem(FIREBASE_SESSION_MARKER, "1");
     setUser(data.user);
+    emitAuthEvent("login");
     return data.user;
   }, []);
 
@@ -225,6 +294,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     try { await api.logout(); } catch { /* the local session is cleared either way */ }
     setUser(null);
+    emitAuthEvent("logout");
   }, []);
 
   const updateUser = useCallback((patch: Partial<Account>) => {

@@ -1,0 +1,50 @@
+/* Responsible-play session gate and maintenance banner */
+.session-gate-backdrop {
+  position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(10, 24, 40, .62); backdrop-filter: blur(3px);
+}
+.bookmaker .session-gate {
+  width: min(480px, 100%); padding: 22px 22px 18px; display: grid; gap: 11px;
+  background: #ffffff; border: 1px solid #d7e2ee; border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(12, 38, 66, .3);
+}
+.bookmaker .session-gate h2 { margin: 0; font-size: 1.25rem; color: #1d4268; }
+.bookmaker .session-gate p { margin: 0; color: #52718a; font-size: .84rem; line-height: 1.55; }
+.session-gate-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.session-gate-stats > div { display: grid; gap: 3px; padding: 9px 10px; background: #f7f9fb; border: 1px solid #e3e9ef; border-radius: 7px; }
+.session-gate-stats span { display: inline-flex; align-items: center; gap: 4px; color: #7f9ab0; font-size: .6rem; text-transform: uppercase; letter-spacing: .04em; }
+.session-gate-stats strong { color: #1d4268; font-size: .82rem; }
+.session-gate-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.session-gate-actions .btn { flex: 1 1 150px; }
+.bookmaker .session-gate-note { color: #7f9ab0; font-size: .68rem; line-height: 1.45; }
+
+.route-loading { padding-top: 42px; padding-bottom: 60px; display: grid; gap: 10px; align-content: start; }
+.route-loading .w70 { width: 70%; }
+.route-loading .w50 { width: 50%; }
+
+.maintenance-banner {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  padding: 7px 16px; background: #fff4e0; border-bottom: 1px solid #eed5a4;
+  color: #7a5a16; font-size: .74rem; font-weight: 600; text-align: center;
+}
+.maintenance-banner strong { font-weight: 800; }
+.bookmaker .profile-email-panel { align-items: flex-start; }
+.profile-email-fields { flex: 1; display: grid; gap: 8px; min-width: 0; }
+.profile-email-fields p { margin: 0; color: #52718a; font-size: .74rem; line-height: 1.5; }
+.profile-data-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+@media (pointer: coarse) {
+  .bookmaker .odds-btn { min-height: 44px; }
+  .bookmaker .odds-btn.compact { height: 40px; }
+  .bookmaker .text-btn { min-height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (max-width: 560px) {
+  .session-gate-stats { grid-template-columns: 1fr; }
+}

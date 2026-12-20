@@ -4,7 +4,7 @@ import {
   ArrowDownToLine, CheckCircle2, Clock3, Coins, Copy, Info, QrCode, RefreshCcw,
   ShieldCheck, Smartphone, Timer, Upload, XCircle
 } from "lucide-react";
-import { api } from "../../lib/api";
+import { api, ApiError } from "../../lib/api";
 import type { DepositConfig, DepositRequest, DepositStage } from "../../types";
 import { useAuth } from "../../state/AuthContext";
 import { useToast } from "../../state/ToastContext";
@@ -89,9 +89,15 @@ export function AccountDeposit() {
 
   useEffect(() => {
     if (!active || !activePending) return;
-    const timer = window.setInterval(async () => {
+    const orderId = active.id;
+    let cancelled = false;
+    let failures = 0;
+    const poll = async () => {
+      if (cancelled) return;
       try {
-        const data = await api.deposit(active.id);
+        const data = await api.deposit(orderId);
+        if (cancelled) return;
+        failures = 0;
         updateDeposit(data.deposit);
         if (data.deposit.status === "approved" || stageOf(data.deposit) === "credited") {
           if (!notifiedCredits.current.has(data.deposit.id)) {
@@ -100,12 +106,36 @@ export function AccountDeposit() {
             await refresh();
           }
         }
-      } catch {
-        // Polling will retry; no noisy toast for a transient network blip.
+      } catch (err) {
+        if (cancelled) return;
+        // A replaced session or an order belonging to another account must
+        // stop polling instead of looping on 404/403 responses.
+        if (err instanceof ApiError && (err.status === 404 || err.status === 403)) {
+          setActiveId(null);
+          push("This deposit order is no longer available in the current session. Your latest orders have been reloaded.", "info", "Deposit order updated");
+          try {
+            const depositData = await api.deposits();
+            if (!cancelled) setDeposits(depositData.deposits);
+          } catch { /* global session reconciliation handles 401 */ }
+          return;
+        }
+        failures += 1;
+        if (failures === 6) {
+          push("Still waiting for a payment update. We will keep checking while this tab is active.", "info");
+        }
       }
-    }, 3000);
-    return () => window.clearInterval(timer);
-  }, [active?.id, activePending]);
+    };
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void poll(); }, 3000);
+    const onVisible = () => { if (document.visibilityState === "visible") void poll(); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, [active?.id, activePending, push, refresh]);
 
   useEffect(() => {
     if (!active || activeStage !== "awaiting_payment") return;
@@ -227,7 +257,7 @@ export function AccountDeposit() {
       {config.mode === "sandbox" && !disabled && (
         <div className="deposit-notice">
           <Info size={17} />
-          <div><strong>Sandbox collection mode.</strong><span>The QR flow is fully active for testing: paid amounts are credited to your token wallet once verified.</span></div>
+          <div><strong>Manual QR collection mode.</strong><span>Generate a QR, pay with any UPI app, and tokens are credited 1:1 to your token wallet once the payment is verified.</span></div>
         </div>
       )}
       {!disabled && config.mode !== "sandbox" && (

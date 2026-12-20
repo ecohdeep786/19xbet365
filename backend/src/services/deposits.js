@@ -408,17 +408,52 @@ export async function rejectDeposit({ id, reviewerId, reason, ip = null }) {
   });
 }
 
-export function verifyWebhookSignature(rawBody, signatureHeader) {
-  const secret = config.qrWebhookSecret;
-  if (!secret) return { ok: false, reason: "not_configured" };
-  const provided = String(signatureHeader || "").trim().replace(/^sha256=/i, "").toLowerCase();
-  if (!/^[0-9a-f]{64}$/.test(provided)) return { ok: false, reason: "invalid_signature" };
-  const expected = crypto.createHmac("sha256", secret).update(rawBody || Buffer.alloc(0)).digest();
-  const actual = Buffer.from(provided, "hex");
-  if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) {
-    return { ok: false, reason: "invalid_signature" };
+/**
+ * Verify a QR payment webhook signature.
+ *
+ * Supported formats:
+ *  - Legacy: x-19x-signature: <hex hmac of raw body>
+ *  - Timestamped (recommended): x-19x-timestamp: <unix seconds> plus
+ *    x-19x-signature: sha256=<hex hmac of `${timestamp}.${rawBody}`>, or a
+ *    combined header `t=<unix>,v1=<hex>`.
+ *
+ * Dual-secret rotation: QR_PAYMENT_WEBHOOK_SECRET and the optional
+ * QR_PAYMENT_WEBHOOK_SECRET_PREVIOUS are both accepted during rotation, so a
+ * relay can switch secrets without dropping legitimate callbacks.
+ */
+export function verifyWebhookSignature(rawBody, signatureHeader, timestampHeader = null) {
+  const secrets = [config.qrWebhookSecret, config.qrWebhookSecretPrevious].filter(Boolean);
+  if (!secrets.length) return { ok: false, reason: "not_configured" };
+  let providedRaw = String(signatureHeader || "").trim();
+  let embeddedTimestamp = null;
+  if (/t=\d+/i.test(providedRaw) && /v1=/i.test(providedRaw)) {
+    const parts = Object.fromEntries(providedRaw.split(",").map((part) => part.split("=").map((item) => item.trim())));
+    embeddedTimestamp = parts.t || null;
+    providedRaw = parts.v1 || "";
   }
-  return { ok: true };
+  const provided = providedRaw.replace(/^sha256=/i, "").toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(provided)) return { ok: false, reason: "invalid_signature" };
+
+  const timestamp = String(timestampHeader || embeddedTimestamp || "").trim();
+  let signedPayload = rawBody || Buffer.alloc(0);
+  let timestamped = false;
+  if (timestamp) {
+    if (!/^\d{9,12}$/.test(timestamp)) return { ok: false, reason: "invalid_timestamp" };
+    const skew = Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp));
+    if (skew > config.qrWebhookToleranceSeconds) return { ok: false, reason: "stale_timestamp" };
+    const bodyBuffer = Buffer.isBuffer(rawBody) ? rawBody : Buffer.from(String(rawBody || ""), "utf8");
+    signedPayload = Buffer.concat([Buffer.from(`${timestamp}.`, "utf8"), bodyBuffer]);
+    timestamped = true;
+  }
+
+  const actual = Buffer.from(provided, "hex");
+  for (const secret of secrets) {
+    const expected = crypto.createHmac("sha256", secret).update(signedPayload).digest();
+    if (actual.length === expected.length && crypto.timingSafeEqual(actual, expected)) {
+      return { ok: true, timestamped, legacy: !timestamped };
+    }
+  }
+  return { ok: false, reason: "invalid_signature" };
 }
 
 function rejectResponseFromEvent(event) {

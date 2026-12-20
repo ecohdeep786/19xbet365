@@ -6,7 +6,7 @@ const TITLES: Record<string, string> = {
   "/": "Sportsbook & casino",
   "/sports": "Sportsbook",
   "/fantasy": "Fantasy cricket",
-  "/live": "Live betting",
+  "/live": "Live sport",
   "/esports": "Esports",
   "/virtuals": "Virtual sports",
   "/casino": "Casino lobby",
@@ -31,9 +31,9 @@ const TITLES: Record<string, string> = {
   "/forgot-password": "Account recovery",
   "/account": "Player dashboard",
   "/account/profile": "Profile",
-  "/account/wallet": "Coin wallet",
-  "/account/deposit": "Add coins",
-  "/account/withdraw": "Withdraw coins",
+  "/account/wallet": "Token wallet",
+  "/account/deposit": "Add tokens",
+  "/account/withdraw": "Withdraw tokens",
   "/account/verification": "Identity verification",
   "/account/bets": "My bets",
   "/account/activity": "Game activity",
@@ -68,6 +68,7 @@ export function PageTitle() {
     const base = gameName
       || fantasyTitle
       || TITLES[pathname]
+      || (pathname.startsWith("/live/") ? "Live match centre" : null)
       || (pathname.startsWith("/help/") ? "Help centre" : null)
       || (pathname.startsWith("/game/") ? "Game" : null)
       || (pathname.startsWith("/admin") ? "Control room" : "Page");

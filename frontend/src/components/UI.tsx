@@ -135,6 +135,8 @@ export function CopyButton({ value, label = "Copy" }: { value: string; label?: s
     <button
       className="copy-btn"
       type="button"
+      aria-label={label || "Copy"}
+      title={label || "Copy"}
       onClick={async () => { try { await navigator.clipboard.writeText(value); } catch { /* ignore */ } }}
     >
       <Copy size={13} /> {label}

@@ -4,6 +4,7 @@
 **QA modes:** In-app browser real-user walkthrough, local production build (`http://127.0.0.1:4000`), automated QA suites, and live Cloud Run deployment (`https://xbet365-yf3vte6pka-uc.a.run.app`)
 **Commit / live revision:** `35999fa` / `xbet365-00009-9kk`
 **Report status:** Honest go/no-go review against a Google/Apple-grade public real-money product bar.
+**Follow-up:** See [`PRODUCTION_QA_REWORK_2026-12-20.md`](PRODUCTION_QA_REWORK_2026-12-20.md) for the subsequent P0/P1 rework, real ESPN live sports/cricket feed release, dependency patching, new test suites and live revision `xbet365-00010-xxx`. The original findings above are preserved as the historical baseline; real-money launch still requires the external legal/payment/KYC/infrastructure items listed in the addendum.
 
 ---
 

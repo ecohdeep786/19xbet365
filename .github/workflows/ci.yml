@@ -48,6 +48,11 @@ jobs:
       - name: Build frontend
         run: npm run build --prefix frontend
 
+      - name: Dependency audit (fail on high/critical)
+        run: |
+          npm audit --omit=dev --audit-level=high --prefix backend
+          npm audit --omit=dev --audit-level=high --prefix frontend
+
       - name: Audit game engines and calibrated rules
         run: node scripts/game-math-audit.mjs > /dev/null
 
@@ -65,6 +70,7 @@ jobs:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/astra_play
           PORT: 4000
           QR_PAYMENT_WEBHOOK_SECRET: ci-qr-webhook-secret
+          BANK_DETAILS_ENCRYPTION_KEY: ci-bank-details-encryption-key-2026
         run: |
           npm run seed --prefix backend
           cd backend
@@ -89,8 +95,9 @@ jobs:
           NODE_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/astra_play
           QR_PAYMENT_WEBHOOK_SECRET: ci-qr-webhook-secret
+          BANK_DETAILS_ENCRYPTION_KEY: ci-bank-details-encryption-key-2026
         run: |
-          for suite in settlement sports-markets fixture-rollover deposit fantasy; do
+          for suite in settlement sports-markets fixture-rollover deposit fantasy account-lifecycle; do
             npm run seed --prefix backend > /dev/null
             node scripts/${suite}-smoke.mjs > /dev/null
           done

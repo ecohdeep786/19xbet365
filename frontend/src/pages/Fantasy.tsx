@@ -79,8 +79,8 @@ export function FantasyPage() {
         </section>
 
         <div className="section-heading">
-          <div><span className="eyebrow">Live lobby</span><h2>Open contests</h2><p>Entries lock five minutes before the first ball. Prizes are paid into your coin wallet after settlement.</p></div>
-          <Badge tone="lime">Coin contests</Badge>
+          <div><span className="eyebrow">Live lobby</span><h2>Open contests</h2><p>Entries lock five minutes before the first ball. Prizes are paid into your token wallet after settlement.</p></div>
+          <Badge tone="lime">Token contests</Badge>
         </div>
 
         {loading ? (

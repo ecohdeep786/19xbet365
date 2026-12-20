@@ -1,8 +1,10 @@
 import express from "express";
 import { query, withTransaction } from "../db.js";
-import { requireAuth } from "../middleware/auth.js";
+import { clearSession, requireAuth } from "../middleware/auth.js";
 import { appendAudit, requestMeta } from "../lib/audit.js";
 import { serializeGames } from "../lib/gameMapper.js";
+import { lockAccount } from "../services/wallet.js";
+import { serializeDeposit } from "../services/deposits.js";
 
 const router = express.Router();
 
@@ -247,6 +249,72 @@ router.get("/recent", requireAuth, async (req, res, next) => {
   }
 });
 
+function sessionStatus(req, row) {
+  const session = req.account.session || {};
+  const limits = row || {};
+  const now = Date.now();
+  const startedAt = session.startedAt || req.account.created_at || new Date().toISOString();
+  const startedMs = new Date(startedAt).getTime();
+  const sessionLimitMinutes = limits.session_limit_minutes == null ? null : Number(limits.session_limit_minutes);
+  const realityCheckMinutes = limits.reality_check_minutes == null ? null : Number(limits.reality_check_minutes);
+  const lastRealityCheckAt = limits.last_reality_check_at || session.lastRealityCheckAt || null;
+  const realityAnchor = lastRealityCheckAt ? new Date(lastRealityCheckAt).getTime() : startedMs;
+  const sessionLimitAt = sessionLimitMinutes > 0 ? new Date(startedMs + sessionLimitMinutes * 60_000).toISOString() : null;
+  const realityCheckDueAt = realityCheckMinutes > 0 ? new Date(realityAnchor + realityCheckMinutes * 60_000).toISOString() : null;
+  return {
+    sessionStartedAt: startedAt,
+    elapsedMinutes: Math.max(0, Math.floor((now - startedMs) / 60_000)),
+    sessionLimitMinutes,
+    sessionLimitAt,
+    sessionLimitReached: Boolean(sessionLimitAt && now >= new Date(sessionLimitAt).getTime()),
+    realityCheckMinutes,
+    lastRealityCheckAt,
+    realityCheckDueAt,
+    realityCheckDue: Boolean(realityCheckDueAt && now >= new Date(realityCheckDueAt).getTime()),
+    serverTime: new Date().toISOString()
+  };
+}
+
+router.get("/session-status", requireAuth, async (req, res, next) => {
+  try {
+    const result = await query(
+      "SELECT session_limit_minutes, reality_check_minutes, last_reality_check_at FROM responsible_limits WHERE account_id = $1",
+      [req.account.id]
+    );
+    res.json({ session: sessionStatus(req, result.rows[0] || null) });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/reality-check", requireAuth, async (req, res, next) => {
+  try {
+    await withTransaction(async (client) => {
+      await client.query(
+        `INSERT INTO responsible_limits (account_id, last_reality_check_at, updated_at)
+         VALUES ($1, now(), now())
+         ON CONFLICT (account_id) DO UPDATE SET last_reality_check_at = now(), updated_at = now()`,
+        [req.account.id]
+      );
+      await appendAudit(client, {
+        actorId: req.account.id,
+        action: "responsible.reality_check_confirmed",
+        entityType: "account",
+        entityId: req.account.id,
+        summary: "Player confirmed the scheduled reality check",
+        ip: requestMeta(req).ip
+      });
+    });
+    const result = await query(
+      "SELECT session_limit_minutes, reality_check_minutes, last_reality_check_at FROM responsible_limits WHERE account_id = $1",
+      [req.account.id]
+    );
+    res.json({ session: sessionStatus(req, result.rows[0] || null), message: "Thanks for checking in. Keep play comfortable." });
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.get("/responsible", requireAuth, async (req, res, next) => {
   try {
     const result = await query("SELECT * FROM responsible_limits WHERE account_id = $1", [req.account.id]);
@@ -261,6 +329,8 @@ router.patch("/responsible", requireAuth, async (req, res, next) => {
     const { dailyBetLimit, sessionLimitMinutes, realityCheckMinutes, coolOffHours, selfExcludeDays } = req.body || {};
     const duration = Number(coolOffHours) > 0 ? Math.min(168, Number(coolOffHours)) : 0;
     const exclusion = Number(selfExcludeDays) > 0 ? Math.min(365, Number(selfExcludeDays)) : 0;
+    if (coolOffHours != null && Number(coolOffHours) < 0) throw Object.assign(new Error("Cool-off hours cannot be negative."), { status: 400, code: "invalid_limit" });
+    if (selfExcludeDays != null && Number(selfExcludeDays) < 0) throw Object.assign(new Error("Self-exclusion days cannot be negative."), { status: 400, code: "invalid_limit" });
     await query(
       `INSERT INTO responsible_limits (account_id, daily_bet_limit, session_limit_minutes, reality_check_minutes, cool_off_until, self_exclusion_until, updated_at)
        VALUES ($1,$2,$3,$4,
@@ -285,7 +355,7 @@ router.patch("/responsible", requireAuth, async (req, res, next) => {
     );
     await query(
       `INSERT INTO notifications (account_id, title, body, type, link)
-       VALUES ($1,'Responsible-play settings updated','Your coin limits have been saved. These controls apply to your coin account.','security','/account/responsible')`,
+       VALUES ($1,'Responsible-play settings updated','Your responsible-play limits have been saved. Session limits, reality checks, daily turnover caps, cool-offs and self-exclusion are enforced by the server.','security','/account/responsible')`,
       [req.account.id]
     );
     const result = await query("SELECT * FROM responsible_limits WHERE account_id = $1", [req.account.id]);
@@ -381,6 +451,127 @@ router.post("/support/:id/messages", requireAuth, async (req, res, next) => {
     await query("INSERT INTO support_messages (ticket_id, sender_id, body) VALUES ($1,$2,$3)", [req.params.id, req.account.id, body]);
     await query("UPDATE support_tickets SET status = 'open', updated_at = now() WHERE id = $1", [req.params.id]);
     res.status(201).json({ ok: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/export", requireAuth, async (req, res, next) => {
+  try {
+    const accountId = req.account.id;
+    const { session: _session, ...accountSafe } = req.account;
+    const [transactions, rounds, bets, deposits, withdrawals, fantasy, notifications, limits, referrals, verification, tickets, audit] = await Promise.all([
+      query("SELECT id, type, amount, balance_after, description, reference_type, reference_id, created_at FROM transactions WHERE account_id = $1 ORDER BY created_at DESC LIMIT 1000", [accountId]),
+      query("SELECT id, game_id, bet, payout, status, outcome, created_at, settled_at FROM game_rounds WHERE account_id = $1 ORDER BY created_at DESC LIMIT 500", [accountId]),
+      query(
+        `SELECT b.id, b.type, b.stake, b.total_odds, b.potential_return, b.payout, b.status, b.placed_at, b.settled_at,
+                COALESCE((SELECT json_agg(json_build_object('market', s.market, 'selection', s.selection, 'selectionLabel', s.selection_label, 'odds', s.odds, 'result', s.result))
+                          FROM bet_selections s WHERE s.bet_id = b.id), '[]'::json) AS selections
+         FROM bets b WHERE b.account_id = $1 ORDER BY b.placed_at DESC LIMIT 500`,
+        [accountId]
+      ),
+      query("SELECT * FROM deposit_requests WHERE account_id = $1 ORDER BY created_at DESC LIMIT 500", [accountId]),
+      query(
+        `SELECT id, amount, method, destination_masked, status, requested_at, reviewed_at, paid_at, payment_reference, review_note
+         FROM withdrawal_requests WHERE account_id = $1 ORDER BY requested_at DESC LIMIT 500`,
+        [accountId]
+      ),
+      query(
+        `SELECT fe.id, fe.contest_id, fc.name AS contest_name, fe.entry_fee, fe.status, fe.score, fe.rank, fe.payout, fe.created_at, fe.settled_at
+         FROM fantasy_entries fe JOIN fantasy_contests fc ON fc.id = fe.contest_id
+         WHERE fe.account_id = $1 ORDER BY fe.created_at DESC LIMIT 500`,
+        [accountId]
+      ),
+      query("SELECT id, title, body, type, link, read_at, created_at FROM notifications WHERE account_id = $1 ORDER BY created_at DESC LIMIT 500", [accountId]),
+      query("SELECT * FROM responsible_limits WHERE account_id = $1", [accountId]),
+      query("SELECT id, status, created_at FROM referrals WHERE referee_id = $1 OR referrer_id = $1 ORDER BY created_at DESC LIMIT 200", [accountId]),
+      query("SELECT id, legal_name, date_of_birth, country, address, document_type, document_reference, status, review_note, submitted_at, reviewed_at FROM account_verifications WHERE account_id = $1", [accountId]),
+      query("SELECT id, subject, category, priority, status, created_at, updated_at FROM support_tickets WHERE account_id = $1 ORDER BY created_at DESC LIMIT 200", [accountId]),
+      query("SELECT id, action, entity_type, entity_id, summary, created_at FROM audit_events WHERE actor_id = $1::uuid OR entity_id = $1::text ORDER BY created_at DESC LIMIT 500", [accountId])
+    ]);
+    await withTransaction(async (client) => {
+      await appendAudit(client, {
+        actorId: accountId,
+        action: "account.data_exported",
+        entityType: "account",
+        entityId: accountId,
+        summary: "Player downloaded a self-service copy of their account data",
+        ip: requestMeta(req).ip
+      });
+    });
+    const payload = {
+      format: "19xbet365-data-export-v1",
+      exportedAt: new Date().toISOString(),
+      account: accountSafe,
+      transactions: transactions.rows,
+      gameRounds: rounds.rows,
+      sportsBets: bets.rows,
+      deposits: deposits.rows.map((row) => serializeDeposit(row)),
+      withdrawals: withdrawals.rows,
+      fantasyEntries: fantasy.rows,
+      notifications: notifications.rows,
+      responsibleLimits: limits.rows[0] || null,
+      referrals: referrals.rows,
+      verification: verification.rows[0] || null,
+      supportTickets: tickets.rows,
+      auditTrail: audit.rows
+    };
+    res.setHeader("Content-Disposition", `attachment; filename="19xbet365-data-export-${accountId.slice(0, 8)}.json"`);
+    res.type("application/json").send(JSON.stringify(payload, null, 2));
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/close", requireAuth, async (req, res, next) => {
+  try {
+    if (String(req.body?.confirm || "").trim().toUpperCase() !== "CLOSE MY ACCOUNT") {
+      throw Object.assign(new Error('Type "CLOSE MY ACCOUNT" to confirm account closure.'), { status: 400, code: "confirmation_required" });
+    }
+    const accountId = req.account.id;
+    await withTransaction(async (client) => {
+      const account = await lockAccount(client, accountId);
+      if (!account) throw Object.assign(new Error("Account not found."), { status: 404, code: "not_found" });
+      if (account.status === "closed") throw Object.assign(new Error("This account is already closed."), { status: 400, code: "already_closed" });
+      const [openBets, openRounds, pendingDeposits, pendingWithdrawals, openFantasy] = await Promise.all([
+        client.query("SELECT COUNT(*)::int AS count FROM bets WHERE account_id = $1 AND status = 'open'", [accountId]),
+        client.query("SELECT COUNT(*)::int AS count FROM game_rounds WHERE account_id = $1 AND status = 'open'", [accountId]),
+        client.query("SELECT COUNT(*)::int AS count FROM deposit_requests WHERE account_id = $1 AND status = 'pending'", [accountId]),
+        client.query("SELECT COUNT(*)::int AS count FROM withdrawal_requests WHERE account_id = $1 AND status IN ('pending','approved')", [accountId]),
+        client.query("SELECT COUNT(*)::int AS count FROM fantasy_entries WHERE account_id = $1 AND status = 'confirmed'", [accountId])
+      ]);
+      const balance = Number(account.balance);
+      const blockers = [];
+      if (balance > 0.005) blockers.push(`${balance.toFixed(2)} tokens remaining (withdraw them first)`);
+      if (openBets.rows[0].count > 0) blockers.push(`${openBets.rows[0].count} open sports bet(s)`);
+      if (openRounds.rows[0].count > 0) blockers.push(`${openRounds.rows[0].count} open game round(s)`);
+      if (pendingDeposits.rows[0].count > 0) blockers.push(`${pendingDeposits.rows[0].count} pending deposit order(s)`);
+      if (pendingWithdrawals.rows[0].count > 0) blockers.push(`${pendingWithdrawals.rows[0].count} pending withdrawal request(s)`);
+      if (openFantasy.rows[0].count > 0) blockers.push(`${openFantasy.rows[0].count} open fantasy entry(ies)`);
+      if (blockers.length) {
+        throw Object.assign(new Error(`Close your open items before closing the account: ${blockers.join(", ")}.`), {
+          status: 409,
+          code: "account_has_open_items",
+          details: { balance, openBets: openBets.rows[0].count, openRounds: openRounds.rows[0].count, pendingDeposits: pendingDeposits.rows[0].count, pendingWithdrawals: pendingWithdrawals.rows[0].count, openFantasy: openFantasy.rows[0].count }
+        });
+      }
+      await client.query("UPDATE accounts SET status = 'closed', updated_at = now() WHERE id = $1", [accountId]);
+      await client.query("UPDATE sessions SET revoked_at = now() WHERE account_id = $1 AND revoked_at IS NULL", [accountId]);
+      await appendAudit(client, {
+        actorId: accountId,
+        action: "account.closed",
+        entityType: "account",
+        entityId: accountId,
+        summary: "Player closed their account via self-service",
+        after: { balance, retainedRecords: "Financial ledger and audit records are retained for legal and compliance purposes." },
+        ip: requestMeta(req).ip
+      });
+    });
+    await clearSession(req, res);
+    res.json({
+      ok: true,
+      message: "Your account is closed and all sessions are signed out. Financial ledger and audit records are retained for legal and compliance purposes."
+    });
   } catch (error) {
     next(error);
   }

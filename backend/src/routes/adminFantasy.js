@@ -30,7 +30,7 @@ router.get("/eligible-matches", async (req, res, next) => {
     const result = await query(
       `SELECT m.id, m.sport, m.league, m.home_team, m.away_team, m.start_time, m.status
        FROM matches m
-       WHERE m.sport = 'cricket' AND m.status = 'upcoming'
+       WHERE m.sport = 'cricket' AND m.status = 'upcoming' AND m.source <> 'espn'
          AND (SELECT COUNT(*) FROM fantasy_players fp WHERE fp.team = m.home_team AND fp.active) >= 11
          AND (SELECT COUNT(*) FROM fantasy_players fp WHERE fp.team = m.away_team AND fp.active) >= 11
        ORDER BY m.start_time ASC LIMIT 50`

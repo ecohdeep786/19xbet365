@@ -129,8 +129,8 @@ export function AccountWallet() {
       )}
 
       <div className="wallet-summary">
-        <div><span><ArrowDownLeft size={15} /> Coins in</span><strong className="lime-text">{vc(credited)}</strong></div>
-        <div><span><ArrowUpRight size={15} /> Coins out</span><strong>{vc(debited)}</strong></div>
+        <div><span><ArrowDownLeft size={15} /> Tokens in</span><strong className="lime-text">{vc(credited)}</strong></div>
+        <div><span><ArrowUpRight size={15} /> Tokens out</span><strong>{vc(debited)}</strong></div>
         <div><span><WalletCards size={15} /> Entries loaded</span><strong>{filtered.length} / {total}</strong></div>
       </div>
 

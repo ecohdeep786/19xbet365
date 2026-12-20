@@ -24,7 +24,7 @@ const COPY: Record<CasinoMode, { kicker: string; title: string; body: string; st
   live: {
     kicker: "Live casino",
     title: "The felt, with a front-row seat.",
-    body: "Roulette, blackjack, baccarat and game-show style tables built on 19X RNG engines. Play instantly with coins; these are RNG tables, not live-dealer video feeds.",
+    body: "Roulette, blackjack, baccarat and game-show style tables built on 19X RNG engines. Play instantly with tokens; these are RNG tables, not live-dealer video feeds.",
     stat: "7 RNG tables"
   },
   slots: {
@@ -237,14 +237,14 @@ export function CasinoPage({ mode = "casino" }: { mode?: CasinoMode }) {
           <div className="panel lobby-info">
             <span className="eyebrow"><Dices size={13} /> What is playable?</span>
             <h3>Every catalogue title is a 19X Original</h3>
-            <p><strong>19X Originals</strong> are built and settled by our game engine. You can play all 55 titles immediately with coins.</p>
+            <p><strong>19X Originals</strong> are built and settled by our game engine. You can play all 55 titles immediately with tokens.</p>
             <p>Certified third-party provider games and live-dealer feeds are not connected. Game pages never claim provider certification they do not have.</p>
             <Link to="/help/games-and-providers" className="text-btn">Read about game integrity <ArrowRight size={14} /></Link>
           </div>
           <div className="panel lobby-info">
             <span className="eyebrow"><Trophy size={13} /> Tournaments</span>
             <h3>Turn a good round into a leaderboard run</h3>
-            <p>Altitude Week is live on Crash Orbit. The top ten players share 250,000 coins. Every qualifying round is recorded automatically.</p>
+            <p>Altitude Week is live on Crash Orbit. The top ten players share 250,000 tokens. Every qualifying round is recorded automatically.</p>
             <Link to="/tournaments" className="text-btn">View tournaments <ArrowRight size={14} /></Link>
           </div>
           <div className="panel lobby-info">

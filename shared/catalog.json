@@ -803,7 +803,7 @@
       "tagline": "Ride the curve. Cash out before orbit breaks.",
       "description": "A live multiplier curve climbs from 1.00x. Cash out at any moment to bank your stake multiplied by the current value — wait too long and the round ends at zero. Every crash point is generated server-side and recorded.",
       "howTo": [
-        "Set your coin stake using the controls on the right.",
+        "Set your token stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
         "Use the history panel to see your last rounds. Settled in 19X tokens."
@@ -838,7 +838,7 @@
       "tagline": "Reveal gems, dodge the mines, take the profit.",
       "description": "A 5×5 vault hides between one and twenty-four mines. Every safe tile raises your multiplier. Cash out whenever you like — or clear the board for the maximum win.",
       "howTo": [
-        "Set your coin stake using the controls on the right.",
+        "Set your token stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
         "Use the history panel to see your last rounds. Settled in 19X tokens."
@@ -873,7 +873,7 @@
       "tagline": "Drop the ball. Follow the path. Find your multiplier.",
       "description": "Choose a risk profile and number of rows, then send a ball through the peg field. The landing bucket determines your payout. Paths are generated on our servers and shown after each drop.",
       "howTo": [
-        "Set your coin stake using the controls on the right.",
+        "Set your token stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
         "Use the history panel to see your last rounds. Settled in 19X tokens."
@@ -908,7 +908,7 @@
       "tagline": "Set your target. Roll above or below. Simple by design.",
       "description": "Roll a number between 0 and 100. Choose your target and direction to set the win chance and multiplier. The result is generated with a cryptographically secure server RNG.",
       "howTo": [
-        "Set your coin stake using the controls on the right.",
+        "Set your token stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
         "Use the history panel to see your last rounds. Settled in 19X tokens."
@@ -943,7 +943,7 @@
       "tagline": "One spin. Twenty-four sectors. Endless possibility.",
       "description": "One spin. Twenty-four sectors. Endless possibility. The wheel has 24 segments with multipliers from 0x to 5x. The server selects the segment for each spin and the wheel animation replays that recorded result.",
       "howTo": [
-        "Set your coin stake.",
+        "Set your token stake.",
         "Spin the wheel; the server selects the winning segment.",
         "A non-zero segment credits your stake multiplied by that segment.",
         "Review every spin in your game activity. Settled in 19X tokens."
@@ -979,7 +979,7 @@
       "tagline": "Heads or tails. One call, instant result.",
       "description": "Call the coin and let it fly. A winning call returns 1.96x your stake. Rounds resolve instantly and are recorded for your activity history.",
       "howTo": [
-        "Set your coin stake using the controls on the right.",
+        "Set your token stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
         "Use the history panel to see your last rounds. Settled in 19X tokens."
@@ -1014,7 +1014,7 @@
       "tagline": "Higher or lower? Read the card, trust your call.",
       "description": "A card is drawn and revealed. Predict whether the next card will be higher or lower. Ties lose. Volatility changes with the rank on the table.",
       "howTo": [
-        "Set your coin stake using the controls on the right.",
+        "Set your token stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
         "Use the history panel to see your last rounds. Settled in 19X tokens."
@@ -1049,7 +1049,7 @@
       "tagline": "Pick a number. Ten possibilities. One golden draw.",
       "description": "Choose one number from zero to nine. If the draw lands on your number, the round pays 9x. Results are generated on the server and immediately auditable in your history.",
       "howTo": [
-        "Set your coin stake using the controls on the right.",
+        "Set your token stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
         "Use the history panel to see your last rounds. Settled in 19X tokens."
@@ -1084,7 +1084,7 @@
       "tagline": "Classic fruit energy with five paylines and a Nova Star wild.",
       "description": "Classic fruit energy with five paylines and a Nova Star wild. This original 19X slot has 3 reels and 5 paylines, a Nova Star wild. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 5 paylines.",
         "Nova Star substitutes for any regular symbol.",
         "Wins settle instantly on the server.",
@@ -1121,7 +1121,7 @@
       "tagline": "Six runners. One finish line. Pick your champion.",
       "description": "Six runners. One finish line. Pick your champion. This is a simulated horse racing event with 6 virtual runners. The finishing order is generated by the server and the visual replay is driven by that recorded result.",
       "howTo": [
-        "Pick a runner and set your coin stake.",
+        "Pick a runner and set your token stake.",
         "Start the event — the server generates the official finishing order.",
         "A winning pick pays its listed odds, up to 25x.",
         "Review the official result in your game activity. Settled in 19X tokens."
@@ -1157,7 +1157,7 @@
       "description": "Pick three of ten. Three balls are drawn. Match to win. Pick 3 numbers from 1 to 10; the server draws 3. Matches pay according to the published paytable: 1 match 0.6x, 2 matches 2.5x, 3 matches 25x.",
       "howTo": [
         "Pick 3 numbers from 1 to 10.",
-        "Set your coin stake and start the draw.",
+        "Set your token stake and start the draw.",
         "The server draws the winning numbers and credits any matching prize.",
         "Review the draw in your game activity. Settled in 19X tokens."
       ],
@@ -1191,7 +1191,7 @@
       "tagline": "Scratch a nine-cell card and reveal a constellation of matching stars.",
       "description": "Scratch a nine-cell card and reveal a constellation of matching stars. Every card has 9 cells generated by the server. Match three or more of a prize symbol to win the best matching payout on the card.",
       "howTo": [
-        "Set your coin stake and buy a card.",
+        "Set your token stake and buy a card.",
         "Scratch the cells to reveal the server-generated symbols.",
         "Match three or more of Nova Star, Lucky 7, Nova Gem to win that symbol's prize.",
         "The best matching prize on the card is paid automatically. Settled in 19X tokens."
@@ -1227,7 +1227,7 @@
       "tagline": "Set a target multiplier up to 100x and beat the draw.",
       "description": "Set a target multiplier up to 100x and beat the draw. Set a target between 1.2x and 100x. The server draws a result multiplier; if it is at least your target, your stake is paid at the target multiplier.",
       "howTo": [
-        "Set a target multiplier and your coin stake.",
+        "Set a target multiplier and your token stake.",
         "Start the round; the server draws a result multiplier.",
         "If the result meets or exceeds your target, the target multiplier is paid.",
         "Review the result in your game activity. Settled in 19X tokens."
@@ -1262,7 +1262,7 @@
       "tagline": "A second crash curve. Cash out before it bursts.",
       "description": "An original 19X crash game. The multiplier climbs from 1.00x and the server-generated crash point ends the round. Cash out at any time to bank the current multiplier.",
       "howTo": [
-        "Set your coin stake and optional auto cash-out.",
+        "Set your token stake and optional auto cash-out.",
         "Launch the round and watch the multiplier climb.",
         "Cash out before the server-generated crash point.",
         "Review settled rounds in your activity. Settled in 19X tokens."
@@ -1297,7 +1297,7 @@
       "tagline": "Choose how many floors to climb. One risk multiplier for the whole climb.",
       "description": "Choose how many floors to climb. One risk multiplier for the whole climb. Choose one to 5 floors. Each floor survives with 72% probability; the payout multiplier rises with every floor you attempt.",
       "howTo": [
-        "Choose how many floors to climb and set your coin stake.",
+        "Choose how many floors to climb and set your token stake.",
         "The server resolves the climb against the survival chance.",
         "Clearing all chosen floors pays 0.97x divided by the survival probability, up to 5.01x.",
         "Review the result in your game activity. Settled in 19X tokens."
@@ -1333,7 +1333,7 @@
       "tagline": "A neon-lit five-reel city with ten paylines and eight free spins.",
       "description": "A neon-lit five-reel city with ten paylines and eight free spins. This original 19X slot has 5 reels and 10 paylines, a Neon Wild wild and a Bonus Spin scatter that awards 8 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 10 paylines.",
         "Neon Wild substitutes for any regular symbol.",
         "Land 3 or more Bonus Spin symbols anywhere to trigger 8 free spins at 2x.",
@@ -1371,7 +1371,7 @@
       "tagline": "Twenty-five paylines across a starlit five-reel sky.",
       "description": "Twenty-five paylines across a starlit five-reel sky. This original 19X slot has 5 reels and 25 paylines, a Shooting Star wild and a Galaxy Bonus scatter that awards 10 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 25 paylines.",
         "Shooting Star substitutes for any regular symbol.",
         "Land 3 or more Galaxy Bonus symbols anywhere to trigger 10 free spins at 2x.",
@@ -1409,7 +1409,7 @@
       "tagline": "Fifteen gilded paylines, a blazing wild and eight bonus spins.",
       "description": "Fifteen gilded paylines, a blazing wild and eight bonus spins. This original 19X slot has 5 reels and 15 paylines, a Flaming Crown wild and a Nova Star scatter that awards 8 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 15 paylines.",
         "Flaming Crown substitutes for any regular symbol.",
         "Land 3 or more Nova Star symbols anywhere to trigger 8 free spins at 2x.",
@@ -1447,7 +1447,7 @@
       "tagline": "Twenty temple paylines, firefly scatters and a spirit wild.",
       "description": "Twenty temple paylines, firefly scatters and a spirit wild. This original 19X slot has 5 reels and 20 paylines, a Temple Spirit wild and a Torch scatter that awards 8 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 20 paylines.",
         "Temple Spirit substitutes for any regular symbol.",
         "Land 3 or more Torch symbols anywhere to trigger 8 free spins at 2x.",
@@ -1485,7 +1485,7 @@
       "tagline": "Twelve blossom-lined paylines on four reels with ten free spins.",
       "description": "Twelve blossom-lined paylines on four reels with ten free spins. This original 19X slot has 4 reels and 12 paylines, a Gold Fan wild and a Blossom scatter that awards 10 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 12 paylines.",
         "Gold Fan substitutes for any regular symbol.",
         "Land 3 or more Blossom symbols anywhere to trigger 10 free spins at 2x.",
@@ -1523,7 +1523,7 @@
       "tagline": "Crack twenty encrypted lines and trigger the alarm free spins.",
       "description": "Crack twenty encrypted lines and trigger the alarm free spins. This original 19X slot has 5 reels and 20 paylines, a Hacker Mask wild and a Alarm scatter that awards 8 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 20 paylines.",
         "Hacker Mask substitutes for any regular symbol.",
         "Land 3 or more Alarm symbols anywhere to trigger 8 free spins at 2x.",
@@ -1561,7 +1561,7 @@
       "tagline": "Fifteen dragon paylines with a 3x multiplier across six free spins.",
       "description": "Fifteen dragon paylines with a 3x multiplier across six free spins. This original 19X slot has 5 reels and 15 paylines, a Dragon wild and a Skull scatter that awards 6 free spins at 3x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 15 paylines.",
         "Dragon substitutes for any regular symbol.",
         "Land 3 or more Skull symbols anywhere to trigger 6 free spins at 3x.",
@@ -1599,7 +1599,7 @@
       "tagline": "Twenty icy lines and eight frozen free spins at 2x.",
       "description": "Twenty icy lines and eight frozen free spins at 2x. This original 19X slot has 5 reels and 20 paylines, a Frost Queen wild and a Frozen Moon scatter that awards 8 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 20 paylines.",
         "Frost Queen substitutes for any regular symbol.",
         "Land 3 or more Frozen Moon symbols anywhere to trigger 8 free spins at 2x.",
@@ -1637,7 +1637,7 @@
       "tagline": "Ten desert paylines with a Genie wild and five bonus spins.",
       "description": "Ten desert paylines with a Genie wild and five bonus spins. This original 19X slot has 5 reels and 10 paylines, a Genie wild and a Lotus scatter that awards 5 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 10 paylines.",
         "Genie substitutes for any regular symbol.",
         "Land 3 or more Lotus symbols anywhere to trigger 5 free spins at 2x.",
@@ -1675,7 +1675,7 @@
       "tagline": "Twelve canopy paylines with a spirit wild and seven free spins.",
       "description": "Twelve canopy paylines with a spirit wild and seven free spins. This original 19X slot has 4 reels and 12 paylines, a Jungle Spirit wild and a Spirit Mask scatter that awards 7 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 12 paylines.",
         "Jungle Spirit substitutes for any regular symbol.",
         "Land 3 or more Spirit Mask symbols anywhere to trigger 7 free spins at 2x.",
@@ -1713,7 +1713,7 @@
       "tagline": "Twenty-five eclipse paylines and six 2x free spins.",
       "description": "Twenty-five eclipse paylines and six 2x free spins. This original 19X slot has 5 reels and 25 paylines, a Quetzal wild and a Eclipse Disc scatter that awards 6 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 25 paylines.",
         "Quetzal substitutes for any regular symbol.",
         "Land 3 or more Eclipse Disc symbols anywhere to trigger 6 free spins at 2x.",
@@ -1751,7 +1751,7 @@
       "tagline": "A fast three-reel, five-line hit with frequent neon payouts.",
       "description": "A fast three-reel, five-line hit with frequent neon payouts. This original 19X slot has 3 reels and 5 paylines, a Wild Cube wild. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 5 paylines.",
         "Wild Cube substitutes for any regular symbol.",
         "Wins settle instantly on the server.",
@@ -1788,7 +1788,7 @@
       "tagline": "Fifteen royal lines, a gilded joker and ten free spins.",
       "description": "Fifteen royal lines, a gilded joker and ten free spins. This original 19X slot has 5 reels and 15 paylines, a Gilded Joker wild and a Gilded Rose scatter that awards 10 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 15 paylines.",
         "Gilded Joker substitutes for any regular symbol.",
         "Land 3 or more Gilded Rose symbols anywhere to trigger 10 free spins at 2x.",
@@ -1826,7 +1826,7 @@
       "tagline": "Twenty titan paylines and eight free spins at a 3x multiplier.",
       "description": "Twenty titan paylines and eight free spins at a 3x multiplier. This original 19X slot has 5 reels and 20 paylines, a Titan's Wrath wild and a Gate Rune scatter that awards 8 free spins at 3x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 20 paylines.",
         "Titan's Wrath substitutes for any regular symbol.",
         "Land 3 or more Gate Rune symbols anywhere to trigger 8 free spins at 3x.",
@@ -1864,7 +1864,7 @@
       "tagline": "Twelve festival paylines with six 2x lantern free spins.",
       "description": "Twelve festival paylines with six 2x lantern free spins. This original 19X slot has 4 reels and 12 paylines, a Lucky Dragon wild and a Festival Drum scatter that awards 6 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 12 paylines.",
         "Lucky Dragon substitutes for any regular symbol.",
         "Land 3 or more Festival Drum symbols anywhere to trigger 6 free spins at 2x.",
@@ -1902,7 +1902,7 @@
       "tagline": "Ten glowing paylines and five crystal free spins.",
       "description": "Ten glowing paylines and five crystal free spins. This original 19X slot has 5 reels and 10 paylines, a Crystal Heart wild and a Cave Diamond scatter that awards 5 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 10 paylines.",
         "Crystal Heart substitutes for any regular symbol.",
         "Land 3 or more Cave Diamond symbols anywhere to trigger 5 free spins at 2x.",
@@ -1940,7 +1940,7 @@
       "tagline": "Twenty fiery paylines, a phoenix wild and eight 2x free spins.",
       "description": "Twenty fiery paylines, a phoenix wild and eight 2x free spins. This original 19X slot has 5 reels and 20 paylines, a Phoenix wild and a Sun Emblem scatter that awards 8 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your token stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 20 paylines.",
         "Phoenix substitutes for any regular symbol.",
         "Land 3 or more Sun Emblem symbols anywhere to trigger 8 free spins at 2x.",
@@ -2014,7 +2014,7 @@
       "tagline": "An RNG table game built for 19X. Not a live dealer feed.",
       "description": "An original 19X RNG table game. Choose a bet, play the round, and receive a server-generated result. This is not a live dealer or certified provider table.",
       "howTo": [
-        "Set your coin stake and deal a hand. Dealer stands on soft 17.",
+        "Set your token stake and deal a hand. Dealer stands on soft 17.",
         "Hit, stand, double down on any first two cards, or split a pair (up to four hands).",
         "Double down doubles your stake, draws exactly one card and ends that hand. Split aces receive one card each.",
         "Blackjack pays 3:2 on the original hand; other wins pay even money; equal totals push."
@@ -2085,7 +2085,7 @@
       "tagline": "A game-show wheel with a 10x top segment and 24 pockets.",
       "description": "A game-show wheel with a 10x top segment and 24 pockets. The wheel has 24 segments with multipliers from 0x to 10x. The server selects the segment for each spin and the wheel animation replays that recorded result.",
       "howTo": [
-        "Set your coin stake.",
+        "Set your token stake.",
         "Spin the wheel; the server selects the winning segment.",
         "A non-zero segment credits your stake multiplied by that segment.",
         "Review every spin in your game activity. Settled in 19X tokens."
@@ -2121,7 +2121,7 @@
       "tagline": "Player versus dealer Texas Hold'em with a shared five-card board.",
       "description": "Player versus dealer Texas Hold'em with a shared five-card board. You receive two hole cards; five community cards and the dealer's two cards are dealt from a shuffled deck. Your best five-card hand from seven is compared with the dealer's. A win pays 1.95x; a tie pushes your ante.",
       "howTo": [
-        "Set your coin stake and deal the showdown.",
+        "Set your token stake and deal the showdown.",
         "Two hole cards, a five-card board and the dealer's two cards are dealt from a single deck.",
         "Your best five-card hand from seven is compared with the dealer's.",
         "A win pays 1.95x; a tie returns your stake. Settled in 19X tokens."
@@ -2157,7 +2157,7 @@
       "tagline": "Three dice, eighteen total bets and calibrated triple payouts.",
       "description": "Three dice, eighteen total bets and calibrated triple payouts. Three dice are rolled by the server. Back big, small, odd, even, any triple, a specific triple, a single number or a total from 4 to 17. Each bet carries its own calibrated payout.",
       "howTo": [
-        "Choose a Sic Bo bet and set your coin stake.",
+        "Choose a Sic Bo bet and set your token stake.",
         "The server rolls three dice and records the total.",
         "Big, small, odd and even bets lose on any triple; totals and triples settle on the exact dice.",
         "Winning bets pay the displayed odds. Settled in 19X tokens."
@@ -2230,7 +2230,7 @@
       "description": "A virtual football matchday with three fixtures. Each fixture is simulated on the server with goals, a half-time score and a goal timeline. Back home, draw or away in your chosen fixture; the calibrated odds determine the payout.",
       "howTo": [
         "Choose one of the three virtual fixtures.",
-        "Pick home, draw or away and set your coin stake.",
+        "Pick home, draw or away and set your token stake.",
         "The server simulates the 90 minutes, including half-time and goal times.",
         "A winning pick pays the displayed odds. Settled in 19X tokens."
       ],
@@ -2265,7 +2265,7 @@
       "tagline": "Eight lanes. One electric finish.",
       "description": "Eight lanes. One electric finish. This is a simulated speedway event with 8 virtual runners. The finishing order is generated by the server and the visual replay is driven by that recorded result.",
       "howTo": [
-        "Pick a runner and set your coin stake.",
+        "Pick a runner and set your token stake.",
         "Start the event — the server generates the official finishing order.",
         "A winning pick pays its listed odds, up to 32x.",
         "Review the official result in your game activity. Settled in 19X tokens."
@@ -2300,7 +2300,7 @@
       "tagline": "Six hounds. One short dash.",
       "description": "Six hounds. One short dash. This is a simulated greyhound racing event with 6 virtual runners. The finishing order is generated by the server and the visual replay is driven by that recorded result.",
       "howTo": [
-        "Pick a runner and set your coin stake.",
+        "Pick a runner and set your token stake.",
         "Start the event — the server generates the official finishing order.",
         "A winning pick pays its listed odds, up to 25x.",
         "Review the official result in your game activity. Settled in 19X tokens."
@@ -2336,7 +2336,7 @@
       "description": "A virtual basketball slate with three games. Each game is simulated quarter by quarter, with overtime if needed. Back the home or away side in your chosen fixture; calibrated odds determine the payout.",
       "howTo": [
         "Choose one of the three virtual games.",
-        "Pick the home or away side and set your coin stake.",
+        "Pick the home or away side and set your token stake.",
         "The server simulates four quarters and overtime if required.",
         "A winning pick pays the displayed odds. Settled in 19X tokens."
       ],
@@ -2371,7 +2371,7 @@
       "description": "A virtual tennis card with three best-of-three ties. Each match is simulated set by set, including tiebreaks. Back a player to win your chosen tie; calibrated odds determine the payout.",
       "howTo": [
         "Choose one of the three virtual ties.",
-        "Back a player and set your coin stake.",
+        "Back a player and set your token stake.",
         "The server simulates the best-of-three match set by set.",
         "A winning pick pays the displayed odds. Settled in 19X tokens."
       ],
@@ -2405,7 +2405,7 @@
       "tagline": "Three by three. Twelve calls. One quick bingo hit.",
       "description": "Three by three. Twelve calls. One quick bingo hit. The card is 3×3 with numbers drawn from 1 to 30; the server calls 12 numbers. Complete one, two or three-plus lines for a line prize, or mark every cell for the full-house top prize.",
       "howTo": [
-        "Set your coin stake and buy a bingo card.",
+        "Set your token stake and buy a bingo card.",
         "The server draws 12 numbers from 1 to 30.",
         "Complete any row, column or diagonal for a line prize; complete more lines for higher prizes.",
         "Mark every cell for the full-house prize of 5,000x. Settled in 19X tokens."
@@ -2441,7 +2441,7 @@
       "tagline": "A bigger neon card: four by four with twenty calls and ten win lines.",
       "description": "A bigger neon card: four by four with twenty calls and ten win lines. The card is 4×4 with numbers drawn from 1 to 40; the server calls 20 numbers. Complete one, two or three-plus lines for a line prize, or mark every cell for the full-house top prize.",
       "howTo": [
-        "Set your coin stake and buy a bingo card.",
+        "Set your token stake and buy a bingo card.",
         "The server draws 20 numbers from 1 to 40.",
         "Complete any row, column or diagonal for a line prize; complete more lines for higher prizes.",
         "Mark every cell for the full-house prize of 2,500x. Settled in 19X tokens."
@@ -2477,7 +2477,7 @@
       "tagline": "Five cards. Hold what matters. Draw for the paytable.",
       "description": "A single-hand Jacks or Better video poker game. Receive five cards, choose which to hold, then draw replacements. Jacks or better returns the stake; premium hands pay up to 250x.",
       "howTo": [
-        "Set your coin stake and deal five cards.",
+        "Set your token stake and deal five cards.",
         "Choose the cards to hold, then draw replacements.",
         "Jacks or better returns your stake; stronger hands pay up to 250x.",
         "Review the settled hand in your game activity. Settled in 19X tokens."
@@ -2548,7 +2548,7 @@
       "tagline": "Fire, water, earth or air. Choose your force and face the draw.",
       "description": "Fire, water, earth or air. Choose your force and face the draw. Four forces carry calibrated payouts: Fire 1.8x, Water 3.5x, Earth 7x, Air 25x. Pick one; the server draws the winning force from weights proportional to 1/payout.",
       "howTo": [
-        "Choose one elemental force and set your coin stake.",
+        "Choose one elemental force and set your token stake.",
         "The server draws the winning force.",
         "If your force wins, your stake is paid at its displayed multiplier.",
         "Review the result in your game activity. Settled in 19X tokens."
@@ -2584,7 +2584,7 @@
       "description": "Fifteen virtual fixtures. Three outcomes each. One tiered pool ticket. Fifteen virtual fixtures, each with a home, draw or away result generated by the server. Choose 1, X or 2 for every fixture; six or more correct selections pay a tiered prize up to 120,000x for 15/15.",
       "howTo": [
         "Choose home, draw or away for all 15 fixtures.",
-        "Set your coin stake and submit your pool ticket.",
+        "Set your token stake and submit your pool ticket.",
         "The server generates the 15 results and counts your correct selections.",
         "Prizes follow the 6–15 correct tiers. Settled in 19X tokens."
       ],
@@ -2620,7 +2620,7 @@
       "description": "Six numbers from thirty-six. Match two or more for a tiered prize. Choose six different numbers from 1 to 36. The server draws six winning numbers; two or more matches pay a tiered prize, with 50,000x for all six.",
       "howTo": [
         "Pick six different numbers from 1 to 36.",
-        "Set your coin stake and start the draw.",
+        "Set your token stake and start the draw.",
         "The server draws six winning numbers and settles matching tiers.",
         "Review the draw in your game activity. Settled in 19X tokens."
       ],
@@ -2654,7 +2654,7 @@
       "tagline": "Scratch for gold bars and crowns in a nine-cell vault card.",
       "description": "Scratch for gold bars and crowns in a nine-cell vault card. Every card has 9 cells generated by the server. Match three or more of a prize symbol to win the best matching payout on the card.",
       "howTo": [
-        "Set your coin stake and buy a card.",
+        "Set your token stake and buy a card.",
         "Scratch the cells to reveal the server-generated symbols.",
         "Match three or more of Gold Bar, Crown, Gold Coin to win that symbol's prize.",
         "The best matching prize on the card is paid automatically. Settled in 19X tokens."
@@ -2687,10 +2687,10 @@
       "integrationStatus": "playable_demo",
       "rtp": 95.79,
       "volatility": "Low",
-      "tagline": "A lucky nine-cell scratch card with clovers, stars and coins.",
-      "description": "A lucky nine-cell scratch card with clovers, stars and coins. Every card has 9 cells generated by the server. Match three or more of a prize symbol to win the best matching payout on the card.",
+      "tagline": "A lucky nine-cell scratch card with clovers, stars and tokens.",
+      "description": "A lucky nine-cell scratch card with clovers, stars and tokens. Every card has 9 cells generated by the server. Match three or more of a prize symbol to win the best matching payout on the card.",
       "howTo": [
-        "Set your coin stake and buy a card.",
+        "Set your token stake and buy a card.",
         "Scratch the cells to reveal the server-generated symbols.",
         "Match three or more of Four-Leaf Clover, Lucky Star, Lucky Coin to win that symbol's prize.",
         "The best matching prize on the card is paid automatically. Settled in 19X tokens."
@@ -2726,7 +2726,7 @@
       "tagline": "Aim for the rarest catch on the reef.",
       "description": "Aim for the rarest catch on the reef. Six targets carry calibrated payouts from 2x to 50x. Pick a target; the server selects the catch from weights proportional to 1/payout.",
       "howTo": [
-        "Choose a target and set your coin stake.",
+        "Choose a target and set your token stake.",
         "The server selects the catch.",
         "If your target is selected, your stake is paid at its displayed multiplier.",
         "Review the result in your game activity. Settled in 19X tokens."
@@ -2761,7 +2761,7 @@
       "tagline": "Track the rarest creature through the night woods.",
       "description": "Track the rarest creature through the night woods. Six targets carry calibrated payouts from 2x to 50x. Pick a target; the server selects the catch from weights proportional to 1/payout.",
       "howTo": [
-        "Choose a target and set your coin stake.",
+        "Choose a target and set your token stake.",
         "The server selects the catch.",
         "If your target is selected, your stake is paid at its displayed multiplier.",
         "Review the result in your game activity. Settled in 19X tokens."
@@ -2803,20 +2803,20 @@
       "id": "p2",
       "title": "Crash Orbit: Altitude Week",
       "kicker": "TOURNAMENT · LIVE",
-      "description": "The ten highest cash-out multipliers this week share a 250,000 coin prize pool.",
+      "description": "The ten highest cash-out multipliers this week share a 250,000 token prize pool.",
       "type": "tournament",
       "badge": "25 HOURS LEFT",
       "theme": "cyan",
       "endsAt": "2026-11-25T13:40:00.000Z",
       "cta": "View tournament",
-      "terms": "Open to registered players aged 18+. Minimum qualifying stake 50 coins. Leaderboard is based on the highest completed cash-out multiplier.",
-      "prize": "250,000 coins"
+      "terms": "Open to registered players aged 18+. Minimum qualifying stake 50 tokens. Leaderboard is based on the highest completed cash-out multiplier.",
+      "prize": "250,000 tokens"
     },
     {
       "id": "p3",
       "title": "Weekend Multiplier",
       "kicker": "CASINO",
-      "description": "Play any 19X Originals game on Saturday or Sunday and collect a 10% coin top-up on net losses.",
+      "description": "Play any 19X Originals game on Saturday or Sunday and collect a 10% token top-up on net losses.",
       "type": "casino",
       "badge": "SAT & SUN",
       "theme": "violet",
@@ -2842,20 +2842,20 @@
       "id": "p5",
       "title": "Mines Vault: Deep Run",
       "kicker": "TOURNAMENT · STARTS SOON",
-      "description": "Clear the most tiles without a bust. The top 50 vault runners win from a 100,000 coin pool.",
+      "description": "Clear the most tiles without a bust. The top 50 vault runners win from a 100,000 token pool.",
       "type": "tournament",
       "badge": "STARTS FRIDAY",
       "theme": "emerald",
       "endsAt": "2026-11-26T12:40:00.000Z",
       "cta": "Open Mines Vault",
       "terms": "Each round is recorded. Leaderboard ranks by total tiles cleared across qualifying rounds.",
-      "prize": "100,000 coins"
+      "prize": "100,000 tokens"
     },
     {
       "id": "p6",
       "title": "Bring a Friend",
       "kicker": "REFERRALS",
-      "description": "Invite a friend to 19xbet365. You both receive 1,000 coins after their first game round.",
+      "description": "Invite a friend to 19xbet365. You both receive 1,000 tokens after their first game round.",
       "type": "referral",
       "badge": "BOTH WIN",
       "theme": "rose",

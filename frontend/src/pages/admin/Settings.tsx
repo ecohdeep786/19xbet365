@@ -15,10 +15,10 @@ const GROUPS: { title: string; description: string; keys: string[] }[] = [
   { title: "Withdrawals", description: "Bank withdrawal range, availability, KYC and the wagering rule (default 3× total deposits).", keys: ["withdrawalsEnabled", "withdrawalMin", "withdrawalMax", "withdrawalWagerMultiplier", "kycRequired"] },
   { title: "Risk controls", description: "Stake and payout caps that protect the platform and its players.", keys: ["maxSportsStake", "maxSportsPayout", "maxGameStake"] },
   { title: "Integrations & financial rails", description: "Provider and legacy real-money flags. Hard-locked where licensing is absent.", keys: ["thirdPartyIntegrations", "realMoneyEnabled"] },
-  { title: "Governance", description: "Retention and audit policy.", keys: ["auditRetentionDays"] }
+  { title: "Governance", description: "Operational log retention window (365-3,650 days). The audit ledger is immutable and preserved permanently.", keys: ["auditRetentionDays"] }
 ];
 
-const LOCKED = new Set(["realMoneyEnabled"]);
+const LOCKED = new Set(["realMoneyEnabled", "responsibleGaming"]);
 
 export function AdminSettingsPage() {
   const { push } = useToast();
@@ -72,17 +72,17 @@ export function AdminSettingsPage() {
                       <div className="setting-copy"><div><strong>{setting.key}</strong>{locked && <Badge tone="coral">HARD-LOCKED</Badge>}{changed && <Badge tone="amber">Unsaved</Badge>}</div><span>{setting.description}</span><small>Updated {dateTime(setting.updated_at)}</small></div>
                       <div className="setting-control">
                         {typeof setting.value === "boolean" ? (
-                          <label className="admin-toggle"><input type="checkbox" checked={!!value} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.checked)} /><span /> {value ? "Enabled" : "Disabled"}</label>
+                          <label className="admin-toggle"><input type="checkbox" aria-label={`${setting.key} toggle`} checked={!!value} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.checked)} /><span /> {value ? "Enabled" : "Disabled"}</label>
                         ) : typeof setting.value === "number" ? (
-                          <Input type="number" value={Number(value)} disabled={locked} onChange={(event) => setDraft(setting.key, Number(event.target.value))} />
+                          <Input type="number" aria-label={setting.key} value={Number(value)} disabled={locked} onChange={(event) => setDraft(setting.key, Number(event.target.value))} />
                         ) : setting.key === "thirdPartyIntegrations" ? (
-                          <Select value={String(value)} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value)}><option value="disabled">disabled</option><option value="simulation">simulation</option></Select>
+                          <Select aria-label={setting.key} value={String(value)} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value)}><option value="disabled">disabled</option><option value="simulation">simulation</option></Select>
                         ) : setting.key === "depositMode" ? (
-                          <Select value={String(value)} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value)}><option value="qr">qr</option><option value="manual_review">manual_review</option><option value="sandbox">sandbox</option><option value="disabled">disabled</option></Select>
+                          <Select aria-label={setting.key} value={String(value)} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value)}><option value="qr">qr</option><option value="manual_review">manual_review</option><option value="sandbox">sandbox</option><option value="disabled">disabled</option></Select>
                         ) : setting.key === "depositInstructions" ? (
-                          <Input value={String(value ?? "")} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value)} />
+                          <Input aria-label={setting.key} value={String(value ?? "")} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value)} />
                         ) : (
-                          <Input value={String(value ?? "")} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value)} />
+                          <Input aria-label={setting.key} value={String(value ?? "")} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value)} />
                         )}
                         {changed && !locked && <Button variant="lime" size="sm" loading={busyKey === setting.key} onClick={() => save(setting.key)} icon={<Save size={14} />}>Save</Button>}
                       </div>

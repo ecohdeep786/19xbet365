@@ -199,14 +199,18 @@ try {
 
   const adminWithdrawals = await admin.expect("/api/admin/compliance/withdrawals", {}, 200);
   const adminItem = adminWithdrawals.requests.find((item) => item.id === withdrawal.request.id);
-  checks.adminSeesFullBankDetails = Boolean(adminItem)
+  checks.adminSeesMaskedBankDetailsByDefault = Boolean(adminItem)
     && adminItem.bankDetails.accountHolderName === "Money Flow QA"
     && adminItem.bankDetails.bankName === "State Bank of India"
-    && adminItem.bankDetails.accountNumber === "123456789012"
+    && adminItem.bankDetails.accountNumber === "********9012"
     && adminItem.bankDetails.ifscCode === "SBIN0001234"
-    && adminItem.bankDetails.upiId === "moneyqa@upi"
+    && adminItem.bankDetails.upiId === "mo***@upi"
     && adminItem.wagering.required === 2250 && adminItem.wagering.completed === 2250
     && adminItem.wagering.depositTotal === 750;
+  const revealed = await admin.expect(`/api/admin/compliance/withdrawals/${withdrawal.request.id}/reveal-bank`, { method: "POST", body: { reason: "QA payout verification" } }, 200);
+  checks.adminRevealShowsFullBankDetails = revealed.bankDetails?.accountNumber === "123456789012"
+    && revealed.bankDetails?.upiId === "moneyqa@upi"
+    && revealed.bankDetails?.ifscCode === "SBIN0001234";
 
   await admin.expect(`/api/admin/compliance/withdrawals/${withdrawal.request.id}/approve`, { method: "POST", body: { note: "Approved bank payout" } }, 200);
   const paid = await admin.expect(`/api/admin/compliance/withdrawals/${withdrawal.request.id}/paid`, { method: "POST", body: { paymentReference: `UTR-WD-${stamp}` } }, 200);

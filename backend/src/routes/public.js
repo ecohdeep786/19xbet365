@@ -9,6 +9,9 @@ import { runDemoSettlementCycle, runSettlementCycleIfDue } from "../services/spo
 import { refreshFantasyStatuses } from "../services/fantasy.js";
 import { getGameRule } from "../services/games/rules.js";
 import { footballMarkets } from "../services/sportsOdds.js";
+import { ensureLiveFeedFresh, getLiveFeedMeta, getLiveMatchDetail, listLiveFeedMatches, syncLiveFeed } from "../services/liveFeed.js";
+import { enforceOperationalRetention } from "../services/retention.js";
+import { settingBool } from "../lib/settings.js";
 
 const router = express.Router();
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -57,6 +60,10 @@ const matchMapper = (row) => ({
     away: row.odds_away == null ? null : Number(row.odds_away)
   },
   markets: footballMarkets(row),
+  source: row.source || "seed",
+  statusDetail: row.status_detail || null,
+  feed: row.feed_meta && Object.keys(row.feed_meta).length ? row.feed_meta : null,
+  feedUpdatedAt: row.feed_updated_at || null,
   featured: row.featured,
   demo: row.is_demo
 });
@@ -64,16 +71,21 @@ const matchMapper = (row) => ({
 export async function buildBootstrap() {
   const [sports, matches, games, promotions, tournaments, settings] = await Promise.all([
     query("SELECT * FROM sports WHERE active = true ORDER BY event_count DESC"),
-    query("SELECT * FROM matches ORDER BY featured DESC, start_time ASC LIMIT 120"),
+    query("SELECT * FROM matches WHERE source <> 'espn' ORDER BY featured DESC, start_time ASC LIMIT 120"),
     query("SELECT * FROM games WHERE status <> 'hidden' ORDER BY sort_order ASC"),
     query("SELECT * FROM promotions WHERE active = true ORDER BY sort_order ASC"),
     query("SELECT * FROM tournaments ORDER BY starts_at ASC"),
     query("SELECT key, value FROM platform_settings")
   ]);
   const settingsMap = Object.fromEntries(settings.rows.map((row) => [row.key, row.value]));
+  const openFixtureCounts = new Map();
+  for (const match of matches.rows) {
+    if (match.status === "finished") continue;
+    openFixtureCounts.set(match.sport, (openFixtureCounts.get(match.sport) || 0) + 1);
+  }
   return {
     serverTime: new Date().toISOString(),
-    sports: sports.rows.map((row) => ({ slug: row.slug, name: row.name, icon: row.icon, count: row.event_count })),
+    sports: sports.rows.map((row) => ({ slug: row.slug, name: row.name, icon: row.icon, count: openFixtureCounts.get(row.slug) ?? 0 })),
     matches: matches.rows.map(matchMapper),
     games: games.rows.map(gameMapper),
     promotions: promotions.rows.map((row) => ({
@@ -101,10 +113,12 @@ export async function buildBootstrap() {
       leaderboard: row.leaderboard
     })),
     settings: settingsMap,
+    maintenanceMode: settingBool(settingsMap.maintenanceMode, false),
+    registrationsEnabled: settingBool(settingsMap.registrationsEnabled, true),
     helpArticles: catalog.helpArticles || [],
     announcements: [
-      { type: "demo", title: "Coins only", body: "19xbet365 uses non-redeemable coins. No real-money wagering, deposits, or withdrawals are enabled." },
-      { type: "integrity", title: "Server-authoritative rounds", body: "Every playable 19X Original round is generated and recorded on the server. Third-party titles remain clearly marked as integration-ready." }
+      { type: "info", title: "Internal QR token deposits", body: "Tokens are credited 1:1 after a QR payment is verified. Bank withdrawals require KYC, a 3× wagering turnover and Master Admin approval." },
+      { type: "integrity", title: "Server-authoritative rounds", body: "Every playable 19X Original round is generated and recorded on the server. Real live sports scores are clearly attributed to ESPN; simulated fixtures are labelled." }
     ]
   };
 }
@@ -148,9 +162,13 @@ router.post("/internal/maintenance", async (req, res, next) => {
   try {
     const sports = await runDemoSettlementCycle();
     await refreshFantasyStatuses();
+    const retention = await enforceOperationalRetention().catch((error) => ({ error: error.message }));
+    const live = await syncLiveFeed().catch((error) => ({ ok: false, errors: [error.message] }));
     return res.json({
       ok: true,
-      sports: { started: sports.started, finished: sports.finished, settled: sports.settled.length }
+      sports: { started: sports.started, finished: sports.finished, settled: sports.settled.length },
+      retention,
+      live: live ? { ok: live.ok, at: live.at, counts: live.counts, errors: live.errors } : null
     });
   } catch (error) {
     return next(error);
@@ -163,7 +181,7 @@ router.get("/statistics", async (req, res, next) => {
       query("SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE playable)::int AS playable, COALESCE(SUM(players),0)::int AS players FROM games WHERE status <> 'hidden'"),
       query("SELECT category, COUNT(*)::int AS count FROM games WHERE status <> 'hidden' GROUP BY category ORDER BY count DESC"),
       query("SELECT COUNT(*)::int AS total FROM sports WHERE active"),
-      query("SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE status = 'finished')::int AS finished FROM matches"),
+      query("SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE status = 'finished')::int AS finished FROM matches WHERE source <> 'espn'"),
       query("SELECT COUNT(*)::int AS settled, COALESCE(SUM(bet),0)::numeric(14,2) AS wagered, COALESCE(SUM(payout),0)::numeric(14,2) AS paid FROM game_rounds WHERE status = 'settled'")
     ]);
     res.json({
@@ -182,6 +200,8 @@ router.get("/matches", async (req, res, next) => {
   try {
     const conditions = [];
     const params = [];
+    if (req.query.source === "espn") conditions.push("source = 'espn'");
+    else if (req.query.source !== "all") conditions.push("source <> 'espn'");
     if (req.query.sport) { params.push(req.query.sport); conditions.push(`sport = $${params.length}`); }
     if (req.query.live === "true") conditions.push("status = 'live'");
     if (["upcoming", "live", "finished", "suspended"].includes(String(req.query.status || ""))) {
@@ -196,6 +216,33 @@ router.get("/matches", async (req, res, next) => {
     const limit = Math.max(1, Math.min(200, Number(req.query.limit) || 200));
     const result = await query(`SELECT * FROM matches ${where} ORDER BY featured DESC, start_time ASC LIMIT ${limit}`, params);
     res.json({ matches: result.rows.map(matchMapper) });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * Real live sports feed (ESPN). Server-side sync only; no fabricated scores.
+ * When the upstream feed is unreachable the last snapshot is returned with
+ * stale=true so the UI can show a clear retry state.
+ */
+router.get("/live", async (req, res, next) => {
+  try {
+    await ensureLiveFeedFresh(30_000);
+    const [rows, meta] = await Promise.all([listLiveFeedMatches(), getLiveFeedMeta()]);
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ ...meta, matches: rows.map(matchMapper) });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/live/matches/:id", async (req, res, next) => {
+  try {
+    const result = await getLiveMatchDetail(req.params.id);
+    if (!result) throw Object.assign(new Error("Live match not found."), { status: 404, code: "not_found" });
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ match: matchMapper(result.row), detail: result.detail, detailError: result.detailError || null });
   } catch (error) {
     next(error);
   }
@@ -272,11 +319,11 @@ router.get("/settings/public", async (req, res, next) => {
 
 router.get("/responsible", async (req, res) => {
   res.json({
-    headline: "19xbet365 is coin entertainment.",
+    headline: "19xbet365 is token-based entertainment.",
     points: [
-      "No real-money deposits, withdrawals, or cash prizes are available.",
+      "Tokens are credited 1:1 from verified internal QR deposits; bank withdrawals require KYC, 3× wagering and Master Admin approval.",
       "Players must be 18 or older to create an account.",
-      "Daily limits, reality checks, cool-offs, and self-exclusion are available in your account.",
+      "Daily limits, cool-offs and self-exclusion are enforced by the server; session reminders and reality checks are available in your account.",
       "If play stops feeling like entertainment, take a break and contact support."
     ]
   });

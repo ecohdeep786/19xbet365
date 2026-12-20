@@ -280,7 +280,7 @@ try {
   await player2.waitForSelector(".bet-slip[role='dialog']", { timeout: 10000 });
   await player2.locator("#slip-stake").fill("100");
   await player2.waitForTimeout(200);
-  await player2.getByRole("button", { name: /Place coin bet/i }).click();
+  await player2.getByRole("button", { name: /Place token bet/i }).click();
   await player2.waitForTimeout(1400);
   const betToast = await player2.locator(".toast-stack").innerText().catch(() => "");
   check("sports bet placed through UI", /Bet placed|Potential return/i.test(betToast), betToast.slice(0, 180));
@@ -301,7 +301,7 @@ try {
     const extraSlipText = await player2.locator(".bet-slip").innerText();
     check("bet slip shows the selected Double Chance market", /Double Chance/i.test(extraSlipText) && /Home or Draw/i.test(extraSlipText), extraSlipText.slice(0, 160));
     await player2.locator("#slip-stake").fill("10");
-    await player2.getByRole("button", { name: /Place coin bet/i }).click();
+    await player2.getByRole("button", { name: /Place token bet/i }).click();
     await player2.waitForTimeout(1300);
     const extraToast = await player2.locator(".toast-stack").innerText().catch(() => "");
     check("extra-market bet placed through UI", /Bet placed|Potential return/i.test(extraToast), extraToast.slice(0, 160));
@@ -424,9 +424,16 @@ try {
   await admin2.waitForTimeout(800);
   const wdRow = admin2.locator(".compliance-row").filter({ hasText: email }).first();
   const wdText = await wdRow.innerText();
-  check("admin sees complete bank details and wagering snapshot", wdText.includes(bank.holder) && wdText.includes(bank.bankName) && wdText.includes(bank.account) && wdText.includes(bank.ifsc) && wdText.includes(bank.upi) && /6,000/.test(wdText), wdText.replace(/\n/g, " | ").slice(0, 240));
+  check("admin bank details are masked by default with wagering snapshot", wdText.includes(bank.holder) && wdText.includes(bank.bankName) && wdText.includes(bank.account.slice(-4)) && !wdText.includes(bank.account) && !wdText.includes(bank.upi) && /6,000/.test(wdText), wdText.replace(/\n/g, " | ").slice(0, 240));
+  await wdRow.getByRole("button", { name: /Reveal bank details/i }).click();
+  await admin2.waitForSelector(".modal", { timeout: 5000 });
+  await admin2.locator(".modal").getByPlaceholder(/Verifying payout account/i).fill("Payout verification QA");
+  await admin2.locator(".modal").getByRole("button", { name: /Reveal details/i }).click();
+  await admin2.waitForTimeout(900);
+  const wdTextRevealed = await admin2.locator(".compliance-row").filter({ hasText: email }).first().innerText();
+  check("admin sees complete bank details after audited reveal", wdTextRevealed.includes(bank.holder) && wdTextRevealed.includes(bank.bankName) && wdTextRevealed.includes(bank.account) && wdTextRevealed.includes(bank.ifsc) && wdTextRevealed.includes(bank.upi) && /6,000/.test(wdTextRevealed), wdTextRevealed.replace(/\n/g, " | ").slice(0, 240));
   await shot(admin2, "19-admin-withdrawal-review");
-  await wdRow.getByRole("button", { name: /^Approve$/ }).click();
+  await admin2.locator(".compliance-row").filter({ hasText: email }).first().getByRole("button", { name: /^Approve$/ }).click();
   await admin2.waitForTimeout(1000);
   const wdRowApproved = admin2.locator(".compliance-row").filter({ hasText: email }).first();
   check("admin approves bank withdrawal", /approved/i.test(await wdRowApproved.innerText()));

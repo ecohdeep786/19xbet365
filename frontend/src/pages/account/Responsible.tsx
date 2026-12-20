@@ -73,7 +73,7 @@ export function AccountResponsible() {
       <div className="subpage-head">
         <span className="eyebrow">Wellbeing</span>
         <h2>Responsible gaming</h2>
-        <p>19xbet365 is entertainment, not income. These tools apply to coin play and can be set at any time.</p>
+        <p>19xbet365 is entertainment, not income. These tools apply to token play and can be set at any time.</p>
       </div>
       {(activeExclusion || activeCoolOff) && (
         <div className="restriction-banner">
@@ -86,7 +86,7 @@ export function AccountResponsible() {
           <div className="panel-head"><span><ShieldCheck size={15} /> Play limits</span><Badge tone="outline">19X tokens</Badge></div>
           {loading ? <Skeleton className="sk-line" /> : error ? <ErrorState message={error} onRetry={load} /> : (
             <>
-              <Field label="Daily coin bet limit" hint="The maximum total stake you can place in a day across games and sports.">
+              <Field label="Daily token bet limit" hint="The maximum total stake you can place in a day across games and sports.">
                 <div className="input-suffix"><Input type="number" min={0} step={100} value={form.dailyBetLimit} onChange={(event) => setForm({ ...form, dailyBetLimit: Number(event.target.value) })} /><span>coins</span></div>
               </Field>
               <div className="form-two-col">
@@ -116,7 +116,7 @@ export function AccountResponsible() {
               {form.selfExcludeDays > 0 && (
                 <label className="checkline danger-line"><input type="checkbox" checked={confirmExclusion} onChange={(event) => setConfirmExclusion(event.target.checked)} /> I understand self-exclusion restricts play and cannot be shortened once applied.</label>
               )}
-              <div className="form-actions"><Button variant="lime" loading={busy} type="submit">Save my limits</Button><span className="form-note">These controls are for your coin account.</span></div>
+              <div className="form-actions"><Button variant="lime" loading={busy} type="submit">Save my limits</Button><span className="form-note">These controls are for your token account.</span></div>
               <div className="current-limits">
                 <span>Current settings</span>
                 <div><strong>{limits?.daily_bet_limit ? vc(limits.daily_bet_limit) : "No daily limit"}</strong><span>daily bet limit</span></div>
@@ -131,13 +131,13 @@ export function AccountResponsible() {
             <span className="eyebrow"><HeartHandshake size={13} /> Keep it healthy</span>
             <h3>Five ways to stay in control</h3>
             <ul>
-              <li><UserCheck size={15} /> Decide a coin budget before you play.</li>
+              <li><UserCheck size={15} /> Decide a token budget before you play.</li>
               <li><Clock3 size={15} /> Take regular breaks and use reality checks.</li>
               <li><Timer size={15} /> Never chase a losing round.</li>
               <li><ShieldCheck size={15} /> Use self-exclusion when play stops feeling fun.</li>
               <li><HeartHandshake size={15} /> Talk to someone you trust, or seek independent support.</li>
             </ul>
-            <p className="responsible-side-note">19xbet365 does not offer real-money wagering. If you are worried about gambling elsewhere, independent support services in your region can help.</p>
+            <p className="responsible-side-note">19xbet365 is a token platform; licensed real-money operations remain disabled pending legal sign-off. Session limits and reality checks are enforced by the server. If gambling is affecting your life, independent support services in your region can help.</p>
           </div>
           <div className="panel responsible-support">
             <ShieldCheck size={18} />

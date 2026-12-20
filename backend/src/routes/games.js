@@ -12,8 +12,20 @@ import {
 import { randomInt, sha256 } from "../lib/crypto.js";
 import { broadcast } from "../ws.js";
 import { rewardReferralIfEligible } from "../services/referrals.js";
+import { getMaxGameStake, MIN_GAME_STAKE } from "../lib/settings.js";
 
 const router = express.Router();
+
+async function assertGameStake(stake) {
+  const maxStake = await getMaxGameStake();
+  if (!Number.isFinite(stake) || stake < MIN_GAME_STAKE || stake > maxStake) {
+    throw Object.assign(
+      new Error(`Stake must be between ${MIN_GAME_STAKE} and ${maxStake.toLocaleString("en-GB")} tokens.`),
+      { status: 400, code: "invalid_stake" }
+    );
+  }
+  return maxStake;
+}
 
 async function requirePlayableGame(gameId) {
   const result = await query("SELECT * FROM games WHERE id = $1 AND status <> 'hidden'", [gameId]);
@@ -123,8 +135,8 @@ router.post("/:gameId/play", requireAuth, async (req, res, next) => {
       throw Object.assign(new Error("Use the multi-step endpoint for this game."), { status: 400, code: "invalid_endpoint" });
     }
     const stake = round2(Number(req.body?.stake));
-    if (!Number.isFinite(stake) || stake < 5) throw Object.assign(new Error("The minimum game stake is 5 coins."), { status: 400, code: "invalid_stake" });
-    if (stake > 5000) throw Object.assign(new Error("The maximum game stake is 5,000 coins."), { status: 400, code: "stake_limit" });
+    if (!Number.isFinite(stake) || stake < MIN_GAME_STAKE) throw Object.assign(new Error("The minimum game stake is 5 tokens."), { status: 400, code: "invalid_stake" });
+    await assertGameStake(stake);
     const result = await withTransaction(async (client) => {
       const account = await lockAccount(client, req.account.id);
       await checkDailyLimit(client, req.account.id, stake);
@@ -190,9 +202,7 @@ router.post(["/crash-orbit/start", "/airball-crash/start"], requireAuth, async (
     if (autoCashout != null && (autoCashout < 1.01 || autoCashout > 1000)) {
       throw Object.assign(new Error("Auto cash-out must be between 1.01x and 1,000x."), { status: 400, code: "invalid_auto_cashout" });
     }
-    if (!Number.isFinite(stake) || stake < 5 || stake > 5000) {
-      throw Object.assign(new Error("Stake must be between 5 and 5,000 coins."), { status: 400, code: "invalid_stake" });
-    }
+    await assertGameStake(stake);
     const result = await withTransaction(async (client) => {
       await lockAccount(client, req.account.id);
       await voidStaleRounds(client, req.account.id, crashId);
@@ -322,7 +332,7 @@ router.post(["/crash-orbit/:roundId/cashout", "/airball-crash/:roundId/cashout"]
     if (result.busted) {
       return res.json({ status: "busted", crashPoint: result.crashPoint, multiplier: result.current, payout: 0, balance: result.balance, message: `Too late — crash at ${result.crashPoint.toFixed(2)}x.` });
     }
-    res.json({ status: "cashed_out", multiplier: result.multiplier, payout: result.payout, balance: result.balance, crashPoint: result.crashPoint, message: `Cashed out at ${result.multiplier.toFixed(2)}x for ${result.payout.toFixed(2)} coins.` });
+    res.json({ status: "cashed_out", multiplier: result.multiplier, payout: result.payout, balance: result.balance, crashPoint: result.crashPoint, message: `Cashed out at ${result.multiplier.toFixed(2)}x for ${result.payout.toFixed(2)} tokens.` });
   } catch (error) {
     next(error);
   }
@@ -334,9 +344,7 @@ router.post("/mines-vault/start", requireAuth, async (req, res, next) => {
     const game = await requirePlayableGame("mines-vault");
     const stake = round2(Number(req.body?.stake));
     const minesCount = Math.max(1, Math.min(24, Number(req.body?.mines) || 3));
-    if (!Number.isFinite(stake) || stake < 5 || stake > 5000) {
-      throw Object.assign(new Error("Stake must be between 5 and 5,000 coins."), { status: 400, code: "invalid_stake" });
-    }
+    await assertGameStake(stake);
     const result = await withTransaction(async (client) => {
       await lockAccount(client, req.account.id);
       await voidStaleRounds(client, req.account.id, "mines-vault");
@@ -414,7 +422,7 @@ router.post("/mines-vault/:roundId/reveal", requireAuth, async (req, res, next) 
       multiplier: result.multiplier,
       payout: result.payout ?? 0,
       balance: result.balance,
-      message: result.complete ? `Vault cleared for ${result.payout.toFixed(2)} coins.` : `Safe. Current multiplier ${result.multiplier.toFixed(2)}x.`
+      message: result.complete ? `Vault cleared for ${result.payout.toFixed(2)} tokens.` : `Safe. Current multiplier ${result.multiplier.toFixed(2)}x.`
     });
   } catch (error) {
     next(error);
@@ -446,7 +454,7 @@ router.post("/mines-vault/:roundId/cashout", requireAuth, async (req, res, next)
       return { multiplier, payout: settled.payout, balance: referralReward?.refereeBalance ?? settled.balance, mines: state.mines };
     });
     broadcast({ type: "game.settled", accountId: req.account.id, gameId: "mines-vault", payout: result.payout });
-    res.json({ status: "settled", multiplier: result.multiplier, payout: result.payout, balance: result.balance, mines: result.mines, message: `Cashed out at ${result.multiplier.toFixed(2)}x for ${result.payout.toFixed(2)} coins.` });
+    res.json({ status: "settled", multiplier: result.multiplier, payout: result.payout, balance: result.balance, mines: result.mines, message: `Cashed out at ${result.multiplier.toFixed(2)}x for ${result.payout.toFixed(2)} tokens.` });
   } catch (error) {
     next(error);
   }
@@ -509,11 +517,11 @@ function blackjackOpenResponse(state, balance, message) {
 function blackjackResultMessage(outcome, payout) {
   if (outcome.hands.length > 1) {
     const parts = outcome.hands.map((hand, index) => `Hand ${index + 1} ${hand.result === "dealer_blackjack" ? "dealer BJ" : hand.result}`);
-    return `${parts.join(" · ")}. Dealer ${outcome.dealerTotal}. Total payout ${payout.toFixed(2)} coins.`;
+    return `${parts.join(" · ")}. Dealer ${outcome.dealerTotal}. Total payout ${payout.toFixed(2)} tokens.`;
   }
   if (outcome.result === "push") return `Push at ${outcome.playerTotal}. Stake returned.`;
-  if (outcome.result === "blackjack") return `Blackjack! You won ${payout.toFixed(2)} coins.`;
-  if (outcome.result === "win") return `You won ${payout.toFixed(2)} coins. Dealer had ${outcome.dealerTotal}.`;
+  if (outcome.result === "blackjack") return `Blackjack! You won ${payout.toFixed(2)} tokens.`;
+  if (outcome.result === "win") return `You won ${payout.toFixed(2)} tokens. Dealer had ${outcome.dealerTotal}.`;
   if (outcome.result === "dealer_blackjack") return `Dealer blackjack. You had ${outcome.playerTotal}.`;
   if (outcome.result === "bust") return `Bust at ${outcome.playerTotal}. Dealer had ${outcome.dealerTotal}.`;
   return `Dealer wins with ${outcome.dealerTotal} against ${outcome.playerTotal}.`;
@@ -586,9 +594,7 @@ router.post("/blackjack-azure/start", requireAuth, async (req, res, next) => {
   try {
     const game = await requirePlayableGame("blackjack-azure");
     const stake = round2(Number(req.body?.stake));
-    if (!Number.isFinite(stake) || stake < 5 || stake > 5000) {
-      throw Object.assign(new Error("Stake must be between 5 and 5,000 coins."), { status: 400, code: "invalid_stake" });
-    }
+    await assertGameStake(stake);
     const result = await withTransaction(async (client) => {
       await lockAccount(client, req.account.id);
       await voidStaleRounds(client, req.account.id, "blackjack-azure");
@@ -725,9 +731,7 @@ router.post("/video-poker-deluxe/start", requireAuth, async (req, res, next) => 
   try {
     const game = await requirePlayableGame("video-poker-deluxe");
     const stake = round2(Number(req.body?.stake));
-    if (!Number.isFinite(stake) || stake < 5 || stake > 5000) {
-      throw Object.assign(new Error("Stake must be between 5 and 5,000 coins."), { status: 400, code: "invalid_stake" });
-    }
+    await assertGameStake(stake);
     const result = await withTransaction(async (client) => {
       await lockAccount(client, req.account.id);
       await voidStaleRounds(client, req.account.id, "video-poker-deluxe");
@@ -790,7 +794,7 @@ router.post("/video-poker-deluxe/:roundId/draw", requireAuth, async (req, res, n
       payout,
       balance,
       message: draw.multiplier > 1
-        ? `${draw.label} — ${draw.multiplier}x paid ${payout.toFixed(2)} coins.`
+        ? `${draw.label} — ${draw.multiplier}x paid ${payout.toFixed(2)} tokens.`
         : draw.multiplier === 1
           ? `${draw.label} — stake returned.`
           : `${draw.label} — no winning hand.`

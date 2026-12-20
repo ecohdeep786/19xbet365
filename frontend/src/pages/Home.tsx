@@ -1,4 +1,5 @@
-﻿import { Link } from "react-router-dom";
+﻿import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   ArrowRight, BadgeCheck, ChevronRight, Clock3, Coins, Eye, Gamepad2, Radio,
   ServerCog, ShieldCheck, Sparkles, Trophy, Zap
@@ -10,6 +11,8 @@ import { MatchRow, SportIcon } from "../components/MatchRow";
 import { BetSlipRail } from "./Sports";
 import { Badge, Button, CardSkeleton, ErrorState, SectionHeading, Skeleton } from "../components/UI";
 import { dateShort, number, relative, timeOnly, vc } from "../lib/format";
+import { api } from "../lib/api";
+import type { LiveFeedResponse } from "../types";
 
 export function Home() {
   const { bootstrap, loading, error, refresh, games, matches } = useData();
@@ -41,16 +44,16 @@ export function Home() {
               <span className="live-pulse" />
               <span>19X Originals · server-recorded rounds</span>
               <span className="hero-kicker-divider" />
-              <span>Coin play</span>
+              <span>Token play</span>
             </div>
             <h1>Play beyond<br />the <em>ordinary.</em></h1>
             <p className="hero-lede">
               A sportsbook, casino lobby, and original instant games in one precise arena.
-              Every 19X round is generated on our server, recorded, and settled in your coin balance.
+              Every 19X round is generated on our server, recorded, and settled in your token balance.
             </p>
             <div className="hero-actions">
               <Link to="/instant" className="btn btn-primary btn-lg">Explore originals <ArrowRight size={18} /></Link>
-              <Link to="/live" className="btn btn-ghost btn-lg"><span className="live-pulse" /> View live odds</Link>
+              <Link to="/live" className="btn btn-ghost btn-lg"><span className="live-pulse" /> Live sport & scores</Link>
             </div>
             <div className="hero-trust">
               <span><ShieldCheck size={15} /> QR token deposits</span>
@@ -81,7 +84,7 @@ export function Home() {
               </div>
             )}
             <div className="floating-chip float-chip">
-              <Trophy size={14} /> 250,000 coin prize pool
+              <Trophy size={14} /> 250,000 token prize pool
             </div>
             <div className="floating-chip float-chip-two">
               <ServerCog size={14} /> Rounds start on demand
@@ -108,12 +111,14 @@ export function Home() {
           ))}
         </section>
 
+        <RealLiveStrip />
+
         <section className="home-section">
           <SectionHeading
             kicker="In the arena"
-            title={liveMatches.length ? "Live right now" : "Tonight's fixtures"}
-            body="Server-generated simulated fixtures with transparent prices. Add a selection to your coin bet slip."
-            action={<Link to={liveMatches.length ? "/live" : "/sports"} className="section-link">All {liveMatches.length ? "live" : "fixtures"} <ArrowRight size={15} /></Link>}
+            title={liveMatches.length ? "Simulated live fixtures" : "Tonight's fixtures"}
+            body="House-generated simulated fixtures with illustrative token odds. Add a selection to your token bet slip."
+            action={<Link to="/sports" className="section-link">All {liveMatches.length ? "live" : "fixtures"} <ArrowRight size={15} /></Link>}
           />
           <div className="home-sports-grid">
             <aside className="panel home-sports-sidebar">
@@ -130,7 +135,7 @@ export function Home() {
             </aside>
             <div className="panel match-panel">
               <div className="panel-head">
-                <span><Radio size={15} /> {liveMatches.length ? "Live feed" : "Featured card"}</span>
+                <span><Radio size={15} /> {liveMatches.length ? "Simulated live board" : "Featured card"}</span>
                 <Badge tone="outline">Simulated fixtures</Badge>
               </div>
               {showcase.map((match, index) => (
@@ -239,7 +244,7 @@ export function Home() {
             <div className="tournament-copy">
               <span className="eyebrow"><Trophy size={13} /> Live tournament</span>
               <h2>{liveTournament?.name || "19X tournament series"}</h2>
-              <p>Climb the leaderboard with your best completed rounds. Prize pools are coins.</p>
+              <p>Climb the leaderboard with your best completed rounds. Prize pools are paid in tokens.</p>
               <div className="tournament-meta">
                 <span><Coins size={15} /> {vc(liveTournament?.prizePool || 0)} pool</span>
                 <span><Clock3 size={15} /> Ends {dateShort(liveTournament?.endsAt)}</span>
@@ -271,7 +276,7 @@ export function Home() {
           <div>
             <span className="eyebrow">Play with a clear head</span>
             <h2>Entertainment, not income.</h2>
-            <p>Set a coin limit, schedule a reality check, or take a cool-off. Your controls are always one tap away.</p>
+            <p>Set a token limit, schedule a reality check, or take a cool-off. Your controls are always one tap away.</p>
           </div>
           <div className="responsible-actions">
             <Link to="/account/responsible" className="btn btn-secondary">Set my limits</Link>
@@ -280,6 +285,67 @@ export function Home() {
         </section>
       </div>
     </div>
+  );
+}
+
+function RealLiveStrip() {
+  const [feed, setFeed] = useState<LiveFeedResponse | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    api.liveFeed()
+      .then((data) => { if (!cancelled) setFeed(data); })
+      .catch(() => { if (!cancelled) setFailed(true); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const live = (feed?.matches || []).filter((match) => match.status === "live").slice(0, 4);
+  const cricketLive = (feed?.matches || []).filter((match) => match.status === "live" && match.sport === "cricket").length;
+
+  return (
+    <section className="home-live-band" aria-label="Real live sport">
+      <div className="home-live-head">
+        <div>
+          <span className="eyebrow"><Radio size={13} /> Real live sport · ESPN feed</span>
+          <h2>Live cricket & real scores</h2>
+          <p>Real fixtures, scorecards and ball-by-ball cricket commentary. House-simulated betting fixtures stay separate in the sportsbook.</p>
+        </div>
+        <Link to="/live" className="section-link">Open live sport <ArrowRight size={15} /></Link>
+      </div>
+      {live.length ? (
+        <div className="home-live-grid">
+          {live.map((match) => (
+            <Link key={match.id} to={`/live/${encodeURIComponent(match.id)}`} className="home-live-card panel">
+              <div className="home-live-top">
+                <span><SportIcon sport={match.sport} size={13} /> {match.league}</span>
+                <span className="live-tag"><span className="live-pulse" /> LIVE</span>
+              </div>
+              <div className="home-live-team"><span>{match.homeTeam}</span><strong>{match.scoreHome || "—"}</strong></div>
+              <div className="home-live-team"><span>{match.awayTeam}</span><strong>{match.scoreAway || "—"}</strong></div>
+              {match.statusDetail && <p>{match.statusDetail}</p>}
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <div className="home-live-placeholder panel">
+          <Radio size={18} />
+          <div>
+            <strong>
+              {feed
+                ? (cricketLive ? "Live real-feed matches are warming up" : "No real-feed matches are live at this moment")
+                : failed ? "Live feed link unavailable" : "Loading real live scores…"}
+            </strong>
+            <span>
+              {feed
+                ? "See upcoming cricket, football and basketball fixtures on the live sport page."
+                : "Real scores from ESPN will appear here when the feed connects."}
+            </span>
+          </div>
+          <Link to="/live" className="btn btn-secondary btn-sm">Open live sport <ArrowRight size={14} /></Link>
+        </div>
+      )}
+    </section>
   );
 }
 

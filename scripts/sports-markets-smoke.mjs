@@ -36,7 +36,7 @@ try {
   // Use two football fixtures and make them upcoming so bets can be placed.
   const football = (await query(
     `SELECT m.id, m.home_team, m.away_team FROM matches m
-     WHERE m.sport = 'football'
+     WHERE m.sport = 'football' AND m.source <> 'espn'
        AND NOT EXISTS (
          SELECT 1 FROM bet_selections bs JOIN bets b ON b.id = bs.bet_id
          WHERE bs.match_id = m.id AND b.status = 'open'
@@ -94,7 +94,7 @@ try {
   const accaBet = { betId: accaResponse.bet.id, stake: 100, potentialReturn: Number(accaResponse.bet.potentialReturn), selections: accaSelections };
 
   // Invalid selections/market combinations are rejected without a debit.
-  const nonFootball = (await query("SELECT id FROM matches WHERE sport <> 'football' LIMIT 1")).rows[0];
+  const nonFootball = (await query("SELECT id FROM matches WHERE sport <> 'football' AND source <> 'espn' AND status <> 'finished' LIMIT 1")).rows[0];
   const balanceAfterPlacement = (await request("/api/player/overview")).user.balance;
   const badMarket = await request("/api/bets", {
     method: "POST",

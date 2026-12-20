@@ -93,9 +93,16 @@ try {
   await p.waitForTimeout(700);
   const row = p.locator(".compliance-row").filter({ hasText: email }).first();
   const rowText = await row.innerText();
-  check("admin sees complete bank details", rowText.includes("Compliance QA") && rowText.includes("HDFC Bank") && rowText.includes("998877665544") && rowText.includes("HDFC0001234") && rowText.includes("compliance.qa@upi"));
+  check("admin bank details are masked by default", rowText.includes("Compliance QA") && rowText.includes("HDFC Bank") && rowText.includes("5544") && !rowText.includes("998877665544") && !rowText.includes("compliance.qa@upi"));
+  await row.getByRole("button", { name: /Reveal bank details/i }).click();
+  await p.waitForSelector(".modal");
+  await p.locator(".modal").getByPlaceholder(/Verifying payout account/i).fill("QA payout verification");
+  await p.locator(".modal").getByRole("button", { name: /Reveal details/i }).click();
+  await p.waitForTimeout(700);
+  const revealedRowText = await p.locator(".compliance-row").filter({ hasText: email }).first().innerText();
+  check("admin sees complete bank details after audited reveal", revealedRowText.includes("998877665544") && revealedRowText.includes("HDFC0001234") && revealedRowText.includes("compliance.qa@upi"));
   await p.screenshot({ path: `${OUT}/03-admin-withdrawal-review.jpeg` });
-  await row.getByRole("button", { name: /^Approve$/ }).click();
+  await p.locator(".compliance-row").filter({ hasText: email }).first().getByRole("button", { name: /^Approve$/ }).click();
   await p.waitForTimeout(700);
   await p.locator(".compliance-row").filter({ hasText: email }).first().getByRole("button", { name: /Mark paid/i }).click();
   await p.waitForSelector(".modal");

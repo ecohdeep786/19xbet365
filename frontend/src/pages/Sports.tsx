@@ -15,12 +15,12 @@ const COPY: Record<Mode, { kicker: string; title: string; body: string }> = {
   all: {
     kicker: "The sportsbook",
     title: "Every fixture. One clean board.",
-    body: "Browse simulated fixtures across 12 sports. Odds are illustrative, every selection settles into a transparent coin record."
+    body: "Browse simulated fixtures across 12 sports. Odds are illustrative, every selection settles into a transparent token record."
   },
   live: {
     kicker: "In-play",
     title: "Live betting, without the noise.",
-    body: "Follow the simulated feed, see the score, and build a coin bet slip while the action is moving."
+    body: "Follow the simulated feed, see the score, and build a token bet slip while the action is moving."
   },
   esports: {
     kicker: "Competitive gaming",
@@ -38,7 +38,7 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
   const { matches, games, bootstrap, loading, error, refresh } = useData();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<"all" | "upcoming" | "live">(mode === "live" ? "live" : "all");
+  const [status, setStatus] = useState<"all" | "upcoming" | "live" | "finished">(mode === "live" ? "live" : "all");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const copy = COPY[mode];
   const selectedSport = params.get("sport") || "all";
@@ -49,7 +49,10 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
     if (mode === "live") list = list.filter((match) => match.status === "live");
     if (mode === "esports") list = list.filter((match) => match.sport === "esports");
     if (selectedSport !== "all") list = list.filter((match) => match.sport === selectedSport);
-    if (status !== "all") list = list.filter((match) => match.status === status);
+    // "All" is the default open board (live + upcoming). Finished results are
+    // available under the dedicated Results filter instead of being mixed in.
+    if (status === "all") list = list.filter((match) => match.status !== "finished");
+    else list = list.filter((match) => match.status === status);
     if (query.trim()) {
       const q = query.toLowerCase();
       list = list.filter((match) =>
@@ -74,6 +77,7 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
 
   const virtualGames = games.filter((game) => game.category === "virtuals");
   const liveCount = matches.filter((match) => match.status === "live").length;
+  const openMatches = matches.filter((match) => match.status !== "finished");
 
   if (loading) return <SportsSkeleton />;
   if (error) return <div className="page-shell"><ErrorState message={error} onRetry={refresh} /></div>;
@@ -89,7 +93,7 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
           </div>
           <div className="page-hero-stats">
             <div><strong>{number(filtered.length)}</strong><span>fixtures showing</span></div>
-            <div><strong>{number(liveCount)}</strong><span>live now</span></div>
+            <div><strong>{number(liveCount)}</strong><span>simulated live</span></div>
             <div><strong>{number(sports.length)}</strong><span>sports</span></div>
           </div>
         </div>
@@ -105,10 +109,10 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
           <button className={classNames("sport-filter all", selectedSport === "all" && "active")} onClick={() => { params.delete("sport"); setParams(params); }}>
             <span className="sport-filter-icon"><Trophy size={16} /></span>
             <span>All sports</span>
-            <em>{matches.length}</em>
+            <em>{openMatches.length}</em>
           </button>
           {sports.map((sport) => {
-            const count = matches.filter((match) => match.sport === sport.slug).length;
+            const count = openMatches.filter((match) => match.sport === sport.slug).length;
             if (mode === "esports" && sport.slug !== "esports") return null;
             return (
               <button
@@ -118,7 +122,7 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
               >
                 <span className="sport-filter-icon"><SportIcon sport={sport.slug} size={16} /></span>
                 <span>{sport.name}</span>
-                <em>{count || sport.count}</em>
+                <em>{count}</em>
               </button>
             );
           })}
@@ -142,7 +146,8 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
                 options={mode === "live" ? [{ value: "live", label: "Live" }] : [
                   { value: "all", label: "All" },
                   { value: "live", label: "Live" },
-                  { value: "upcoming", label: "Upcoming" }
+                  { value: "upcoming", label: "Upcoming" },
+                  { value: "finished", label: "Results" }
                 ]}
               />
               <Button variant="ghost" size="sm" className="mobile-only" icon={<Filter size={15} />} onClick={() => setFiltersOpen(true)}>Filters</Button>
@@ -197,17 +202,17 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
           </div>
           <div className="panel rail-panel help-panel">
             <span className="eyebrow">First time here?</span>
-            <h3>How coin betting works</h3>
+            <h3>How token betting works</h3>
             <ol>
               <li>Pick a fixture and tap 1, X, or 2.</li>
-              <li>Set a coin stake in your slip.</li>
+              <li>Set a token stake in your slip.</li>
               <li>Your bet is recorded server-side. Open bets appear in your dashboard.</li>
             </ol>
             <Link to="/help/getting-started" className="text-btn">Read the quick start <ArrowRight size={14} /></Link>
           </div>
           <div className="panel rail-panel limits-panel">
             <Zap size={18} />
-            <div><strong>Play within limits</strong><span>Set a daily coin limit in Responsible Gaming.</span></div>
+            <div><strong>Play within limits</strong><span>Set a daily token limit in Responsible Gaming.</span></div>
             <Link to="/account/responsible" className="text-btn">Manage</Link>
           </div>
         </aside>
@@ -250,7 +255,7 @@ export function BetSlipRail() {
         <div className="slip-rail-empty">
           <ReceiptText size={20} />
           <strong>No selections yet</strong>
-          <span>Tap 1, X, or 2 on any fixture to start a coin slip.</span>
+          <span>Tap 1, X, or 2 on any fixture to start a token slip.</span>
         </div>
       ) : (
         <div className="slip-rail-body">

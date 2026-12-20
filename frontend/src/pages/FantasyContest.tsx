@@ -210,7 +210,7 @@ export function FantasyContestPage() {
                 <>
                   {!validation.valid && <p className="fantasy-validation">{validation.message}</p>}
                   <Button variant="lime" className="full-btn" loading={busy} disabled={!validation.valid} onClick={submit}>Enter contest · {vc(data.contest.entryFee)} <ArrowRight size={16} /></Button>
-                  {Number(user.balance) < data.contest.entryFee && <Link to="/account/deposit" className="text-btn">Not enough tokens? Add coins</Link>}
+                  {Number(user.balance) < data.contest.entryFee && <Link to="/account/deposit" className="text-btn">Not enough tokens? Add tokens</Link>}
                 </>
               )}
             </section>

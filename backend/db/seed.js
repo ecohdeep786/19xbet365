@@ -39,7 +39,7 @@ const ROLES = [
     description: "Runs an independent network branch with delegated sub-admins, agents, and direct players.",
     permissions: [
       "network.view.scope", "network.manage", "accounts.create.subadmin", "accounts.create.agent",
-      "accounts.create.player", "accounts.suspend", "accounts.restore", "credits.adjust",
+      "accounts.create.player", "accounts.suspend", "accounts.restore",
       "games.view", "games.manage", "content.manage", "promotions.manage", "support.view", "support.manage",
       "security.view", "audit.view.scope", "transfers.approve", "reports.view.scope",
       "notifications.broadcast", "system.view"
@@ -50,7 +50,7 @@ const ROLES = [
     description: "Manages a delegated sub-network of agents and players within an administrator's branch.",
     permissions: [
       "network.view.scope", "network.manage", "accounts.create.agent", "accounts.create.player",
-      "accounts.suspend", "accounts.restore", "credits.adjust", "games.view",
+      "accounts.suspend", "accounts.restore", "games.view",
       "support.view", "support.manage", "security.view", "audit.view.scope",
       "reports.view.scope", "notifications.broadcast"
     ]
@@ -314,8 +314,8 @@ async function main() {
       ["platformTagline", "Play beyond the ordinary.", "Brand tagline"],
       ["maintenanceMode", false, "Pauses public playable actions when enabled"],
       ["registrationsEnabled", true, "Allows new player registration"],
-      ["maxGameStake", 5000, "Maximum coin stake per game round"],
-      ["maxSportsStake", 5000, "Maximum coin stake per sports bet"],
+      ["maxGameStake", 5000, "Maximum token stake per game round"],
+      ["maxSportsStake", 5000, "Maximum token stake per sports bet"],
       ["maxSportsPayout", 50000, "Maximum potential return per sports bet"],
       ["depositMode", "qr", "Deposit mode: qr, manual_review, sandbox or disabled"],
       ["depositUpiId", "19xbet365@upi", "UPI ID encoded into each generated deposit QR (replace with your real collection UPI ID)"],
@@ -333,8 +333,8 @@ async function main() {
       ["licenseStatus", "Operator-configured QR token platform", "Regulatory status shown in the footer"],
       ["thirdPartyIntegrations", "disabled", "Certified provider connections"],
       ["realMoneyEnabled", false, "Hard-disabled pending licensing"],
-      ["responsibleGaming", "enabled", "Responsible-play tooling"],
-      ["auditRetentionDays", 2555, "Audit retention policy"],
+      ["responsibleGaming", "enabled", "Responsible-play tooling (always enabled; session limits and reality checks are enforced server-side)"],
+      ["auditRetentionDays", 2555, "Retention window for operational logs and raw payment payloads; the audit ledger is immutable and preserved"],
       ["liveUpdates", true, "WebSocket activity channel"],
       ["kycRequired", true, "Require approved KYC before withdrawal requests"]
     ];
@@ -501,7 +501,7 @@ async function main() {
       ["Crash Orbit tournament is live", "Altitude Week is underway. Your best completed cash-out this week is 1.86x. The top ten share 250,000 coins.", "promo", "/promotions", false, 1],
       ["New sign-in detected", "A sign-in to your account was recorded from your current browser. If this was not you, change your password and sign out other sessions.", "security", "/account/security", false, 2],
       ["Your Mines Vault round settled", "A 150.00-coin round ended on a mine. Review the full round in game activity.", "game", "/account/activity", true, 3],
-      ["Welcome to 19xbet365", "Your coin wallet is ready. Explore sports, originals, and responsible-play tools.", "system", "/account", true, 30]
+      ["Welcome to 19xbet365", "Your token wallet is ready. Explore sports, originals, and responsible-play tools.", "system", "/account", true, 30]
     ];
     for (const [title, body, type, link, read, days] of notes) {
       await client.query(
@@ -556,8 +556,8 @@ async function main() {
 
     // Seed audit trail (hash-chained, append-only) ---------------------------
     const auditSeed = [
-      { actor: "master", action: "platform.foundation_initialized", entityType: "platform", entityId: "19xbet365", summary: "19xbet365 foundation initialized with coin controls enabled." },
-      { actor: "master", action: "real_money.disabled", entityType: "configuration", entityId: "realMoneyEnabled", summary: "Real-money deposits, withdrawals, and wagering hard-disabled pending licensing." },
+      { actor: "master", action: "platform.foundation_initialized", entityType: "platform", entityId: "19xbet365", summary: "19xbet365 token platform initialized with QR deposit controls enabled." },
+      { actor: "master", action: "real_money.disabled", entityType: "configuration", entityId: "realMoneyEnabled", summary: "Licensed real-money operations hard-disabled pending legal, KYC/AML and payment partner sign-off." },
       { actor: "mercer", action: "account.suspended", entityType: "account", entityId: ids.sofialind, summary: "Suspended Sofia Lind pending ownership verification." },
       { actor: "owen", action: "credits.credited", entityType: "account", entityId: ids.mateocruz, summary: "Credited 2,500.00 coins to Mateo Cruz: tournament correction." },
       { actor: "chen", action: "network.branch_reviewed", entityType: "network", entityId: ids.chen, summary: "Reviewed the Chen branch hierarchy and direct-player assignments." },
