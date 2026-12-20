@@ -17,8 +17,8 @@ const ESPN_CRICKET_PLAYBYPLAY = (leagueId, eventId, page = 1) => `https://site.a
 
 const SOCCER_LEAGUES = ["eng.1", "esp.1", "ita.1", "ger.1", "fra.1", "uefa.champions"];
 const BASKETBALL_LEAGUES = ["nba"];
-const SYNC_MIN_INTERVAL_MS = Number(process.env.LIVE_FEED_SYNC_MS || 90_000);
-const SYNC_TIMEOUT_MS = 9_000;
+const SYNC_MIN_INTERVAL_MS = Math.max(60_000, Number(process.env.LIVE_FEED_SYNC_MS || 90_000));
+const SYNC_TIMEOUT_MS = 15_000;
 const DETAIL_TTL_MS = 12_000;
 const FEED_MAX_AGE_MS = 180_000;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -52,7 +52,7 @@ async function fetchJson(url, attempt = 0) {
   }
   if (!response.ok) {
     if ((response.status === 403 || response.status === 429 || response.status >= 500) && attempt < 1) {
-      await sleep(900);
+      await sleep(1200);
       return fetchJson(url, attempt + 1);
     }
     throw new Error(`ESPN ${response.status} for ${url}`);
@@ -314,7 +314,7 @@ async function fetchCricketEvents() {
       const state = event.fullStatus?.type?.state || (String(event.status || "").startsWith("in") ? "in" : "");
       const eventTime = new Date(event.date).getTime();
       const isRecentOrSoon = Number.isFinite(eventTime) && Math.abs(Date.now() - eventTime) < 36 * 60 * 60 * 1000;
-      if ((state === "in" || (state === "post" && isRecentOrSoon)) && liveLeagueRequests.size < 20) {
+      if ((state === "in" || (state === "post" && isRecentOrSoon)) && liveLeagueRequests.size < 12) {
         const ymd = ymdFromDate(event.date);
         liveLeagueRequests.set(`${leagueId}:${ymd}`, { leagueId, ymd, leagueName });
       }
@@ -461,12 +461,13 @@ export function getLiveFeedSyncState() {
   return lastSyncResult;
 }
 
-export async function ensureLiveFeedFresh(maxAgeMs = 30_000) {
+export async function ensureLiveFeedFresh(maxAgeMs = 45_000) {
   const state = getLiveFeedSyncState();
   const stamp = lastSyncAt || (state.at ? new Date(state.at).getTime() : 0);
   if (!stamp || Date.now() - stamp > maxAgeMs) {
-    // Do not let an upstream outage fail the API; serve the last snapshot.
-    await syncLiveFeed({ force: true }).catch(() => null);
+    // Throttled through syncLiveFeed (at most one upstream sweep every
+    // LIVE_FEED_SYNC_MS); do not let an upstream outage fail the API.
+    await syncLiveFeed({ force: false }).catch(() => null);
   }
   return getLiveFeedSyncState();
 }

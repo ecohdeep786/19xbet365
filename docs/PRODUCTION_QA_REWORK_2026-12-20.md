@@ -2,7 +2,7 @@
 
 **Date:** 20 December 2026
 **Follows:** `docs/PRODUCTION_QA_REPORT_2026-12-20.md`
-**Live revision:** `xbet365-00010-xxx` (Cloud Run `xbet365`, `us-central1`, project `xbet365-ab8fb`)
+**Live revision:** `xbet365-00011-zhj` (Cloud Run `xbet365`, `us-central1`, project `xbet365-ab8fb`)
 **URL:** https://xbet365-yf3vte6pka-uc.a.run.app
 
 This addendum records the P0/P1 code-level rework, the real live sports feed and cricket match centre release, the new automated checks, and the live deployment QA. It keeps the earlier report's honest verdict: the product is substantially stronger and the code-level blockers are largely closed, but licensed **real-money** operations remain **NO-GO** until the external legal, payment, KYC/AML, MFA/email and resilience items are completed.
@@ -17,7 +17,7 @@ This addendum records the P0/P1 code-level rework, the real live sports feed and
   - Real cricket header/scoreboard sync across active leagues (scores, formats, venues, toss/status detail, innings breakdown).
   - Real football and NBA scoreboards (scores, live clocks/periods, venues).
   - Stored in `matches` with `source='espn'`, `external_id`, `status_detail`, `feed_meta`, `feed_updated_at`, `is_demo=false`; unique `(source, external_id)` index.
-  - Syncs on startup, every 90 seconds via worker, on the Cloud Scheduler maintenance cycle, and lazily on `GET /api/live` (throttled, stale-safe). Upstream errors never fabricate scores; the last snapshot is served with `stale=true`.
+  - Syncs on startup, every 90 seconds via worker, on the Cloud Scheduler maintenance cycle, and lazily on `GET /api/live` (throttled to at most one upstream sweep per 90s, 15s timeout with one retry, stale-safe). Upstream errors never fabricate scores; the last snapshot is served with `stale=true`.
   - Real-feed matches are excluded from demo settlement, demo fixture rollover, sportsbook bootstrap, `/api/matches` default results, fantasy eligible matches and public fixture statistics. `POST /api/bets` explicitly rejects real-feed matches (`400 real_feed_not_priceable`).
   - Attribution (`Live sports data provided by ESPN`) is shown on the live page, cards and match centre. No hotlinked team logos (original TeamBadge initials/colour fields). No betting odds are displayed or accepted for real-feed matches.
 - **Public APIs:**
@@ -102,10 +102,10 @@ Live smoke screenshots: `capture/live-2026-12-20/` (`live-sports-1440.jpeg`, `li
 
 ## 3. Live deployment facts
 
-- Cloud Build image `us-central1-docker.pkg.dev/xbet365-ab8fb/xbet365/app:latest` built successfully; Cloud Run revision **`xbet365-00010-xxx`** serves 100% traffic.
+- Cloud Build image `us-central1-docker.pkg.dev/xbet365-ab8fb/xbet365/app:latest` built successfully; Cloud Run revision **`xbet365-00011-zhj`** serves 100% traffic (revision 10 introduced the release; revision 11 tightened live-feed sync throttling/timeouts after observing transient ESPN timeouts under overlapping sync triggers).
 - Bootstrap job `xbet365-bootstrap` updated to `DEPOSIT_MODE=qr` and executed (`xbet365-bootstrap-qmwxc`): applied migrations `006_live_feed_and_financial_controls.sql`, `007_account_controls_and_reconciliation.sql`, `008_bank_details_encryption.sql`, synced catalogue/content copy and refreshed setting descriptions while preserving operator values.
 - New Secret Manager secret **`xbet-bank-encryption-key`** created and granted `roles/secretmanager.secretAccessor` to `xbet365-run@xbet365-ab8fb.iam.gserviceaccount.com`; mounted as `BANK_DETAILS_ENCRYPTION_KEY` on the Cloud Run service.
-- Production live feed verified at `GET /api/live`: 58 matches tracked, 27 live, fresh (`stale=false`), counts 34 cricket / 29 soccer / 4 basketball source events, zero sync errors at check time.
+- Production live feed verified at `GET /api/live` after the rev 11 throttle/timeout hardening: 58 matches tracked, 28 live, fresh (`stale=false`), counts 34 cricket / 29 soccer / 4 basketball source events, zero sync errors; `POST /api/internal/maintenance` returned `retention.days=2555` and live sync `ok=true` with no errors.
 - Admin System live shows live sports feed, QR token deposits, bank withdrawals and licensed real-money rails as "not configured"; audit chain intact; webhook reconciliation log present; no stale "real money disabled / foundation / coins only" copy in touched pages.
 
 ---

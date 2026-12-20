@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-20T08:27:26.211Z",
+  "generatedAt": "2026-12-20T08:36:05.675Z",
   "base": "https://xbet365-yf3vte6pka-uc.a.run.app",
   "checks": [
     {
       "name": "production live feed is fresh and attributed",
       "pass": true,
-      "detail": "58 total / 27 live"
+      "detail": "58 total / 28 live"
     },
     {
       "name": "live page shows real ESPN match cards",
