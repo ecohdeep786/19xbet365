@@ -26,6 +26,7 @@ import {
 import {
   CoinFlipGame, DiceGame, GenericInstantGame, HiLoGame, LuckyTenGame, PlinkoGame, WheelGame
 } from "./InstantGames";
+import { AndarBaharGame, DragonTigerGame, SevenUpDownGame, TeenPattiGame } from "./CardGames";
 
 export function GamePage() {
   const { id } = useParams();
@@ -53,6 +54,10 @@ export function GamePage() {
       case "coin-flip": return CoinFlipGame;
       case "hi-lo": return HiLoGame;
       case "lucky-ten": return LuckyTenGame;
+      case "andar-bahar": return AndarBaharGame;
+      case "teen-patti": return TeenPattiGame;
+      case "dragon-tiger": return DragonTigerGame;
+      case "seven-up-down": return SevenUpDownGame;
       case "blackjack-azure": return BlackjackGame;
       case "bingo-bonanza":
       case "bingo-neon": return BingoGame;

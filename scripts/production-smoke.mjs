@@ -57,7 +57,26 @@ check("Clickjacking protection header present", home.headers.get("x-frame-option
 check("Server fingerprint hidden", !home.headers.get("x-powered-by"), home.headers.get("x-powered-by") || "none");
 
 const bootstrap = await request("/api/bootstrap");
-check("Public bootstrap loads", bootstrap.status === 200 && Array.isArray(bootstrap.data?.games) && bootstrap.data.games.length >= 55, `games ${bootstrap.data?.games?.length || 0}`);
+check("Public bootstrap loads", bootstrap.status === 200 && Array.isArray(bootstrap.data?.games) && bootstrap.data.games.length >= 59, `games ${bootstrap.data?.games?.length || 0}`);
+const board = await request("/api/matches");
+const houseMatches = board.data?.matches || [];
+const footballMarkets = houseMatches.find((match) => match.sport === "football" && match.status !== "finished" && match.markets?.groups?.length);
+check(
+  "Sportsbook 2.0 exposes 13 sports, Kabaddi and expanded markets",
+  board.status === 200 && bootstrap.data?.sports?.some((sport) => sport.slug === "kabaddi") && houseMatches.some((match) => match.sport === "kabaddi")
+    && footballMarkets?.markets?.groups?.some((group) => group.key === "draw_no_bet")
+    && footballMarkets.markets.groups.some((group) => group.key === "correct_score"),
+  `events=${houseMatches.length} groups=${footballMarkets?.markets?.groups?.length || 0}`
+);
+const centreProbe = houseMatches[0] ? await request(`/api/matches/${encodeURIComponent(houseMatches[0].id)}`) : { status: 0, data: null };
+check("Match centre API returns markets and 19X tracker", centreProbe.status === 200 && centreProbe.data?.match?.id === houseMatches[0]?.id && Boolean(centreProbe.data?.centre?.stats?.length), `id=${houseMatches[0]?.id || "none"}`);
+const publicTournaments = await request("/api/tournaments");
+check(
+  "Tournaments API returns computed standings",
+  publicTournaments.status === 200 && Array.isArray(publicTournaments.data?.tournaments) && publicTournaments.data.tournaments.length >= 4
+    && publicTournaments.data.tournaments.every((item) => Array.isArray(item.leaderboard) && typeof item.participants === "number"),
+  `tournaments=${publicTournaments.data?.tournaments?.length || 0}`
+);
 
 const evilBody = JSON.stringify({ email: process.env.SMOKE_ADMIN_EMAIL || "nobody@example.com", password: "not-a-real-password" });
 const evil = await request("/api/auth/login", { method: "POST", body: evilBody, headers: { Origin: "https://evil.example" } });

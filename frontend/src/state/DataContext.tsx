@@ -17,6 +17,7 @@ interface DataValue {
   unreadCount: number;
   liveConnected: boolean;
   refresh: () => Promise<void>;
+  refreshMatches: () => Promise<void>;
   toggleFavorite: (gameId: string) => Promise<void>;
   markNotificationRead: (id: string) => Promise<void>;
   markAllRead: () => Promise<void>;
@@ -27,7 +28,7 @@ interface DataValue {
 const DataContext = createContext<DataValue | null>(null);
 
 export function DataProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, refresh: refreshAuth } = useAuth();
   const { push } = useToast();
   const [bootstrap, setBootstrap] = useState<BootstrapData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -50,6 +51,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
             const message = JSON.parse(String(event.data));
             if (message.type === "bet.settled") {
               window.dispatchEvent(new CustomEvent("19x:bet-settled", { detail: message }));
+              window.dispatchEvent(new CustomEvent("19x:bets-updated", { detail: message }));
             }
           } catch { /* ignore malformed live events */ }
         };
@@ -83,6 +85,25 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => { loadBootstrap(); }, [loadBootstrap]);
+
+  const refreshMatches = useCallback(async () => {
+    try {
+      const data = await api.publicMatches();
+      setBootstrap((current) => current ? { ...current, matches: data.matches } : current);
+    } catch {
+      // Keep the last rendered board when a background refresh fails.
+    }
+  }, []);
+
+  useEffect(() => {
+    const tick = () => { if (document.visibilityState === "visible") void refreshMatches(); };
+    const timer = window.setInterval(tick, 15000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [refreshMatches]);
 
   const refreshNotifications = useCallback(async () => {
     if (!user) { setNotifications([]); return; }
@@ -120,13 +141,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
         ? `Sports bet settled · ₹${Number(detail.payout || 0).toFixed(2)} returned.`
         : detail.status === "void"
           ? "Sports bet voided · stake returned."
-          : "Sports bet settled · no return this time.";
-      push(body, won ? "success" : "info", "Bet settlement");
+          : detail.status === "cashed_out"
+            ? `Bet cashed out · ₹${Number(detail.payout || 0).toFixed(2)} credited.`
+            : "Sports bet settled · no return this time.";
+      push(body, won || detail.status === "cashed_out" ? "success" : "info", detail.status === "cashed_out" ? "Cash out" : "Bet settlement");
       refreshNotifications();
+      void refreshAuth();
     };
     window.addEventListener("19x:bet-settled", onSettled);
     return () => window.removeEventListener("19x:bet-settled", onSettled);
-  }, [user, push, refreshNotifications]);
+  }, [user, push, refreshNotifications, refreshAuth]);
 
   const toggleFavorite = useCallback(async (gameId: string) => {
     if (!user) {
@@ -177,9 +201,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const value = useMemo<DataValue>(() => ({
     bootstrap, loading, error, games, matches, gamesById,
     favorites, recentGames, notifications, unreadCount, liveConnected,
-    refresh: loadBootstrap, toggleFavorite, markNotificationRead, markAllRead,
+    refresh: loadBootstrap, refreshMatches, toggleFavorite, markNotificationRead, markAllRead,
     refreshNotifications, addRecent
-  }), [bootstrap, loading, error, games, matches, gamesById, favorites, recentGames, notifications, unreadCount, liveConnected, loadBootstrap, toggleFavorite, markNotificationRead, markAllRead, refreshNotifications, addRecent]);
+  }), [bootstrap, loading, error, games, matches, gamesById, favorites, recentGames, notifications, unreadCount, liveConnected, loadBootstrap, refreshMatches, toggleFavorite, markNotificationRead, markAllRead, refreshNotifications, addRecent]);
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

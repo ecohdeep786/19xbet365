@@ -1,12 +1,12 @@
 {
-  "email": "audit.1797758600809@19xbet365.test",
+  "email": "audit.1797777531011@19xbet365.test",
   "password": "Audit#2026",
   "state": {
     "publicRoutesChecked": 26,
     "startBalance": "₹0.00",
-    "ref1": "19X-QLQVZ4RT",
-    "ref2": "19X-LMJ7X98J",
-    "balanceBeforeWithdrawal": 1900
+    "ref1": "19X-PSDEA9HB",
+    "ref2": "19X-9U47KHL9",
+    "balanceBeforeWithdrawal": 1829
   },
   "pass": 63,
   "total": 63,
@@ -74,7 +74,7 @@
     {
       "name": "QR order reference and amount displayed",
       "pass": true,
-      "detail": "19X-QLQVZ4RT"
+      "detail": "19X-PSDEA9HB"
     },
     {
       "name": "UTR submission moves order to verification",
@@ -84,12 +84,12 @@
     {
       "name": "signed QR notification credits the order",
       "pass": true,
-      "detail": "{\"ok\":true,\"duplicate\":false,\"credited\":1000,\"reference\":\"19X-QLQVZ4RT\",\"referenceId\":\"cfc6da33-4eba-4a85-94f4-4e735c909c06\",\"status\":\"approved\",\"balance\":1000}"
+      "detail": "{\"ok\":true,\"duplicate\":false,\"credited\":1000,\"reference\":\"19X-PSDEA9HB\",\"referenceId\":\"edb8f288-a727-41f3-a663-b55be252c3ec\",\"status\":\"approved\",\"balance\":1000}"
     },
     {
       "name": "player page auto-updates to credited",
       "pass": true,
-      "detail": "₹1,000.00 credited\n\nPayment for order 19X-QLQVZ4RT was verified and the paid amount is now in your wallet.\n\nPLAY NOW\nNEW"
+      "detail": "₹1,000.00 credited\n\nPayment for order 19X-PSDEA9HB was verified and the paid amount is now in your wallet.\n\nPLAY NOW\nNEW"
     },
     {
       "name": "wallet balance updated after auto verification",
@@ -104,7 +104,7 @@
     {
       "name": "second QR order awaiting manual verification",
       "pass": true,
-      "detail": "19X-LMJ7X98J"
+      "detail": "19X-9U47KHL9"
     },
     {
       "name": "KYC verification submitted",
@@ -114,7 +114,7 @@
     {
       "name": "admin sees QR orders with UTR",
       "pass": true,
-      "detail": "19X-QLQVZ4RT/19X-LMJ7X98J"
+      "detail": "19X-PSDEA9HB/19X-9U47KHL9"
     },
     {
       "name": "admin sees auto-verification indicator",
@@ -124,7 +124,7 @@
     {
       "name": "approval modal prefills UTR and received amount",
       "pass": true,
-      "detail": "375860080902/1000.00/Verify QR payment & credit wallet\n\nConfirm that a payment of ₹1,000.00 for order 19X-LMJ7X"
+      "detail": "377753101102/1000.00/Verify QR payment & credit wallet\n\nConfirm that a payment of ₹1,000.00 for order 19X-9U47K"
     },
     {
       "name": "admin manual verification credits order",
@@ -134,7 +134,7 @@
     {
       "name": "admin order now shows credited with verification source",
       "pass": true,
-      "detail": "₹1,000.00\ncredited to wallet in INR\nAudit Player\naudit.1797758600809@19xbet365.test · @audit1797758600809\nOrder reference\n19X-LMJ7X98J\nPayment UTR\n375860080902\nCreated\n20 Dec 2026,"
+      "detail": "₹1,000.00\ncredited to wallet in INR\nAudit Player\naudit.1797777531011@19xbet365.test · @audit1797777531011\nOrder reference\n19X-9U47KHL9\nPayment UTR\n377753101102\nCreated\n20 Dec 2026,"
     },
     {
       "name": "admin sees KYC submission",
@@ -164,7 +164,7 @@
     {
       "name": "sports bet placed through UI",
       "pass": true,
-      "detail": "Dice Roll\nDice Roll: no win this time.\nBet placed\nBet placed. Potential return ₹205.00."
+      "detail": "Dice Roll\nDice Roll: Rolled 55.55 — win at 1.98x\nBet placed\nBet placed. Potential return ₹229.00."
     },
     {
       "name": "football fixture exposes extra markets",
@@ -174,22 +174,22 @@
     {
       "name": "extra markets show Double Chance, Total Goals and BTTS",
       "pass": true,
-      "detail": "DOUBLE CHANCE\n1X\n1.24\nDouble Chance: Home or Draw odds, AC Verona vs Torino Nova\n12\n1.35\nDouble Chance: Home or Away odds, AC Verona vs Tori"
+      "detail": "9 EXTRA MARKETS\nMATCH CENTRE & ALL MARKETS\nDOUBLE CHANCE\n1X\n1.18\nDouble Chance: Harbour City or Draw odds, Harbour City vs Blackthorn Rovers"
     },
     {
       "name": "bet slip shows the selected Double Chance market",
       "pass": true,
-      "detail": "YOUR SELECTION\nBet slip 1\nClear\nSERIE AURORA\nHome or Draw\nDouble Chance · AC Verona vs Torino Nova\n1X\n1.24\nSingle\nOne selection\nStake\nINR\n50\n100\n250\n500\nMax\nTot"
+      "detail": "YOUR SELECTIONS\nBet slip 1\nClear\nBet slip\n1\nMy open bets\nPREMIER DIVISION\nHarbour City or Draw\nDouble Chance · Harbour City vs Blackthorn Rovers\n1X\n1.18\nStake\nI"
     },
     {
       "name": "extra-market bet placed through UI",
       "pass": true,
-      "detail": "Bet placed\nBet placed. Potential return ₹205.00.\nBet placed\nBet placed. Potential return ₹12.40."
+      "detail": "Bet placed\nBet placed. Potential return ₹229.00.\nBet placed\nBet placed. Potential return ₹11.80."
     },
     {
       "name": "blackjack table exposes Hit, Stand, Double and Split controls",
       "pass": true,
-      "detail": "Your stake\n₹1,790.00\n₹\n10\n25\n50\n100\n250\nMax\nMin ₹5.00 · Max ₹5,000.00\n19X Originals\nHIT\nSTAND\nDOUBLE\nSPLIT\nMax win\n2.5x\nVolatility\nLow\nTarget RTP\n95.7%\nRules\nDealer stands on 17 · Double & split (up t"
+      "detail": "Your stake\n₹1,889.00\n₹\n10\n25\n50\n100\n250\nMax\nMin ₹5.00 · Max ₹5,000.00\n19X Originals\nHIT\nSTAND\nDOUBLE\nSPLIT\nMax win\n2.5x\nVolatility\nLow\nTarget RTP\n95.7%\nRules\nDealer stands on 17 · Double & split (up t"
     },
     {
       "name": "blackjack hand settles from the table UI",
@@ -204,7 +204,7 @@
     {
       "name": "120 limbo rounds settled for turnover",
       "pass": true,
-      "detail": "{\"ok\":120,\"balance\":1900}"
+      "detail": "{\"ok\":120,\"balance\":1829}"
     },
     {
       "name": "3x wagering unlocks withdrawal",
@@ -259,12 +259,12 @@
     {
       "name": "admin bank details are masked by default with wagering snapshot",
       "pass": true,
-      "detail": "Audit Player | audit.1797758600809@19xbet365.test | Amount | ₹500.00 | Requested | 20 Dec 2026, 14:54 | Wagering at request | ₹6,100.00 / ₹6,000.00 (deposited ₹2,000.00) | PENDING | ACCOUNT HOLDER | Audit Player | BANK NAME | State Bank of "
+      "detail": "Audit Player | audit.1797777531011@19xbet365.test | Amount | ₹500.00 | Requested | 20 Dec 2026, 20:09 | Wagering at request | ₹6,100.00 / ₹6,000.00 (deposited ₹2,000.00) | PENDING | ACCOUNT HOLDER | Audit Player | BANK NAME | State Bank of "
     },
     {
       "name": "admin sees complete bank details after audited reveal",
       "pass": true,
-      "detail": "Audit Player | audit.1797758600809@19xbet365.test | Amount | ₹500.00 | Requested | 20 Dec 2026, 14:54 | Wagering at request | ₹6,100.00 / ₹6,000.00 (deposited ₹2,000.00) | PENDING | ACCOUNT HOLDER | Audit Player | BANK NAME | State Bank of "
+      "detail": "Audit Player | audit.1797777531011@19xbet365.test | Amount | ₹500.00 | Requested | 20 Dec 2026, 20:09 | Wagering at request | ₹6,100.00 / ₹6,000.00 (deposited ₹2,000.00) | PENDING | ACCOUNT HOLDER | Audit Player | BANK NAME | State Bank of "
     },
     {
       "name": "admin approves bank withdrawal",
@@ -279,7 +279,7 @@
     {
       "name": "admin marks withdrawal paid with bank reference",
       "pass": true,
-      "detail": "Audit Player | audit.1797758600809@19xbet365.test | Amount | ₹500.00 | Requested | 20 Dec 2026, 14:54 | Wagering at request | ₹6,100.00 / ₹6,000.00 (deposited ₹2,000.00) | PAID | ACCOUNT HOLDER | Audi"
+      "detail": "Audit Player | audit.1797777531011@19xbet365.test | Amount | ₹500.00 | Requested | 20 Dec 2026, 20:09 | Wagering at request | ₹6,100.00 / ₹6,000.00 (deposited ₹2,000.00) | PAID | ACCOUNT HOLDER | Audi"
     },
     {
       "name": "audit trail records money-flow actions",

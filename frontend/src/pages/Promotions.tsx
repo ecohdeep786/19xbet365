@@ -44,7 +44,7 @@ export function Promotions() {
                     <span className={promo.endsAt ? "promo-deadline" : "promo-deadline open"}>
                       {promo.endsAt ? <><CalendarClock size={13} /> Ends {relative(promo.endsAt)}</> : <><Sparkles size={13} /> Always available</>}
                     </span>
-                    <Link to={promo.type === "welcome" ? "/register" : promo.type === "tournament" ? "/tournaments" : "/instant"} className="promo-cta">
+                    <Link to={promo.type === "welcome" ? "/account/deposit" : promo.type === "tournament" ? "/tournaments" : promo.type === "referral" ? "/account/referrals" : promo.type === "sports" ? (promo.id === "p4" ? "/account/bets" : "/sports") : "/casino"} className="promo-cta">
                       {promo.cta} <ArrowRight size={15} />
                     </Link>
                   </div>
@@ -54,9 +54,9 @@ export function Promotions() {
               ))}
             </div>
             <div className="promo-info-band">
-              <div><Info size={18} /><span><strong>Cash rewards.</strong> Promotional and tournament rewards follow the same 3× wagering turnover rule before a bank withdrawal can be requested.</span></div>
+              <div><Info size={18} /><span><strong>Real wallet credits.</strong> Verified deposit details are shown exactly as they work. Tournament prizes are credited automatically when the leaderboard settles. Bank withdrawals require KYC, a 3× wagering turnover of verified deposits and admin approval.</span></div>
               <div><ShieldCheck size={18} /><span><strong>One account per verified player.</strong> Abuse, duplicate accounts, or attempts to manipulate outcomes are reviewed by platform operations.</span></div>
-              <div><Trophy size={18} /><span><strong>Leaderboards are final after settlement.</strong> Tournament prizes are paid in INR and recorded in the audit trail.</span></div>
+              <div><Trophy size={18} /><span><strong>Leaderboards are final after settlement.</strong> Tournament standings are calculated from settled game rounds, and finished tournaments pay the top five automatically with an audit record.</span></div>
             </div>
           </>
         )}
@@ -79,7 +79,7 @@ export function Tournaments() {
           <div>
             <span className="eyebrow">19X tournament series</span>
             <h1>Make the board.<br /><em>Take the pool.</em></h1>
-            <p>Leaderboards built from completed 19X Original rounds. Prize pools are paid in INR; standings are recorded from settled game history.</p>
+            <p>Standings are calculated from settled 19X rounds in each tournament window. When a tournament ends, its advertised prize pool is paid automatically to the top five on the final leaderboard.</p>
           </div>
           <div className="tournament-totals">
             <div><strong>{number(live.length)}</strong><span>live now</span></div>
@@ -120,7 +120,7 @@ export function Tournaments() {
               <div>
                 <span className="eyebrow"><ShieldCheck size={13} /> How standings work</span>
                 <h3>Recorded, not negotiated.</h3>
-                <p>Only settled 19X Original rounds count toward a tournament. The leaderboard is generated from the game-round ledger; no staff member can edit a payout or outcome after settlement.</p>
+                <p>Only settled rounds completed inside the tournament window count. The leaderboard ranks by the highest round multiplier; ties break by earliest settlement time. When the tournament ends, the top five are paid 40% / 25% / 15% / 12% / 8% of the prize pool (normalised if fewer than five qualify).</p>
               </div>
               <ul>
                 <li><Coins size={15} /> Prize pools are paid in INR; bank withdrawals require 3× wagering.</li>
@@ -156,17 +156,21 @@ function TournamentCard({ tournament, featured }: { tournament: Tournament; feat
         <Stat label="Ends" value={dateShort(tournament.endsAt)} icon={<CalendarClock size={15} />} />
       </div>
       <div className="leaderboard tournament-leaderboard">
-        <div className="leaderboard-head"><span>#</span><span>Player</span><span>Best multiplier</span></div>
-        {tournament.leaderboard.slice(0, 5).map(([name, multiplier], index) => (
-          <div className="leaderboard-row" key={name}>
+        <div className="leaderboard-head"><span>#</span><span>Player</span><span>Best score</span></div>
+        {tournament.leaderboard.length ? tournament.leaderboard.slice(0, 5).map(([name, multiplier], index) => (
+          <div className="leaderboard-row" key={`${name}-${index}`}>
             <span className={`rank rank-${index + 1}`}>{index + 1}</span>
             <span className="player-name"><span className="mini-avatar">{name.slice(0, 2).toUpperCase()}</span>{name}</span>
-            <strong>{Number(multiplier).toFixed(1)}x</strong>
+            <strong>{Number(multiplier).toFixed(2)}x</strong>
           </div>
-        ))}
+        )) : (
+          <div className="leaderboard-empty">
+            No qualifying {tournament.status === "finished" ? "rounds were recorded" : "rounds yet"} — play {game ? game.replace(/-/g, " ") : "19X Sports"} during the tournament window to enter.
+          </div>
+        )}
       </div>
       <div className="tournament-card-foot">
-        <span>{tournament.status === "live" ? "Open now · settle a qualifying round to enter" : tournament.status === "upcoming" ? "Opens at the scheduled start" : "Final standings"}</span>
+        <span>{tournament.status === "live" ? "Open now · settle a qualifying round to enter" : tournament.status === "upcoming" ? "Opens at the scheduled start" : `Final standings${tournament.prizePaidTotal ? ` · ${vc(tournament.prizePaidTotal)} paid` : ""}`}</span>
         <Button variant={featured ? "lime" : "secondary"} size="sm" onClick={() => navigate(game ? `/game/${game}` : "/sports")}>{game ? "Play qualifying game" : "Open sportsbook"} <ArrowRight size={14} /></Button>
       </div>
     </article>

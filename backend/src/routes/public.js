@@ -8,9 +8,11 @@ import { loadSession, requireAuth } from "../middleware/auth.js";
 import { runDemoSettlementCycle, runSettlementCycleIfDue } from "../services/sportsbook.js";
 import { refreshFantasyStatuses } from "../services/fantasy.js";
 import { getGameRule } from "../services/games/rules.js";
-import { footballMarkets } from "../services/sportsOdds.js";
+import { buildMarkets, liveClock, liveElapsedFraction } from "../services/sportsOdds.js";
+import { buildMatchCentre } from "../services/sportsMatchCentre.js";
 import { ensureLiveFeedFresh, getLiveFeedMeta, getLiveMatchDetail, listLiveFeedMatches, syncLiveFeed } from "../services/liveFeed.js";
 import { enforceOperationalRetention } from "../services/retention.js";
+import { hydrateTournaments, settleDueTournaments } from "../services/tournaments.js";
 import { settingBool } from "../lib/settings.js";
 
 const router = express.Router();
@@ -41,41 +43,57 @@ const gameMapper = (row) => ({
   rules: getGameRule(row.id)?.rules || null
 });
 
-const matchMapper = (row) => ({
-  id: row.id,
-  sport: row.sport,
-  league: row.league,
-  homeTeam: row.home_team,
-  awayTeam: row.away_team,
-  startTime: row.start_time,
-  status: row.status,
-  minute: row.minute,
-  scoreHome: row.score_home,
-  scoreAway: row.score_away,
-  resultHome: row.result_home,
-  resultAway: row.result_away,
-  odds: {
+const matchMapper = (row) => {
+  const isHouseEvent = row.source !== "espn";
+  const markets = isHouseEvent ? buildMarkets(row) : null;
+  let odds = {
     home: row.odds_home == null ? null : Number(row.odds_home),
     draw: row.odds_draw == null ? null : Number(row.odds_draw),
     away: row.odds_away == null ? null : Number(row.odds_away)
-  },
-  markets: footballMarkets(row),
-  source: row.source || "seed",
-  statusDetail: row.status_detail || null,
-  feed: row.feed_meta && Object.keys(row.feed_meta).length ? row.feed_meta : null,
-  feedUpdatedAt: row.feed_updated_at || null,
-  featured: row.featured,
-  demo: row.is_demo
-});
+  };
+  if (isHouseEvent && markets) {
+    const oneX2 = markets.groups?.find((group) => group.key === "1x2");
+    if (oneX2) {
+      odds = {
+        home: oneX2.selections.find((item) => item.selection === "home")?.odds ?? odds.home,
+        draw: oneX2.selections.find((item) => item.selection === "draw")?.odds ?? null,
+        away: oneX2.selections.find((item) => item.selection === "away")?.odds ?? odds.away
+      };
+    }
+  }
+  return {
+    id: row.id,
+    sport: row.sport,
+    league: row.league,
+    homeTeam: row.home_team,
+    awayTeam: row.away_team,
+    startTime: row.start_time,
+    status: row.status,
+    minute: isHouseEvent && row.status === "live" ? liveClock(row) : row.minute,
+    progress: isHouseEvent ? Math.round(liveElapsedFraction(row) * 100) : null,
+    scoreHome: row.score_home,
+    scoreAway: row.score_away,
+    resultHome: row.result_home,
+    resultAway: row.result_away,
+    odds,
+    markets,
+    source: row.source || "seed",
+    statusDetail: row.status_detail || null,
+    feed: row.feed_meta && Object.keys(row.feed_meta).length ? row.feed_meta : null,
+    feedUpdatedAt: row.feed_updated_at || null,
+    featured: row.featured,
+    demo: row.is_demo
+  };
+};
 
 export async function buildBootstrap() {
-  const [sports, matches, games, promotions, tournaments, settings] = await Promise.all([
+  const [sports, matches, games, promotions, settings, tournaments] = await Promise.all([
     query("SELECT * FROM sports WHERE active = true ORDER BY event_count DESC"),
     query("SELECT * FROM matches WHERE source <> 'espn' ORDER BY featured DESC, start_time ASC LIMIT 120"),
     query("SELECT * FROM games WHERE status <> 'hidden' ORDER BY sort_order ASC"),
     query("SELECT * FROM promotions WHERE active = true ORDER BY sort_order ASC"),
-    query("SELECT * FROM tournaments ORDER BY starts_at ASC"),
-    query("SELECT key, value FROM platform_settings")
+    query("SELECT key, value FROM platform_settings"),
+    hydrateTournaments()
   ]);
   const settingsMap = Object.fromEntries(settings.rows.map((row) => [row.key, row.value]));
   const openFixtureCounts = new Map();
@@ -101,17 +119,7 @@ export async function buildBootstrap() {
       terms: row.terms,
       prize: row.prize
     })),
-    tournaments: tournaments.rows.map((row) => ({
-      id: row.id,
-      name: row.name,
-      gameId: row.game_id,
-      prizePool: Number(row.prize_pool),
-      startsAt: row.starts_at,
-      endsAt: row.ends_at,
-      status: row.status,
-      participants: row.participants,
-      leaderboard: row.leaderboard
-    })),
+    tournaments,
     settings: settingsMap,
     maintenanceMode: settingBool(settingsMap.maintenanceMode, false),
     registrationsEnabled: settingBool(settingsMap.registrationsEnabled, true),
@@ -128,6 +136,7 @@ router.get("/bootstrap", async (req, res, next) => {
     // Keep simulated fixtures moving on serverless hosts where background
     // timers do not run between requests. Throttled; failures never block boot.
     await runSettlementCycleIfDue().catch((error) => console.error("[sportsbook] lazy settlement failed", error.message));
+    await settleDueTournaments().catch((error) => console.error("[tournaments] settlement failed", error.message));
     res.json(await buildBootstrap());
   } catch (error) {
     next(error);
@@ -162,11 +171,13 @@ router.post("/internal/maintenance", async (req, res, next) => {
   try {
     const sports = await runDemoSettlementCycle();
     await refreshFantasyStatuses();
+    const tournaments = await settleDueTournaments().catch((error) => ({ error: error.message }));
     const retention = await enforceOperationalRetention().catch((error) => ({ error: error.message }));
     const live = await syncLiveFeed().catch((error) => ({ ok: false, errors: [error.message] }));
     return res.json({
       ok: true,
       sports: { started: sports.started, finished: sports.finished, settled: sports.settled.length },
+      tournaments,
       retention,
       live: live ? { ok: live.ok, at: live.at, counts: live.counts, errors: live.errors } : null
     });
@@ -198,6 +209,7 @@ router.get("/statistics", async (req, res, next) => {
 
 router.get("/matches", async (req, res, next) => {
   try {
+    await runSettlementCycleIfDue(15000).catch(() => null);
     const conditions = [];
     const params = [];
     if (req.query.source === "espn") conditions.push("source = 'espn'");
@@ -216,6 +228,19 @@ router.get("/matches", async (req, res, next) => {
     const limit = Math.max(1, Math.min(200, Number(req.query.limit) || 200));
     const result = await query(`SELECT * FROM matches ${where} ORDER BY featured DESC, start_time ASC LIMIT ${limit}`, params);
     res.json({ matches: result.rows.map(matchMapper) });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/matches/:id", async (req, res, next) => {
+  try {
+    const result = await query("SELECT * FROM matches WHERE id = $1", [req.params.id]);
+    const row = result.rows[0];
+    if (!row) throw Object.assign(new Error("Match not found."), { status: 404, code: "not_found" });
+    const match = matchMapper(row);
+    const centre = row.source === "espn" ? null : buildMatchCentre(row);
+    res.json({ match, centre });
   } catch (error) {
     next(error);
   }
@@ -288,8 +313,7 @@ router.get("/promotions", async (req, res, next) => {
 
 router.get("/tournaments", async (req, res, next) => {
   try {
-    const result = await query("SELECT * FROM tournaments ORDER BY starts_at ASC");
-    res.json({ tournaments: result.rows });
+    res.json({ tournaments: await hydrateTournaments() });
   } catch (error) {
     next(error);
   }

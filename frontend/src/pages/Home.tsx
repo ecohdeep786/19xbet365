@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowRight, BadgeCheck, ChevronRight, Clock3, Coins, Eye, Gamepad2, Radio,
+  ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, Clock3, Coins, Eye, Gamepad2, Radio,
   ServerCog, ShieldCheck, Sparkles, Trophy, Zap
 } from "lucide-react";
 import { useData } from "../state/DataContext";
@@ -10,12 +10,22 @@ import { GameCard } from "../components/GameCard";
 import { MatchRow, SportIcon } from "../components/MatchRow";
 import { BetSlipRail } from "./Sports";
 import { Badge, Button, CardSkeleton, ErrorState, SectionHeading, Skeleton } from "../components/UI";
-import { dateShort, number, relative, timeOnly, vc } from "../lib/format";
+import { classNames, dateShort, number, relative, timeOnly, vc } from "../lib/format";
 import { api } from "../lib/api";
 import type { LiveFeedResponse } from "../types";
 
 export function Home() {
   const { bootstrap, loading, error, refresh, games, matches } = useData();
+  const [heroSlide, setHeroSlide] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+
+  useEffect(() => {
+    if (heroPaused) return;
+    const reduceMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (reduceMotion) return;
+    const timer = window.setInterval(() => setHeroSlide((current) => (current + 1) % 3), 9000);
+    return () => window.clearInterval(timer);
+  }, [heroPaused]);
 
   if (loading) return <HomeSkeleton />;
   if (error || !bootstrap) return <div className="page-shell"><ErrorState message={error || "The platform could not be loaded."} onRetry={refresh} /></div>;
@@ -30,67 +40,191 @@ export function Home() {
   const promo = bootstrap.promotions[0];
   const tournaments = bootstrap.tournaments;
   const liveTournament = tournaments.find((item) => item.status === "live") || tournaments[0];
+  const shortcutGames = ["crash-orbit", "mines-vault", "plinko-drop", "dice-roll", "blackjack-azure", "astra-roulette-live", "coin-flip", "tower-climb"]
+    .map((id) => games.find((game) => game.id === id))
+    .filter(Boolean) as typeof games;
+  const quickGames = shortcutGames.length >= 4 ? shortcutGames : playable.slice(0, 8);
+  const sportsCount = bootstrap.sports.length;
 
   return (
     <div className="home-page">
-      <section className="hero">
+      <section
+        className={classNames("hero", `hero-slide-${heroSlide}`)}
+        aria-roledescription="carousel"
+        aria-label="19xbet365 highlights"
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+        onFocusCapture={() => setHeroPaused(true)}
+        onBlurCapture={() => setHeroPaused(false)}
+      >
         <div className="hero-bg">
           <span className="hero-star s1" /><span className="hero-star s2" /><span className="hero-star s3" />
           <span className="hero-star s4" /><span className="hero-star s5" /><span className="hero-star s6" />
         </div>
-        <div className="hero-inner">
-          <div className="hero-copy">
-            <div className="hero-kicker">
-              <span className="live-pulse" />
-              <span>19X Originals · server-recorded rounds</span>
-              <span className="hero-kicker-divider" />
-              <span>Real money play</span>
+        {heroSlide === 0 && (
+          <div className="hero-inner" role="group" aria-roledescription="slide" aria-label="Slide 1 of 3: 19X Originals">
+            <div className="hero-copy">
+              <div className="hero-kicker">
+                <span className="live-pulse" />
+                <span>19X Originals · server-recorded rounds</span>
+                <span className="hero-kicker-divider" />
+                <span>Real money play</span>
+              </div>
+              <h1>Play beyond<br />the <em>ordinary.</em></h1>
+              <p className="hero-lede">
+                A sportsbook, casino lobby, and original instant games in one precise arena.
+                Every 19X round is generated on our server, recorded, and settled in your wallet balance.
+              </p>
+              <div className="hero-actions">
+                <Link to="/instant" className="btn btn-primary btn-lg">Explore originals <ArrowRight size={18} /></Link>
+                <Link to="/live" className="btn btn-ghost btn-lg"><span className="live-pulse" /> Live sport & scores</Link>
+              </div>
+              <div className="hero-trust">
+                <span><ShieldCheck size={15} /> UPI QR deposits</span>
+                <span><ServerCog size={15} /> Server-authoritative</span>
+                <span><Eye size={15} /> Transparent limits</span>
+              </div>
             </div>
-            <h1>Play beyond<br />the <em>ordinary.</em></h1>
-            <p className="hero-lede">
-              A sportsbook, casino lobby, and original instant games in one precise arena.
-              Every 19X round is generated on our server, recorded, and settled in your wallet balance.
-            </p>
-            <div className="hero-actions">
-              <Link to="/instant" className="btn btn-primary btn-lg">Explore originals <ArrowRight size={18} /></Link>
-              <Link to="/live" className="btn btn-ghost btn-lg"><span className="live-pulse" /> Live sport & scores</Link>
-            </div>
-            <div className="hero-trust">
-              <span><ShieldCheck size={15} /> UPI QR deposits</span>
-              <span><ServerCog size={15} /> Server-authoritative</span>
-              <span><Eye size={15} /> Transparent limits</span>
+            <div className="hero-stage" aria-hidden="true">
+              <div className="orbit-halo" />
+              <div className="orbit-ring ring-a"><span className="orbit-node" /></div>
+              <div className="orbit-ring ring-b"><span className="orbit-node" /></div>
+              <div className="orbit-ring ring-c" />
+              <div className="orbit-core">
+                <span className="core-label">19X</span>
+                <strong>ORIGINALS</strong>
+                <span className="core-sub">{games.length} playable titles</span>
+              </div>
+              {crash && (
+                <div className="floating-card float-crash">
+                  <GameArt game={crash} />
+                  <div><span>LIVE GAME</span><strong>{crash.name}</strong><em>Crash · 1,000x max</em></div>
+                </div>
+              )}
+              {mines && (
+                <div className="floating-card float-mines">
+                  <GameArt game={mines} />
+                  <div><span>ORIGINAL</span><strong>{mines.name}</strong><em>5×5 · cash out anytime</em></div>
+                </div>
+              )}
+              <div className="floating-chip float-chip">
+                <Trophy size={14} /> 250,000 prize pool
+              </div>
+              <div className="floating-chip float-chip-two">
+                <ServerCog size={14} /> Rounds start on demand
+              </div>
+              <div className="hero-orbit-label">SERVER<br />AUTHORITATIVE</div>
             </div>
           </div>
-          <div className="hero-stage" aria-hidden="true">
-            <div className="orbit-halo" />
-            <div className="orbit-ring ring-a"><span className="orbit-node" /></div>
-            <div className="orbit-ring ring-b"><span className="orbit-node" /></div>
-            <div className="orbit-ring ring-c" />
-            <div className="orbit-core">
-              <span className="core-label">19X</span>
-              <strong>ORIGINALS</strong>
-              <span className="core-sub">55 playable titles</span>
-            </div>
-            {crash && (
-              <div className="floating-card float-crash">
-                <GameArt game={crash} />
-                <div><span>LIVE GAME</span><strong>{crash.name}</strong><em>Crash · 1,000x max</em></div>
+        )}
+        {heroSlide === 1 && (
+          <div className="hero-inner" role="group" aria-roledescription="slide" aria-label="Slide 2 of 3: 19X Sportsbook 2.0">
+            <div className="hero-copy">
+              <div className="hero-kicker">
+                <span className="live-pulse" />
+                <span>19X Sportsbook 2.0</span>
+                <span className="hero-kicker-divider" />
+                <span>Cash out · system bets · live odds</span>
               </div>
-            )}
-            {mines && (
-              <div className="floating-card float-mines">
-                <GameArt game={mines} />
-                <div><span>ORIGINAL</span><strong>{mines.name}</strong><em>5×5 · cash out anytime</em></div>
+              <h1>More markets.<br /><em>More control.</em></h1>
+              <p className="hero-lede">
+                Football totals, correct score, draw no bet, team totals and odd/even. Combine picks as an accumulator,
+                multiple singles or a 2/3, 3/4 system and cash out eligible open tickets early.
+              </p>
+              <div className="hero-actions">
+                <Link to="/sports" className="btn btn-primary btn-lg">Open sportsbook <ArrowRight size={18} /></Link>
+                <Link to="/account/bets" className="btn btn-ghost btn-lg"><Zap size={16} /> My bets &amp; cash out</Link>
               </div>
-            )}
-            <div className="floating-chip float-chip">
-              <Trophy size={14} /> 250,000 prize pool
+              <div className="hero-trust">
+                <span><ShieldCheck size={15} /> Moving live prices</span>
+                <span><ServerCog size={15} /> Match centre tracker</span>
+                <span><Eye size={15} /> INR wallet settlement</span>
+              </div>
             </div>
-            <div className="floating-chip float-chip-two">
-              <ServerCog size={14} /> Rounds start on demand
+            <div className="hero-stage hero-sports-stage" aria-hidden="true">
+              <div className="hero-slip-art">
+                <div className="hero-slip-head"><span>19X SPORTS</span><strong>Bet slip</strong><em>System 2/3</em></div>
+                {showcase.slice(0, 3).map((match, index) => (
+                  <div className="hero-slip-row" key={match.id}>
+                    <span>{match.homeTeam} <small>vs {match.awayTeam}</small></span>
+                    <strong>{index === 0 ? "1" : index === 1 ? "O 2.5" : "BTTS"}</strong>
+                    <em>{index === 0 ? (match.odds.home ?? 2.1).toFixed(2) : index === 1 ? "1.72" : "1.85"}</em>
+                  </div>
+                ))}
+                <div className="hero-slip-total"><span>3 bets · max return in INR</span><strong><Zap size={13} /> Cash out available</strong></div>
+              </div>
+              <div className="floating-chip float-chip"><Trophy size={14} /> {sportsCount} sports · 10+ markets</div>
+              <div className="floating-chip float-chip-two"><ServerCog size={14} /> Live odds track the score</div>
+              <div className="hero-orbit-label">SPORTSBOOK<br />2.0</div>
             </div>
-            <div className="hero-orbit-label">SERVER<br />AUTHORITATIVE</div>
           </div>
+        )}
+        {heroSlide === 2 && (
+          <div className="hero-inner" role="group" aria-roledescription="slide" aria-label="Slide 3 of 3: All in one">
+            <div className="hero-copy">
+              <div className="hero-kicker">
+                <span className="live-pulse" />
+                <span>{sportsCount} sports · {games.length} originals · one INR wallet</span>
+                <span className="hero-kicker-divider" />
+                <span>India favourites</span>
+              </div>
+              <h1>Cricket, kabaddi,<br /><em>reels &amp; more.</em></h1>
+              <p className="hero-lede">
+                Follow real ESPN cricket scores, bet 19X Sports across kabaddi, cricket, football and tennis,
+                then play {games.length} server-authoritative originals from ₹10 a round.
+              </p>
+              <div className="hero-actions">
+                <Link to="/sports?sport=kabaddi" className="btn btn-primary btn-lg">Bet Kabaddi <ArrowRight size={18} /></Link>
+                <Link to="/casino" className="btn btn-ghost btn-lg"><Gamepad2 size={16} /> Open casino lobby</Link>
+              </div>
+              <div className="hero-trust">
+                <span><ShieldCheck size={15} /> 13 sports</span>
+                <span><ServerCog size={15} /> {games.length} playable games</span>
+                <span><Eye size={15} /> Live table &amp; match centre</span>
+              </div>
+            </div>
+            <div className="hero-stage" aria-hidden="true">
+              <div className="orbit-halo" />
+              <div className="orbit-ring ring-a"><span className="orbit-node" /></div>
+              <div className="orbit-ring ring-c" />
+              <div className="orbit-core">
+                <span className="core-label">19X</span>
+                <strong>ALL IN ONE</strong>
+                <span className="core-sub">{sportsCount} sports · {games.length} games</span>
+              </div>
+              {crash && (
+                <div className="floating-card float-crash">
+                  <GameArt game={crash} />
+                  <div><span>INSTANT</span><strong>{crash.name}</strong><em>Cash out any time</em></div>
+                </div>
+              )}
+              {mines && (
+                <div className="floating-card float-mines">
+                  <GameArt game={mines} />
+                  <div><span>ORIGINAL</span><strong>{mines.name}</strong><em>5×5 · tactical play</em></div>
+                </div>
+              )}
+              <div className="floating-chip float-chip"><Trophy size={14} /> Live sport &amp; match centre</div>
+              <div className="floating-chip float-chip-two"><Zap size={14} /> INR wallet · UPI QR</div>
+            </div>
+          </div>
+        )}
+        <div className="hero-controls">
+          <button type="button" className="hero-arrow" onClick={() => setHeroSlide((current) => (current + 2) % 3)} aria-label="Previous hero slide"><ChevronLeft size={18} /></button>
+          <div className="hero-dots" role="tablist" aria-label="Hero slides">
+            {["Originals", "Sportsbook 2.0", "All in one"].map((label, index) => (
+              <button
+                key={label}
+                type="button"
+                role="tab"
+                aria-selected={heroSlide === index}
+                aria-label={`Show slide ${index + 1}: ${label}`}
+                className={classNames("hero-dot", heroSlide === index && "active")}
+                onClick={() => setHeroSlide(index)}
+              />
+            ))}
+          </div>
+          <button type="button" className="hero-arrow" onClick={() => setHeroSlide((current) => (current + 1) % 3)} aria-label="Next hero slide"><ChevronRight size={18} /></button>
         </div>
         <div className="hero-metrics">
           <div><strong>{number(games.length)}</strong><span>catalogue titles</span></div>
@@ -109,6 +243,24 @@ export function Home() {
               <ChevronRight size={14} />
             </Link>
           ))}
+        </section>
+
+        <section className="quick-game-strip" aria-label="Popular games">
+          <div className="quick-game-head">
+            <span className="eyebrow"><Sparkles size={13} /> Quick play</span>
+            <Link to="/instant" className="text-btn">All {games.length} games <ArrowRight size={14} /></Link>
+          </div>
+          <div className="quick-game-grid">
+            {quickGames.map((game) => (
+              <Link to={`/game/${game.id}`} key={game.id} className="quick-game">
+                <span className="quick-game-art"><GameArt game={game} /></span>
+                <span className="quick-game-copy">
+                  <strong>{game.name}</strong>
+                  <small>{game.category.replace("-", " ")} · {game.provider}</small>
+                </span>
+              </Link>
+            ))}
+          </div>
         </section>
 
         <RealLiveStrip />
@@ -212,7 +364,7 @@ export function Home() {
           <SectionHeading
             kicker="Rewards & competition"
             title="More ways to make the board"
-            body="Cash rewards and leaderboards. Promotional rewards follow the same 3× wagering rule before bank withdrawal."
+            body="Tournament pools are paid automatically to the final top five. Referral credits arrive after a friend's first round; bank withdrawals require KYC, 3× wagering of deposits and admin approval."
             action={<Link to="/promotions" className="section-link">All promotions <ArrowRight size={15} /></Link>}
           />
           <div className="promo-grid">
@@ -244,7 +396,7 @@ export function Home() {
             <div className="tournament-copy">
               <span className="eyebrow"><Trophy size={13} /> Live tournament</span>
               <h2>{liveTournament?.name || "19X tournament series"}</h2>
-              <p>Climb the leaderboard with your best completed rounds. Prize pools are paid in INR.</p>
+              <p>Climb the leaderboard with your best completed rounds. When the tournament ends, the prize pool is paid automatically to the top five.</p>
               <div className="tournament-meta">
                 <span><Coins size={15} /> {vc(liveTournament?.prizePool || 0)} pool</span>
                 <span><Clock3 size={15} /> Ends {dateShort(liveTournament?.endsAt)}</span>
@@ -253,14 +405,16 @@ export function Home() {
               <Link to="/tournaments" className="btn btn-lime btn-sm">See standings <ArrowRight size={15} /></Link>
             </div>
             <div className="leaderboard">
-              <div className="leaderboard-head"><span>#</span><span>Player</span><span>Best multiplier</span></div>
-              {liveTournament?.leaderboard.slice(0, 5).map(([name, multiplier], index) => (
-                <div className="leaderboard-row" key={name}>
+              <div className="leaderboard-head"><span>#</span><span>Player</span><span>Best score</span></div>
+              {liveTournament?.leaderboard.length ? liveTournament.leaderboard.slice(0, 5).map(([name, multiplier], index) => (
+                <div className="leaderboard-row" key={`${name}-${index}`}>
                   <span className={`rank rank-${index + 1}`}>{index + 1}</span>
                   <span className="player-name"><span className="mini-avatar">{name.slice(0, 2).toUpperCase()}</span>{name}</span>
-                  <strong>{Number(multiplier).toFixed(1)}x</strong>
+                  <strong>{Number(multiplier).toFixed(2)}x</strong>
                 </div>
-              ))}
+              )) : (
+                <div className="leaderboard-empty">No qualifying rounds yet — play {liveTournament?.gameId ? liveTournament.gameId.replace(/-/g, " ") : "19X Sports"} to take the first spot.</div>
+              )}
             </div>
           </div>
         </section>

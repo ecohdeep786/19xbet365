@@ -83,7 +83,7 @@ ALTER TABLE accounts ADD CONSTRAINT accounts_email_format_check
 ALTER TABLE transactions DROP CONSTRAINT IF EXISTS transactions_type_check;
 ALTER TABLE transactions ADD CONSTRAINT transactions_type_check
   CHECK (type IN (
-    'opening_balance','welcome_bonus','game_stake','game_win','bet_stake','bet_win','bet_refund',
+    'opening_balance','welcome_bonus','game_stake','game_win','bet_stake','bet_win','bet_refund','bet_cashout',
     'admin_credit','admin_debit','referral_reward','promo_credit','bonus_expiry','deposit','deposit_bonus',
     'fantasy_entry','fantasy_win','fantasy_refund','withdrawal_request','withdrawal_paid','withdrawal_refund'
   ));

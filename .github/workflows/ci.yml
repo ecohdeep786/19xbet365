@@ -97,7 +97,7 @@ jobs:
           QR_PAYMENT_WEBHOOK_SECRET: ci-qr-webhook-secret
           BANK_DETAILS_ENCRYPTION_KEY: ci-bank-details-encryption-key-2026
         run: |
-          for suite in settlement sports-markets fixture-rollover deposit fantasy account-lifecycle; do
+          for suite in settlement sports-markets fixture-rollover sportsbook-v2 tournaments two-factor referral deposit fantasy account-lifecycle; do
             npm run seed --prefix backend > /dev/null
             node scripts/${suite}-smoke.mjs > /dev/null
           done

@@ -1,0 +1,134 @@
+{
+  "generatedAt": "2026-12-20T14:48:14.255Z",
+  "total": 25,
+  "passed": 25,
+  "failed": [],
+  "checks": [
+    {
+      "name": "home hero has carousel controls",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "hero slide 2 promotes Sportsbook 2.0",
+      "pass": true,
+      "detail": "19X SPORTSBOOK 2.0 | CASH OUT · SYSTEM BETS · LIVE ODDS | More markets. | More control. |  | Footbal"
+    },
+    {
+      "name": "hero slide 3 covers Kabaddi and all-in-one",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home quick-game shortcuts link to games",
+      "pass": true,
+      "detail": "8"
+    },
+    {
+      "name": "sports board lists Kabaddi",
+      "pass": true,
+      "detail": "14"
+    },
+    {
+      "name": "expanded match row shows Sportsbook 2.0 markets",
+      "pass": true,
+      "detail": "7 EXTRA MARKETS | MATCH CENTRE & ALL MARKETS | DOUBLE CHANCE | 1X | 1.18 | Double Chance: Harbour Rangers or D"
+    },
+    {
+      "name": "expanded panel links to match centre",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "match centre shows teams, scoreboard and all markets",
+      "pass": true,
+      "detail": "m051"
+    },
+    {
+      "name": "match centre shows tracker stats and upcoming notice",
+      "pass": true,
+      "detail": "tracker"
+    },
+    {
+      "name": "match centre market adds selection to slip",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "live match centre shows progress, timeline and stats",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bet slip offers accumulator, singles and system modes",
+      "pass": true,
+      "detail": "Accumulator | Multiple singles | System"
+    },
+    {
+      "name": "system size selector shows 2/3 with 3 bets",
+      "pass": true,
+      "detail": "2/3 | 3 bets"
+    },
+    {
+      "name": "slip shows total stake for multiple bets",
+      "pass": true,
+      "detail": "summary"
+    },
+    {
+      "name": "system bet placement succeeds from UI",
+      "pass": true,
+      "detail": "3 bets placed | 3 bets placed. Total stake ₹75.00 · potential return up to ₹283.00."
+    },
+    {
+      "name": "backend recorded three open 2/3 system tickets",
+      "pass": true,
+      "detail": "3 tickets"
+    },
+    {
+      "name": "open bet card shows cash-out offer",
+      "pass": true,
+      "detail": "OPEN | Single bet | 20 Dec 2026, 20:18 | Stake | ₹100.00 | Total odds | 1.55 | Potential return | ₹155.00 | "
+    },
+    {
+      "name": "cash-out asks for inline confirmation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "cash out completes from UI and marks ticket",
+      "pass": true,
+      "detail": "3 bets placed\n3 bets placed. Total stake ₹75.00 · potential return up to ₹283.00.\nBet cashed out\nCas"
+    },
+    {
+      "name": "cashed-out tab filters tickets",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bet slip open-bets tab lists live cash-out offers",
+      "pass": true,
+      "detail": "YOUR SELECTIONS | Bet slip 0 | Bet slip | My open bets | OPEN | 2/3 system | 20 Dec 2026, 20:18 | #AADDD5 | Harbour City vs Bl"
+    },
+    {
+      "name": "mobile bottom navigation visible with five actions",
+      "pass": true,
+      "detail": "true"
+    },
+    {
+      "name": "mobile home has no horizontal overflow",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "mobile match centre has no horizontal overflow",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "no browser console or page errors",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "errors": []
+}

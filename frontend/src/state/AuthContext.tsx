@@ -7,12 +7,19 @@ import {
   getFirebaseAuth
 } from "../lib/firebase";
 
+export type LoginResult =
+  | { user: Account; requiresTwoFactor?: false }
+  | { requiresTwoFactor: true; challengeToken: string; message?: string };
+
 interface AuthValue {
   user: Account | null;
   loading: boolean;
   isStaff: boolean;
   isMaster: boolean;
-  login: (email: string, password: string) => Promise<Account>;
+  login: (email: string, password: string) => Promise<LoginResult>;
+  pendingTwoFactor: boolean;
+  verifyTwoFactor: (code: string) => Promise<Account>;
+  cancelTwoFactor: () => Promise<void>;
   register: (payload: { email: string; password: string; displayName: string; referralCode?: string; marketingOptIn?: boolean }) => Promise<Account>;
   requestPasswordReset: (email: string) => Promise<{ mode: "firebase" | "legacy"; message: string }>;
   sendVerificationEmail: () => Promise<void>;
@@ -59,6 +66,7 @@ function firebaseCredentialMiss(error: unknown) {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Account | null>(null);
   const [loading, setLoading] = useState(true);
+  const [pending, setPending] = useState<{ challengeToken: string; firebase: boolean } | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -87,7 +95,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             try {
               const token = await auth.currentUser.getIdToken();
               const secured = await api.firebaseLogin(token);
-              setUser(secured.user);
+              if (secured.requiresTwoFactor) window.localStorage.removeItem(FIREBASE_SESSION_MARKER);
+              else if (secured.user) setUser(secured.user);
             } catch (error) {
               if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
                 window.localStorage.removeItem(FIREBASE_SESSION_MARKER);
@@ -149,7 +158,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [refresh]);
 
-  const login = useCallback(async (email: string, password: string) => {
+  const login = useCallback(async (email: string, password: string): Promise<LoginResult> => {
     const normalized = email.trim().toLowerCase();
     const useFirebase = firebaseReady && normalized.includes("@") && !QA_EMAIL.test(normalized);
 
@@ -158,10 +167,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       //    work even if the external identity service is unreachable.
       try {
         const data = await api.login(email, password);
+        if (data.requiresTwoFactor && data.challengeToken) {
+          setPending({ challengeToken: data.challengeToken, firebase: false });
+          return { requiresTwoFactor: true, challengeToken: data.challengeToken, message: data.message };
+        }
         if (data.user) {
           setUser(data.user);
           emitAuthEvent("login");
-          return data.user;
+          return { user: data.user };
         }
         // `requiresFirebase: true` is the normal hand-off for a player identity.
       } catch (error) {
@@ -178,10 +191,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const { signInWithEmailAndPassword } = await import("firebase/auth");
           const credential = await signInWithEmailAndPassword(auth, normalized, password);
           const data = await api.firebaseLogin(await credential.user.getIdToken());
+          if (data.requiresTwoFactor && data.challengeToken) {
+            setPending({ challengeToken: data.challengeToken, firebase: true });
+            return { requiresTwoFactor: true, challengeToken: data.challengeToken, message: data.message };
+          }
+          if (!data.user) throw new Error("Secure sign-in did not return an account.");
           window.localStorage.setItem(FIREBASE_SESSION_MARKER, "1");
           setUser(data.user);
           emitAuthEvent("login");
-          return data.user;
+          return { user: data.user };
         }
       } catch (error) {
         if (error instanceof ApiError) throw error;
@@ -193,11 +211,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // QA/test domains use the local identity store.
     const data = await api.login(email, password);
+    if (data.requiresTwoFactor && data.challengeToken) {
+      setPending({ challengeToken: data.challengeToken, firebase: false });
+      return { requiresTwoFactor: true, challengeToken: data.challengeToken, message: data.message };
+    }
     if (!data.user) throw new Error("This account uses secure email sign-in.");
     setUser(data.user);
     emitAuthEvent("login");
-    return data.user;
+    return { user: data.user };
   }, []);
+
+  const verifyTwoFactor = useCallback(async (code: string) => {
+    if (!pending) throw new Error("Sign in again to request a new verification code.");
+    const data = await api.verifyTwoFactor(pending.challengeToken, code);
+    if (pending.firebase) window.localStorage.setItem(FIREBASE_SESSION_MARKER, "1");
+    setPending(null);
+    setUser(data.user);
+    emitAuthEvent("login");
+    return data.user;
+  }, [pending]);
+
+  const cancelTwoFactor = useCallback(async () => {
+    if (pending?.firebase) {
+      const auth = await getFirebaseAuth();
+      if (auth?.currentUser) {
+        const { signOut } = await import("firebase/auth");
+        await signOut(auth).catch(() => {});
+      }
+    }
+    clearFirebaseMarker();
+    setPending(null);
+  }, [pending]);
 
   const register = useCallback(async (payload: {
     email: string; password: string; displayName: string; referralCode?: string; marketingOptIn?: boolean;
@@ -227,6 +271,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           referralCode: payload.referralCode,
           marketingOptIn: payload.marketingOptIn
         });
+        if (!data.user) throw new Error("Secure registration did not return an account. Sign in to continue.");
         window.localStorage.setItem(FIREBASE_SESSION_MARKER, "1");
         setUser(data.user);
         emitAuthEvent("login");
@@ -277,6 +322,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error("Your email is not verified yet. Open the link we sent, then try again.");
     }
     const data = await api.firebaseLogin(await auth.currentUser.getIdToken(true));
+    if (data.requiresTwoFactor && data.challengeToken) {
+      setPending({ challengeToken: data.challengeToken, firebase: true });
+      throw new Error("Two-factor verification is required. Sign in again with your authenticator code.");
+    }
+    if (!data.user) throw new Error("Secure sign-in did not return an account.");
     window.localStorage.setItem(FIREBASE_SESSION_MARKER, "1");
     setUser(data.user);
     emitAuthEvent("login");
@@ -305,10 +355,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user, loading,
     isStaff: !!user && ["master_admin", "admin", "sub_admin", "agent"].includes(user.role),
     isMaster: user?.role === "master_admin",
-    login, register, requestPasswordReset, sendVerificationEmail, refreshEmailVerification,
+    login, pendingTwoFactor: pending !== null, verifyTwoFactor, cancelTwoFactor,
+    register, requestPasswordReset, sendVerificationEmail, refreshEmailVerification,
     logout, updateUser, refresh
   }), [
-    user, loading, login, register, requestPasswordReset,
+    user, loading, login, pending, verifyTwoFactor, cancelTwoFactor, register, requestPasswordReset,
     sendVerificationEmail, refreshEmailVerification, logout, updateUser, refresh
   ]);
 

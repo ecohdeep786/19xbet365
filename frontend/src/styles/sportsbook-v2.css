@@ -1,0 +1,287 @@
+/* Sportsbook 2.0: hero carousel, match centre, bet types, cash out, mobile nav. */
+
+/* Homepage hero carousel */
+.bookmaker .hero { position: relative; overflow: hidden; }
+.bookmaker .hero-inner { animation: heroFade .35s ease both; }
+@keyframes heroFade { from { opacity: .3; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+.bookmaker .hero-controls {
+  position: absolute;
+  top: 18px;
+  right: 24px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 6px;
+  border: 1px solid #dbe6f0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: 0 4px 14px rgba(29, 66, 104, .08);
+}
+.bookmaker .hero-arrow {
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #eef4fa;
+  color: #1d4268;
+  cursor: pointer;
+}
+.bookmaker .hero-arrow:hover { background: #dce9f6; }
+.bookmaker .hero-dots { display: flex; align-items: center; gap: 5px; padding: 0 2px; }
+.bookmaker .hero-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #cbd9e6;
+  cursor: pointer;
+  transition: width .2s ease, background .2s ease;
+}
+.bookmaker .hero-dot.active { width: 22px; background: #557d1d; }
+.bookmaker .hero-sports-stage { position: relative; display: grid; place-items: center; }
+.bookmaker .hero-slip-art {
+  width: min(100%, 350px);
+  padding: 16px;
+  border: 1px solid #d7e2ee;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 18px 46px rgba(29, 66, 104, .16);
+  transform: rotate(-1.6deg);
+  display: grid;
+  gap: 9px;
+}
+.bookmaker .hero-slip-head { display: flex; align-items: center; gap: 8px; padding-bottom: 9px; border-bottom: 1px solid #e7edf3; }
+.bookmaker .hero-slip-head span { font-size: .6rem; font-weight: 700; letter-spacing: .08em; color: #557d1d; }
+.bookmaker .hero-slip-head strong { font-family: var(--font-display); font-size: .95rem; color: #1d4268; flex: 1; }
+.bookmaker .hero-slip-head em { font-style: normal; font-size: .62rem; font-weight: 700; color: #276aa5; background: #eef4fa; padding: 3px 7px; border-radius: 999px; }
+.bookmaker .hero-slip-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid #e3e9ef; border-radius: 8px; background: #f8fafc; }
+.bookmaker .hero-slip-row span { font-size: .72rem; font-weight: 700; color: #1d4268; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bookmaker .hero-slip-row small { display: block; font-size: .62rem; font-weight: 500; color: #7f9ab0; }
+.bookmaker .hero-slip-row strong { font-size: .62rem; font-weight: 700; color: #276aa5; background: #e9f2fb; padding: 3px 6px; border-radius: 6px; white-space: nowrap; }
+.bookmaker .hero-slip-row em { font-style: normal; font-family: var(--font-display); font-size: .82rem; font-weight: 700; color: #4f7a1c; }
+.bookmaker .hero-slip-total { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; border-radius: 8px; background: #f1f7e6; border: 1px solid #d6e6b6; font-size: .66rem; color: #4f7a1c; }
+.bookmaker .hero-slip-total strong { display: inline-flex; align-items: center; gap: 4px; color: #1d4268; }
+.bookmaker .hero-sports-stage .float-chip { bottom: 12px; left: 0; top: auto; }
+.bookmaker .hero-sports-stage .float-chip-two { top: 12px; right: 0; bottom: auto; }
+
+/* Quick game shortcut strip */
+.bookmaker .quick-game-strip { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; display: grid; gap: 10px; }
+.bookmaker .quick-game-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bookmaker .quick-game-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.bookmaker .quick-game { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 7px 9px; border: 1px solid #e3e9ef; border-radius: 9px; background: #f8fafc; text-decoration: none; transition: border-color .15s ease, transform .15s ease, background .15s ease; }
+.bookmaker .quick-game:hover { border-color: #b9cfe3; background: #fff; transform: translateY(-1px); }
+.bookmaker .quick-game-art { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 8px; overflow: hidden; display: block; }
+.bookmaker .quick-game-art svg, .bookmaker .quick-game-art > * { width: 100%; height: 100%; display: block; }
+.bookmaker .quick-game-copy { display: grid; gap: 1px; min-width: 0; }
+.bookmaker .quick-game-copy strong { color: #1d4268; font-size: .76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bookmaker .quick-game-copy small { color: #7f9ab0; font-size: .62rem; text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Match rows and expanded markets */
+.bookmaker a.team-link { text-decoration: none; color: inherit; }
+.bookmaker a.team-link:hover span:not(.team-badge) { text-decoration: underline; text-decoration-color: #a9c3da; text-underline-offset: 2px; }
+.bookmaker .match-markets-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 7px; border-bottom: 1px dashed #dbe5ef; font-size: .68rem; font-weight: 700; color: #52718a; text-transform: uppercase; letter-spacing: .05em; }
+.bookmaker .match-markets-panel { max-height: 330px; overflow-y: auto; align-content: start; }
+.bookmaker .market-group-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Match centre page */
+.bookmaker .match-centre-page { padding: 16px 0 36px; }
+.bookmaker .match-centre-shell { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; margin-top: 14px; }
+.bookmaker .match-centre-main { display: grid; gap: 14px; min-width: 0; }
+.bookmaker .match-centre-rail { display: grid; gap: 12px; position: sticky; top: 106px; }
+.bookmaker .match-centre-hero { padding: 18px 20px; background: linear-gradient(135deg, #ffffff 0%, #f4f8fc 60%, #eef5fb 100%); }
+.bookmaker .match-centre-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.bookmaker .match-centre-league { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.bookmaker .match-centre-scoreboard { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 22px 4px 16px; }
+.bookmaker .mc-team { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.bookmaker .mc-team.away { flex-direction: row-reverse; text-align: right; }
+.bookmaker .mc-team > div { min-width: 0; }
+.bookmaker .mc-team small { display: block; font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #7f9ab0; }
+.bookmaker .mc-team h1 { margin: 2px 0 0; font-size: clamp(1.05rem, 2vw, 1.6rem); line-height: 1.15; color: #1d4268; overflow-wrap: anywhere; }
+.bookmaker .mc-score { min-width: 122px; text-align: center; display: grid; justify-items: center; gap: 4px; }
+.bookmaker .mc-score-line { display: flex; align-items: baseline; justify-content: center; gap: 8px; font-family: var(--font-display); color: #1d4268; }
+.bookmaker .mc-score-line strong { font-size: clamp(2rem, 4vw, 3rem); line-height: 1; font-weight: 700; }
+.bookmaker .mc-score-line em { font-style: normal; font-size: 1.3rem; color: #8aa4bb; }
+.bookmaker .mc-score .mc-vs { font-family: var(--font-display); font-size: 1.9rem; color: #1d4268; line-height: 1; }
+.bookmaker .mc-score small { display: inline-flex; align-items: center; gap: 4px; font-size: .68rem; font-weight: 600; color: #52718a; background: #eef4fa; padding: 4px 8px; border-radius: 999px; }
+.bookmaker .mc-progress { height: 6px; border-radius: 999px; background: #e3edf6; overflow: hidden; margin: 0 4px 12px; }
+.bookmaker .mc-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7eac2f, #557d1d); transition: width .5s ease; }
+.bookmaker .mc-hero-odds { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid #e3e9ef; }
+.bookmaker .mc-hero-odds .odds-btn { min-width: 86px; height: 42px; }
+.bookmaker .mc-hero-note { color: #52718a; font-size: .7rem; line-height: 1.45; margin-left: 4px; }
+.bookmaker .mc-markets { padding: 14px 16px; min-width: 0; }
+.bookmaker .mc-market { padding: 12px 0; border-top: 1px solid #e7edf3; }
+.bookmaker .mc-market:first-of-type { border-top: 0; }
+.bookmaker .mc-market-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.bookmaker .mc-market-head strong { font-size: .8rem; color: #1d4268; }
+.bookmaker .mc-market-head span { font-size: .64rem; color: #7f9ab0; }
+.bookmaker .mc-market-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 7px; }
+.bookmaker .mc-market-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 480px; }
+.bookmaker .mc-market-grid.dense { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); }
+.bookmaker .mc-odds-btn { height: auto !important; min-height: 46px; width: 100%; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 5px 8px !important; text-align: center; }
+.bookmaker .mc-odds-btn .odds-label { font-size: .66rem; line-height: 1.15; white-space: normal; color: #2f5475; font-weight: 600; }
+.bookmaker .mc-odds-btn strong { font-size: .94rem; color: #1d4268; }
+.bookmaker .mc-odds-btn.active .odds-label { color: #3f6414; }
+.bookmaker .mc-tracker, .bookmaker .mc-timeline, .bookmaker .mc-inline-row { padding: 14px 16px; }
+.bookmaker .mc-tracker-meta { display: flex; flex-wrap: wrap; gap: 14px; padding: 8px 0 12px; color: #52718a; font-size: .7rem; }
+.bookmaker .mc-tracker-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.bookmaker .mc-stats-table { display: grid; gap: 7px; }
+.bookmaker .mc-stat-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #f7f9fb; border: 1px solid #e8eef4; }
+.bookmaker .mc-stat-row span { text-align: center; color: #52718a; font-size: .7rem; font-weight: 600; }
+.bookmaker .mc-stat-row strong { font-family: var(--font-display); font-size: .86rem; color: #1d4268; }
+.bookmaker .mc-stat-row strong:last-child { text-align: right; }
+.bookmaker .mc-form-row { display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 12px; margin-top: 13px; padding-top: 12px; border-top: 1px solid #e7edf3; }
+.bookmaker .mc-form-row > div { display: grid; gap: 5px; align-content: start; }
+.bookmaker .mc-form-row > div > span { color: #52718a; font-size: .66rem; font-weight: 600; }
+.bookmaker .mc-form { display: flex; gap: 4px; flex-wrap: wrap; }
+.bookmaker .mc-form em { width: 22px; height: 22px; display: inline-grid; place-items: center; border-radius: 6px; font-style: normal; font-size: .62rem; font-weight: 700; }
+.bookmaker .mc-form .form-w { background: #eef7df; color: #4f7a1c; }
+.bookmaker .mc-form .form-d { background: #eef4fa; color: #276aa5; }
+.bookmaker .mc-form .form-l { background: #fdecec; color: #b3353a; }
+.bookmaker .mc-h2h strong { font-size: .76rem; color: #1d4268; line-height: 1.5; }
+.bookmaker .mc-h2h small { color: #7f9ab0; font-weight: 500; }
+.bookmaker .mc-disclaimer { margin: 12px 0 0; display: flex; align-items: flex-start; gap: 5px; color: #7f9ab0; font-size: .66rem; line-height: 1.45; }
+.bookmaker .mc-timeline-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 0; }
+.bookmaker .mc-timeline-item { position: relative; display: grid; grid-template-columns: 46px 14px minmax(0, 1fr); gap: 8px; align-items: start; padding: 8px 0; font-size: .76rem; color: #2f5475; }
+.bookmaker .mc-timeline-minute { font-weight: 700; color: #276aa5; font-size: .7rem; text-align: right; padding-top: 1px; }
+.bookmaker .mc-timeline-dot { position: relative; width: 9px; height: 9px; margin-top: 4px; border-radius: 50%; background: #cbd9e6; justify-self: center; }
+.bookmaker .mc-timeline-item:not(:last-child) .mc-timeline-dot::after { content: ""; position: absolute; top: 9px; left: 50%; width: 1px; height: 27px; background: #e1e9f1; transform: translateX(-50%); }
+.bookmaker .mc-timeline-item.type-goal .mc-timeline-dot { background: #557d1d; }
+.bookmaker .mc-timeline-item.type-live .mc-timeline-dot { background: #e5484d; box-shadow: 0 0 0 3px rgba(229, 72, 77, .15); }
+.bookmaker .mc-timeline-item.type-final .mc-timeline-dot { background: #1d4268; }
+.bookmaker .mc-timeline-item.side-home { border-left: 2px solid transparent; }
+.bookmaker .mc-upcoming-note { display: flex; align-items: flex-start; gap: 10px; padding: 14px; border-radius: 9px; background: #f7f9fb; border: 1px solid #e3e9ef; color: #52718a; }
+.bookmaker .mc-upcoming-note strong { display: block; color: #1d4268; font-size: .82rem; }
+.bookmaker .mc-upcoming-note span { display: block; margin-top: 3px; font-size: .72rem; line-height: 1.5; }
+.bookmaker .mc-inline-row .match-row { border: 0; box-shadow: none; padding: 4px 0; }
+.bookmaker .mc-inline-row .match-info { display: none; }
+.bookmaker .mc-empty { color: #52718a; font-size: .78rem; padding: 12px 0; }
+.bookmaker .match-centre-error { display: grid; gap: 12px; padding: 30px 0; }
+
+/* Bet slip: tabs, modes, system bets and cash out */
+.bookmaker .slip-tabs { display: flex; gap: 2px; padding: 0 16px; border-bottom: 1px solid #e3e9ef; background: #f8fafc; }
+.bookmaker .slip-tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #52718a; font-size: .76rem; font-weight: 700; cursor: pointer; }
+.bookmaker .slip-tab.active { color: #1d4268; border-bottom-color: #557d1d; }
+.bookmaker .slip-tab > span { min-width: 18px; height: 18px; padding: 0 5px; display: inline-grid; place-items: center; border-radius: 999px; background: #557d1d; color: #fff; font-size: .62rem; }
+.bookmaker .slip-modes { display: grid; gap: 7px; padding: 10px 12px; border: 1px solid #e3e9ef; border-radius: 9px; background: #f8fafc; }
+.bookmaker .slip-modes-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.bookmaker .slip-mode-btn { padding: 7px 5px; border: 1px solid #c7d8e8; border-radius: 7px; background: #fff; color: #2f5475; font-size: .66rem; font-weight: 700; cursor: pointer; }
+.bookmaker .slip-mode-btn.active { background: #eef7df; border-color: #7eac2f; color: #3f6414; }
+.bookmaker .slip-system-sizes { display: flex; flex-wrap: wrap; gap: 5px; }
+.bookmaker .slip-size-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 8px; border: 1px solid #d5e1ec; border-radius: 7px; background: #fff; color: #1d4268; font-size: .68rem; font-weight: 700; cursor: pointer; }
+.bookmaker .slip-size-btn small { font-weight: 500; color: #7f9ab0; font-size: .6rem; }
+.bookmaker .slip-size-btn.active { border-color: #276aa5; background: #eef4fa; }
+.bookmaker .slip-mode-note { color: #7f9ab0; font-size: .64rem; line-height: 1.4; }
+.bookmaker .slip-open-bets { display: grid; gap: 10px; }
+.bookmaker .slip-open-bet { display: grid; gap: 8px; padding: 10px; border: 1px solid #dbe5ef; border-radius: 9px; background: #fbfdff; }
+.bookmaker .slip-open-bet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.bookmaker .slip-open-bet-head > div { display: grid; gap: 3px; justify-items: start; }
+.bookmaker .slip-open-bet-head strong { color: #1d4268; font-size: .78rem; }
+.bookmaker .slip-open-bet-head small { color: #7f9ab0; font-size: .64rem; }
+.bookmaker .slip-open-bet-ref { color: #7f9ab0; font-size: .62rem; font-weight: 600; }
+.bookmaker .slip-open-bet-selections { display: grid; gap: 5px; padding: 8px; border-radius: 7px; background: #fff; border: 1px solid #e8eef4; }
+.bookmaker .slip-open-bet-selections > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: .68rem; color: #2f5475; }
+.bookmaker .slip-open-bet-selections > div span { overflow-wrap: anywhere; }
+.bookmaker .slip-open-bet-selections > div strong { color: #1d4268; flex: 0 0 auto; }
+.bookmaker .slip-open-bet-numbers { display: flex; justify-content: space-between; gap: 8px; font-size: .68rem; color: #52718a; }
+.bookmaker .slip-open-bet-numbers strong { color: #1d4268; }
+.bookmaker .slip-cashout-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 9px; border-radius: 8px; background: #f1f7e6; border: 1px solid #d6e6b6; font-size: .7rem; color: #3f6414; }
+.bookmaker .slip-cashout-row strong { display: block; font-size: .86rem; color: #1d4268; }
+.bookmaker .slip-cashout-confirm { display: grid; gap: 8px; padding: 9px; border-radius: 8px; background: #fff8e8; border: 1px solid #f0dcae; font-size: .7rem; color: #6d5212; line-height: 1.45; }
+.bookmaker .slip-cashout-confirm > div { display: flex; gap: 6px; flex-wrap: wrap; }
+.bookmaker .slip-cashout-note { color: #7f9ab0; font-size: .66rem; line-height: 1.4; }
+
+/* My bets cash out + cashed out status */
+.bookmaker .bet-status.cashed_out { background: #eef4fa; color: #276aa5; border-color: #c7d8e8; }
+.bookmaker .bet-status.void { background: #f5f7fa; color: #52718a; border-color: #dbe5ef; }
+.bookmaker .bet-card.is-cashed-out { border-color: #c9dcee; }
+.bookmaker .bet-cashout-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border-radius: 9px; background: #f1f7e6; border: 1px solid #d6e6b6; margin-top: 10px; }
+.bookmaker .bet-cashout-row > span { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; color: #3f6414; font-size: .76rem; }
+.bookmaker .bet-cashout-row strong { color: #1d4268; font-family: var(--font-display); font-size: .95rem; }
+.bookmaker .bet-cashout-row small { color: #6c8a4f; font-size: .66rem; }
+.bookmaker .bet-cashout-confirm { display: grid; gap: 9px; padding: 11px 12px; border-radius: 9px; background: #fff8e8; border: 1px solid #f0dcae; margin-top: 10px; }
+.bookmaker .bet-cashout-confirm > div:first-child { display: flex; align-items: flex-start; gap: 7px; color: #6d5212; font-size: .76rem; line-height: 1.45; }
+.bookmaker .bet-cashout-confirm strong { color: #1d4268; }
+.bookmaker .bet-cashout-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+.bookmaker .bet-cashout-note { margin-top: 9px; color: #7f9ab0; font-size: .7rem; }
+
+.bookmaker .leaderboard-empty { grid-column: 1 / -1; padding: 16px 12px; color: #52718a; font-size: .76rem; line-height: 1.5; text-align: center; }
+
+/* Two-factor authentication */
+.bookmaker .twofa-login-note { display: flex; align-items: flex-start; gap: 8px; padding: 10px 11px; border: 1px solid #c9dcee; border-radius: 8px; background: #eef4fa; color: #2f5475; font-size: .74rem; line-height: 1.45; }
+.bookmaker .twofa-login-note svg { flex: 0 0 auto; margin-top: 1px; color: #276aa5; }
+.bookmaker .auth-cancel-2fa { display: block; margin: 2px auto 0; }
+.bookmaker .twofa-setup { display: grid; gap: 12px; }
+.bookmaker .twofa-setup-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; }
+.bookmaker .twofa-qr { width: 150px; height: 150px; padding: 6px; border: 1px solid #d7e2ee; border-radius: 9px; background: #fff; }
+.bookmaker .twofa-secret { display: inline-block; margin: 8px 0 5px; padding: 7px 9px; border: 1px solid #d7e2ee; border-radius: 6px; background: #f4f8fc; color: #1d4268; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .7rem; letter-spacing: .05em; overflow-wrap: anywhere; }
+.bookmaker .twofa-setup small { display: block; color: #7f9ab0; font-size: .66rem; }
+.bookmaker .twofa-recovery { display: grid; gap: 8px; }
+.bookmaker .twofa-recovery > strong { color: #1d4268; font-size: .84rem; }
+.bookmaker .twofa-recovery p { margin: 0; color: #52718a; font-size: .74rem; line-height: 1.5; }
+.bookmaker .twofa-code-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.bookmaker .twofa-code-grid code { padding: 8px 9px; border: 1px solid #d7e2ee; border-radius: 6px; background: #fff; color: #1d4268; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .74rem; text-align: center; }
+
+/* Mobile bottom navigation */
+.mobile-bottom-nav { display: none; }
+@media (max-width: 900px) {
+  .bookmaker .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 35;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px));
+    background: #ffffff;
+    border-top: 1px solid #d5e1ec;
+    box-shadow: 0 -6px 20px rgba(29, 66, 104, .12);
+  }
+  .bookmaker .mbn-item {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 5px 2px;
+    border: 0;
+    background: transparent;
+    color: #6d88a0;
+    font-size: .6rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .bookmaker .mbn-item.active { color: #1d4268; }
+  .bookmaker .mbn-item svg { color: #276aa5; }
+  .bookmaker .mbn-item.active svg { color: #557d1d; }
+  .bookmaker .mbn-icon-wrap { position: relative; display: inline-grid; place-items: center; }
+  .bookmaker .mbn-icon-wrap em { position: absolute; top: -6px; right: -10px; min-width: 15px; height: 15px; padding: 0 4px; display: inline-grid; place-items: center; border-radius: 999px; background: #557d1d; color: #fff; font-style: normal; font-size: .55rem; font-weight: 700; }
+  .bookmaker .site-main { padding-bottom: 66px; }
+  .bookmaker .bet-slip { z-index: 60; }
+  .bookmaker .drawer-backdrop { z-index: 55; }
+  .bookmaker .mobile-drawer-backdrop { z-index: 70; }
+  .bookmaker .hero-controls { position: static; justify-self: start; margin: 0 0 8px 16px; width: fit-content; }
+  .bookmaker .hero-slip-art { transform: none; }
+  .bookmaker .match-centre-shell { grid-template-columns: 1fr; }
+  .bookmaker .match-centre-rail { position: static; }
+  .bookmaker .mc-form-row { grid-template-columns: 1fr; }
+  .bookmaker .quick-game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bookmaker .twofa-setup-grid { grid-template-columns: 1fr; justify-items: start; }
+}
+@media (max-width: 640px) {
+  .bookmaker .match-centre-scoreboard { grid-template-columns: 1fr; gap: 10px; text-align: center; }
+  .bookmaker .mc-team, .bookmaker .mc-team.away { flex-direction: row; justify-content: center; text-align: left; }
+  .bookmaker .mc-team.away { flex-direction: row-reverse; text-align: right; }
+  .bookmaker .mc-hero-odds .odds-btn { flex: 1 1 28%; min-width: 0; }
+  .bookmaker .mc-hero-note { flex: 1 1 100%; margin-left: 0; }
+  .bookmaker .mc-market-grid, .bookmaker .mc-market-grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
+  .bookmaker .mc-market-grid.dense { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .bookmaker .mc-stat-row { grid-template-columns: 48px minmax(0, 1fr) 48px; padding: 7px 8px; }
+  .bookmaker .bet-slip-head { padding-bottom: 6px; }
+  .bookmaker .slip-modes-row { grid-template-columns: 1fr; }
+  .bookmaker .quick-game-strip { padding: 10px; }
+  .bookmaker .hero-controls { margin-left: 14px; }
+}

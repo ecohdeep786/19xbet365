@@ -1,7 +1,7 @@
 # Product Parity Matrix
 
-**Last updated:** 24 November 2026  
-**Reference:** 1xBet public product (`1xlite-12669.pro/en`)  
+**Last updated:** 20 December 2026 (Parity 2.0 section at the bottom supersedes earlier rows marked incomplete below)  
+**Reference:** 1xBet public product (`1xlite-12669.pro/en`, and public `1xbet.com/en` navigation reviewed read-only on 20 Dec 2026)  
 **Product:** 19xbet365 (`frontend/`, `backend/`, `shared/`)
 
 Statuses: **Complete**, **Improved**, **Functionally incomplete**, **Integration required**, **Legal/restricted**, **Not verified**.
@@ -87,3 +87,25 @@ Statuses: **Complete**, **Improved**, **Functionally incomplete**, **Integration
 5. Translation catalogues and locale selector.
 6. WCAG automation and screen-reader pass.
 7. Real-money rails only after licensing and legal approval.
+
+---
+
+## Parity 2.0 update — 20 December 2026
+
+See `docs/IXBET_PARITY_2_0_2026-12-20.md` for the detailed public-reference audit and implementation notes. Current status of previously open rows:
+
+| Area | Reference behaviour | 19X implementation now | Status |
+| --- | --- | --- | --- |
+| Sports coverage | Cricket, football, tennis, Kabaddi, horse racing, many leagues | 13 sports, 72 house events including Kabaddi; live ESPN scores/cricket match centre kept information-only with no odds | **Complete (house events)**; licensed real-feed odds remain provider-blocked |
+| Odds markets | 1X2, Double Chance, DNB, totals lines, BTTS, team totals, odd/even, Correct Score | Football 10 market families / 37 selections; other 3-way sports 1X2 + DC + DNB + Total; 2-way sports 1X2 + Total; live prices move with score/clock and hide impossible outcomes | **Complete (19X model)** |
+| Bet types | Single, accumulator, multiple singles, system (2/3, 3/4…) | All four implemented; per-ticket stake/payout semantics; void-leg repricing for DNB draws; transactional wallet debits | **Complete** |
+| Cash out | Early settlement on open bets with live offer | Live probability-model quotes (10% margin, 98% cap), `GET/POST /api/bets/:id/cashout`, wallet `bet_cashout` ledger, audits, UI in My bets + bet slip drawer, double-settle protection | **Complete** |
+| Event pages | Match page with all markets, stats/timeline | `/event/:id` match centre with scoreboard, live progress, all market groups, 19X tracker stats/form/H2H/timeline; honest empty timeline for upcoming events | **Complete (house events)** |
+| Live bid refresh | Real-time score/odds updates | Dynamic live clock/progress/prices; board refreshes every 15s; match centre every 12s; real ESPN live feed remains separate | **Complete (house events)** |
+| Casino / card games | Slots, live casino, Indian card favourites | 59 playable 19X Originals, adding Andar Bahar, Teen Patti, Dragon Tiger, 7 Up 7 Down with server RNG, calibrated payouts and responsive tables | **Complete (19X originals)**; certified provider/live-dealer content remains external |
+| Tournaments | Leaderboards and prize pools | Real standings computed from settled rounds; automatic top-five settlement on end with ledger/notifications/audit; empty state when no qualifying rounds | **Complete (automatic payout)** |
+| Promotions | Deposit/bonus/cashback/promo codes | Promotions now only advertise implemented features: UPI deposits info, real tournaments, System Bet Builder, Cash Out Control, referral reward. Deposit-match/cashback/promo-code engine not built (compliance decision) | **Improved / honest scope** |
+| 2FA | Authenticator / SMS | Real TOTP authenticator 2FA with QR setup, encrypted secret, hashed recovery codes, login challenge for local + Firebase sign-ins, disable flow, audits | **Complete (TOTP)**; SMS/WebAuthn optional |
+| Homepage / navigation | Carousel, shortcuts, dense nav, mobile bottom nav | 3-slide hero carousel, 8-game quick strip, expanded More menu, mobile bottom bar, dynamic 59-game counts | **Improved** |
+| Language selection | Multi-language incl. Hindi | Still English-only | **Functionally incomplete** — needs full translation catalogue + locale persistence |
+| Real licensed operation | Licensed sportsbook, PSPs, KYC/AML, streaming | External blockers unchanged: licence/legal, real collection QR upload by operator, signed payment relay, KYC/AML provider/document vault, email/SMS, HA/PITR/monitoring/pen test, independent RTP certification, licensed odds/streaming/provider contracts | **External / NO-GO for licensed real-money** |

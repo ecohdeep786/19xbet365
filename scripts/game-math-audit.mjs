@@ -9,7 +9,7 @@ import { playInstant } from "../backend/src/services/gameEngine.js";
 
 const rules = JSON.parse(readFileSync(new URL("../shared/game-rules.json", import.meta.url), "utf8"));
 const catalog = JSON.parse(readFileSync(new URL("../shared/catalog.json", import.meta.url), "utf8"));
-const dedicated = new Set(["crash-orbit", "airball-crash", "mines-vault", "plinko-drop", "dice-roll", "coin-flip", "hi-lo", "lucky-ten", "blackjack-azure", "video-poker-deluxe"]);
+const dedicated = new Set(["crash-orbit", "airball-crash", "mines-vault", "plinko-drop", "dice-roll", "coin-flip", "hi-lo", "lucky-ten", "blackjack-azure", "video-poker-deluxe", "andar-bahar", "teen-patti", "dragon-tiger", "seven-up-down"]);
 const failures = [];
 const rows = [];
 

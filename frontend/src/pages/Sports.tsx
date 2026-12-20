@@ -15,7 +15,7 @@ const COPY: Record<Mode, { kicker: string; title: string; body: string }> = {
   all: {
     kicker: "The sportsbook",
     title: "Every fixture. One clean board.",
-    body: "Browse events across 12 sports. Every selection is priced by 19X and settles into your transparent INR wallet."
+    body: "Browse 19X Sports events across football, cricket, kabaddi, tennis and more. Every market is priced by 19X and settles into your INR wallet."
   },
   live: {
     kicker: "In-play",
@@ -247,7 +247,7 @@ function LiveSpotlight({ matches }: { matches: ReturnType<typeof useData>["match
 }
 
 export function BetSlipRail() {
-  const { selections, totalOdds, potentialReturn, setOpen } = useBetSlip();
+  const { selections, totalOdds, totalStake, potentialReturn, betCount, mode, setOpen } = useBetSlip();
   return (
     <div className="panel bet-slip-rail">
       <div className="panel-head"><span><Ticket size={15} /> Bet slip</span><Badge tone={selections.length ? "lime" : "outline"}>{selections.length}</Badge></div>
@@ -255,13 +255,17 @@ export function BetSlipRail() {
         <div className="slip-rail-empty">
           <ReceiptText size={20} />
           <strong>No selections yet</strong>
-          <span>Tap 1, X, or 2 on any fixture to start a bet slip.</span>
+          <span>Tap any odds button on a fixture or open a match centre to start a bet slip.</span>
         </div>
       ) : (
         <div className="slip-rail-body">
-          {selections.slice(0, 3).map((selection) => <div className="slip-rail-row" key={selection.matchId}><span>{selection.selectionName || selection.matchLabel} <small>{selection.matchLabel}</small></span><strong>{selection.odds.toFixed(2)}</strong></div>)}
+          {selections.slice(0, 3).map((selection) => <div className="slip-rail-row" key={selection.matchId}><span>{selection.selectionName || selection.matchLabel} <small>{selection.marketLabel ? `${selection.marketLabel} · ` : ""}{selection.matchLabel}</small></span><strong>{selection.odds.toFixed(2)}</strong></div>)}
           {selections.length > 3 && <span className="muted-small">+{selections.length - 3} more selections</span>}
-          <div className="slip-rail-totals"><div><span>Total odds</span><strong>{totalOdds.toFixed(2)}</strong></div><div><span>Potential return</span><strong className="lime-text">{vc(potentialReturn)}</strong></div></div>
+          <div className="slip-rail-totals">
+            {(mode === "single" || mode === "acca") && <div><span>Total odds</span><strong>{totalOdds.toFixed(2)}</strong></div>}
+            {betCount > 1 && <div><span>{betCount} bets · total stake</span><strong>{vc(totalStake)}</strong></div>}
+            <div><span>{mode === "system" ? "Max return" : mode === "singles" ? "Total potential" : "Potential return"}</span><strong className="lime-text">{vc(potentialReturn)}</strong></div>
+          </div>
           <Button variant="lime" size="sm" className="full-btn" onClick={() => setOpen(true)}>Open bet slip <ArrowRight size={14} /></Button>
         </div>
       )}

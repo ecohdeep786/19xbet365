@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Clock3 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, ChevronDown, ChevronUp, Clock3 } from "lucide-react";
 import type { Match, MatchSelectionCode } from "../types";
 import { classNames, kickoff, odds as formatOdds } from "../lib/format";
-import { SELECTION_LABELS, SELECTION_SHORT, selectionDisplayName } from "../lib/markets";
+import { SELECTION_LABELS, SELECTION_MARKET, SELECTION_SHORT, selectionDisplayName } from "../lib/markets";
 import { useBetSlip } from "../state/BetSlipContext";
 import { SportIcon } from "./SportIcon";
 import { TeamBadge } from "./TeamBadge";
@@ -10,7 +11,7 @@ import { TeamBadge } from "./TeamBadge";
 export { SportIcon } from "./SportIcon";
 
 export function OddsButton({
-  match, selection, value, compact, label, marketLabel
+  match, selection, value, compact, label, marketLabel, selectionName, className
 }: {
   match: Match;
   selection: MatchSelectionCode;
@@ -18,21 +19,24 @@ export function OddsButton({
   compact?: boolean;
   label?: string;
   marketLabel?: string;
+  selectionName?: string;
+  className?: string;
 }) {
   const { selections, toggleSelection } = useBetSlip();
   const active = selections.some((item) => item.matchId === match.id && item.selection === selection);
   const display = label || SELECTION_SHORT[selection];
   const matchLabel = `${match.homeTeam} vs ${match.awayTeam}`;
-  const selectionName = selectionDisplayName(selection, matchLabel);
+  const resolvedName = selectionName || selectionDisplayName(selection, matchLabel);
+  const resolvedMarket = marketLabel || SELECTION_MARKET[selection];
   // Selections such as "Both Teams to Score - Yes" already carry the market
   // name; only prefix the market label when it adds context without repeating.
-  const needsMarketPrefix = Boolean(marketLabel) && !selectionName.toLowerCase().startsWith(marketLabel!.toLowerCase().slice(0, 12));
-  const accessibleSelection = needsMarketPrefix ? `${marketLabel}: ${selectionName}` : selectionName;
+  const needsMarketPrefix = Boolean(resolvedMarket) && !resolvedName.toLowerCase().startsWith(resolvedMarket.toLowerCase().slice(0, 12));
+  const accessibleSelection = needsMarketPrefix ? `${resolvedMarket}: ${resolvedName}` : resolvedName;
   return (
     <button
-      className={classNames("odds-btn", active && "active", compact && "compact", display.length > 3 && "odds-btn-wide")}
+      className={classNames("odds-btn", active && "active", compact && "compact", display.length > 3 && "odds-btn-wide", className)}
       disabled={value == null || match.status === "finished" || match.status === "suspended"}
-      onClick={() => { if (value != null) toggleSelection(match, selection, value); }}
+      onClick={() => { if (value != null) toggleSelection(match, selection, value, { label: display, marketLabel: resolvedMarket, selectionName: resolvedName }); }}
       aria-pressed={active}
       title={`${accessibleSelection} @ ${formatOdds(value)}`}
     >
@@ -50,7 +54,8 @@ export function MatchRow({ match, showLeague = false }: { match: Match; showLeag
   const live = match.status === "live";
   const finished = match.status === "finished";
   const markets = match.markets;
-  const hasMarkets = Boolean(markets && !finished);
+  const groups = (markets?.groups || []).filter((group) => group.key !== "1x2");
+  const hasMarkets = groups.length > 0 && !finished;
   return (
     <div className={classNames("match-row", live && "is-live", finished && "is-finished", hasMarkets && "has-markets", expanded && "markets-open")}>
       <div className="match-info">
@@ -58,6 +63,8 @@ export function MatchRow({ match, showLeague = false }: { match: Match; showLeag
           <span className="sport-chip"><SportIcon sport={match.sport} size={13} /> {showLeague ? match.league : match.sport.replace("-", " ")}</span>
           {live ? (
             <span className="live-tag"><span className="live-pulse" /> LIVE {match.minute || ""}</span>
+          ) : match.status === "suspended" ? (
+            <span className="ft-tag">SUSPENDED</span>
           ) : finished ? (
             <span className="ft-tag">FT · settled</span>
           ) : (
@@ -65,23 +72,23 @@ export function MatchRow({ match, showLeague = false }: { match: Match; showLeag
           )}
         </div>
         <div className="teams">
-          <span className="team-link">
+          <Link to={`/event/${encodeURIComponent(match.id)}`} className="team-link">
             <TeamBadge name={match.homeTeam} />
             <span>{match.homeTeam}</span>
             {(live || finished) && <strong>{match.scoreHome ?? 0}</strong>}
-          </span>
+          </Link>
           <span className="team-sep">vs</span>
-          <span className="team-link">
+          <Link to={`/event/${encodeURIComponent(match.id)}`} className="team-link">
             <TeamBadge name={match.awayTeam} />
             <span>{match.awayTeam}</span>
             {(live || finished) && <strong>{match.scoreAway ?? 0}</strong>}
-          </span>
+          </Link>
         </div>
         {showLeague && <span className="league-line">{match.league}</span>}
       </div>
       <div className="match-odds">
         <OddsButton match={match} selection="home" value={match.odds.home} label="1" marketLabel="1X2" />
-        <OddsButton match={match} selection="draw" value={match.odds.draw} label="X" marketLabel="1X2" />
+        {match.odds.draw != null && <OddsButton match={match} selection="draw" value={match.odds.draw} label="X" marketLabel="1X2" />}
         <OddsButton match={match} selection="away" value={match.odds.away} label="2" marketLabel="1X2" />
         {hasMarkets && (
           <button
@@ -91,35 +98,37 @@ export function MatchRow({ match, showLeague = false }: { match: Match; showLeag
             aria-expanded={expanded}
             aria-label={`More markets for ${match.homeTeam} vs ${match.awayTeam}`}
           >
-            <span>More markets</span>
+            <span>+{groups.length} markets</span>
             {expanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
           </button>
         )}
       </div>
-      {expanded && markets && hasMarkets && (
+      {expanded && hasMarkets && (
         <div className="match-markets-panel">
-          <div className="market-group">
-            <span className="market-group-title">Double Chance</span>
-            <div className="market-buttons">
-              <OddsButton match={match} selection="1x" value={markets.doubleChance["1x"]} label="1X" marketLabel="Double Chance" />
-              <OddsButton match={match} selection="12" value={markets.doubleChance["12"]} label="12" marketLabel="Double Chance" />
-              <OddsButton match={match} selection="x2" value={markets.doubleChance.x2} label="X2" marketLabel="Double Chance" />
-            </div>
+          <div className="match-markets-head">
+            <span>{groups.length} extra markets</span>
+            <Link to={`/event/${encodeURIComponent(match.id)}`} className="text-btn" onClick={() => setExpanded(false)}>
+              Match centre &amp; all markets <ArrowRight size={13} />
+            </Link>
           </div>
-          <div className="market-group">
-            <span className="market-group-title">Total Goals {markets.totals.line}</span>
-            <div className="market-buttons">
-              <OddsButton match={match} selection="over25" value={markets.totals.over} label="Over 2.5" marketLabel="Total Goals 2.5" />
-              <OddsButton match={match} selection="under25" value={markets.totals.under} label="Under 2.5" marketLabel="Total Goals 2.5" />
+          {groups.map((group) => (
+            <div className="market-group" key={group.key}>
+              <span className="market-group-title">{group.label}</span>
+              <div className="market-buttons">
+                {group.selections.map((item) => (
+                  <OddsButton
+                    key={item.selection}
+                    match={match}
+                    selection={item.selection}
+                    value={item.odds}
+                    label={item.short || item.label}
+                    marketLabel={group.label}
+                    selectionName={item.label}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
-          <div className="market-group">
-            <span className="market-group-title">Both Teams To Score</span>
-            <div className="market-buttons">
-              <OddsButton match={match} selection="btts_yes" value={markets.btts.yes} label="Yes" marketLabel="Both Teams To Score" />
-              <OddsButton match={match} selection="btts_no" value={markets.btts.no} label="No" marketLabel="Both Teams To Score" />
-            </div>
-          </div>
+          ))}
         </div>
       )}
     </div>

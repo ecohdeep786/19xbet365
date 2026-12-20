@@ -59,13 +59,13 @@ const CONFIG: Record<GameCategoryKind, {
     kicker: "Other Games",
     title: "Crash, arcade and quick-fire originals.",
     body: "The fast, high-energy corner of the 19X catalogue. All outcomes are server-generated and recorded.",
-    ids: ["crash-orbit", "airball-crash", "mines-vault", "plinko-drop"]
+    ids: ["crash-orbit", "airball-crash", "mines-vault", "plinko-drop", "seven-up-down"]
   },
   quick: {
     kicker: "Quick Play",
     title: "One tap. One round. Straight back in.",
     body: "Short-session 19X Originals for when you want a fast result.",
-    ids: ["crash-orbit", "mines-vault", "plinko-drop", "dice-roll", "wheel-of-astra", "coin-flip", "hi-lo", "keno-blitz", "scratch-nova", "limbo-velocity", "tower-climb"]
+    ids: ["crash-orbit", "mines-vault", "plinko-drop", "dice-roll", "wheel-of-astra", "coin-flip", "hi-lo", "keno-blitz", "scratch-nova", "limbo-velocity", "tower-climb", "seven-up-down", "dragon-tiger"]
   }
 };
 

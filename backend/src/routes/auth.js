@@ -1,7 +1,12 @@
 ﻿import express from "express";
+import QRCode from "qrcode";
 import { query, withTransaction } from "../db.js";
 import { config } from "../config.js";
-import { hashPassword, verifyPassword } from "../lib/crypto.js";
+import { hashPassword, randomToken, sha256, verifyPassword } from "../lib/crypto.js";
+import { decryptJson, encryptJson } from "../lib/fieldCrypto.js";
+import {
+  generateRecoveryCodes, generateTotpSecret, hashRecoveryCode, normalizeRecoveryCode, otpauthUri, verifyTotp
+} from "../lib/totp.js";
 import { ACCOUNT_FIELDS, serializeAccount } from "../lib/account.js";
 import { clearSession, loadSession, requireAuth, setSession } from "../middleware/auth.js";
 import { loginRateLimit, rateLimit } from "../middleware/common.js";
@@ -15,6 +20,52 @@ const router = express.Router();
 function publicAuth(account) {
   const { session, ...safe } = account;
   return safe;
+}
+
+async function issueTwoFactorChallenge(runner, accountId) {
+  const token = randomToken(32);
+  await runner.query(
+    "DELETE FROM two_factor_challenges WHERE expires_at < now() - interval '1 day' OR (used_at IS NOT NULL AND used_at < now() - interval '1 day')"
+  ).catch(() => null);
+  await runner.query(
+    `INSERT INTO two_factor_challenges (account_id, token_hash, expires_at)
+     VALUES ($1, $2, now() + interval '10 minutes')`,
+    [accountId, sha256(token)]
+  );
+  return token;
+}
+
+function recoveryHashesFor(account) {
+  return Array.isArray(account?.totp_recovery_hashes) ? account.totp_recovery_hashes.filter((item) => typeof item === "string") : [];
+}
+
+async function verifySecondFactor(account, rawCode) {
+  const code = String(rawCode || "").trim();
+  if (!code) return { valid: false };
+  if (/^\d{6}$/.test(code)) {
+    try {
+      const payload = decryptJson(account.totp_secret_encrypted);
+      if (payload?.secret && verifyTotp(payload.secret, code)) return { valid: true, usedRecovery: null };
+    } catch {
+      return { valid: false };
+    }
+    return { valid: false };
+  }
+  const normalized = normalizeRecoveryCode(code);
+  if (normalized.length < 6) return { valid: false };
+  const hash = hashRecoveryCode(normalized);
+  const hashes = recoveryHashesFor(account);
+  if (hashes.includes(hash)) return { valid: true, usedRecovery: hash };
+  return { valid: false };
+}
+
+async function loadTwoFactorAccount(accountId) {
+  const result = await query(
+    `SELECT id, email, auth_provider, two_factor_enabled, totp_secret_encrypted, totp_recovery_hashes
+     FROM accounts WHERE id = $1`,
+    [accountId]
+  );
+  return result.rows[0] || null;
 }
 
 router.post("/register", loginRateLimit(), async (req, res, next) => {
@@ -82,7 +133,7 @@ router.post("/login", loginRateLimit(), async (req, res, next) => {
     }
 
     const result = await query(
-      `SELECT a.password_hash, a.status, a.id, ${ACCOUNT_FIELDS}
+      `SELECT a.password_hash, a.status, a.id, a.totp_secret_encrypted, ${ACCOUNT_FIELDS}
        FROM accounts a JOIN roles r ON r.code = a.role_code
        WHERE lower(a.email) = lower($1) OR lower(a.username) = lower($1)
        LIMIT 1`,
@@ -109,6 +160,15 @@ router.post("/login", loginRateLimit(), async (req, res, next) => {
         [row.id, email.slice(0, 120), meta.ip, meta.userAgent, `account_${row.status}`]
       );
       throw Object.assign(new Error("This account is not available. Contact support."), { status: 403, code: "account_unavailable" });
+    }
+    if (row.two_factor_enabled && row.totp_secret_encrypted) {
+      const challengeToken = await issueTwoFactorChallenge({ query }, row.id);
+      return res.json({
+        user: null,
+        requiresTwoFactor: true,
+        challengeToken,
+        message: "Enter the 6-digit authenticator code to finish signing in."
+      });
     }
     req.clearFailedLogins?.();
     await query("UPDATE accounts SET last_login_at = now(), updated_at = now() WHERE id = $1", [row.id]);
@@ -146,7 +206,7 @@ router.post("/firebase", rateLimit({
 
     const result = await withTransaction(async (client) => {
       let row = (await client.query(
-        `SELECT ${ACCOUNT_FIELDS}, a.firebase_uid
+        `SELECT ${ACCOUNT_FIELDS}, a.firebase_uid, a.totp_secret_encrypted
          FROM accounts a JOIN roles r ON r.code = a.role_code
          WHERE a.firebase_uid = $1
          LIMIT 1`,
@@ -156,7 +216,7 @@ router.post("/firebase", rateLimit({
 
       if (!row) {
         row = (await client.query(
-          `SELECT ${ACCOUNT_FIELDS}, a.firebase_uid
+          `SELECT ${ACCOUNT_FIELDS}, a.firebase_uid, a.totp_secret_encrypted
            FROM accounts a JOIN roles r ON r.code = a.role_code
            WHERE lower(a.email) = lower($1)
            LIMIT 1`,
@@ -256,18 +316,104 @@ router.post("/firebase", rateLimit({
         [row.id, email.slice(0, 120), meta.ip, meta.userAgent]
       );
       const fresh = await client.query(
-        `SELECT ${ACCOUNT_FIELDS} FROM accounts a JOIN roles r ON r.code = a.role_code WHERE a.id = $1`,
+        `SELECT ${ACCOUNT_FIELDS}, a.totp_secret_encrypted FROM accounts a JOIN roles r ON r.code = a.role_code WHERE a.id = $1`,
         [row.id]
       );
-      return { user: serializeAccount(fresh.rows[0]), isNew };
+      const freshRow = fresh.rows[0];
+      const requiresTwoFactor = Boolean(freshRow.two_factor_enabled && freshRow.totp_secret_encrypted);
+      let challengeToken = null;
+      if (requiresTwoFactor) challengeToken = await issueTwoFactorChallenge(client, row.id);
+      return { user: serializeAccount(freshRow), isNew, requiresTwoFactor, challengeToken };
     });
 
+    if (result.requiresTwoFactor) {
+      return res.json({
+        user: null,
+        requiresTwoFactor: true,
+        challengeToken: result.challengeToken,
+        isNew: result.isNew,
+        message: "Enter the 6-digit authenticator code to finish signing in."
+      });
+    }
     await setSession(res, result.user.id, req);
     res.status(result.isNew ? 201 : 200).json({
       user: publicAuth(result.user),
       isNew: result.isNew,
       emailVerified: result.user.emailVerified
     });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/2fa/verify", rateLimit({
+  windowMs: 60_000,
+  max: 30,
+  key: (req) => `2fa-verify:${req.ip || "unknown"}`,
+  message: "Too many verification attempts. Wait a minute and try again."
+}), async (req, res, next) => {
+  try {
+    const token = String(req.body?.challengeToken || "");
+    const code = String(req.body?.code || "").trim();
+    if (!token || !code) {
+      throw Object.assign(new Error("Enter your 6-digit authenticator code or a recovery code."), { status: 400, code: "missing_two_factor_code" });
+    }
+    const challengeResult = await query(
+      `SELECT c.id AS challenge_id, c.attempts, a.id, a.email, a.status, a.two_factor_enabled,
+              a.totp_secret_encrypted, a.totp_recovery_hashes
+       FROM two_factor_challenges c JOIN accounts a ON a.id = c.account_id
+       WHERE c.token_hash = $1 AND c.used_at IS NULL AND c.expires_at > now()
+       LIMIT 1`,
+      [sha256(token)]
+    );
+    const row = challengeResult.rows[0];
+    if (!row) {
+      throw Object.assign(new Error("Verification expired. Sign in again to get a new code prompt."), { status: 401, code: "invalid_challenge" });
+    }
+    if (row.status !== "active") {
+      throw Object.assign(new Error("This account is not available. Contact support."), { status: 403, code: "account_unavailable" });
+    }
+    if (Number(row.attempts) >= 5) {
+      throw Object.assign(new Error("Too many incorrect codes. Sign in again to get a new code prompt."), { status: 401, code: "two_factor_locked" });
+    }
+    const verified = await verifySecondFactor(row, code);
+    if (!verified.valid) {
+      const nextAttempts = Number(row.attempts) + 1;
+      await query(
+        `UPDATE two_factor_challenges SET attempts = $1${nextAttempts >= 5 ? ", used_at = now()" : ""} WHERE id = $2`,
+        [nextAttempts, row.challenge_id]
+      );
+      const left = Math.max(0, 5 - nextAttempts);
+      throw Object.assign(
+        new Error(left > 0 ? `That code is not valid. ${left} attempt${left === 1 ? "" : "s"} remaining.` : "Too many incorrect codes. Sign in again to get a new prompt."),
+        { status: 401, code: nextAttempts >= 5 ? "two_factor_locked" : "invalid_two_factor_code" }
+      );
+    }
+    const meta = requestMeta(req);
+    await withTransaction(async (client) => {
+      await client.query("UPDATE two_factor_challenges SET used_at = now() WHERE id = $1", [row.challenge_id]);
+      if (verified.usedRecovery) {
+        const remainingHashes = recoveryHashesFor(row).filter((hash) => hash !== verified.usedRecovery);
+        await client.query("UPDATE accounts SET totp_recovery_hashes = $1::jsonb WHERE id = $2", [JSON.stringify(remainingHashes), row.id]);
+      }
+      await client.query("UPDATE accounts SET last_login_at = now(), updated_at = now() WHERE id = $1", [row.id]);
+      await client.query(
+        `INSERT INTO login_history (account_id, email, ip, user_agent, success) VALUES ($1,$2,$3,$4,true)`,
+        [row.id, String(row.email || "").slice(0, 120), meta.ip, meta.userAgent]
+      );
+      await appendAudit(client, {
+        actorId: row.id,
+        action: verified.usedRecovery ? "auth.two_factor_recovery_used" : "auth.two_factor_verified",
+        entityType: "account",
+        entityId: row.id,
+        summary: verified.usedRecovery ? "Signed in with a two-factor recovery code" : "Signed in with an authenticator code",
+        after: { method: verified.usedRecovery ? "recovery_code" : "totp" },
+        ip: meta.ip
+      });
+    });
+    await setSession(res, row.id, req);
+    const fresh = await query(`SELECT ${ACCOUNT_FIELDS} FROM accounts a JOIN roles r ON r.code = a.role_code WHERE a.id = $1`, [row.id]);
+    res.json({ user: publicAuth(serializeAccount(fresh.rows[0])), message: "Two-factor verification complete." });
   } catch (error) {
     next(error);
   }
@@ -320,6 +466,118 @@ router.post("/change-password", requireAuth, async (req, res, next) => {
     await query("UPDATE accounts SET password_hash = $1, updated_at = now() WHERE id = $2", [hashPassword(newPassword), req.account.id]);
     await query("UPDATE sessions SET revoked_at = now() WHERE account_id = $1 AND id <> $2", [req.account.id, req.account.session?.id]);
     res.json({ ok: true, message: "Password updated. Other sessions have been signed out." });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/2fa/setup", requireAuth, async (req, res, next) => {
+  try {
+    const account = await loadTwoFactorAccount(req.account.id);
+    if (!account) throw Object.assign(new Error("Account not found."), { status: 404, code: "not_found" });
+    if (account.two_factor_enabled) {
+      throw Object.assign(new Error("Two-factor authentication is already enabled. Disable it before setting up a new authenticator."), { status: 409, code: "two_factor_already_enabled" });
+    }
+    const secret = generateTotpSecret();
+    const uri = otpauthUri({ secret, email: account.email });
+    const qrDataUrl = await QRCode.toDataURL(uri, { errorCorrectionLevel: "M", margin: 1, width: 240 });
+    await query(
+      `UPDATE accounts
+       SET totp_secret_encrypted = $1, totp_recovery_hashes = '[]'::jsonb, totp_confirmed_at = NULL,
+           two_factor_enabled = false, updated_at = now()
+       WHERE id = $2`,
+      [encryptJson({ secret }), account.id]
+    );
+    res.json({
+      secret,
+      otpauthUri: uri,
+      qrDataUrl,
+      issuer: "19xbet365",
+      account: account.email,
+      message: "Scan the QR code with an authenticator app, then confirm a 6-digit code to enable two-factor authentication."
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/2fa/enable", requireAuth, async (req, res, next) => {
+  try {
+    const account = await loadTwoFactorAccount(req.account.id);
+    if (!account) throw Object.assign(new Error("Account not found."), { status: 404, code: "not_found" });
+    if (account.two_factor_enabled) {
+      throw Object.assign(new Error("Two-factor authentication is already enabled."), { status: 409, code: "two_factor_already_enabled" });
+    }
+    if (!account.totp_secret_encrypted) {
+      throw Object.assign(new Error("Start two-factor setup first to generate your authenticator secret."), { status: 400, code: "two_factor_setup_required" });
+    }
+    const verified = await verifySecondFactor(account, req.body?.code);
+    if (!verified.valid) {
+      throw Object.assign(new Error("Enter the current 6-digit code from your authenticator app."), { status: 400, code: "invalid_two_factor_code" });
+    }
+    const recoveryCodes = generateRecoveryCodes(8);
+    const recoveryHashes = recoveryCodes.map((item) => hashRecoveryCode(item));
+    await withTransaction(async (client) => {
+      await client.query(
+        `UPDATE accounts
+         SET two_factor_enabled = true, totp_confirmed_at = now(), totp_recovery_hashes = $1::jsonb, updated_at = now()
+         WHERE id = $2`,
+        [JSON.stringify(recoveryHashes), account.id]
+      );
+      await appendAudit(client, {
+        actorId: account.id,
+        action: "auth.two_factor_enabled",
+        entityType: "account",
+        entityId: account.id,
+        summary: "Two-factor authentication enabled with an authenticator app",
+        after: { method: "totp", recoveryCodes: recoveryCodes.length },
+        ip: requestMeta(req).ip
+      });
+    });
+    const fresh = await query(`SELECT ${ACCOUNT_FIELDS} FROM accounts a JOIN roles r ON r.code = a.role_code WHERE a.id = $1`, [account.id]);
+    res.json({
+      ok: true,
+      recoveryCodes,
+      user: publicAuth(serializeAccount(fresh.rows[0])),
+      message: "Two-factor authentication enabled. Save your recovery codes now — they will not be shown again."
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/2fa/disable", requireAuth, async (req, res, next) => {
+  try {
+    const account = await loadTwoFactorAccount(req.account.id);
+    if (!account) throw Object.assign(new Error("Account not found."), { status: 404, code: "not_found" });
+    if (!account.two_factor_enabled) {
+      throw Object.assign(new Error("Two-factor authentication is not enabled on this account."), { status: 400, code: "two_factor_not_enabled" });
+    }
+    const verified = await verifySecondFactor(account, req.body?.code);
+    if (!verified.valid) {
+      throw Object.assign(new Error("Enter a valid authenticator code or recovery code to disable two-factor authentication."), { status: 400, code: "invalid_two_factor_code" });
+    }
+    await withTransaction(async (client) => {
+      await client.query(
+        `UPDATE accounts
+         SET two_factor_enabled = false, totp_secret_encrypted = NULL, totp_recovery_hashes = '[]'::jsonb,
+             totp_confirmed_at = NULL, updated_at = now()
+         WHERE id = $1`,
+        [account.id]
+      );
+      await client.query("UPDATE two_factor_challenges SET used_at = now() WHERE account_id = $1 AND used_at IS NULL", [account.id]);
+      await appendAudit(client, {
+        actorId: account.id,
+        action: "auth.two_factor_disabled",
+        entityType: "account",
+        entityId: account.id,
+        summary: "Two-factor authentication disabled",
+        before: { method: "totp" },
+        ip: requestMeta(req).ip
+      });
+    });
+    const fresh = await query(`SELECT ${ACCOUNT_FIELDS} FROM accounts a JOIN roles r ON r.code = a.role_code WHERE a.id = $1`, [account.id]);
+    res.json({ ok: true, user: publicAuth(serializeAccount(fresh.rows[0])), message: "Two-factor authentication disabled." });
   } catch (error) {
     next(error);
   }

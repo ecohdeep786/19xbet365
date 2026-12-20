@@ -69,6 +69,7 @@ export function PageTitle() {
       || fantasyTitle
       || TITLES[pathname]
       || (pathname.startsWith("/live/") ? "Live match centre" : null)
+      || (pathname.startsWith("/event/") ? "Match centre" : null)
       || (pathname.startsWith("/help/") ? "Help centre" : null)
       || (pathname.startsWith("/game/") ? "Game" : null)
       || (pathname.startsWith("/admin") ? "Control room" : "Page");

@@ -1,6 +1,6 @@
 import type {
   Account, AdminAccount, AdminDeposit, AdminDepositEvents, AdminDepositQueue, AdminFantasyContest, AdminFantasyDetail, AdminOverview, AdminRevenue, AdminTicket, AdminVerification, AdminWithdrawal, AuditEvent, Bet, BlackjackResponse, BootstrapData,
-  DepositConfig, DepositRequest, FantasyContest, FantasyDetail, FantasyEntry, Game, GameActivity, GameRound, Limits, Match, NetworkNode, Notification,
+  CashOutQuote, DepositConfig, DepositRequest, FantasyContest, FantasyDetail, FantasyEntry, Game, GameActivity, GameRound, Limits, Match, MatchCentreResponse, NetworkNode, Notification,
   LiveFeedResponse, LiveMatchDetailResponse, PlayerOverview, Promotion, RoleInfo, SessionInfo, SessionStatus, SupportMessage, SupportTicket, SystemHealth,
   Tournament, Transaction, Transfer, Verification, WithdrawalConfig, WithdrawalRequest
 } from "../types";
@@ -59,15 +59,23 @@ const json = (body: unknown) => JSON.stringify(body);
 export const api = {
   me: () => request<{ user: Account | null }>("/auth/me"),
   login: (email: string, password: string) =>
-    request<{ user: Account | null; requiresFirebase?: boolean }>("/auth/login", { method: "POST", body: json({ email, password }) }),
+    request<{ user: Account | null; requiresFirebase?: boolean; requiresTwoFactor?: boolean; challengeToken?: string; message?: string }>("/auth/login", { method: "POST", body: json({ email, password }) }),
   register: (payload: {
     email: string; password: string; displayName: string; username?: string;
     referralCode?: string; marketingOptIn?: boolean;
   }) => request<{ user: Account }>("/auth/register", { method: "POST", body: json(payload) }),
   firebaseLogin: (idToken: string, payload: { displayName?: string; referralCode?: string; marketingOptIn?: boolean } = {}) =>
-    request<{ user: Account; isNew: boolean; emailVerified: boolean }>("/auth/firebase", {
+    request<{ user: Account | null; isNew?: boolean; emailVerified?: boolean; requiresTwoFactor?: boolean; challengeToken?: string; message?: string }>("/auth/firebase", {
       method: "POST", body: json({ idToken, ...payload })
     }),
+  verifyTwoFactor: (challengeToken: string, code: string) =>
+    request<{ user: Account; message: string }>("/auth/2fa/verify", { method: "POST", body: json({ challengeToken, code }) }),
+  setupTwoFactor: () =>
+    request<{ secret: string; otpauthUri: string; qrDataUrl: string; issuer: string; account: string; message: string }>("/auth/2fa/setup", { method: "POST", body: json({}) }),
+  enableTwoFactor: (code: string) =>
+    request<{ ok: boolean; recoveryCodes: string[]; user: Account; message: string }>("/auth/2fa/enable", { method: "POST", body: json({ code }) }),
+  disableTwoFactor: (code: string) =>
+    request<{ ok: boolean; user: Account; message: string }>("/auth/2fa/disable", { method: "POST", body: json({ code }) }),
   logout: () => request<{ ok: boolean }>("/auth/logout", { method: "POST" }),
   forgotPassword: (email: string) =>
     request<{ ok: boolean; message: string }>("/auth/forgot-password", { method: "POST", body: json({ email }) }),
@@ -83,6 +91,7 @@ export const api = {
   bootstrap: () => request<BootstrapData>("/bootstrap"),
   statistics: () => request<{ games: { total: number; playable: number; players: number }; categories: { category: string; count: number }[]; sports: number; fixtures: { total: number; finished: number }; rounds: { settled: number; wagered: number; paid: number } }>("/statistics"),
   publicMatches: (params = "") => request<{ matches: Match[] }>(`/matches${params}`),
+  publicMatch: (id: string) => request<MatchCentreResponse>(`/matches/${encodeURIComponent(id)}`),
   liveFeed: () => request<LiveFeedResponse>("/live"),
   liveMatch: (id: string) => request<LiveMatchDetailResponse>(`/live/matches/${encodeURIComponent(id)}`),
   publicGames: (params = "") => request<{ games: Game[] }>(`/games${params}`),
@@ -144,12 +153,19 @@ export const api = {
     request<{ deposit: DepositRequest; message: string }>(`/deposits/${id}/utr`, { method: "POST", body: json({ utr }) }),
   cancelDeposit: (id: string) => request<{ deposit: DepositRequest; message: string }>(`/deposits/${id}/cancel`, { method: "POST" }),
 
-  placeBet: (payload: { selections: { matchId: string; selection: string }[]; stake: number; mode: string }) =>
+  placeBet: (payload: { selections: { matchId: string; selection: string }[]; stake: number; mode: string; systemSize?: number }) =>
     request<{
       bet: { id: string; type: string; stake: number; totalOdds: number; potentialReturn: number; status: string; placedAt: string };
+      bets?: { id: string; type: string; stake: number; totalOdds: number; potentialReturn: number; status: string; placedAt: string }[];
       balance: number;
+      totalStake?: number;
+      totalPotentialReturn?: number;
       message: string;
     }>("/bets", { method: "POST", body: json(payload) }),
+  cashOutQuote: (id: string) =>
+    request<{ betId: string; status: string } & CashOutQuote>(`/bets/${encodeURIComponent(id)}/cashout`),
+  cashOutBet: (id: string) =>
+    request<{ betId: string; status: string; payout: number; balance: number; message: string }>(`/bets/${encodeURIComponent(id)}/cashout`, { method: "POST", body: json({}) }),
   gameActivity: (id: string) => request<GameActivity>(`/games/${id}/activity`),
   playGame: (id: string, stake: number, params: Record<string, unknown> = {}, clientSeed?: string) =>
     request<{ round: GameRound; balance: number; message: string }>(`/games/${id}/play`, {

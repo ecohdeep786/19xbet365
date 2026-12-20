@@ -85,7 +85,7 @@ try {
   const homeText = await txt(visitor);
   check("home renders", /Play beyond|Live right now/i.test(homeText));
   check("home shows UPI QR deposit message", /UPI QR deposits|Internal QR deposits/i.test(homeText), "QR trust band");
-  check("home game count still present", /55/.test(homeText));
+  check("home game count still present", /59/.test(homeText));
   await shot(visitor, "01-home-visitor");
 
   const publicRoutes = [
@@ -288,20 +288,34 @@ try {
   check("sports bet placed through UI", /Bet placed|Potential return/i.test(betToast), betToast.slice(0, 180));
   await shot(player2, "12-sports-bet");
 
-  // Extra football markets: expand, select Double Chance and place a bet.
-  const moreMarkets = player2.locator(".match-row .odds-more-btn").first();
-  check("football fixture exposes extra markets", (await moreMarkets.count()) > 0);
-  if (await moreMarkets.count()) {
-    await moreMarkets.click();
-    await player2.waitForTimeout(300);
-    const marketPanel = player2.locator(".match-markets-panel").first();
+  // Extra football markets: expand a full-market fixture, select Double Chance and place a bet.
+  let marketPanel = null;
+  const sportsRowCount = Math.min(await player2.locator(".match-row").count(), 16);
+  for (let index = 0; index < sportsRowCount; index += 1) {
+    const row = player2.locator(".match-row").nth(index);
+    const button = row.locator(".odds-more-btn");
+    if (!(await button.count())) continue;
+    await button.scrollIntoViewIfNeeded();
+    await button.click();
+    await player2.waitForTimeout(200);
+    const panel = row.locator(".match-markets-panel");
+    const text = await panel.innerText().catch(() => "");
+    if (/Double Chance/i.test(text) && /Total Goals 2\.5/i.test(text) && /Both Teams To Score/i.test(text)) {
+      marketPanel = panel;
+      break;
+    }
+    await button.click();
+    await player2.waitForTimeout(120);
+  }
+  check("football fixture exposes extra markets", Boolean(marketPanel));
+  if (marketPanel) {
     const marketPanelText = await marketPanel.innerText();
     check("extra markets show Double Chance, Total Goals and BTTS", /Double Chance/i.test(marketPanelText) && /Total Goals 2\.5/i.test(marketPanelText) && /Both Teams To Score/i.test(marketPanelText), marketPanelText.slice(0, 140));
     await shot(player2, "12a-sports-markets");
-    await marketPanel.locator(".odds-btn").filter({ hasText: /1X/i }).first().click();
+    await marketPanel.locator(".market-group").filter({ hasText: /Double Chance/i }).locator(".odds-btn").first().click();
     await player2.waitForSelector(".bet-slip[role='dialog']", { timeout: 10000 });
     const extraSlipText = await player2.locator(".bet-slip").innerText();
-    check("bet slip shows the selected Double Chance market", /Double Chance/i.test(extraSlipText) && /Home or Draw/i.test(extraSlipText), extraSlipText.slice(0, 160));
+    check("bet slip shows the selected Double Chance market", /Double Chance/i.test(extraSlipText) && /or Draw/i.test(extraSlipText), extraSlipText.slice(0, 160));
     await player2.locator("#slip-stake").fill("10");
     await player2.getByRole("button", { name: /^Place bet$/i }).click();
     await player2.waitForTimeout(1300);

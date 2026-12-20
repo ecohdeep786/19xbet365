@@ -3,13 +3,11 @@
 
 ALTER TABLE bet_selections ADD COLUMN IF NOT EXISTS market TEXT NOT NULL DEFAULT '1x2';
 
+-- Selection and market validation lives in the server-side sportsbook engine.
+-- Migration 010 widens the schema to Sportsbook 2.0 markets; the narrow checks
+-- added by early builds are removed here so seeds and upgrades stay compatible.
 ALTER TABLE bet_selections DROP CONSTRAINT IF EXISTS bet_selections_selection_check;
-ALTER TABLE bet_selections ADD CONSTRAINT bet_selections_selection_check
-  CHECK (selection IN ('home','draw','away','1x','12','x2','over25','under25','btts_yes','btts_no'));
-
 ALTER TABLE bet_selections DROP CONSTRAINT IF EXISTS bet_selections_market_check;
-ALTER TABLE bet_selections ADD CONSTRAINT bet_selections_market_check
-  CHECK (market IN ('1x2','double_chance','totals_2.5','btts'));
 
 CREATE INDEX IF NOT EXISTS bet_selections_market_idx
   ON bet_selections (match_id, market, result);

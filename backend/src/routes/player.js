@@ -5,6 +5,7 @@ import { appendAudit, requestMeta } from "../lib/audit.js";
 import { serializeGames } from "../lib/gameMapper.js";
 import { lockAccount } from "../services/wallet.js";
 import { serializeDeposit } from "../services/deposits.js";
+import { quoteCashout } from "../services/sportsCashout.js";
 
 const router = express.Router();
 
@@ -15,7 +16,7 @@ router.get("/overview", requireAuth, async (req, res, next) => {
       query(
         `SELECT
            COUNT(*) FILTER (WHERE status = 'open') AS open_count,
-           COUNT(*) FILTER (WHERE status IN ('won','lost','void')) AS settled_count,
+           COUNT(*) FILTER (WHERE status IN ('won','lost','void','cashed_out')) AS settled_count,
            COALESCE(SUM(stake),0) AS total_staked,
            COALESCE(SUM(payout),0) AS total_returned
          FROM bets WHERE account_id = $1`,
@@ -128,20 +129,33 @@ router.get("/bets", requireAuth, async (req, res, next) => {
          COALESCE((SELECT json_agg(json_build_object(
            'id', s.id, 'matchId', s.match_id, 'selection', s.selection, 'market', s.market,
            'selectionLabel', s.selection_label, 'odds', s.odds, 'result', s.result,
-           'homeTeam', m.home_team, 'awayTeam', m.away_team, 'league', m.league, 'sport', m.sport
+           'homeTeam', m.home_team, 'awayTeam', m.away_team, 'league', m.league, 'sport', m.sport,
+           'matchStatus', m.status, 'matchMinute', m.minute, 'matchStartTime', m.start_time,
+           'scoreHome', m.score_home, 'scoreAway', m.score_away,
+           'resultHome', m.result_home, 'resultAway', m.result_away,
+           'matchSource', m.source, 'matchIsDemo', m.is_demo,
+           'oddsHome', m.odds_home, 'oddsDraw', m.odds_draw, 'oddsAway', m.odds_away
          ) ORDER BY s.id) FROM bet_selections s JOIN matches m ON m.id = s.match_id WHERE s.bet_id = b.id), '[]'::json) AS selections
        FROM bets b WHERE b.account_id = $1${filter}
        ORDER BY b.placed_at DESC LIMIT 100`,
       params
     );
     res.json({
-      bets: bets.rows.map((row) => ({
-        ...row,
-        stake: Number(row.stake),
-        total_odds: Number(row.total_odds),
-        potential_return: Number(row.potential_return),
-        payout: Number(row.payout)
-      }))
+      bets: bets.rows.map((row) => {
+        const normalized = {
+          ...row,
+          stake: Number(row.stake),
+          total_odds: Number(row.total_odds),
+          potential_return: Number(row.potential_return),
+          payout: Number(row.payout),
+          cashout_value: row.cashout_value == null ? null : Number(row.cashout_value)
+        };
+        return {
+          ...normalized,
+          selections: (row.selections || []).map((selection) => ({ ...selection, odds: Number(selection.odds) })),
+          cashOut: row.status === "open" ? quoteCashout(normalized, row.selections || []) : null
+        };
+      })
     });
   } catch (error) {
     next(error);

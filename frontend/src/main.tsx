@@ -16,6 +16,8 @@ import "./styles/admin.css";
 import "./styles/bookmaker.css";
 import "./styles/money-v2.css";
 import "./styles/v3.css";
+import "./styles/sportsbook-v2.css";
+import "./styles/card-games.css";
 import "./styles/live.css";
 import "./styles/session.css";
 

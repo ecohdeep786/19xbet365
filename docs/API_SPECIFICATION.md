@@ -13,14 +13,15 @@ Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{stat
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
 | GET | `/health` | none | DB latency, server time, version |
-| GET | `/bootstrap` | optional | sports (open simulated fixture counts), simulated matches, games, promotions, tournaments, settings, `maintenanceMode`, `registrationsEnabled`, help articles, announcements |
-| GET | `/matches?sport=&live=&status=&search=&source=` | none | simulated fixture catalogue by default; `source=espn` returns real live-feed matches (no odds); `source=all` returns both |
+| GET | `/bootstrap` | optional | sports (open fixture counts), 19X Sports matches with effective live odds and market groups, 59 games, promotions, hydrated tournaments (computed leaderboards/participants), settings, `maintenanceMode`, `registrationsEnabled`, help articles, announcements; also runs throttled settlement + due-tournament payout |
+| GET | `/matches?sport=&live=&status=&search=&source=` | none | 19X Sports fixture catalogue by default (13 sports incl. Kabaddi) with `odds`, live `minute`/`progress` and `markets.groups`; `source=espn` returns real live-feed matches (no odds); `source=all` returns both |
+| GET | `/matches/:id` | none | match centre payload `{match, centre}` for a 19X Sports event: all markets, deterministic tracker `stats`, `form`, `headToHead`, `timeline`, `venue`, `round`, `progress`; ESPN ids return `centre: null` |
 | GET | `/live` | none | real live sports feed (ESPN): `source`, `attribution`, `updatedAt`, `stale`, `available`, `total`, `liveCount`, `lastSync`, `matches[]` with `feed` metadata; syncs lazily if stale, never fabricates scores |
 | GET | `/live/matches/:id` | none | real-feed match header + for cricket: `detail` with innings scorecard, run rate, playing XI/full squads, current batters/bowler, ball-by-ball `commentary`, toss/notes; `detailError` when ESPN detail is unavailable |
 | GET | `/games?category=&search=` | none | game catalogue |
 | GET | `/games/:id` | none | one game |
 | GET | `/promotions` | none | active promotions |
-| GET | `/tournaments` | none | tournament list |
+| GET | `/tournaments` | none | tournaments with real computed `leaderboard`, `participants`, derived/status, `prizePaidTotal` and `settledAt` |
 | GET | `/content/:slug` | none | published legal/help content |
 | GET | `/settings/public` | none | non-secret settings |
 | GET | `/responsible` | none | responsible-play statement |
@@ -30,8 +31,12 @@ Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{stat
 | Method | Path | Auth | Body / effect |
 | --- | --- | --- | --- |
 | POST | `/auth/register` | none | `{email,password,displayName,username?,referralCode?,marketingOptIn}`; development/QA only — returns `403 registration_via_firebase_required` when legacy registration is disabled (production default). Creates player with an empty token wallet (`0` balance) + session. |
-| POST | `/auth/login` | none | `{email,password}` for local/staff accounts; session cookie. Firebase player accounts return `200 {user:null,requiresFirebase:true}` so the client continues with secure sign-in (no failed-password record). Failed attempts are locked after 8 per account or 50 per IP in 15 minutes (`429 login_rate_limited`). |
-| POST | `/auth/firebase` | none | `{idToken,displayName?,referralCode?,marketingOptIn?}`; verifies Firebase ID token, creates/links a player and issues the server session |
+| POST | `/auth/login` | none | `{email,password}` for local/staff accounts; session cookie. Firebase player accounts return `200 {user:null,requiresFirebase:true}`. Accounts with 2FA enabled return `{user:null,requiresTwoFactor:true,challengeToken}` and no session. Failed attempts are locked after 8 per account or 50 per IP in 15 minutes (`429 login_rate_limited`). |
+| POST | `/auth/firebase` | none | `{idToken,displayName?,referralCode?,marketingOptIn?}`; verifies Firebase ID token, creates/links a player and issues the server session. Accounts with 2FA enabled return `{requiresTwoFactor:true,challengeToken}` with no session. |
+| POST | `/auth/2fa/verify` | challenge token | `{challengeToken,code}`; validates a 6-digit TOTP code or single-use recovery code (max 5 attempts per 10-minute challenge, rate-limited), consumes challenge/recovery code, creates session, audits method |
+| POST | `/auth/2fa/setup` | session | Generates TOTP secret, `otpauthUri` and QR `qrDataUrl`; stores secret encrypted; fails `409 two_factor_already_enabled` when already enabled |
+| POST | `/auth/2fa/enable` | session | `{code}`; verifies current TOTP code, enables 2FA, returns 8 recovery codes once (stored as SHA-256 hashes) and updated user |
+| POST | `/auth/2fa/disable` | session | `{code}` (TOTP or recovery code); clears secret/recovery hashes/challenges, disables 2FA, audits |
 | POST | `/auth/logout` | session | revokes current session |
 | GET | `/auth/me` | optional | current user or null |
 | POST | `/auth/forgot-password` | none | `{email}`; for Firebase players the secure reset is handled client-side; local accounts record a support-assisted reset request (no staff mail provider) |
@@ -47,7 +52,7 @@ Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{stat
 | --- | --- | --- |
 | GET | `/player/overview` | balance, stats, recent transactions/rounds, limits |
 | GET | `/player/transactions?limit=&offset=&type=` | wallet ledger |
-| GET | `/player/bets?status=` | sports bets with selections |
+| GET | `/player/bets?status=` | sports bets with selections, system metadata (`system_size`, `system_legs`), numeric amounts and live `cashOut` quote (`{available,value,potentialReturn,probability,reason?}`) for open tickets; status filter supports `open`, `won`, `lost`, `void`, `cashed_out` |
 | GET | `/player/rounds?limit=&game=` | game rounds |
 | GET | `/player/notifications` | notifications |
 | POST | `/player/notifications/:id/read` | mark one read |
@@ -104,28 +109,47 @@ Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{stat
 
 Withdrawal errors: `403 deposit_required`, `403 wagering_required`, `403 kyc_required`, `400 invalid_ifsc`, `400 account_number_mismatch`, `409 withdrawal_pending`.
 
-## Sports
+## Sports (Sportsbook 2.0)
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/matches` | Simulated fixture list with `odds` (1X2) and, for football, derived demo `markets` (`doubleChance {1x,12,x2}`, `totals {line:2.5,over,under}`, `btts {yes,no}`); real ESPN matches excluded unless `source=espn\|all` |
-| POST | `/bets` | `{selections:[{matchId,selection}],stake,mode}`; single/accumulator, transactional wallet debit, locks and validates fixtures/odds, records notification |
+| GET | `/matches` | 19X Sports board with 1X2 `odds` and derived `markets` (`doubleChance`, `drawNoBet`, `totalsLines`, `totals`, `btts`, `oddEven`, `teamTotals`, `correctScore`, `total`, and generic `groups[]`). Live events return adjusted prices, dynamic `minute` and `progress`; impossible live outcomes/groups are hidden. Real ESPN matches are excluded unless `source=espn\|all` |
+| GET | `/matches/:id` | Match centre `{match, centre}`: tracker stats/form/head-to-head/timeline and all market groups |
+| POST | `/bets` | `{selections:[{matchId,selection}],stake,mode,systemSize?}`. `mode`: `single` (default for 1 selection), `acca` (default for 2+; 2–20 selections), `singles` (multiple separate single tickets, stake per selection) or `system` with `systemSize` 2..n-1 and at most 30 combination tickets. Length of `bets[]` equals ticket count; response includes `bet` (first ticket), `bets[]`, `balance`, `totalStake`, `totalPotentialReturn`. Each ticket is a row in `bets` with `type` `single`/`acca`/`system` and optional `system_size`/`system_legs`; wallet debits are per ticket |
+| GET | `/bets/:id/cashout` | Session; own ticket; returns `{betId,status,available,value,potentialReturn?,probability?,reason?}` using the live probability model (10% margin, max 98% of potential return) |
+| POST | `/bets/:id/cashout` | Session; locks and closes an open eligible ticket (`status='cashed_out'`, `payout`, `cashout_value`, `cashout_at`, `settled_at`), credits wallet with `bet_cashout` ledger entry, notifies, audits and broadcasts `bet.settled` (`status:'cashed_out'`); returns `409 bet_not_open` on repeat or settled tickets, `422 cashout_unavailable` when no offer exists |
 | GET | `/bets/labels` | Legacy 1X2 label map |
 
-Real-feed ESPN matches (`source="espn"`) have null odds and reject bet placement with `400 real_feed_not_priceable`. Selection codes: `home` / `draw` / `away` (market `1x2`), `1x` / `12` / `x2` (market `double_chance`), `over25` / `under25` (market `totals_2.5`), `btts_yes` / `btts_no` (market `btts`). Extra football markets are derived deterministically from the fixture's 1X2 odds and fixture id (simulated demo prices); non-football fixtures reject them with `400 invalid_selection`. Each selection stores its `market` and market-labelled `selection_label`; settlement evaluates each market from the final score (Double Chance from the 1X2 result, Total Goals 2.5 from total goals, BTTS from both teams scoring).
+**Selection codes / markets:**
 
-### Demo settlement
+- `1x2`: `home`, `draw`, `away`
+- `double_chance`: `1x`, `12`, `x2` (3-way sports only)
+- `draw_no_bet`: `dnb_home`, `dnb_away` (3-way sports only; void on a draw)
+- `totals_1.5`, `totals_2.5`, `totals_3.5` (football): `over15`/`under15`, `over25`/`under25`, `over35`/`under35`
+- `btts`: `btts_yes`, `btts_no` (football)
+- `team_totals_1.5`: `home_over15`, `home_under15`, `away_over15`, `away_under15` (football)
+- `odd_even`: `odd`, `even` (football)
+- `correct_score`: `cs_0_0`, `cs_1_0`, `cs_2_0`, `cs_2_1`, `cs_3_0`, `cs_3_1`, `cs_3_2`, `cs_0_1`, `cs_0_2`, `cs_1_2`, `cs_0_3`, `cs_1_3`, `cs_2_2`, `cs_3_3`, `cs_other` (football)
+- `total`: `total_over`, `total_under` (non-football 3-way/2-way sports, sport-specific line: Points/Runs/Games/Maps/Sets/Rounds)
+- Real-feed ESPN matches (`source="espn"`) have null odds and reject bet placement with `400 real_feed_not_priceable`.
+- Invalid/closed/incompatible selections return `400 invalid_selection` / `market_closed`; invalid system configurations return `400 invalid_system` / `system_too_large`; max stake/payout, duplicate match and daily/responsible limits are enforced transactionally.
 
-There is no public settlement endpoint. A background worker in `backend/src/services/sportsbook.js` runs at startup and every `DEMO_SETTLEMENT_INTERVAL_MS` (default 60s):
+### 19X Sports settlement
 
-1. Replenishes the demo board when fewer than 12 fixtures are upcoming/live: finished fixtures with no open bets and no active fantasy contest are rescheduled as 4 live + 8 upcoming fixtures (audited as `sportsbook.fixture_rescheduled`).
-2. Starts upcoming demo fixtures whose start time has passed.
-3. Finishes live demo fixtures after `DEMO_MATCH_MINUTES` (default 90) with server-generated final scores.
-4. Writes `result_home` / `result_away`, evaluates each pending selection by market (1X2, Double Chance, Total Goals 2.5, BTTS), and settles singles/accumulators once every selection is decided.
-5. Credits winning or voided bets through the locked wallet ledger, inserts a notification and appends audit events.
+There is no public settlement endpoint. A background worker in `backend/src/services/sportsbook.js` runs at startup and every `DEMO_SETTLEMENT_INTERVAL_MS` (default 60s), plus a throttled lazy cycle on `/api/bootstrap` and `/api/matches` for serverless hosts:
+
+1. Replenishes the house board when fewer than 12 fixtures are upcoming/live: finished fixtures with no open bets and no active fantasy contest are rescheduled as 4 live + 8 upcoming fixtures (audited as `sportsbook.fixture_rescheduled`).
+2. Starts upcoming 19X Sports events whose start time has passed.
+3. Finishes live events after `DEMO_MATCH_MINUTES` (default 90) with server-generated final scores across 13 sports (incl. Kabaddi).
+4. Evaluates every pending selection by market; a void leg (DNB draw) is removed from an accumulator and the ticket pays `stake × remaining winning odds`; a single void leg refunds stake; all-void tickets are `void` with stake returned.
+5. Credits winning/voided tickets through the locked wallet ledger, inserts notifications and appends audit events. Cash-out settles open tickets early via `bet_cashout`; settled/cashed-out tickets are immutable and skipped by later settlement cycles.
 6. Emits `bet.settled` over `/ws` for the owning account.
 
-Set `DEMO_SETTLEMENT=off` to disable the worker. Live-market suspension, cash-out and real-feed settlement are not implemented; the 1X2, Double Chance, Total Goals 2.5 and BTTS demo markets settle from the simulated final score.
+Set `DEMO_SETTLEMENT=off` to disable the worker. 19X Sports events are house events; real ESPN scores remain information-only and are never settled or priced.
+
+### Tournaments
+
+Tournament standings are computed from settled qualifying rounds (or winning sports bets for the Sports Predictor pool) inside each tournament window. `/api/bootstrap` and `/api/internal/maintenance` call `settleDueTournaments()`: finished tournaments pay the top five on the final leaderboard (40/25/15/12/8%, normalised if fewer) via idempotent `promo_credit` ledger entries with notifications and immutable `tournament.settled` audit events.
 
 ## Games
 
@@ -156,7 +180,7 @@ Set `DEMO_SETTLEMENT=off` to disable the worker. Live-market suspension, cash-ou
 | GET | `/statistics` | public catalogue, fixture and settled-round totals |
 | GET | `/matches?status=finished` | public finished fixtures for the Results page |
 
-All 55 catalogue IDs are playable 19X Originals; there is no `provider_required` gate in the current catalogue. Validation rejects unknown games, invalid stakes, insufficient balance, restricted accounts, and responsible limits. Multi-step endpoints reject actions on a settled round with `409 round_settled`.
+All 59 catalogue IDs are playable 19X Originals (45 rule-engine titles + 14 dedicated originals, including Andar Bahar, Teen Patti, Dragon Tiger and 7 Up 7 Down); there is no `provider_required` gate in the current catalogue. Validation rejects unknown games, invalid stakes, insufficient balance, restricted accounts, and responsible limits. Multi-step endpoints reject actions on a settled round with `409 round_settled`.
 
 ## Admin
 

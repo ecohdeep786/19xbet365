@@ -121,7 +121,7 @@ export function validateConfig() {
       errors.push("PAYMENTS_LIVE_ENABLED cannot be combined with a local rehearsal origin.");
     }
     if (!config.bankDetailsKey || config.bankDetailsKey.length < 16) {
-      errors.push("BANK_DETAILS_ENCRYPTION_KEY must be set to a strong secret of at least 16 characters in production (used to encrypt bank payout details at rest).");
+      errors.push("BANK_DETAILS_ENCRYPTION_KEY must be set to a strong secret of at least 16 characters in production (used to encrypt bank payout details and TOTP 2FA secrets at rest).");
     }
   }
 

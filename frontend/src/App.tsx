@@ -12,6 +12,7 @@ const Esports = lazy(() => import("./pages/Sports").then((module) => ({ default:
 const VirtualSports = lazy(() => import("./pages/Sports").then((module) => ({ default: module.VirtualSports })));
 const LiveFeedPage = lazy(() => import("./pages/LiveFeed").then((module) => ({ default: module.LiveFeedPage })));
 const LiveMatchPage = lazy(() => import("./pages/LiveFeed").then((module) => ({ default: module.LiveMatchPage })));
+const MatchCentrePage = lazy(() => import("./pages/MatchCentre").then((module) => ({ default: module.MatchCentrePage })));
 const FantasyPage = lazy(() => import("./pages/Fantasy").then((module) => ({ default: module.FantasyPage })));
 const FantasyContestPage = lazy(() => import("./pages/FantasyContest").then((module) => ({ default: module.FantasyContestPage })));
 const Casino = lazy(() => import("./pages/Casino").then((module) => ({ default: module.Casino })));
@@ -111,6 +112,7 @@ export default function App() {
           <Route element={<PublicLayout />}>
             <Route index element={<Home />} />
             <Route path="/sports" element={<SportsPage mode="all" />} />
+            <Route path="/event/:id" element={<MatchCentrePage />} />
             <Route path="/fantasy" element={<FantasyPage />} />
             <Route path="/fantasy/:id" element={<FantasyContestPage />} />
             <Route path="/live" element={<LiveFeedPage />} />

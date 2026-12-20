@@ -25,7 +25,8 @@ const SCORE_RANGES = {
   "aussie-rules": [40, 120],
   handball: [18, 36],
   darts: [0, 3],
-  snooker: [0, 5]
+  snooker: [0, 5],
+  kabaddi: [24, 45]
 };
 
 function finalScore(sport) {
@@ -44,7 +45,7 @@ function scoreLabel(sport, score) {
   return String(score);
 }
 
-async function settleBetsForMatch(client, match) {
+export async function settleBetsForMatch(client, match) {
   const outcome = outcomeFor(match.result_home, match.result_away);
   const pendingSelections = await client.query(
     "SELECT id, market, selection FROM bet_selections WHERE match_id = $1 AND result = 'pending'",
@@ -66,14 +67,31 @@ async function settleBetsForMatch(client, match) {
   const settled = [];
   for (const bet of candidates.rows) {
     const selections = await client.query(
-      "SELECT result FROM bet_selections WHERE bet_id = $1",
+      "SELECT result, odds FROM bet_selections WHERE bet_id = $1",
       [bet.id]
     );
     if (selections.rows.some((row) => row.result === "pending")) continue;
 
-    const results = selections.rows.map((row) => row.result);
-    const status = results.includes("lost") ? "lost" : results.includes("void") ? "void" : "won";
-    const payout = status === "won" ? Number(bet.potential_return) : status === "void" ? Number(bet.stake) : 0;
+    // Void legs (for example a Draw No Bet selection on a drawn fixture) are
+    // removed from the accumulator price rather than voiding the whole ticket.
+    const active = selections.rows.filter((row) => row.result !== "void");
+    const hasLost = active.some((row) => row.result === "lost");
+    let status;
+    let payout;
+    if (hasLost) {
+      status = "lost";
+      payout = 0;
+    } else if (active.length === 0) {
+      status = "void";
+      payout = round2(Number(bet.stake));
+    } else if (active.length < selections.rows.length) {
+      const effectiveOdds = active.reduce((product, row) => product * Number(row.odds), 1);
+      status = "won";
+      payout = round2(Number(bet.stake) * effectiveOdds);
+    } else {
+      status = "won";
+      payout = round2(Number(bet.potential_return));
+    }
     await client.query(
       "UPDATE bets SET status = $1, payout = $2, settled_at = now() WHERE id = $3",
       [status, payout, bet.id]

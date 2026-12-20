@@ -200,12 +200,16 @@ CREATE INDEX IF NOT EXISTS matches_status_idx ON matches (status);
 CREATE TABLE IF NOT EXISTS bets (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   account_id      UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
-  type            TEXT NOT NULL CHECK (type IN ('single','acca')),
+  type            TEXT NOT NULL CHECK (type IN ('single','acca','system')),
   stake           NUMERIC(14,2) NOT NULL CHECK (stake > 0),
   total_odds      NUMERIC(12,3) NOT NULL CHECK (total_odds > 0),
   potential_return NUMERIC(14,2) NOT NULL,
   status          TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','won','lost','void','cashed_out')),
   payout          NUMERIC(14,2) NOT NULL DEFAULT 0,
+  system_size     INTEGER,
+  system_legs     INTEGER,
+  cashout_value   NUMERIC(14,2),
+  cashout_at      TIMESTAMPTZ,
   placed_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
   settled_at      TIMESTAMPTZ
 );
@@ -215,7 +219,7 @@ CREATE TABLE IF NOT EXISTS bet_selections (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   bet_id          UUID NOT NULL REFERENCES bets(id) ON DELETE CASCADE,
   match_id        TEXT NOT NULL REFERENCES matches(id),
-  selection       TEXT NOT NULL CHECK (selection IN ('home','draw','away')),
+  selection       TEXT NOT NULL,
   selection_label TEXT NOT NULL,
   odds            NUMERIC(8,3) NOT NULL,
   result          TEXT NOT NULL DEFAULT 'pending' CHECK (result IN ('pending','won','lost','void'))
@@ -256,7 +260,7 @@ CREATE TABLE IF NOT EXISTS transactions (
 CREATE INDEX IF NOT EXISTS transactions_account_idx ON transactions (account_id, created_at DESC);
 ALTER TABLE transactions DROP CONSTRAINT IF EXISTS transactions_type_check;
 ALTER TABLE transactions ADD CONSTRAINT transactions_type_check
-  CHECK (type IN ('opening_balance','welcome_bonus','game_stake','game_win','bet_stake','bet_win','bet_refund','admin_credit','admin_debit','referral_reward','promo_credit','bonus_expiry','deposit','deposit_bonus','fantasy_entry','fantasy_win','fantasy_refund','withdrawal_request','withdrawal_paid','withdrawal_refund'));
+  CHECK (type IN ('opening_balance','welcome_bonus','game_stake','game_win','bet_stake','bet_win','bet_refund','bet_cashout','admin_credit','admin_debit','referral_reward','promo_credit','bonus_expiry','deposit','deposit_bonus','fantasy_entry','fantasy_win','fantasy_refund','withdrawal_request','withdrawal_paid','withdrawal_refund'));
 
 CREATE TABLE IF NOT EXISTS favorites (
   account_id  UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,

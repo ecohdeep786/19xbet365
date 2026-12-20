@@ -102,7 +102,7 @@ try {
   liveMatchId = liveCricket?.id || null;
 } catch { /* live feed optional */ }
 
-const publicRoutes = ["/", "/sports", "/live", "/casino", "/game/blackjack-azure", "/login", "/register", "/help", "/promotions", "/results", "/statistics"];
+const publicRoutes = ["/", "/sports", "/event/m001", "/live", "/casino", "/game/blackjack-azure", "/game/andar-bahar", "/login", "/register", "/help", "/promotions", "/tournaments", "/results", "/statistics"];
 for (const path of publicRoutes) await auditRoute(path, path);
 if (liveMatchId) await auditRoute(`/live/${encodeURIComponent(liveMatchId)}`, "live match centre");
 

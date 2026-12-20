@@ -23,7 +23,7 @@ export function HelpPage() {
     <div className="help-page">
       <div className="page-hero compact-hero help-hero">
         <div className="page-shell page-hero-inner">
-          <div><span className="eyebrow"><HelpCircle size={13} /> Help centre</span><h1>Answers, without the runaround.</h1><p>Clear guidance on deposits, the 55 playable 19X Originals, game integrity, account security and responsible play.</p></div>
+          <div><span className="eyebrow"><HelpCircle size={13} /> Help centre</span><h1>Answers, without the runaround.</h1><p>Clear guidance on deposits, the 59 playable 19X Originals, game integrity, account security and responsible play.</p></div>
           <div className="help-hero-card"><BookOpen size={24} /><strong>{articles.length} articles</strong><span>Updated for UPI QR deposits</span><div><span className="status-dot status-active" /> API online</div></div>
         </div>
       </div>

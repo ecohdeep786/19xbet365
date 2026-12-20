@@ -25,7 +25,7 @@ async function check(route, width) {
   if (metrics.scroll > metrics.client + 1) failures.push({ route, width, ...metrics, overflow: metrics.scroll - metrics.client });
 }
 
-const routes = ["/", "/casino", "/instant", "/live-casino", "/virtuals", "/bingo", "/poker", "/tv-games", "/lotto", "/toto", "/scratch-cards", "/hunting-fishing", "/other-games", "/quick-play", "/results", "/statistics", "/account", "/account/wallet", "/account/deposit", "/account/withdraw", "/game/blackjack-azure", "/game/astra-roulette-live", "/game/baccarat-royale"];
+const routes = ["/", "/sports", "/event/m001", "/casino", "/instant", "/live-casino", "/virtuals", "/bingo", "/poker", "/tv-games", "/lotto", "/toto", "/scratch-cards", "/hunting-fishing", "/other-games", "/quick-play", "/promotions", "/tournaments", "/results", "/statistics", "/account", "/account/security", "/account/wallet", "/account/deposit", "/account/withdraw", "/game/blackjack-azure", "/game/astra-roulette-live", "/game/baccarat-royale"];
 for (const width of [320, 390, 768, 1440, 2560]) {
   for (const route of routes) {
     await check(route, width);

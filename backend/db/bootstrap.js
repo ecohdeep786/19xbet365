@@ -188,10 +188,24 @@ async function main() {
     }
 
     for (const t of catalog.tournaments) {
+      const now = Date.now();
+      const liveStartDays = t.id === "t1" ? 2 : t.id === "t3" ? 3 : 1;
+      const liveEndDays = t.id === "t1" ? 5 : t.id === "t3" ? 10 : 12;
+      const startsAt = t.status === "live"
+        ? new Date(now - liveStartDays * 86_400_000).toISOString()
+        : t.status === "upcoming"
+          ? new Date(now + 2 * 86_400_000).toISOString()
+          : t.startsAt;
+      const endsAt = t.status === "live"
+        ? new Date(now + liveEndDays * 86_400_000).toISOString()
+        : t.status === "upcoming"
+          ? new Date(now + 7 * 86_400_000).toISOString()
+          : t.endsAt;
       await client.query(
         `INSERT INTO tournaments (id,name,game_id,prize_pool,starts_at,ends_at,status,participants,leaderboard)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (id) DO NOTHING`,
-        [t.id, t.name, t.gameId, t.prizePool, t.startsAt, t.endsAt, t.status, t.participants, JSON.stringify(t.leaderboard)]
+         VALUES ($1,$2,$3,$4,$5,$6,$7,0,'[]'::jsonb)
+         ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, game_id = EXCLUDED.game_id, prize_pool = EXCLUDED.prize_pool`,
+        [t.id, t.name, t.gameId, t.prizePool, startsAt, endsAt, t.status]
       );
     }
 

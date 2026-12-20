@@ -523,6 +523,84 @@ export function playInstant(gameId, bet, params = {}) {
         summary: `Coin landed ${result} — ${win ? "win" : "no win"}`
       };
     }
+    case "dragon-tiger": {
+      const pick = ["dragon", "tiger", "tie"].includes(params.pick) ? params.pick : "dragon";
+      const dragon = drawStandardCard();
+      const tiger = drawStandardCard();
+      const result = dragon.rank === tiger.rank ? "tie" : dragon.rank > tiger.rank ? "dragon" : "tiger";
+      const payouts = { dragon: 2.09, tiger: 2.09, tie: 12.55 };
+      const win = result === pick;
+      const multiplier = win ? payouts[pick] : 0;
+      return {
+        win,
+        multiplier,
+        outcome: { game: "dragon-tiger", pick, dragon, tiger, result, payouts, multiplier, win },
+        summary: `${dragon.label}${dragon.suit} vs ${tiger.label}${tiger.suit} — ${result} wins${win ? " · winning pick" : ""}`
+      };
+    }
+    case "andar-bahar": {
+      const pick = params.pick === "bahar" ? "bahar" : "andar";
+      const deck = shuffle(standardDeck());
+      const joker = deck.pop();
+      const dealt = [];
+      let side = "andar";
+      let winner = null;
+      while (deck.length) {
+        const card = deck.pop();
+        dealt.push({ side, ...card });
+        if (card.rank === joker.rank) { winner = side; break; }
+        side = side === "andar" ? "bahar" : "andar";
+      }
+      const payouts = { andar: 1.87, bahar: 1.99 };
+      const win = winner === pick;
+      const multiplier = win ? payouts[pick] : 0;
+      return {
+        win,
+        multiplier,
+        outcome: { game: "andar-bahar", pick, joker, dealt: dealt.slice(0, 18), dealtCount: dealt.length, winner, payouts, multiplier, win },
+        summary: `${joker.label}${joker.suit} joker — ${winner} matched first after ${dealt.length} card${dealt.length === 1 ? "" : "s"}${win ? " · winning pick" : ""}`
+      };
+    }
+    case "teen-patti": {
+      const pick = params.pick === "dealer" ? "dealer" : "player";
+      const deck = shuffle(standardDeck());
+      const player = [deck.pop(), deck.pop(), deck.pop()];
+      const dealer = [deck.pop(), deck.pop(), deck.pop()];
+      const playerHand = evaluateTeenPatti(player);
+      const dealerHand = evaluateTeenPatti(dealer);
+      const comparison = compareTeenPatti(playerHand, dealerHand);
+      const push = comparison === 0;
+      const winner = push ? "tie" : comparison > 0 ? "player" : "dealer";
+      const payouts = { player: 1.93, dealer: 1.93 };
+      const win = !push && winner === pick;
+      const multiplier = push ? 1 : win ? payouts[pick] : 0;
+      return {
+        win,
+        multiplier,
+        outcome: {
+          game: "teen-patti", pick, player, dealer, playerCategory: playerHand.label, dealerCategory: dealerHand.label,
+          winner, push, payouts, multiplier, win
+        },
+        summary: push
+          ? `Tie — ${playerHand.label} each · stake returned`
+          : `${winner === "player" ? "Player" : "Dealer"} wins with ${winner === "player" ? playerHand.label : dealerHand.label}${win ? " · winning pick" : ""}`
+      };
+    }
+    case "seven-up-down": {
+      const pick = ["up", "down", "seven"].includes(params.pick) ? params.pick : "up";
+      const dice = [randomInt(1, 6), randomInt(1, 6)];
+      const sum = dice[0] + dice[1];
+      const result = sum > 7 ? "up" : sum < 7 ? "down" : "seven";
+      const payouts = { up: 2.31, down: 2.31, seven: 5.79 };
+      const win = result === pick;
+      const multiplier = win ? payouts[pick] : 0;
+      return {
+        win,
+        multiplier,
+        outcome: { game: "seven-up-down", pick, dice, sum, result, payouts, multiplier, win },
+        summary: `Dice ${dice[0]} + ${dice[1]} = ${sum} — ${result === "seven" ? "7" : result === "up" ? "7 Up" : "7 Down"}${win ? " · winning pick" : ""}`
+      };
+    }
     case "wheel-of-astra":
     case "dream-wheel-live": {
       const index = randomInt(0, WHEEL_SEGMENTS.length - 1);
@@ -920,6 +998,53 @@ export function cardName(rank) {
   if (rank === 13) return "K";
   if (rank === 14) return "A";
   return String(rank);
+}
+
+const STANDARD_SUITS = ["\u2660", "\u2665", "\u2666", "\u2663"];
+
+function standardDeck() {
+  const deck = [];
+  for (let rank = 2; rank <= 14; rank += 1) {
+    for (const suit of STANDARD_SUITS) deck.push({ rank, label: cardName(rank), suit });
+  }
+  return deck;
+}
+
+function drawStandardCard() {
+  const rank = randomInt(2, 14);
+  const suit = STANDARD_SUITS[randomInt(0, STANDARD_SUITS.length - 1)];
+  return { rank, label: cardName(rank), suit };
+}
+
+function evaluateTeenPatti(cards) {
+  const ranks = cards.map((card) => card.rank).sort((a, b) => b - a);
+  const flush = cards[0].suit === cards[1].suit && cards[1].suit === cards[2].suit;
+  const trail = ranks[0] === ranks[1] && ranks[1] === ranks[2];
+  let straight = false;
+  let high = ranks[0];
+  if (ranks[0] === ranks[1] + 1 && ranks[1] === ranks[2] + 1) straight = true;
+  if (ranks[0] === 14 && ranks[1] === 3 && ranks[2] === 2) { straight = true; high = 3; }
+  if (trail) return { category: 6, label: "Trail", tie: [ranks[0]] };
+  if (straight && flush) return { category: 5, label: "Pure sequence", tie: [high] };
+  if (straight) return { category: 4, label: "Sequence", tie: [high] };
+  if (flush) return { category: 3, label: "Colour", tie: ranks };
+  const pairRank = ranks[0] === ranks[1] ? ranks[0] : ranks[1] === ranks[2] ? ranks[1] : null;
+  if (pairRank !== null) {
+    const kicker = ranks[0] === ranks[1] ? ranks[2] : ranks[0];
+    return { category: 2, label: "Pair", tie: [pairRank, kicker] };
+  }
+  return { category: 1, label: "High card", tie: ranks };
+}
+
+function compareTeenPatti(a, b) {
+  if (a.category !== b.category) return a.category - b.category;
+  const length = Math.max(a.tie.length, b.tie.length);
+  for (let index = 0; index < length; index += 1) {
+    const left = a.tie[index] || 0;
+    const right = b.tie[index] || 0;
+    if (left !== right) return left - right;
+  }
+  return 0;
 }
 
 export { WHEEL_SEGMENTS, SLOT_SYMBOLS, PLINKO_TABLES };

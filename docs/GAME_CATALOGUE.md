@@ -2,7 +2,7 @@
 
 Catalogue source: `shared/catalog.json`; database seed: `backend/db/seed.js`; production bootstrap: `backend/db/bootstrap.js`; catalogue builder: `scripts/build-catalog.mjs`.
 
-All **55** catalogue titles are playable 19X Originals across 19 categories. Every title has a server-authoritative engine, a stake and bet-selection flow, a cryptographically random win/loss result, immediate settlement to the coin wallet and an immutable round record.
+All **59** catalogue titles are playable 19X Originals across 20 categories (including Indian card/dice favourites Andar Bahar, Teen Patti, Dragon Tiger and 7 Up 7 Down). Every title has a server-authoritative engine, a stake and bet-selection flow, a cryptographically random win/loss result, immediate settlement to the INR wallet and an immutable round record.
 
 ## Engine architecture
 
@@ -12,11 +12,11 @@ All **55** catalogue titles are playable 19X Originals across 19 categories. Eve
   - virtual-match odds are calibrated from Monte Carlo simulations of the match engine (70,000 simulated fixtures per market);
   - bingo line prizes, scratch payouts and the remaining engines are computed/verified against their published RTP.
 - The backend executes `shared/game-rules.json` through `backend/src/services/games/*` (`slotMath`, `virtualMath`, `tables`, `instants`). The frontend receives the same rules payload from `GET /api/games` and renders each game's controls, paytables, betting board and result view from it.
-- The remaining **10 original titles** keep their dedicated engines/routes: Crash Orbit, Airball, Mines Vault, Plinko Drop, Dice Roll, Coinflip, Hi-Lo, Lucky Ten, Blackjack Azure and Video Poker Deluxe.
+- The remaining **14 dedicated originals** keep their own engines/routes: Crash Orbit, Airball, Mines Vault, Plinko Drop, Dice Roll, Coinflip, Hi-Lo, Lucky Ten, Blackjack Azure, Video Poker Deluxe, Andar Bahar, Teen Patti, Dragon Tiger and 7 Up 7 Down.
 
 To regenerate after editing definitions: `node scripts/calibrate-games.mjs && node scripts/build-catalog.mjs`.
 
-## Originals with dedicated engines (10)
+## Originals with dedicated engines (14)
 
 | ID | Name | Category | Engine | Max win | Target RTP |
 | --- | --- | --- | --- | --- | --- |
@@ -30,6 +30,10 @@ To regenerate after editing definitions: `node scripts/calibrate-games.mjs && no
 | `lucky-ten` | Lucky Ten | Lucky | Pick a digit 0–9; server draw | 9x | 90.0% |
 | `blackjack-azure` | Blackjack Azure | Live Casino | Six-deck shoe; deal / hit / stand / double down / split (up to 4 hands; split aces get one card); blackjack 3:2; dealer stands on soft 17 | 2.5x | 95.7% (not certified) |
 | `video-poker-deluxe` | Video Poker Deluxe | Poker | Five-card Jacks or Better; hold/draw; 9/6 paytable; server shoe | 250x | 98.0% |
+| `andar-bahar` | Andar Bahar | Live Casino (RNG table) | Joker rank target; single 52-card shuffled deck dealt alternately to Andar/Bahar; first rank match wins; pays 1.87x / 1.99x | 1.99x | 96.5% |
+| `teen-patti` | Teen Patti | Live Casino (RNG table) | Player vs dealer, three cards each from one 52-card deck; Trail > Pure sequence > Sequence > Colour > Pair > High card; tie returns stake; pays 1.93x | 1.93x | 96.5% |
+| `dragon-tiger` | Dragon Tiger | Live Casino (RNG table) | One card each; higher card wins, equal rank = Tie; Dragon/Tiger 2.09x, Tie 12.55x | 12.55x | 96.5% |
+| `seven-up-down` | 7 Up 7 Down | Dice | Two server dice; total 8–12 pays 2.31x, 2–6 pays 2.31x, exact 7 pays 5.79x | 5.79x | 96.38% |
 
 ## Slots (18)
 
@@ -150,8 +154,8 @@ The UI labels the RTP field **Target RTP** because these are simulation paramete
 ## Test evidence
 
 - `scripts/calibrate-games.mjs`: resolves all 45 rule-driven engines and prints the RTP/max-win table used above.
-- `scripts/game-math-audit.mjs`: verifies coverage (45 rule engines + 10 dedicated = 55), catalogue metadata parity and 80 settled samples per engine with real win/loss variation.
-- `scripts/all-games-smoke.mjs`: plays all **55/55** catalogue games through the API; every round settles and the wallet reconciles.
-- `scripts/all-games-ui-smoke.mjs`: loads **55/55** game pages with no provider gate and plays a representative sample from every engine family.
-- `scripts/responsive-game-audit.mjs`: 205 checks across all 55 game pages and lobby routes at five widths; zero overflow and zero console errors.
+- `scripts/game-math-audit.mjs`: verifies coverage (45 rule engines + 14 dedicated = 59), catalogue metadata parity and 80 settled samples per engine with real win/loss variation.
+- `scripts/all-games-smoke.mjs`: plays all **59/59** catalogue games through the API; every round settles and the wallet reconciles.
+- `scripts/all-games-ui-smoke.mjs`: loads **59/59** game pages with no provider gate and plays a representative sample from every engine family.
+- `scripts/responsive-game-audit.mjs`: 258 checks across all 59 game pages, match centre, promotions, tournaments, account routes and lobby routes at five widths; zero overflow and zero console errors.
 - `scripts/special-games-smoke.mjs`, `scripts/blackjack-smoke.mjs`, `scripts/game-smoke.mjs` and the Playwright game preview capture cover the multi-step and special-game flows.

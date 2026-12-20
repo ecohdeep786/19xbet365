@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T09:22:31.903Z",
+  "generatedAt": "2026-12-20T14:37:25.753Z",
   "checks": [
     {
       "name": "admin sees uploaded QR preview before saving",
@@ -34,12 +34,12 @@
     {
       "name": "deposit order shows INR amount and reference",
       "pass": true,
-      "detail": "19X-75CUT2PY Amount to pay | ₹500.00 | Order reference | 19X-75CUT2PY | Payee | 19xbet365"
+      "detail": "19X-JSVVQ4RK Amount to pay | ₹500.00 | Order reference | 19X-JSVVQ4RK | Payee | 19xbet365"
     },
     {
       "name": "player UTR submitted for verification",
       "pass": true,
-      "detail": "597758535748"
+      "detail": "597777429680"
     },
     {
       "name": "admin deposits page shows uploaded QR active",
@@ -49,7 +49,7 @@
     {
       "name": "admin sees player deposit order with UTR",
       "pass": true,
-      "detail": "19X-75CUT2PY"
+      "detail": "19X-JSVVQ4RK"
     },
     {
       "name": "admin credits the verified payment",
@@ -59,7 +59,7 @@
     {
       "name": "player wallet credits ₹500 after verification",
       "pass": true,
-      "detail": "₹500.00 credited\n\nPayment for order 19X-75CUT2PY was verified and the paid amount is now in your wal"
+      "detail": "₹500.00 credited\n\nPayment for order 19X-JSVVQ4RK was verified and the paid amount is now in your wal"
     },
     {
       "name": "player wallet balance is 500 INR",
@@ -84,7 +84,7 @@
     {
       "name": "game shows win/loss result and updated wallet",
       "pass": true,
-      "detail": "ive channel connected | Payment verified | ₹500.00 credited to your wallet. | Dice Roll | Dice Roll: Rolled 56.01 — win at 1.98x"
+      "detail": "ive channel connected | Payment verified | ₹500.00 credited to your wallet. | Dice Roll | Dice Roll: Rolled 62.01 — win at 1.98x"
     },
     {
       "name": "wallet balance matches settled game round",

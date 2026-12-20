@@ -50,13 +50,63 @@ export interface Sport {
 export type MatchSelectionCode =
   | "home" | "draw" | "away"
   | "1x" | "12" | "x2"
-  | "over25" | "under25"
-  | "btts_yes" | "btts_no";
+  | "dnb_home" | "dnb_away"
+  | "over15" | "under15" | "over25" | "under25" | "over35" | "under35"
+  | "btts_yes" | "btts_no"
+  | "odd" | "even"
+  | "home_over15" | "home_under15" | "away_over15" | "away_under15"
+  | "cs_0_0" | "cs_1_0" | "cs_2_0" | "cs_2_1" | "cs_3_0" | "cs_3_1" | "cs_3_2"
+  | "cs_0_1" | "cs_0_2" | "cs_1_2" | "cs_0_3" | "cs_1_3" | "cs_2_2" | "cs_3_3" | "cs_other"
+  | "total_over" | "total_under";
+
+export interface MarketSelection {
+  selection: MatchSelectionCode;
+  label: string;
+  short?: string;
+  odds: number;
+}
+
+export interface MarketGroup {
+  key: string;
+  label: string;
+  selections: MarketSelection[];
+}
 
 export interface MatchMarkets {
-  doubleChance: { "1x": number; "12": number; x2: number };
-  totals: { line: number; over: number; under: number };
-  btts: { yes: number; no: number };
+  doubleChance?: { "1x": number; "12": number; x2: number } | null;
+  drawNoBet?: { home: number; away: number } | null;
+  totals?: { line: number; over: number; under: number } | null;
+  totalsLines?: { line: number; over: number; under: number }[];
+  btts?: { yes: number; no: number } | null;
+  oddEven?: { odd: number; even: number } | null;
+  teamTotals?: { line: number; home: { over: number; under: number }; away: { over: number; under: number } } | null;
+  correctScore?: { selection: MatchSelectionCode; label: string; odds: number }[];
+  total?: { line: number; over: number; under: number } | null;
+  groups: MarketGroup[];
+}
+
+export interface MatchCentreTimelineEvent {
+  minute: string;
+  type: string;
+  side: string;
+  text: string;
+}
+
+export interface MatchCentre {
+  trackerLabel: string;
+  venue: string;
+  round: string;
+  progress: number;
+  clock: string | null;
+  stats: { label: string; home: string; away: string }[];
+  form: { home: string; away: string }[];
+  headToHead: { homeWins: number; draws: number; awayWins: number };
+  timeline: MatchCentreTimelineEvent[];
+}
+
+export interface MatchCentreResponse {
+  match: Match;
+  centre: MatchCentre | null;
 }
 
 export interface FeedTeam {
@@ -119,6 +169,7 @@ export interface Match {
   startTime: string;
   status: "upcoming" | "live" | "finished" | "suspended";
   minute: string | null;
+  progress?: number | null;
   scoreHome: string | null;
   scoreAway: string | null;
   resultHome?: number | null;
@@ -279,6 +330,8 @@ export interface Tournament {
   status: "upcoming" | "live" | "finished";
   participants: number;
   leaderboard: [string, number][];
+  prizePaidTotal?: number;
+  settledAt?: string | null;
 }
 
 export interface HelpArticle {
@@ -386,17 +439,30 @@ export interface BlackjackResponse {
   actions?: { canHit: boolean; canStand: boolean; canDouble: boolean; canSplit: boolean };
 }
 
+export interface CashOutQuote {
+  available: boolean;
+  value: number;
+  potentialReturn?: number;
+  probability?: number;
+  reason?: string;
+}
+
 export interface Bet {
   id: string;
-  type: "single" | "acca";
+  type: "single" | "acca" | "system";
+  system_size?: number | null;
+  system_legs?: number | null;
   stake: number;
   total_odds: number;
   potential_return: number;
   status: "open" | "won" | "lost" | "void" | "cashed_out";
   payout: number;
+  cashout_value?: number | null;
+  cashout_at?: string | null;
   placed_at: string;
   settled_at: string | null;
   selections: BetSelection[];
+  cashOut?: CashOutQuote | null;
 }
 
 export interface Notification {

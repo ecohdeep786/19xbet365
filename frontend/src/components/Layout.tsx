@@ -47,7 +47,8 @@ const NAV: NavItem[] = [
     base: "/sports",
     sport: "football",
     children: [
-      { to: "/sports", label: "Sportsbook", body: "All fixtures and markets", icon: Goal },
+      { to: "/sports", label: "Sportsbook", body: "All fixtures, cash out & system bets", icon: Goal },
+      { to: "/sports?sport=kabaddi", label: "Kabaddi", body: "Pro Kabaddi house events", icon: Zap },
       { to: "/live", label: "Live sport", body: "Real scores, cricket match centre & 19X in-play", icon: Radio },
       { to: "/esports", label: "Esports", body: "Competitive gaming lines", icon: Gamepad2 },
       { to: "/virtuals", label: "Virtual sports", body: "Fast virtual events", icon: Timer }
@@ -79,6 +80,17 @@ const NAV: NavItem[] = [
     base: "/promotions",
     icon: LayoutGrid,
     children: [
+      { to: "/quick-play", label: "Quick Play", body: "Short-session originals", icon: Timer },
+      { to: "/esports", label: "Esports", body: "Competitive gaming lines", icon: Gamepad2 },
+      { to: "/bingo", label: "Bingo", body: "Quick cards and full houses", icon: Grid3X3 },
+      { to: "/toto", label: "Toto 15", body: "Fifteen-fixture pool", icon: Ticket },
+      { to: "/poker", label: "Poker", body: "Video poker and Hold'em", icon: Club },
+      { to: "/tv-games", label: "TV Games", body: "WheelBet and elemental games", icon: Tv },
+      { to: "/virtuals", label: "Virtual sports", body: "Fast virtual events", icon: Zap },
+      { to: "/other-games", label: "Other Games", body: "Crash and arcade originals", icon: Flame },
+      { to: "/hunting-fishing", label: "Hunting & Fishing", body: "Reef targets and catches", icon: Fish },
+      { to: "/scratch-cards", label: "Scratch Cards", body: "Reveal a winning trio", icon: Layers },
+      { to: "/lotto", label: "Lotto", body: "Pick six from 36", icon: Hash },
       { to: "/promotions", label: "Promotions", body: "Promotions & rewards", icon: Gift },
       { to: "/tournaments", label: "Tournaments", body: "Leaderboards and prize pools", icon: Trophy },
       { to: "/results", label: "Results", body: "Settled fixtures and rounds", icon: ListChecks },
@@ -111,7 +123,7 @@ export function MaintenanceBanner() {
 
 export function Header() {
   const { user, isStaff, logout } = useAuth();
-  const { notifications, unreadCount, markAllRead, markNotificationRead } = useData();
+  const { notifications, unreadCount, markAllRead, markNotificationRead, games } = useData();
   const { selections, setOpen } = useBetSlip();
   const { push } = useToast();
   const location = useLocation();
@@ -310,14 +322,39 @@ export function Header() {
             <span><Gift size={12} /> UPI QR deposits · wallet credited after verification</span>
             <span><ShieldCheck size={12} /> Bank withdrawals after 3× wagering and admin approval</span>
             <span><Trophy size={12} /> Altitude Week is live</span>
-            <span><Gamepad2 size={12} /> 55 playable 19X Originals</span>
+            <span><Gamepad2 size={12} /> {games.length || 59} playable 19X Originals</span>
             <span><Zap size={12} /> Server-authoritative 19X play</span>
           </div>
         </div>
       </header>
       <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} />
+      <MobileBottomNav />
       <BetSlipDrawer />
     </>
+  );
+}
+
+function MobileBottomNav() {
+  const { user } = useAuth();
+  const { selections, setOpen } = useBetSlip();
+  return (
+    <nav className="mobile-bottom-nav" aria-label="Quick navigation">
+      <NavLink to="/sports" className={({ isActive }) => classNames("mbn-item", isActive && "active")}>
+        <Goal size={19} /><span>Sports</span>
+      </NavLink>
+      <NavLink to="/live" className={({ isActive }) => classNames("mbn-item", isActive && "active")}>
+        <Radio size={19} /><span>Live</span>
+      </NavLink>
+      <NavLink to="/casino" className={({ isActive }) => classNames("mbn-item", isActive && "active")}>
+        <Dices size={19} /><span>Casino</span>
+      </NavLink>
+      <button type="button" className={classNames("mbn-item", selections.length > 0 && "has-items")} onClick={() => setOpen(true)} aria-label={`Bet slip${selections.length ? `, ${selections.length} selections` : ""}`}>
+        <span className="mbn-icon-wrap"><Ticket size={19} />{selections.length > 0 && <em>{selections.length}</em>}</span><span>Bet slip</span>
+      </button>
+      <NavLink to={user ? "/account" : "/login"} className={({ isActive }) => classNames("mbn-item", isActive && "active")}>
+        <User size={19} /><span>{user ? "Account" : "Sign in"}</span>
+      </NavLink>
+    </nav>
   );
 }
 

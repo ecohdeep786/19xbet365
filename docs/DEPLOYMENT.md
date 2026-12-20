@@ -76,7 +76,7 @@ docker compose up -d --build
 What happens on first start:
 
 1. `db` starts PostgreSQL 16 on a private network with a persistent volume.
-2. `bootstrap` runs `db/bootstrap.js`: it creates the base schema and applies all versioned migrations, installs roles, the 55-game catalogue, 42 house sports events, promotions, tournaments, settings and content pages, and creates one **Master Admin** from `BOOTSTRAP_ADMIN_*`. No demo players or fixed QA passwords are created.
+2. `bootstrap` runs `db/bootstrap.js`: it creates the base schema and applies all versioned migrations, installs roles, the 59-game catalogue, 72 house sports events (13 sports incl. Kabaddi), promotions, tournaments, settings and content pages, and creates one **Master Admin** from `BOOTSTRAP_ADMIN_*`. No demo players or fixed QA passwords are created.
 3. `app` starts only after bootstrap succeeds and serves the SPA and `/api` on `${APP_PORT}`.
 4. `caddy` (TLS profile) obtains a certificate for `SITE_ADDRESS` and proxies HTTPS to `app:4000`.
 
@@ -188,9 +188,9 @@ The production deployment created on 19 December 2026 runs in Google Cloud proje
 | Service | Cloud Run `xbet365` (latest revision `xbet365-00012-ttd`), URL **https://xbet365-yf3vte6pka-uc.a.run.app** (Cloud Run alias: `xbet365-1079337385097.us-central1.run.app`) |
 | Image | `us-central1-docker.pkg.dev/xbet365-ab8fb/xbet365/app:latest` built by Cloud Build from this repository's `Dockerfile` |
 | Database | Cloud SQL PostgreSQL 16 `astra-play-db` (`db-f1-micro`, Enterprise edition, 10 GB SSD, zonal, backups 03:00 UTC, 7 retained); database `astra_play`, user `xbet` |
-| Secret Manager | `xbet-database-url` (socket DSN `postgres://xbet:***@localhost/astra_play?host=/cloudsql/xbet365-ab8fb:us-central1:astra-play-db`), `xbet-admin-password`, `xbet-internal-task-token`, `xbet-qr-webhook-secret` (HMAC secret for `POST /api/deposits/qr/webhook`, injected as `QR_PAYMENT_WEBHOOK_SECRET`), `xbet-bank-encryption-key` (AES-256-GCM key material for bank payout details at rest, injected as `BANK_DETAILS_ENCRYPTION_KEY`, required in production) |
+| Secret Manager | `xbet-database-url` (socket DSN `postgres://xbet:***@localhost/astra_play?host=/cloudsql/xbet365-ab8fb:us-central1:astra-play-db`), `xbet-admin-password`, `xbet-internal-task-token`, `xbet-qr-webhook-secret` (HMAC secret for `POST /api/deposits/qr/webhook`, injected as `QR_PAYMENT_WEBHOOK_SECRET`), `xbet-bank-encryption-key` (AES-256-GCM key material for bank payout details and TOTP 2FA secrets at rest, injected as `BANK_DETAILS_ENCRYPTION_KEY`, required in production) |
 | Runtime SA | `xbet365-run@xbet365-ab8fb.iam.gserviceaccount.com` with `roles/cloudsql.client`, `roles/secretmanager.secretAccessor` on those secrets, plus logging/metrics writers |
-| Bootstrap | Cloud Run job `xbet365-bootstrap` (same image, `node db/bootstrap.js`) created the schema, migrations `002`-`009`, catalogue and Master Admin `admin@19xbet365.com`; job is idempotent and updates catalogue/content copy while preserving operator-configured setting values |
+| Bootstrap | Cloud Run job `xbet365-bootstrap` (same image, `node db/bootstrap.js`) created the schema, migrations `002`-`012`, catalogue and Master Admin `admin@19xbet365.com`; job is idempotent and updates catalogue/content copy while preserving operator-configured setting values |
 | Scheduler | Cloud Scheduler `xbet365-maintenance`, every 2 minutes, POSTs `/api/internal/maintenance` with the `x-internal-task-token` header to settle simulated fixtures and refresh fantasy states |
 | Firebase | Cloud Run hostnames added to Firebase Authentication → Authorized domains |
 | Billing | Linked to billing account `01D320-7266D7-96E5A9`; Cloud SQL and Cloud Run charges apply |
@@ -218,7 +218,7 @@ These cannot be completed by code alone and remain required for a real-money lic
 - Jurisdiction-specific gambling licence and legal review of terms/privacy/responsible-gaming content.
 - PSP merchant account with signed webhooks, payout rails and reconciliation.
 - KYC/AML provider with document encryption, liveness, sanctions/PEP screening and geo eligibility.
-- Certified game-provider contracts if third-party/live-dealer content is claimed; the current 55 titles are 19X Originals.
+- Certified game-provider contracts if third-party/live-dealer content is claimed; the current 59 titles are 19X Originals.
 - Real live scores/commentary use the ESPN public API with attribution and are information-only (no betting odds); commercial reliance/terms review and a licensed real-time betting odds/data feed are still required for a real-money sportsbook. External notification relay, legal licensing, KYC/AML provider, staff MFA/dual control, monitoring/DR and independent RTP certification remain open (see `PRODUCTION_QA_REWORK_2026-12-20.md`).
 - Transactional email/SMS for non-Firebase (staff) recovery flows and 2FA provisioning.
 

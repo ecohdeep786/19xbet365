@@ -27,6 +27,7 @@ async function go(path) {
 }
 
 let liveMatchId = null;
+let houseMatchId = null;
 try {
   const feed = await (await fetch(`${BASE}/api/live`, { signal: AbortSignal.timeout(45000) })).json();
   const match = (feed.matches || []).find((item) => item.sport === "cricket" && item.status === "live" && item.scoreHome)
@@ -36,6 +37,10 @@ try {
 } catch (error) {
   check("production live feed is reachable", false, error.message);
 }
+try {
+  const board = await (await fetch(`${BASE}/api/matches`, { signal: AbortSignal.timeout(30000) })).json();
+  houseMatchId = (board.matches || []).find((item) => item.sport === "football" && item.markets?.groups?.length)?.id || (board.matches || [])[0]?.id || null;
+} catch { /* handled by the match-centre check below */ }
 
 try {
   await go("/live");
@@ -64,6 +69,7 @@ try {
   await page.waitForTimeout(1200);
   const homeText = await page.locator("body").innerText();
   check("production home shows real live sport band", /Live cricket & real scores/i.test(homeText) && /UPI QR deposits/i.test(homeText), "home band");
+  check("production home shows hero carousel and quick games", (await page.locator(".hero-dot").count()) === 3 && (await page.locator(".quick-game").count()) >= 6, `dots=${await page.locator(".hero-dot").count()} quick=${await page.locator(".quick-game").count()}`);
   check("home uses token terminology", !/\bcoins\b/i.test(homeText), "tokens only");
   await page.screenshot({ path: `${OUT}/home-live-band-1440.jpeg` });
 
@@ -71,7 +77,29 @@ try {
   await page.waitForTimeout(500);
   const sportsText = await page.locator("body").innerText();
   check("sportsbook shows accurate counts and Results tab", !/1,568/.test(sportsText) && /Results/i.test(sportsText), "sports counts");
+  let marketPanelOk = false;
+  const moreButton = page.locator(".match-row .odds-more-btn").first();
+  if (await moreButton.count()) {
+    await moreButton.scrollIntoViewIfNeeded();
+    await moreButton.click();
+    await page.waitForTimeout(300);
+    const panelText = await page.locator(".match-markets-panel").first().innerText().catch(() => "");
+    marketPanelOk = /Draw No Bet/i.test(panelText) && /Total Goals|Correct Score/i.test(panelText);
+  }
+  check("production sportsbook exposes Kabaddi and Sportsbook 2.0 markets", /Kabaddi/i.test(sportsText) && marketPanelOk, "markets panel");
   await page.screenshot({ path: `${OUT}/sports-board-1440.jpeg` });
+
+  if (houseMatchId) {
+    await go(`/event/${encodeURIComponent(houseMatchId)}`);
+    await page.waitForSelector(".match-centre-hero", { timeout: 20000 });
+    await page.waitForTimeout(600);
+    const matchCentreText = await page.locator("body").innerText();
+    const matchCentreMarkets = await page.locator(".mc-market").count();
+    check("production match centre renders all markets and 19X tracker", /All markets/i.test(matchCentreText) && matchCentreMarkets >= 4 && /19X Sports live tracker/i.test(matchCentreText), `markets=${matchCentreMarkets}`);
+    await page.screenshot({ path: `${OUT}/match-centre-1440.jpeg`, fullPage: true });
+  } else {
+    check("production match centre renders all markets and 19X tracker", false, "no house match available");
+  }
 
   if (EMAIL && PASSWORD) {
     await page.evaluate(() => fetch("/api/auth/logout", { method: "POST" }));
@@ -122,6 +150,17 @@ try {
     const matchOverflow = await mobile.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check("production mobile cricket match centre has no horizontal overflow", matchOverflow <= 1, matchOverflow);
     await mobile.screenshot({ path: `${OUT}/live-cricket-match-centre-390.jpeg` });
+  }
+  await mobile.goto(`${BASE}/#/`, { waitUntil: "networkidle" });
+  await mobile.waitForTimeout(800);
+  const mobileHomeOverflow = await mobile.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  check("production mobile home shows bottom navigation without overflow", (await mobile.locator(".mobile-bottom-nav").isVisible().catch(() => false)) && mobileHomeOverflow <= 1, `overflow=${mobileHomeOverflow}`);
+  if (houseMatchId) {
+    await mobile.goto(`${BASE}/#/event/${encodeURIComponent(houseMatchId)}`, { waitUntil: "networkidle" });
+    await mobile.waitForSelector(".match-centre-hero", { timeout: 20000 });
+    await mobile.waitForTimeout(600);
+    const mobileMatchCentreOverflow = await mobile.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    check("production mobile match centre has no horizontal overflow", mobileMatchCentreOverflow <= 1, mobileMatchCentreOverflow);
   }
   await mobile.close();
   check("no production browser console/page errors", errors.length === 0, errors.slice(0, 3).join(" | "));
