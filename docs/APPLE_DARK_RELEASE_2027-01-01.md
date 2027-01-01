@@ -2,7 +2,7 @@
 
 **Date:** 1 January 2027 (QA runs 27 December 2026 – 1 January 2027)  
 **Scope:** public storefront, auth, deposit, games, Sportsbook 2.0, fantasy, account, withdrawal, admin console and mobile  
-**Status:** implemented and locally verified; live deployment verified after go-live (see §5)
+**Status:** implemented, locally verified and deployed to production (`xbet365-00015-nnd`; see §5)
 
 ---
 
@@ -103,4 +103,22 @@ This release changes presentation, usability and reliability; it does not create
 
 ## 5. Deployment status
 
-_Local verification completed 1 January 2027. Live deployment details (Cloud Build, bootstrap job, Cloud Run revision, production smoke/browser audit results) are recorded below once completed._
+**Live URL:** https://xbet365-yf3vte6pka-uc.a.run.app (`xbet365`, `us-central1`, project `xbet365-ab8fb`)
+
+| Item | Result |
+| --- | --- |
+| Commit | `99bc5ad` — CI run `53159878233` **success** (includes `ws` 8.23.4 dependency-audit fix and the shared house cricket fantasy player pool in `bootstrap`) |
+| Cloud Build | `8b8f0ab4-79b3-4e40-bdf4-096567725e50` SUCCESS — image `us-central1-docker.pkg.dev/xbet365-ab8fb/xbet365/app:latest`, digest `sha256:f63774b4070e602aa98ea09c4136411c4e84f85ebe12073ab0a503af7c859dd6` |
+| Bootstrap job | `xbet365-bootstrap-9x7kb` SUCCESS — seeded the 22 house cricket fantasy players (existing accounts preserved) so **19X T20 Showdown** auto-schedules in production |
+| Cloud Run revision | `xbet365-00015-nnd` serving **100%** traffic; `max-instances=1`, `min-instances=0`, `PG_POOL_MAX=6` to protect the `db-f1-micro` connection budget during rollout |
+| Health | `/api/health` 200 (DB latency ~9 ms); dark theme stylesheet with `#f5f5f7` / `#0b0b0d` tokens, `theme-color #000000`; 59 games / 13 sports |
+
+Live verification against the deployed revision:
+
+- **`scripts/production-smoke.mjs` — 17/17 PASS:** CSP, HSTS, clickjacking, hidden fingerprint, bootstrap (59 games), Sportsbook 2.0 (13 sports / 72 events / Kabaddi), match centre, 4 computed tournaments, cross-origin rejection, Master Admin sign-in/control room, audit chain (500 checked / 0 broken), QR deposit mode + 3× wagering, QR verification queue.
+- **`scripts/production-browser-audit.mjs` — 25/25 PASS:** 1440×950 desktop and 390×844 mobile Edge with zero console/page errors and zero horizontal overflow. Confirms real ESPN live feed, cricket match centre + scorecard, home live band/hero carousel/quick games, Sportsbook counts/Results/Kabaddi markets, match centre, Admin System/Deposits/Revenue/Settings (collection QR upload control, no placeholder UPI), mobile bottom navigation. Evidence: `capture/live-2027-01-01/` (`production-browser-report.json` + 11 screenshots).
+- **Board and fantasy recovery:** production carried a legacy backlog of 11 live / 5 upcoming fixtures and zero fantasy contests after rollout. One-time normalization backdated six legacy live fixtures (no open bets, no active fantasy contests) past their 90-minute window; the normal maintenance cycle then finished them, and the sport-floor replenisher restored the steady-state board: **15 open = 4 live + 11 upcoming**, upcoming floors football 6, tennis 2, cricket 1, kabaddi 1, basketball 1. **19X T20 Showdown** is `open` on an upcoming cricket fixture (Kolkata Tigers vs Punjab Panthers, lock 16:37 UTC, ₹100 entry).
+- **Dependency audit:** `npm audit --omit=dev --audit-level=high` reports **0 vulnerabilities** for both backend and frontend.
+- No `severity>=ERROR` Cloud Run log entries after the revision rollout.
+
+The remaining external/operator prerequisites in §4 are unchanged and still required before real-money launch.

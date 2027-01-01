@@ -36,4 +36,5 @@ The reference research captures used during the visual study are retained only i
 - `capture/a11y-audit/` — accessibility smoke report (29 routes, zero findings).
 - `capture/categories/` — Bingo, Poker, TV Games, Lotto, Toto, Scratch Cards, Hunting & Fishing, Other Games, Quick Play, Results and Statistics pages.
 - `capture/live-feed/` — live scores, cricket match centre, commentary and squads.
+- `capture/live-2027-01-01/` — production evidence for the dark-first release (Cloud Run revision `xbet365-00015-nnd`): `production-browser-audit.mjs` **25/25** checks, zero console/page errors, zero mobile overflow, with 11 desktop/mobile screenshots (`production-browser-report.json`).
 - `capture/live-2026-12-19/` and `capture/live-2026-12-20/` — earlier live Cloud Run deployment evidence (https://xbet365-yf3vte6pka-uc.a.run.app).
