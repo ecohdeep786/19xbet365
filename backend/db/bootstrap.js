@@ -15,6 +15,7 @@ import { hashPassword, randomReferral, randomToken } from "../src/lib/crypto.js"
 import { appendAudit } from "../src/lib/audit.js";
 import { applyMigrations } from "./applyMigrations.js";
 import { CONTENT_PAGES } from "./content.js";
+import { FANTASY_PLAYERS } from "./fantasyPlayers.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const catalog = JSON.parse(readFileSync(join(__dirname, "..", "..", "shared", "catalog.json"), "utf8"));
@@ -161,6 +162,17 @@ async function main() {
         `INSERT INTO matches (id, sport, league, home_team, away_team, start_time, status, minute, score_home, score_away, odds_home, odds_draw, odds_away, featured, is_demo)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,true) ON CONFLICT (id) DO NOTHING`,
         [m.id, m.sport, m.league, m.homeTeam, m.awayTeam, startTime, m.status, m.minute, m.scoreHome, m.scoreAway, m.oddsHome, m.oddsDraw, m.oddsAway, m.featured]
+      );
+    }
+
+    for (const p of FANTASY_PLAYERS) {
+      await client.query(
+        `INSERT INTO fantasy_players (id, sport, team, name, role, salary, active)
+         VALUES ($1,'cricket',$2,$3,$4,$5,true)
+         ON CONFLICT (id) DO UPDATE SET
+           team = EXCLUDED.team, name = EXCLUDED.name, role = EXCLUDED.role,
+           salary = EXCLUDED.salary, active = true`,
+        [p.id, p.team, p.name, p.role, p.salary]
       );
     }
 
