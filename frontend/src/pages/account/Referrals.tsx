@@ -4,7 +4,7 @@ import { api } from "../../lib/api";
 import { useAuth } from "../../state/AuthContext";
 import { useToast } from "../../state/ToastContext";
 import { Badge, CopyButton, EmptyState, ErrorState, Skeleton } from "../../components/UI";
-import { dateShort } from "../../lib/format";
+import { dateShort, vc } from "../../lib/format";
 
 interface Referral { id: string; status: string; created_at: string; display_name: string; joined_at: string }
 
@@ -66,7 +66,7 @@ export function AccountReferrals() {
           <EmptyState icon={<Users size={22} />} title="No referrals yet" body="Share your code or link. When a friend joins and completes a round, the cash reward appears here." />
         ) : (
           <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Player</th><th>Joined</th><th>Status</th><th>Reward</th></tr></thead><tbody>
-            {referrals.map((referral) => <tr key={referral.id}><td><strong>{referral.display_name}</strong></td><td className="muted-cell">{dateShort(referral.joined_at || referral.created_at)}</td><td><Badge tone={referral.status === "rewarded" ? "lime" : "outline"}>{referral.status}</Badge></td><td>{referral.status === "rewarded" ? "1,000 coins" : "Pending"}</td></tr>)}
+            {referrals.map((referral) => <tr key={referral.id}><td><strong>{referral.display_name}</strong></td><td className="muted-cell">{dateShort(referral.joined_at || referral.created_at)}</td><td><Badge tone={referral.status === "rewarded" ? "lime" : "outline"}>{referral.status}</Badge></td><td>{referral.status === "rewarded" ? vc(1000) : "Pending"}</td></tr>)}
           </tbody></table></div>
         )}
       </div>

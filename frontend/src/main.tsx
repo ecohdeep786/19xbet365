@@ -20,6 +20,7 @@ import "./styles/sportsbook-v2.css";
 import "./styles/card-games.css";
 import "./styles/live.css";
 import "./styles/session.css";
+import "./styles/apple-dark.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

@@ -39,7 +39,8 @@ async function login(emailValue, passwordValue) {
   await p.getByPlaceholder("you@example.com").fill(emailValue);
   await p.getByPlaceholder("Your password").fill(passwordValue);
   await p.getByRole("button", { name: /^Sign in/i }).click();
-  await p.waitForTimeout(1000);
+  await p.waitForFunction(() => !window.location.hash.includes("/login"), null, { timeout: 15000 });
+  await p.waitForTimeout(500);
 }
 
 try {
@@ -53,7 +54,7 @@ try {
   const wh = await fetch(`${BASE}/api/deposits/qr/webhook`, { method: "POST", headers: { "Content-Type": "application/json", "x-19x-signature": signature }, body: raw });
   check("QR webhook credits deposit", wh.status === 200, wh.status);
   for (let i = 0; i < 60; i += 1) {
-    await player.req("/api/games/limbo-velocity/play", { method: "POST", body: JSON.stringify({ stake: 50, params: { target: 1.2 } }) });
+    await player.req("/api/games/limbo-velocity/play", { method: "POST", body: JSON.stringify({ stake: 50, params: { target: 1.01 } }) });
   }
   await player.req("/api/verification", { method: "POST", body: JSON.stringify({ legalName: "Compliance QA", dateOfBirth: "1993-03-10", country: "India", address: "22 Compliance Road, Pune", documentType: "passport", documentReference: `PASS-${stamp}` }) });
 
@@ -62,18 +63,18 @@ try {
   await p.goto(`${BASE}/#/admin/compliance`, { waitUntil: "networkidle" });
   await p.waitForTimeout(700);
   await p.getByRole("button", { name: "KYC review" }).click();
-  await p.waitForTimeout(400);
   const kycRow = p.locator(".compliance-row").filter({ hasText: email }).first();
+  await kycRow.waitFor({ timeout: 20000 });
   check("admin sees KYC record", (await kycRow.count()) > 0);
   await kycRow.getByRole("button", { name: /^Approve$/ }).click();
-  await p.waitForTimeout(900);
-  check("admin approves KYC", /approved/i.test(await p.locator(".compliance-row").filter({ hasText: email }).first().innerText()));
+  await p.waitForFunction((value) => [...document.querySelectorAll(".compliance-row")].some((el) => el.innerText.includes(value) && /approved/i.test(el.innerText)), email, { timeout: 15000 });
+  check("admin approves KYC", true);
   await p.screenshot({ path: `${OUT}/01-admin-kyc-approved.jpeg` });
 
   // Player requests bank withdrawal through the UI.
   await login(email, password);
   await p.goto(`${BASE}/#/account/withdraw`, { waitUntil: "networkidle" });
-  await p.waitForTimeout(700);
+  await p.getByText(/Wagering complete/i).waitFor({ timeout: 20000 });
   const withdrawText = await p.locator(".account-main").innerText();
   check("withdraw page shows 3x requirement met", /Wagering complete/i.test(withdrawText) && /Unlocked/i.test(withdrawText));
   await p.getByLabel(/^Amount/).fill("500");
@@ -84,7 +85,7 @@ try {
   await p.getByLabel(/IFSC code/i).fill("HDFC0001234");
   await p.getByLabel(/UPI ID/i).fill("compliance.qa@upi");
   await p.getByRole("button", { name: /Request withdrawal/i }).click();
-  await p.waitForTimeout(1100);
+  await p.locator(".account-main .data-table tbody tr").first().waitFor({ timeout: 20000 });
   const afterRequest = await p.locator(".account-main").innerText();
   check("withdrawal requested via UI", /pending/i.test(afterRequest) && /5544/.test(afterRequest) && !afterRequest.includes("998877665544"));
   await p.screenshot({ path: `${OUT}/02-withdraw-pending.jpeg` });
@@ -92,32 +93,31 @@ try {
   // Admin sees full bank details, approves, and marks paid.
   await login("admin@19xbet365.test", "19X#2026");
   await p.goto(`${BASE}/#/admin/compliance`, { waitUntil: "networkidle" });
-  await p.waitForTimeout(700);
   const row = p.locator(".compliance-row").filter({ hasText: email }).first();
+  await row.waitFor({ timeout: 20000 });
   const rowText = await row.innerText();
   check("admin bank details are masked by default", rowText.includes("Compliance QA") && rowText.includes("HDFC Bank") && rowText.includes("5544") && !rowText.includes("998877665544") && !rowText.includes("compliance.qa@upi"));
   await row.getByRole("button", { name: /Reveal bank details/i }).click();
   await p.waitForSelector(".modal");
   await p.locator(".modal").getByPlaceholder(/Verifying payout account/i).fill("QA payout verification");
   await p.locator(".modal").getByRole("button", { name: /Reveal details/i }).click();
-  await p.waitForTimeout(700);
+  await p.getByText("998877665544").first().waitFor({ timeout: 15000 });
   const revealedRowText = await p.locator(".compliance-row").filter({ hasText: email }).first().innerText();
   check("admin sees complete bank details after audited reveal", revealedRowText.includes("998877665544") && revealedRowText.includes("HDFC0001234") && revealedRowText.includes("compliance.qa@upi"));
   await p.screenshot({ path: `${OUT}/03-admin-withdrawal-review.jpeg` });
   await p.locator(".compliance-row").filter({ hasText: email }).first().getByRole("button", { name: /^Approve$/ }).click();
-  await p.waitForTimeout(700);
   await p.locator(".compliance-row").filter({ hasText: email }).first().getByRole("button", { name: /Mark paid/i }).click();
   await p.waitForSelector(".modal");
   await p.locator(".modal").getByPlaceholder(/UTR \/ bank reference/i).fill(`UTR-COMP-${stamp}`);
   await p.locator(".modal").getByRole("button", { name: /Record bank payment/i }).click();
-  await p.waitForTimeout(900);
-  check("admin marks withdrawal paid", /paid/i.test(await p.locator(".compliance-row").filter({ hasText: email }).first().innerText()));
+  await p.waitForFunction((value) => [...document.querySelectorAll(".compliance-row")].some((el) => el.innerText.includes(value) && /\bpaid\b/i.test(el.innerText)), email, { timeout: 15000 });
+  check("admin marks withdrawal paid", true);
   await p.screenshot({ path: `${OUT}/04-admin-withdrawal-paid.jpeg` });
 
   // Player sees final paid history.
   await login(email, password);
   await p.goto(`${BASE}/#/account/withdraw`, { waitUntil: "networkidle" });
-  await p.waitForTimeout(600);
+  await p.getByText(`UTR-COMP-${stamp}`).waitFor({ timeout: 20000 });
   const finalText = await p.locator(".account-main").innerText();
   check("player sees paid withdrawal", /paid/i.test(finalText) && finalText.includes(`UTR-COMP-${stamp}`));
   await p.screenshot({ path: `${OUT}/05-player-withdraw-paid.jpeg` });

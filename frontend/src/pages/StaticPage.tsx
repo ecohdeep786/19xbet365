@@ -36,6 +36,19 @@ const KICKERS: Record<string, string> = {
   "responsible-gaming": "Safety"
 };
 
+// Render an accurate heading immediately while the CMS copy loads, so slow
+// networks never flash a generic placeholder title for a known page.
+const FALLBACK_TITLES: Record<string, string> = {
+  about: "About 19xbet365",
+  terms: "Terms and Conditions",
+  privacy: "Privacy Policy",
+  cookies: "Cookie Policy",
+  "bonus-terms": "Bonus Terms",
+  aml: "AML & KYC Policy",
+  affiliates: "Affiliate Programme",
+  "responsible-gaming": "Responsible Gaming"
+};
+
 export function StaticPage({ slug }: { slug: string }) {
   const [page, setPage] = useState<ContentPage | null>(null);
   const [loading, setLoading] = useState(true);
@@ -64,7 +77,7 @@ export function StaticPage({ slug }: { slug: string }) {
       <div className="page-hero compact-hero static-hero">
         <div className="page-shell">
           <span className="eyebrow">{KICKERS[slug] || "19xbet365"}{page?.category && page.category.toLowerCase() !== (KICKERS[slug] || "").toLowerCase() ? ` · ${page.category}` : ""}</span>
-          <h1>{page?.title || "19xbet365"}</h1>
+          <h1>{page?.title || FALLBACK_TITLES[slug] || "19xbet365"}</h1>
           <p>{slug === "responsible-gaming" ? "Tools, limits, and support for keeping play in its place." : "Clear, plain-language information about how 19xbet365 works and what is enabled."}</p>
           <div className="static-hero-meta"><Badge tone="outline">UPI QR gaming platform</Badge><span><ShieldCheck size={14} /> Indian Rupees (INR)</span>{page?.updated_at && <span>Updated {dateShort(page.updated_at)}</span>}</div>
         </div>

@@ -50,11 +50,13 @@ try {
   await page.waitForTimeout(500);
   const sportsText = await page.locator("body").innerText();
   check("sports board lists Kabaddi", /Kabaddi/i.test(sportsText) && (await page.locator(".sport-filter").count()) >= 13, await page.locator(".sport-filter").count());
-  const footballRow = page.locator(".match-row").filter({ hasText: "football" }).first();
+  // Use an upcoming football fixture: live matches intentionally trim and
+  // reprice their totals/correct-score lines as the match progresses.
+  const footballRow = page.locator(".match-row:not(.is-live):not(.is-finished)").filter({ hasText: "football" }).first();
   const moreBtn = footballRow.locator(".odds-more-btn").first();
   await moreBtn.scrollIntoViewIfNeeded();
   await moreBtn.click();
-  await page.waitForTimeout(350);
+  await footballRow.locator(".match-markets-panel .market-group").filter({ hasText: "Correct Score" }).waitFor({ timeout: 15000 });
   const marketsText = await footballRow.locator(".match-markets-panel").innerText();
   check("expanded match row shows Sportsbook 2.0 markets", /Draw No Bet/i.test(marketsText) && /Total Goals 2\.5/i.test(marketsText) && /Correct Score/i.test(marketsText) && /Team Total Goals 1\.5/i.test(marketsText), marketsText.slice(0, 100).replace(/\n/g, " | "));
   check("expanded panel links to match centre", (await footballRow.locator(".match-markets-head a").getAttribute("href") || "").includes("/event/"));
@@ -114,7 +116,7 @@ try {
   await page.locator("#slip-stake").fill("25");
   await page.waitForTimeout(200);
   await page.locator(".bet-slip").getByRole("button", { name: /Place 3 bets/i }).click();
-  await page.waitForTimeout(1400);
+  await page.waitForFunction(() => /3 bets placed/i.test(document.querySelector(".toast-stack")?.textContent || ""), null, { timeout: 20000 });
   const toast = await page.locator(".toast-stack").innerText().catch(() => "");
   check("system bet placement succeeds from UI", /3 bets placed/i.test(toast) && /Total stake ₹75\.00/i.test(toast), toast.slice(0, 130).replace(/\n/g, " | "));
   const betsAfterSystem = await page.evaluate(async () => (await (await fetch("/api/player/bets")).json()).bets);
@@ -134,28 +136,35 @@ try {
   }, cashMatch.id);
   const cashBetId = placed.bet.id;
   await page.goto(`${BASE}/#/account/bets`, { waitUntil: "networkidle" });
-  await page.waitForTimeout(900);
   const cashCard = page.locator(".bet-card").filter({ hasText: cashBetId.slice(0, 8).toUpperCase() }).first();
+  await cashCard.waitFor({ timeout: 20000 });
   check("open bet card shows cash-out offer", (await cashCard.count()) > 0 && /Cash-out offer/i.test(await cashCard.innerText()) && (await cashCard.getByRole("button", { name: /Cash out/i }).count()) > 0, await cashCard.innerText().then((text) => text.slice(0, 90).replace(/\n/g, " | ")));
   await cashCard.screenshot({ path: `${OUT}/06-open-bet-cashout.png` });
   await cashCard.getByRole("button", { name: /Cash out/i }).first().click();
-  await page.waitForTimeout(300);
+  await cashCard.locator(".bet-cashout-confirm").waitFor({ timeout: 10000 });
   check("cash-out asks for inline confirmation", (await cashCard.locator(".bet-cashout-confirm").count()) === 1 && /Confirm cash out/i.test(await cashCard.innerText()));
   await cashCard.getByRole("button", { name: /Confirm cash out/i }).click();
-  await page.waitForTimeout(1200);
-  const cashToast = await page.locator(".toast-stack").innerText().catch(() => "");
+  await page.waitForFunction(() => /Cashed out for/i.test(document.querySelector(".toast-stack")?.textContent || ""), null, { timeout: 20000 });
   const cashedCard = page.locator(".bet-card").filter({ hasText: cashBetId.slice(0, 8).toUpperCase() }).first();
+  await page.waitForFunction((idPrefix) => {
+    const cards = [...document.querySelectorAll(".bet-card")];
+    return cards.some((card) => (card.textContent || "").includes(idPrefix) && /CASHED OUT/i.test(card.textContent || ""));
+  }, cashBetId.slice(0, 8).toUpperCase(), { timeout: 20000 });
+  const cashToast = await page.locator(".toast-stack").innerText().catch(() => "");
   check("cash out completes from UI and marks ticket", /Cashed out for/i.test(cashToast) && /CASHED OUT/i.test(await cashedCard.innerText()), cashToast.slice(0, 100));
   await page.screenshot({ path: `${OUT}/07-bets-cashed-out.png`, fullPage: false });
   await page.getByRole("tab", { name: /Cashed out/i }).click();
-  await page.waitForTimeout(400);
+  await page.locator(".bet-list").getByText("CASHED OUT", { exact: false }).first().waitFor({ timeout: 10000 });
   check("cashed-out tab filters tickets", /CASHED OUT/i.test(await page.locator(".bet-list").innerText()) && (await page.locator(".bet-card").count()) >= 1);
 
   // 6. Bet slip "My open bets" tab.
   await page.locator(".slip-trigger").click();
-  await page.waitForTimeout(400);
+  await page.locator(".bet-slip").waitFor({ state: "visible", timeout: 10000 });
   await page.getByRole("tab", { name: /My open bets/i }).click();
-  await page.waitForTimeout(900);
+  await page.waitForFunction(() => {
+    const slip = document.querySelector(".bet-slip");
+    return Boolean(slip) && !slip.querySelector(".skeleton") && (slip.textContent || "").length > 40;
+  }, null, { timeout: 15000 });
   const openTabText = await page.locator(".bet-slip").innerText();
   check("bet slip open-bets tab lists live cash-out offers", /My open bets/i.test(openTabText) || /OPEN/i.test(openTabText), openTabText.slice(0, 110).replace(/\n/g, " | "));
   await page.locator(".bet-slip").getByRole("button", { name: /Close bet slip/i }).click();

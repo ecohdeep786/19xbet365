@@ -93,6 +93,7 @@
 .bookmaker .match-centre-main { display: grid; gap: 14px; min-width: 0; }
 .bookmaker .match-centre-rail { display: grid; gap: 12px; position: sticky; top: 106px; }
 .bookmaker .match-centre-hero { padding: 18px 20px; background: linear-gradient(135deg, #ffffff 0%, #f4f8fc 60%, #eef5fb 100%); }
+.bookmaker .match-centre-hero-skeleton { padding: 18px 20px; }
 .bookmaker .match-centre-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .bookmaker .match-centre-league { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .bookmaker .match-centre-scoreboard { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 22px 4px 16px; }

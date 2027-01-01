@@ -287,7 +287,7 @@ export function PlinkoGame(props: GameProps) {
             <div className="segmented small">{(["low", "medium", "high"] as const).map((value) => <button key={value} className={risk === value ? "active" : ""} onClick={() => setRisk(value)} disabled={dropping}>{value}</button>)}</div>
           </div>
         </div>
-        <div className="plinko-board" style={{ minHeight: 290 }}>
+        <div className="plinko-board">
           <div className="plinko-pegs">
             {Array.from({ length: rows }, (_, row) => (
               <div className="peg-row" key={row}>
@@ -300,7 +300,7 @@ export function PlinkoGame(props: GameProps) {
           )}
           <div className="plinko-buckets">
             {table.map((value, index) => (
-              <span key={index} className={classNames("plinko-bucket", value >= 3 ? "high" : value >= 1 ? "mid" : "low", bucket === index && !dropping && "landed")}>{value.toFixed(value < 1 ? 1 : 1)}x</span>
+              <span key={index} className={classNames("plinko-bucket", value >= 3 ? "high" : value >= 1 ? "mid" : "low", bucket === index && !dropping && "landed")}>{value >= 10 ? Math.round(value) : value.toFixed(1)}x</span>
             ))}
           </div>
         </div>

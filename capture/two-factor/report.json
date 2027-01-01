@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T14:48:22.384Z",
+  "generatedAt": "2026-12-29T12:26:34.480Z",
   "total": 10,
   "passed": 10,
   "failed": [],
@@ -12,12 +12,12 @@
     {
       "name": "authenticator QR and setup key are shown",
       "pass": true,
-      "detail": "R7NJOBA4HALB"
+      "detail": "UEBWC7JNKRQ3"
     },
     {
       "name": "enabling 2FA shows 8 one-time recovery codes",
       "pass": true,
-      "detail": "6FB62-36349"
+      "detail": "1CBBB-24B06"
     },
     {
       "name": "two-factor card shows Enabled state",

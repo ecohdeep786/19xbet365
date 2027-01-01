@@ -7,10 +7,35 @@ export async function getPlatformSettings(keys, runner = null) {
   return Object.fromEntries(result.rows.map((row) => [row.key, row.value]));
 }
 
+const SETTINGS_CACHE_TTL_MS = 1500;
+let settingsCache = null;
+let settingsCacheAt = 0;
+let settingsPending = null;
+
+/** Drop the short-lived settings cache immediately after an admin update. */
+export function invalidatePlatformSettingsCache() {
+  settingsCache = null;
+  settingsCacheAt = 0;
+  settingsPending = null;
+}
+
 export async function getAllPlatformSettings(runner = null) {
-  const exec = runner ? runner.query.bind(runner) : query;
-  const result = await exec("SELECT key, value FROM platform_settings ORDER BY key");
-  return Object.fromEntries(result.rows.map((row) => [row.key, row.value]));
+  if (runner) {
+    const result = await runner.query("SELECT key, value FROM platform_settings ORDER BY key");
+    return Object.fromEntries(result.rows.map((row) => [row.key, row.value]));
+  }
+  const now = Date.now();
+  if (settingsCache && now - settingsCacheAt < SETTINGS_CACHE_TTL_MS) return settingsCache;
+  if (settingsPending) return settingsPending;
+  settingsPending = query("SELECT key, value FROM platform_settings ORDER BY key")
+    .then((result) => {
+      const value = Object.fromEntries(result.rows.map((row) => [row.key, row.value]));
+      settingsCache = value;
+      settingsCacheAt = Date.now();
+      return value;
+    })
+    .finally(() => { settingsPending = null; });
+  return settingsPending;
 }
 
 export function settingBool(value, fallback = false) {

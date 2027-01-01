@@ -86,7 +86,7 @@ export function AccountLayout() {
           </div>
           <div className="account-nav-note"><ShieldCheck size={15} /> UPI QR deposits · bank withdrawals after 3× wagering.</div>
         </aside>
-        <main className="account-main"><EmailVerificationBanner /><Suspense fallback={<div className="route-loading" aria-busy="true"><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div>}><Outlet /></Suspense></main>
+        <main className="account-main"><EmailVerificationBanner /><Suspense fallback={<div className="route-loading account-route-loading" aria-busy="true"><Skeleton className="sk-title" /><Skeleton className="sk-line w50" /><div className="panel"><Skeleton className="sk-match-block" /></div></div>}><Outlet /></Suspense></main>
       </div>
     </div>
   );

@@ -1,0 +1,2238 @@
+/* ==========================================================================
+   19xbet365 — Apple-inspired dark theme (OLED black, graphite glass, hairlines)
+   Loaded last: supersedes the light bookmaker theme and legacy teal accents.
+   ========================================================================== */
+
+:root,
+.bookmaker {
+  --bg: #000000;
+  --bg-soft: #0b0b0d;
+  --surface: #121214;
+  --surface-2: #1a1a1d;
+  --surface-3: #242428;
+  --surface-glass: rgba(24, 24, 27, 0.78);
+  --line: rgba(255, 255, 255, 0.085);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --text: #f5f5f7;
+  --text-soft: #c7c7cc;
+  --muted: #98989f;
+  --muted-2: #8e8e93;
+  --cyan: #0a84ff;
+  --cyan-deep: #0071e3;
+  --lime: #30d158;
+  --lime-deep: #248a3d;
+  --coral: #ff453a;
+  --violet: #bf5af2;
+  --amber: #ff9f0a;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.62);
+  --shadow-soft: 0 10px 34px rgba(0, 0, 0, 0.42);
+  --radius: 20px;
+  --radius-sm: 14px;
+  --radius-xs: 10px;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI Variable Display", "Segoe UI", "Roboto", Arial, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI Variable Text", "Segoe UI", "Roboto", Arial, sans-serif;
+  --apple-blue: #0a84ff;
+  --apple-green: #30d158;
+  --apple-red: #ff453a;
+  --apple-amber: #ff9f0a;
+  --apple-violet: #bf5af2;
+  --apple-glass: rgba(28, 28, 30, 0.82);
+  --apple-hairline: rgba(255, 255, 255, 0.08);
+  --apple-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --ink: #f5f5f7;
+}
+
+html { color-scheme: dark; background: #000; }
+
+body {
+  background: #000;
+  color: var(--text);
+  font-family: var(--font-body);
+  letter-spacing: -0.005em;
+}
+
+body::before {
+  background:
+    radial-gradient(820px 460px at 82% -10%, rgba(10, 132, 255, 0.10), transparent 64%),
+    radial-gradient(620px 420px at 4% 6%, rgba(191, 90, 242, 0.055), transparent 62%),
+    linear-gradient(180deg, #060608 0%, #000 46%, #000 100%);
+}
+
+::selection { background: rgba(10, 132, 255, 0.38); color: #fff; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #08080a; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; border: 2px solid #08080a; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.26); }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+h1, h2, h3, h4, h5 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: var(--text);
+}
+
+/* Boot splash */
+.boot-splash {
+  position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; align-content: center; gap: 18px;
+  background: #000; color: #f5f5f7;
+}
+.boot-mark {
+  width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center;
+  background: linear-gradient(145deg, #0a84ff, #0060df); color: #fff;
+  font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; letter-spacing: -0.04em;
+  box-shadow: 0 18px 50px rgba(10, 132, 255, 0.35);
+}
+.boot-line { width: 84px; height: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); overflow: hidden; position: relative; }
+.boot-line::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 42%; border-radius: inherit;
+  background: #0a84ff; animation: bootSlide 1.1s ease-in-out infinite;
+}
+@keyframes bootSlide { 0% { left: -42%; } 100% { left: 100%; } }
+
+/* ==========================================================================
+   Bookmaker shell + type
+   ========================================================================== */
+.bookmaker {
+  color-scheme: dark;
+  background: #000;
+  color: var(--text);
+  --bg: #000000;
+  --bg-soft: #0b0b0d;
+  --surface: #121214;
+  --surface-2: #1a1a1d;
+  --surface-3: #242428;
+  --surface-glass: rgba(24, 24, 27, 0.78);
+  --line: rgba(255, 255, 255, 0.085);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --text: #f5f5f7;
+  --text-soft: #c7c7cc;
+  --muted: #98989f;
+  --muted-2: #8e8e93;
+  --cyan: #0a84ff;
+  --cyan-deep: #0071e3;
+  --lime: #30d158;
+  --lime-deep: #248a3d;
+  --coral: #ff453a;
+  --violet: #bf5af2;
+  --amber: #ff9f0a;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.62);
+  --shadow-soft: 0 10px 34px rgba(0, 0, 0, 0.42);
+  --radius: 20px;
+  --radius-sm: 14px;
+  --radius-xs: 10px;
+}
+.bookmaker .site-main { background: transparent; }
+.bookmaker h1, .bookmaker h2, .bookmaker h3, .bookmaker h4 { color: var(--text); font-weight: 700; letter-spacing: -0.03em; }
+.bookmaker h1 { line-height: 1.04; }
+.bookmaker h2 { font-size: clamp(1.45rem, 2.2vw, 2rem); }
+.bookmaker h3 { font-size: 1.1rem; }
+.bookmaker p { color: var(--text-soft); }
+.bookmaker ::selection { background: rgba(10, 132, 255, 0.4); color: #fff; }
+.bookmaker ::-webkit-scrollbar-track { background: #08080a; }
+.bookmaker ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-color: #08080a; }
+
+.bookmaker .eyebrow {
+  color: #64b5ff;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.bookmaker .muted-small { color: var(--muted); }
+.bookmaker .text-btn { color: #64b5ff; font-weight: 600; font-family: var(--font-body); letter-spacing: 0; }
+.bookmaker .text-btn:hover { color: #fff; }
+.bookmaker .section-link { color: #64b5ff; border-color: transparent; font-family: var(--font-body); letter-spacing: 0; font-weight: 600; }
+.bookmaker .section-link:hover { color: #fff; border-color: transparent; }
+.bookmaker .lime-text { color: #4cd964 !important; }
+.bookmaker .cyan-text { color: #64b5ff !important; }
+.bookmaker .coral-text { color: #ff6961 !important; }
+.bookmaker .amber-text { color: #ffb340 !important; }
+
+/* Buttons — Apple capsule language */
+.bookmaker .btn {
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.86rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  height: 42px;
+  padding: 0 20px;
+  box-shadow: none;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+}
+.bookmaker .btn:hover:not(:disabled) { transform: translateY(-1px); }
+.bookmaker .btn:active:not(:disabled) { transform: translateY(0) scale(0.985); }
+.bookmaker .btn-sm { height: 34px; font-size: 0.78rem; padding: 0 14px; }
+.bookmaker .btn-lg { height: 50px; font-size: 0.94rem; padding: 0 26px; }
+.bookmaker .btn-primary { background: #0071e3; border-color: transparent; color: #fff; box-shadow: 0 8px 24px rgba(10, 132, 255, 0.28); }
+.bookmaker .btn-primary:hover:not(:disabled) { background: #0066cc; border-color: transparent; box-shadow: 0 10px 28px rgba(10, 132, 255, 0.36); }
+.bookmaker .btn-lime { background: #30d158; border-color: transparent; color: #00230c; box-shadow: 0 8px 24px rgba(48, 209, 88, 0.22); }
+.bookmaker .btn-lime:hover:not(:disabled) { background: #28bd4e; border-color: transparent; color: #00230c; box-shadow: 0 10px 28px rgba(48, 209, 88, 0.3); }
+.bookmaker .btn-secondary { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.1); color: #f5f5f7; }
+.bookmaker .btn-secondary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.16); }
+.bookmaker .btn-ghost { background: transparent; border-color: rgba(255, 255, 255, 0.16); color: var(--text-soft); }
+.bookmaker .btn-ghost:hover:not(:disabled) { color: #fff; border-color: rgba(255, 255, 255, 0.32); background: rgba(255, 255, 255, 0.06); }
+.bookmaker .btn-danger { background: rgba(255, 69, 58, 0.14); border-color: rgba(255, 69, 58, 0.3); color: #ff7b73; }
+.bookmaker .btn-danger:hover:not(:disabled) { background: rgba(255, 69, 58, 0.22); }
+.bookmaker .btn-outline { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.14); color: #f5f5f7; }
+.bookmaker .btn-outline:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+
+.icon-btn { border-radius: 999px; color: var(--text-soft); }
+.icon-btn:hover, .icon-btn.active { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: rgba(255, 255, 255, 0.12); }
+
+/* Badges */
+.badge, .bookmaker .badge {
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.68rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  min-height: 24px;
+  padding: 0 10px;
+}
+.bookmaker .badge-neutral { background: rgba(255, 255, 255, 0.08); color: var(--text-soft); border-color: transparent; }
+.bookmaker .badge-lime { background: rgba(48, 209, 88, 0.14); border-color: rgba(48, 209, 88, 0.24); color: #4cd964; }
+.bookmaker .badge-cyan { background: rgba(10, 132, 255, 0.14); border-color: rgba(10, 132, 255, 0.28); color: #64b5ff; }
+.bookmaker .badge-coral { background: rgba(255, 69, 58, 0.14); border-color: rgba(255, 69, 58, 0.28); color: #ff6961; }
+.bookmaker .badge-violet { background: rgba(191, 90, 242, 0.14); border-color: rgba(191, 90, 242, 0.3); color: #da8fff; }
+.bookmaker .badge-amber { background: rgba(255, 159, 10, 0.14); border-color: rgba(255, 159, 10, 0.3); color: #ffb340; }
+.bookmaker .badge-outline { border-color: rgba(255, 255, 255, 0.18); color: var(--text-soft); background: transparent; }
+.bookmaker .status-dot.status-active { background: #30d158; box-shadow: 0 0 0 4px rgba(48, 209, 88, 0.14); }
+.bookmaker .live-pulse { background: #ff453a; box-shadow: 0 0 0 0 rgba(255, 69, 58, 0.5); }
+.bookmaker .age-badge { border-color: rgba(255, 159, 10, 0.45); color: #ffb340; background: rgba(255, 159, 10, 0.08); }
+.bookmaker .status-pill { background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+.bookmaker .status-pill.active, .bookmaker .status-pill.resolved, .bookmaker .status-pill.approved { background: rgba(48, 209, 88, 0.14); color: #4cd964; }
+.bookmaker .status-pill.suspended, .bookmaker .status-pill.rejected { background: rgba(255, 69, 58, 0.14); color: #ff6961; }
+.bookmaker .status-pill.pending { background: rgba(255, 159, 10, 0.14); color: #ffb340; }
+.bookmaker .status-pill.open { background: rgba(10, 132, 255, 0.14); color: #64b5ff; }
+.bookmaker .status-pill.closed, .bookmaker .status-pill.revoked { background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+
+/* ==========================================================================
+   Header — floating glass bar
+   ========================================================================== */
+.bookmaker .site-header {
+  background: rgba(8, 8, 10, 0.78);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+.bookmaker .header-accent { display: none; }
+.bookmaker .header-shell { gap: 8px 14px; padding: 9px 0 7px; }
+.bookmaker .logo-mark {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: linear-gradient(145deg, #2a9bff 0%, #0a84ff 46%, #0055c4 100%);
+  color: #fff; font-weight: 800; font-size: 0.8rem; letter-spacing: -0.04em;
+  box-shadow: 0 4px 14px rgba(10, 132, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.bookmaker .logo-word { color: #f5f5f7; letter-spacing: 0.01em; font-weight: 700; font-size: 1.04rem; }
+.bookmaker .logo-word span { color: #64b5ff; font-weight: 600; }
+
+.bookmaker .desktop-nav {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  border-radius: 999px;
+  height: 42px;
+  padding: 4px;
+  gap: 2px;
+  overflow: visible;
+}
+.bookmaker .nav-link {
+  height: 32px;
+  border-radius: 999px;
+  color: #a1a1a6;
+  padding: 0 12px;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.bookmaker .nav-link:hover { color: #f5f5f7; background: rgba(255, 255, 255, 0.08); }
+.bookmaker .nav-link.active { color: #fff; background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+.bookmaker .nav-link::after { display: none; }
+.bookmaker .nav-link .nav-icon { color: #8e8e93; opacity: 1; }
+.bookmaker .nav-link:hover .nav-icon, .bookmaker .nav-link.active .nav-icon { color: #64b5ff; }
+.bookmaker .nav-group { align-items: center; }
+
+.bookmaker .nav-panel {
+  background: rgba(28, 28, 30, 0.9);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+  backdrop-filter: saturate(180%) blur(30px);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.66), var(--apple-inset);
+  border-radius: 20px;
+  padding: 16px;
+  color: var(--text);
+}
+.bookmaker .nav-panel .eyebrow { color: #64b5ff; }
+.bookmaker .nav-panel-note { color: var(--muted-2); }
+.bookmaker .nav-panel-item { border: 1px solid transparent; border-radius: 12px; }
+.bookmaker .nav-panel-item:hover { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.07); }
+.bookmaker .nav-panel-item strong { color: #f5f5f7; }
+.bookmaker .nav-panel-item span { color: var(--muted); }
+.bookmaker .nav-panel-icon { background: rgba(10, 132, 255, 0.14); color: #64b5ff; border-radius: 9px; }
+
+.bookmaker .header-actions { gap: 6px; }
+.bookmaker .header-actions .icon-btn {
+  width: 34px; height: 34px; min-width: 34px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.075); border-color: rgba(255, 255, 255, 0.08); color: #f5f5f7;
+}
+.bookmaker .header-actions .icon-btn:hover,
+.bookmaker .header-actions .icon-btn.active { background: rgba(255, 255, 255, 0.15); color: #fff; border-color: rgba(255, 255, 255, 0.14); }
+.bookmaker .header-locale {
+  color: #a1a1a6; border-color: rgba(255, 255, 255, 0.12); border-radius: 999px;
+  font-family: var(--font-body); font-size: 0.66rem; letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.04); padding: 4px 9px;
+}
+.bookmaker .header-balance {
+  background: rgba(48, 209, 88, 0.13); border-color: rgba(48, 209, 88, 0.24); border-radius: 999px; height: 34px;
+  color: #4cd964; font-family: var(--font-body); font-size: 0.78rem; font-weight: 600; padding: 0 12px;
+}
+.bookmaker .header-balance svg { color: #4cd964; }
+.bookmaker .account-trigger { color: #f5f5f7; border-radius: 999px; padding: 2px 6px 2px 2px; }
+.bookmaker .account-trigger:hover { background: rgba(255, 255, 255, 0.07); }
+.bookmaker .account-trigger-copy strong { color: #f5f5f7; font-weight: 600; }
+.bookmaker .account-trigger-copy small { color: var(--muted); }
+.bookmaker .account-trigger > svg { color: var(--muted); }
+.bookmaker .notification-count { background: #d92d20; color: #fff; border-color: #111113; }
+.bookmaker .header-login {
+  height: 34px; padding: 0 16px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f5f5f7; font-size: 0.8rem; font-weight: 600; letter-spacing: -0.005em; text-transform: none;
+}
+.bookmaker .header-login:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.bookmaker .header-login-icon { display: block; }
+.bookmaker .header-join {
+  height: 34px; padding: 0 16px; border-radius: 999px;
+  background: #30d158; border-color: transparent; color: #00230c;
+  font-size: 0.8rem; font-weight: 700; letter-spacing: -0.005em; text-transform: none;
+  box-shadow: 0 6px 18px rgba(48, 209, 88, 0.24);
+}
+.bookmaker .header-join:hover:not(:disabled) { background: #28bd4e; color: #00230c; box-shadow: 0 8px 22px rgba(48, 209, 88, 0.32); }
+.bookmaker .header-join svg { color: #00230c; }
+.bookmaker .slip-trigger {
+  height: 34px; border-radius: 999px;
+  background: rgba(10, 132, 255, 0.16); border-color: rgba(10, 132, 255, 0.3); color: #64b5ff;
+  font-size: 0.8rem; font-weight: 600; letter-spacing: -0.005em; text-transform: none; padding: 0 14px;
+}
+.bookmaker .slip-trigger:hover, .bookmaker .slip-trigger.has-items { border-color: rgba(10, 132, 255, 0.55); color: #fff; background: rgba(10, 132, 255, 0.28); }
+.bookmaker .slip-trigger em { background: #0a84ff; color: #fff; }
+.bookmaker .slip-count {
+  background: #d92d20; color: #fff; border-color: #0b0b0d; min-width: 18px; height: 18px;
+  font-family: var(--font-body); font-weight: 700;
+}
+
+.bookmaker .header-search {
+  background: rgba(28, 28, 30, 0.94);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  border-color: rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+}
+.bookmaker .header-search input { color: #f5f5f7; background: transparent; }
+.bookmaker .header-search input::placeholder { color: var(--muted-2); }
+.bookmaker .header-search svg { color: var(--muted); }
+.bookmaker .header-search kbd { color: var(--muted); border-color: rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.05); border-radius: 6px; }
+.bookmaker .header-ticker {
+  background: rgba(255, 255, 255, 0.028);
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  height: 30px;
+  mask-image: linear-gradient(90deg, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
+}
+.bookmaker .ticker-track span { color: #a1a1a6; font-size: 0.68rem; letter-spacing: 0.01em; }
+.bookmaker .ticker-track svg { color: #64b5ff; }
+
+/* Popovers, notifications and account menu */
+.bookmaker .popover {
+  background: rgba(28, 28, 30, 0.94);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+  backdrop-filter: saturate(180%) blur(30px);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.68), var(--apple-inset);
+  color: var(--text);
+  border-radius: 18px;
+}
+.bookmaker .popover-head { border-color: rgba(255, 255, 255, 0.08); color: #f5f5f7; }
+.bookmaker .popover-head strong { font-weight: 600; }
+.bookmaker .notification-item { color: var(--text-soft); border-color: rgba(255, 255, 255, 0.06); background: transparent; border-radius: 12px; }
+.bookmaker .notification-item:hover { background: rgba(255, 255, 255, 0.06); }
+.bookmaker .notification-item.unread { background: rgba(10, 132, 255, 0.1); }
+.bookmaker .notification-item strong { color: #f5f5f7; }
+.bookmaker .notification-item small { color: var(--muted); }
+.bookmaker .notification-item em { color: var(--muted-2); }
+.bookmaker .notification-icon { background: rgba(10, 132, 255, 0.16); color: #64b5ff; border-radius: 10px; }
+.bookmaker .notification-icon.type-security { background: rgba(255, 69, 58, 0.16); color: #ff6961; }
+.bookmaker .notification-icon.type-promo { background: rgba(48, 209, 88, 0.14); color: #4cd964; }
+.bookmaker .notification-icon.type-game { background: rgba(191, 90, 242, 0.16); color: #da8fff; }
+.bookmaker .notification-icon.type-system { background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+.bookmaker .popover-empty, .bookmaker .popover-link { color: var(--muted); border-color: rgba(255, 255, 255, 0.08); }
+.bookmaker .popover-link { color: #64b5ff; }
+.bookmaker .account-menu-head { border-color: rgba(255, 255, 255, 0.08); }
+.bookmaker .account-menu-head strong { color: #f5f5f7; }
+.bookmaker .account-menu-head small { color: var(--muted); }
+.bookmaker .account-menu-balance { background: rgba(48, 209, 88, 0.1); border-color: rgba(48, 209, 88, 0.18); border-radius: 12px; }
+.bookmaker .account-menu-balance span { color: var(--muted); }
+.bookmaker .account-menu-balance strong { color: #4cd964; }
+.bookmaker .account-menu > a, .bookmaker .account-menu > button { color: var(--text-soft); border-radius: 10px; }
+.bookmaker .account-menu > a:hover, .bookmaker .account-menu > button:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.bookmaker .account-menu .admin-link { color: #4cd964; }
+.bookmaker .account-menu .menu-signout { color: #ff6961; border-color: rgba(255, 255, 255, 0.08); }
+
+/* Mobile drawer */
+.bookmaker .mobile-drawer-backdrop { background: rgba(0, 0, 0, 0.62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.bookmaker .mobile-drawer {
+  background: rgba(18, 18, 20, 0.985);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: -24px 0 70px rgba(0, 0, 0, 0.6);
+}
+.bookmaker .mobile-drawer .logo-word { color: #f5f5f7; }
+.bookmaker .mobile-drawer .logo-word span { color: #64b5ff; }
+.bookmaker .mobile-user { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.08); border-radius: 14px; }
+.bookmaker .mobile-user strong { color: #f5f5f7; }
+.bookmaker .mobile-user span { color: #4cd964; }
+.bookmaker .mobile-nav-section { border-color: rgba(255, 255, 255, 0.07); }
+.bookmaker .mobile-nav-section .eyebrow { color: #64b5ff; }
+.bookmaker .mobile-nav-section a { color: var(--text-soft); border-radius: 10px; }
+.bookmaker .mobile-nav-section a:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+.bookmaker .mobile-auth { border-color: rgba(255, 255, 255, 0.08); }
+.bookmaker .mobile-menu-btn { color: #f5f5f7; }
+
+/* Maintenance banner */
+.maintenance-banner {
+  background: rgba(255, 159, 10, 0.12);
+  border-bottom: 1px solid rgba(255, 159, 10, 0.26);
+  color: #ffcc66;
+}
+
+/* ==========================================================================
+   Forms, segmented controls, panels, tables, toasts
+   ========================================================================== */
+.bookmaker .field-label { color: var(--text-soft); font-family: var(--font-body); font-weight: 600; font-size: 0.78rem; letter-spacing: 0; }
+.bookmaker .field-hint { color: var(--muted); }
+.bookmaker .field-error { color: #ff6961; }
+.bookmaker .input {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #f5f5f7;
+  border-radius: 12px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+.bookmaker .input:hover { border-color: rgba(255, 255, 255, 0.18); }
+.bookmaker .input:focus { border-color: #0a84ff; box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.22); background: rgba(255, 255, 255, 0.07); }
+.bookmaker .input::placeholder { color: var(--muted-2); }
+.bookmaker .input-with-icon > svg { color: var(--muted); }
+.bookmaker .checkline { color: var(--text-soft); }
+.bookmaker .checkline input { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); border-radius: 6px; }
+.bookmaker .checkline input:checked { background: #30d158; border-color: #30d158; }
+.bookmaker .input-action { color: var(--muted); }
+.bookmaker .input-action:hover { color: #fff; }
+.bookmaker .form-error { background: rgba(255, 69, 58, 0.12); border-color: rgba(255, 69, 58, 0.3); color: #ff7b73; border-radius: 12px; }
+.bookmaker .segmented { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.08); border-radius: 999px; padding: 3px; }
+.bookmaker .segmented button { color: var(--muted); border-radius: 999px; font-weight: 500; }
+.bookmaker .segmented button:hover { color: #f5f5f7; }
+.bookmaker .segmented button.active { background: rgba(255, 255, 255, 0.16); color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
+.bookmaker .progress { background: rgba(255, 255, 255, 0.09); }
+.bookmaker .progress-fill { background: #0a84ff; }
+.bookmaker .progress-fill.lime { background: #30d158; }
+
+.bookmaker .panel {
+  background: linear-gradient(180deg, #141416 0%, #0f0f11 100%);
+  border-color: rgba(255, 255, 255, 0.075);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft), var(--apple-inset);
+}
+.bookmaker .panel-head {
+  color: #f5f5f7; border-color: rgba(255, 255, 255, 0.07);
+  font-family: var(--font-body); font-size: 0.82rem; font-weight: 600; letter-spacing: -0.005em; text-transform: none;
+}
+.bookmaker .panel-head svg { color: #64b5ff; }
+.bookmaker .panel-note { color: var(--muted); }
+.bookmaker .section-heading { margin-bottom: 20px; }
+.bookmaker .section-heading h2 { font-size: clamp(1.5rem, 2.3vw, 2.05rem); letter-spacing: -0.035em; }
+.bookmaker .section-heading p { color: var(--muted); margin-top: 6px; font-size: 0.9rem; }
+
+.bookmaker .stat {
+  background: linear-gradient(180deg, #17171a 0%, #101012 100%);
+  border-color: rgba(255, 255, 255, 0.075);
+  border-radius: 18px;
+  box-shadow: var(--apple-inset);
+}
+.bookmaker .stat-top { color: var(--muted); font-family: var(--font-body); letter-spacing: 0; font-weight: 500; }
+.bookmaker .stat-top svg { color: #64b5ff; }
+.bookmaker .stat strong { color: #f5f5f7; font-family: var(--font-display); letter-spacing: -0.03em; }
+.bookmaker .stat small { color: var(--muted); }
+.bookmaker .stat-lime { border-color: rgba(48, 209, 88, 0.24); }
+.bookmaker .stat-lime strong { color: #4cd964; }
+.bookmaker .stat-cyan strong { color: #64b5ff; }
+.bookmaker .stat-coral strong { color: #ff6961; }
+.bookmaker .stat-amber strong { color: #ffb340; }
+.bookmaker .skeleton { background: linear-gradient(90deg, rgba(255, 255, 255, 0.045) 25%, rgba(255, 255, 255, 0.1) 37%, rgba(255, 255, 255, 0.045) 63%); background-size: 400% 100%; }
+.bookmaker .empty-icon { background: rgba(10, 132, 255, 0.13); border-color: rgba(10, 132, 255, 0.22); color: #64b5ff; }
+.bookmaker .empty-state h3 { color: #f5f5f7; }
+.bookmaker .empty-state p { color: var(--muted); }
+
+.bookmaker .data-table th { color: var(--muted); border-color: rgba(255, 255, 255, 0.08); background: transparent; font-family: var(--font-body); letter-spacing: 0.02em; font-weight: 500; }
+.bookmaker .data-table td { color: var(--text-soft); border-color: rgba(255, 255, 255, 0.055); }
+.bookmaker .data-table tbody tr:hover { background: rgba(255, 255, 255, 0.035); }
+.bookmaker .data-table strong { color: #f5f5f7; }
+.bookmaker .row-sub, .bookmaker .muted-cell { color: var(--muted) !important; }
+.bookmaker .amount.negative { color: #ff6961; }
+.bookmaker .amount.positive { color: #4cd964; }
+.bookmaker .type-chip { background: rgba(10, 132, 255, 0.13); color: #64b5ff; }
+.bookmaker .type-chip.game_stake, .bookmaker .type-chip.bet_stake { background: rgba(255, 69, 58, 0.13); color: #ff6961; }
+.bookmaker .type-chip.game_win, .bookmaker .type-chip.bet_win, .bookmaker .type-chip.welcome_bonus, .bookmaker .type-chip.promo_credit { background: rgba(48, 209, 88, 0.13); color: #4cd964; }
+
+.bookmaker .toast {
+  background: rgba(34, 34, 37, 0.94);
+  -webkit-backdrop-filter: saturate(180%) blur(26px);
+  backdrop-filter: saturate(180%) blur(26px);
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.6);
+  border-radius: 16px;
+}
+.bookmaker .toast-copy strong { color: #f5f5f7; }
+.bookmaker .toast-copy span { color: var(--muted); }
+.bookmaker .toast-icon { color: #64b5ff; }
+.bookmaker .toast-success .toast-icon { color: #4cd964; }
+.bookmaker .toast-error .toast-icon { color: #ff6961; }
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+.bookmaker .site-footer {
+  background:
+    radial-gradient(700px 280px at 80% 0%, rgba(10, 132, 255, 0.08), transparent 62%),
+    #060607;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.bookmaker .site-footer .logo-word { color: #f5f5f7; }
+.bookmaker .site-footer .logo-word span { color: #64b5ff; }
+.bookmaker .footer-brand p, .bookmaker .footer-col a, .bookmaker .footer-trust span { color: var(--muted); }
+.bookmaker .footer-trust svg { color: #64b5ff; }
+.bookmaker .footer-col strong { color: #f5f5f7; font-family: var(--font-body); letter-spacing: 0.06em; font-size: 0.72rem; }
+.bookmaker .footer-col a:hover { color: #fff; }
+.bookmaker .footer-bottom { border-color: rgba(255, 255, 255, 0.08); color: var(--muted-2); }
+.bookmaker .footer-status { color: var(--muted); }
+.bookmaker .footer-badges .badge-outline { border-color: rgba(255, 255, 255, 0.18); color: var(--text-soft); }
+.bookmaker .footer-badges .badge-lime { background: rgba(48, 209, 88, 0.13); border-color: rgba(48, 209, 88, 0.24); color: #4cd964; }
+.bookmaker .age-badge { border-color: rgba(255, 159, 10, 0.45); color: #ffb340; }
+
+/* ==========================================================================
+   Page heroes
+   ========================================================================== */
+.bookmaker .page-hero {
+  background:
+    radial-gradient(760px 340px at 84% -10%, rgba(10, 132, 255, 0.17), transparent 62%),
+    radial-gradient(520px 300px at 8% 110%, rgba(191, 90, 242, 0.08), transparent 64%),
+    linear-gradient(180deg, #0b0b0e 0%, #050506 100%);
+  border-color: rgba(255, 255, 255, 0.075);
+}
+.bookmaker .page-hero::after { display: none; }
+.bookmaker .page-hero-inner { padding: 34px 0 30px; }
+.bookmaker .page-hero h1 { color: #f5f5f7; font-size: clamp(1.85rem, 3.2vw, 2.7rem); margin-top: 6px; letter-spacing: -0.04em; }
+.bookmaker .page-hero p { color: var(--muted); font-size: 0.94rem; line-height: 1.6; margin-top: 8px; max-width: 660px; }
+.bookmaker .page-hero-stats strong { color: #f5f5f7; font-size: 1.45rem; letter-spacing: -0.03em; }
+.bookmaker .page-hero-stats span { color: var(--muted); font-size: 0.68rem; letter-spacing: 0.06em; font-family: var(--font-body); }
+.bookmaker .compact-hero .page-hero-inner { padding-top: 26px; padding-bottom: 24px; }
+
+/* ==========================================================================
+   Home hero — deep-space showcase
+   ========================================================================== */
+.bookmaker .hero {
+  min-height: 0;
+  border-color: rgba(255, 255, 255, 0.07);
+  background:
+    radial-gradient(880px 500px at 78% 16%, rgba(10, 132, 255, 0.24), transparent 61%),
+    radial-gradient(640px 420px at 6% 92%, rgba(191, 90, 242, 0.13), transparent 64%),
+    linear-gradient(180deg, #0b0b0f 0%, #030304 100%);
+}
+.bookmaker .hero.hero-slide-1 {
+  background:
+    radial-gradient(880px 500px at 76% 18%, rgba(191, 90, 242, 0.2), transparent 62%),
+    radial-gradient(640px 420px at 8% 92%, rgba(10, 132, 255, 0.18), transparent 64%),
+    linear-gradient(180deg, #0b0b0f 0%, #030304 100%);
+}
+.bookmaker .hero.hero-slide-2 {
+  background:
+    radial-gradient(880px 500px at 76% 16%, rgba(48, 209, 88, 0.16), transparent 62%),
+    radial-gradient(640px 420px at 8% 92%, rgba(10, 132, 255, 0.16), transparent 64%),
+    linear-gradient(180deg, #0a0d0b 0%, #030403 100%);
+}
+.bookmaker .hero-inner { padding-top: 46px; padding-bottom: 78px; gap: 26px; }
+.bookmaker .hero-bg::before {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(circle at 62% 42%, black, transparent 74%);
+  -webkit-mask-image: radial-gradient(circle at 62% 42%, black, transparent 74%);
+}
+.bookmaker .hero-bg::after {
+  background: radial-gradient(ellipse at center, rgba(10, 132, 255, 0.12), transparent 66%);
+}
+.bookmaker .hero-star { background: rgba(255, 255, 255, 0.75); box-shadow: 0 0 10px rgba(100, 181, 255, 0.8); }
+.bookmaker .hero-kicker {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #d2d2d7;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--apple-inset);
+}
+.bookmaker .hero-copy h1 {
+  color: #f5f5f7;
+  margin-top: 18px;
+  font-size: clamp(2.3rem, 4.1vw, 3.45rem);
+  line-height: 1.03;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+}
+.bookmaker .hero-copy h1 em {
+  background: linear-gradient(92deg, #64b5ff 0%, #bf5af2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.bookmaker .hero-slide-2 .hero-copy h1 em { background: linear-gradient(92deg, #64e88a 0%, #64b5ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bookmaker .hero-lede { color: #a1a1a6; margin-top: 14px; font-size: 0.95rem; line-height: 1.62; max-width: 520px; }
+.bookmaker .hero-actions { margin-top: 22px; gap: 10px; }
+.bookmaker .hero-actions .btn { border-radius: 999px; height: 46px; padding: 0 24px; font-size: 0.92rem; font-weight: 600; }
+.bookmaker .hero-trust { color: var(--muted); font-size: 0.74rem; margin-top: 18px; gap: 18px; }
+.bookmaker .hero-trust svg { color: #4cd964; }
+.bookmaker .hero-stage { height: 330px; transform: scale(0.8); transform-origin: center right; }
+
+.bookmaker .orbit-halo { background: radial-gradient(circle, rgba(10, 132, 255, 0.26), transparent 66%); filter: blur(26px); }
+.bookmaker .orbit-ring { border-color: rgba(100, 181, 255, 0.22); }
+.bookmaker .orbit-ring.ring-b { border-color: rgba(191, 90, 242, 0.2); }
+.bookmaker .orbit-ring.ring-c { border-color: rgba(255, 255, 255, 0.07); }
+.bookmaker .orbit-node { background: #64b5ff; box-shadow: 0 0 16px rgba(10, 132, 255, 0.85); }
+.bookmaker .ring-b .orbit-node { background: #bf5af2; box-shadow: 0 0 16px rgba(191, 90, 242, 0.8); }
+.bookmaker .orbit-core {
+  background: radial-gradient(circle at 34% 26%, rgba(60, 60, 67, 0.92), rgba(10, 10, 12, 0.96) 72%);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 70px rgba(10, 132, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.bookmaker .core-label { color: #64b5ff; }
+.bookmaker .orbit-core strong { color: #f5f5f7; }
+.bookmaker .core-sub { color: var(--muted); }
+.bookmaker .floating-card {
+  background: rgba(28, 28, 30, 0.72);
+  border-color: rgba(255, 255, 255, 0.13);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55), var(--apple-inset);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border-radius: 16px;
+}
+.bookmaker .floating-card span { color: #64b5ff; }
+.bookmaker .floating-card strong { color: #f5f5f7; }
+.bookmaker .floating-card em { color: var(--muted); }
+.bookmaker .floating-chip {
+  background: rgba(28, 28, 30, 0.78);
+  border-color: rgba(48, 209, 88, 0.34);
+  color: #4cd964;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), var(--apple-inset);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+.bookmaker .float-chip-two { color: #64b5ff; border-color: rgba(10, 132, 255, 0.4); }
+
+.bookmaker .hero-metrics {
+  background: rgba(20, 20, 22, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), var(--apple-inset);
+  overflow: hidden;
+}
+.bookmaker .hero-metrics > div { border-color: rgba(255, 255, 255, 0.07); padding: 12px 18px; }
+.bookmaker .hero-metrics > div:first-child { border-left: 0; }
+.bookmaker .hero-metrics strong { color: #f5f5f7; font-size: 1.08rem; letter-spacing: -0.03em; }
+.bookmaker .hero-metrics span { color: var(--muted); font-size: 0.7rem; }
+
+/* Quick strip + quick game strip */
+.bookmaker .quick-strip {
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  background: rgba(24, 24, 27, 0.72);
+  border-color: rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  padding: 7px;
+  gap: 4px;
+  box-shadow: var(--apple-inset);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.bookmaker .quick-sport { border-radius: 12px; padding: 9px 10px; }
+.bookmaker .quick-sport:hover { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.08); }
+.bookmaker .quick-sport-icon { background: rgba(10, 132, 255, 0.14); color: #64b5ff; border-radius: 10px; }
+.bookmaker .quick-sport-icon svg { color: #64b5ff; }
+.bookmaker .quick-sport strong { color: #f5f5f7; font-family: var(--font-body); font-size: 0.76rem; font-weight: 600; }
+.bookmaker .quick-sport small { color: var(--muted); }
+.bookmaker .quick-sport > svg { color: var(--muted-2); }
+.bookmaker .quick-game-strip {
+  background: linear-gradient(180deg, #141416 0%, #0f0f11 100%);
+  border-color: rgba(255, 255, 255, 0.075);
+  border-radius: 18px;
+  box-shadow: var(--shadow-soft), var(--apple-inset);
+}
+.bookmaker .quick-game { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.06); border-radius: 13px; }
+.bookmaker .quick-game:hover { border-color: rgba(10, 132, 255, 0.45); background: rgba(255, 255, 255, 0.08); }
+.bookmaker .quick-game-copy strong { color: #f5f5f7; }
+.bookmaker .quick-game-copy small { color: var(--muted); }
+.bookmaker .quick-game-art { border-radius: 10px; }
+
+/* Home sections, pulse, leaderboard */
+.bookmaker .home-live-band {
+  background: linear-gradient(180deg, #141416 0%, #0f0f11 100%);
+  border-color: rgba(255, 255, 255, 0.075);
+  border-radius: var(--radius);
+  box-shadow: var(--apple-inset);
+}
+.bookmaker .home-live-head p { color: var(--muted); }
+.bookmaker .home-live-card { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.065); border-radius: 14px; }
+.bookmaker .home-live-card:hover { border-color: rgba(10, 132, 255, 0.4); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4); }
+.bookmaker .home-live-top { color: var(--muted); }
+.bookmaker .home-live-top svg { color: #64b5ff; }
+.bookmaker .home-live-team span { color: #f5f5f7; }
+.bookmaker .home-live-team strong { color: #64b5ff; }
+.bookmaker .home-live-card p { color: var(--muted); }
+.bookmaker .home-live-placeholder > svg { color: #64b5ff; }
+.bookmaker .home-live-placeholder strong { color: #f5f5f7; }
+.bookmaker .home-live-placeholder span { color: var(--muted); }
+
+.bookmaker .pulse-big > span, .bookmaker .pulse-list small { color: var(--muted); }
+.bookmaker .pulse-big > strong { color: #f5f5f7; }
+.bookmaker .pulse-bars i { background: linear-gradient(180deg, #0a84ff, rgba(10, 132, 255, 0.16)); }
+.bookmaker .pulse-list a { color: var(--text-soft); border-color: rgba(255, 255, 255, 0.06); }
+.bookmaker .pulse-list strong { color: #f5f5f7; }
+.bookmaker .panel-foot-link { color: #64b5ff; border-color: rgba(255, 255, 255, 0.07); }
+.bookmaker .leaderboard { background: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.065); border-radius: 16px; }
+.bookmaker .leaderboard-head { color: var(--muted); border-color: rgba(255, 255, 255, 0.07); }
+.bookmaker .leaderboard-row { border-color: rgba(255, 255, 255, 0.055); color: var(--text-soft); }
+.bookmaker .rank { background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+.bookmaker .rank-1 { background: rgba(48, 209, 88, 0.16); color: #4cd964; }
+.bookmaker .rank-2 { background: rgba(10, 132, 255, 0.16); color: #64b5ff; }
+.bookmaker .rank-3 { background: rgba(255, 159, 10, 0.16); color: #ffb340; }
+.bookmaker .mini-avatar { background: rgba(10, 132, 255, 0.16); color: #64b5ff; }
+.bookmaker .leaderboard-row > strong { color: #4cd964; }
+
+/* ==========================================================================
+   Match rows, odds and sportsbook lists
+   ========================================================================== */
+.bookmaker .match-row { border-color: rgba(255, 255, 255, 0.065); }
+.bookmaker .match-row:hover { background: rgba(255, 255, 255, 0.035); }
+.bookmaker .match-meta { color: var(--muted); }
+.bookmaker .live-tag { color: #ff6961; }
+.bookmaker .match-row.is-finished { background: rgba(255, 255, 255, 0.018); }
+.bookmaker .ft-tag { color: var(--muted); background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.08); border-radius: 999px; font-family: var(--font-body); letter-spacing: 0.02em; }
+.bookmaker .match-markets-head { color: var(--muted); border-color: rgba(255, 255, 255, 0.09); font-family: var(--font-body); letter-spacing: 0.04em; }
+.bookmaker .team-link { color: #e5e5ea; }
+.bookmaker .team-link strong { color: #f5f5f7; }
+.bookmaker a.team-link:hover span:not(.team-badge) { text-decoration-color: rgba(255, 255, 255, 0.35); }
+.bookmaker .sport-chip svg { color: #64b5ff; }
+.bookmaker .team-sep, .bookmaker .league-line { color: var(--muted-2); }
+.bookmaker .odds-btn {
+  background: rgba(255, 255, 255, 0.065);
+  border-color: transparent;
+  color: #f5f5f7;
+  border-radius: 11px;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.bookmaker .odds-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.1); }
+.bookmaker .odds-btn.active { background: rgba(48, 209, 88, 0.18); border-color: rgba(48, 209, 88, 0.6); }
+.bookmaker .odds-btn.active strong { color: #4cd964; }
+.bookmaker .odds-label { color: #8e8e93; }
+.bookmaker .league-head { background: rgba(255, 255, 255, 0.045); border-color: rgba(255, 255, 255, 0.06); border-radius: 12px; }
+.bookmaker .league-head strong { color: #f5f5f7; }
+.bookmaker .league-icon { background: rgba(10, 132, 255, 0.14); color: #64b5ff; }
+.bookmaker .league-sport { color: var(--muted); }
+.bookmaker .sports-sidebar, .bookmaker .sports-toolbar { box-shadow: var(--shadow-soft), var(--apple-inset); }
+.bookmaker .sidebar-head { color: var(--muted); font-family: var(--font-body); letter-spacing: 0.06em; }
+.bookmaker .sport-filter { color: var(--text-soft); border-radius: 10px; }
+.bookmaker .sport-filter:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
+.bookmaker .sport-filter.active { background: rgba(10, 132, 255, 0.15); color: #64b5ff; }
+.bookmaker .sport-filter-icon { background: rgba(255, 255, 255, 0.06); color: #64b5ff; }
+.bookmaker .sport-filter.active .sport-filter-icon { background: rgba(10, 132, 255, 0.22); color: #fff; }
+.bookmaker .sport-filter em { color: var(--muted-2); }
+.bookmaker .sidebar-note { border-color: rgba(255, 255, 255, 0.07); color: var(--muted); }
+.bookmaker .sidebar-note svg { color: #64b5ff; }
+.bookmaker .sidebar-note strong { color: var(--text-soft); }
+.bookmaker .sports-search { background: rgba(255, 255, 255, 0.055); border-color: rgba(255, 255, 255, 0.08); }
+.bookmaker .sports-search svg { color: var(--muted); }
+.bookmaker .sports-footnote { color: var(--muted-2); border-color: rgba(255, 255, 255, 0.08); }
+.bookmaker .sports-footnote svg { color: #64b5ff; }
+.bookmaker .live-spot-card { background: linear-gradient(180deg, #161618, #101012); border-color: rgba(255, 255, 255, 0.075); box-shadow: var(--apple-inset); }
+.bookmaker .live-spot-top { color: var(--muted); }
+.bookmaker .live-spot-sport svg { color: #64b5ff; }
+.bookmaker .live-spot-teams > div { color: var(--text-soft); }
+.bookmaker .live-spot-teams strong { color: #4cd964; }
+.bookmaker .bet-slip-rail { box-shadow: var(--shadow-soft), var(--apple-inset); }
+.bookmaker .slip-rail-empty svg, .bookmaker .slip-rail-empty span { color: var(--muted); }
+.bookmaker .slip-rail-row { color: var(--muted); border-color: rgba(255, 255, 255, 0.06); }
+.bookmaker .slip-rail-row strong { color: #64b5ff; }
+.bookmaker .slip-rail-totals > div { color: var(--muted); }
+.bookmaker .slip-rail-totals strong { color: #f5f5f7; }
+.bookmaker .slip-rail-row small { color: var(--muted); }
+
+/* ==========================================================================
+   Game cards, promos, tournament band, trust, responsible CTA
+   ========================================================================== */
+.bookmaker .game-card {
+  background: #141416;
+  border-color: rgba(255, 255, 255, 0.075);
+  border-radius: 18px;
+  box-shadow: var(--apple-inset);
+  overflow: hidden;
+}
+.bookmaker .game-card:hover { border-color: rgba(10, 132, 255, 0.5); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(10, 132, 255, 0.12); }
+.bookmaker .featured-game-card { border-radius: 20px; }
+.bookmaker .featured-game-card .game-art { border-radius: 0; }
+.bookmaker .featured-game-copy .badge { justify-self: start; }
+.bookmaker .featured-game-card .badge-lime { background: rgba(48, 209, 88, 0.92); border-color: transparent; color: #00230c; }
+.bookmaker .favorite-btn { background: rgba(20, 20, 22, 0.72); border-color: rgba(255, 255, 255, 0.14); color: #d2d2d7; border-radius: 999px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.bookmaker .favorite-btn:hover, .bookmaker .favorite-btn.is-favorite { color: #ff6961; border-color: rgba(255, 69, 58, 0.45); background: rgba(255, 69, 58, 0.14); }
+.bookmaker .game-card-overlay { background: linear-gradient(180deg, rgba(0, 0, 0, 0.04) 0%, transparent 34%, rgba(0, 0, 0, 0.62) 68%, rgba(0, 0, 0, 0.97) 100%); }
+.bookmaker .game-card-info h3 { color: #fff; }
+.bookmaker .game-provider { color: rgba(255, 255, 255, 0.7); }
+.bookmaker .game-meta { color: rgba(255, 255, 255, 0.72); }
+.bookmaker .game-card .badge-outline { color: #f5f5f7; border-color: rgba(255, 255, 255, 0.24); background: rgba(0, 0, 0, 0.42); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.bookmaker .game-card .badge-lime { color: #00230c; background: rgba(48, 209, 88, 0.92); border-color: transparent; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); }
+.bookmaker .game-play { background: #f5f5f7; color: #000; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); }
+.bookmaker .featured-game-copy h2 { color: #fff; }
+.bookmaker .featured-game-copy p { color: rgba(255, 255, 255, 0.78); }
+.bookmaker .featured-game-copy .badge-outline { color: #f5f5f7; border-color: rgba(255, 255, 255, 0.24); background: rgba(0, 0, 0, 0.42); }
+.bookmaker .featured-kicker { background: rgba(48, 209, 88, 0.92); color: #00230c; border-radius: 999px; }
+.bookmaker .game-category-label { color: var(--muted); }
+.bookmaker .game-signin-gate { background: radial-gradient(480px 260px at 50% 10%, rgba(10, 132, 255, 0.1), transparent 70%); }
+.bookmaker .game-signin-icon { background: rgba(10, 132, 255, 0.14); border-color: rgba(10, 132, 255, 0.26); color: #64b5ff; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35); }
+.bookmaker .game-signin-gate p { color: var(--muted); }
+.bookmaker .game-signin-note { color: var(--muted); }
+.bookmaker .game-signin-note svg { color: #64b5ff; }
+.bookmaker .game-low-balance { background: rgba(255, 159, 10, 0.1); border-color: rgba(255, 159, 10, 0.28); color: #ffcc66; }
+.bookmaker .game-low-balance strong { color: #ffd88a; }
+.bookmaker .game-low-balance span { color: #ffcc66; }
+.bookmaker .game-low-balance a { color: #64b5ff; }
+.bookmaker .top-win strong { color: #4cd964; }
+
+.bookmaker .promo-card {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), var(--apple-inset);
+  border-radius: 22px;
+  border-color: rgba(255, 255, 255, 0.09);
+}
+.bookmaker .promo-card h2, .bookmaker .promo-card h3 { color: #fff; }
+.bookmaker .promo-card p { color: rgba(255, 255, 255, 0.82); }
+.bookmaker .promo-card .promo-kicker { color: #8fd3ff; }
+.bookmaker .promo-card .promo-cta { color: #fff; }
+.bookmaker .promo-card .promo-deadline { color: rgba(255, 255, 255, 0.72); }
+.bookmaker .promo-card .promo-deadline.open { color: #7ee89b; }
+.bookmaker .promo-card .promo-terms { color: rgba(255, 255, 255, 0.62) !important; border-color: rgba(255, 255, 255, 0.18); }
+.bookmaker .promo-card .promo-prize, .bookmaker .promo-card .promo-prize-line { color: #8fd3ff; }
+.bookmaker .promo-card .badge-outline { color: rgba(255, 255, 255, 0.86); border-color: rgba(255, 255, 255, 0.26); }
+.bookmaker .promo-lime { background: radial-gradient(500px 240px at 92% 0%, rgba(48, 209, 88, 0.34), transparent 62%), linear-gradient(150deg, #0f3320 0%, #071a11 86%); }
+.bookmaker .promo-cyan { background: radial-gradient(500px 240px at 92% 0%, rgba(10, 132, 255, 0.36), transparent 62%), linear-gradient(150deg, #0e2a4d 0%, #07182e 86%); }
+.bookmaker .promo-violet { background: radial-gradient(500px 240px at 92% 0%, rgba(191, 90, 242, 0.34), transparent 62%), linear-gradient(150deg, #2a1a3f 0%, #150d21 86%); }
+.bookmaker .promo-coral { background: radial-gradient(500px 240px at 92% 0%, rgba(255, 69, 58, 0.28), transparent 62%), linear-gradient(150deg, #3a1820 0%, #1d0c11 86%); }
+.bookmaker .promo-info-band > div { background: linear-gradient(180deg, #161618, #101012); border-color: rgba(255, 255, 255, 0.075); border-radius: 16px; }
+.bookmaker .promo-info-band span { color: var(--muted); }
+.bookmaker .promo-info-band strong { color: #f5f5f7; }
+
+.bookmaker .tournament-band {
+  background:
+    radial-gradient(600px 280px at 88% 0%, rgba(191, 90, 242, 0.26), transparent 62%),
+    radial-gradient(500px 280px at 10% 100%, rgba(10, 132, 255, 0.24), transparent 64%),
+    linear-gradient(150deg, #10142e 0%, #080b1c 100%);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.5), var(--apple-inset);
+  border-radius: 24px;
+}
+.bookmaker .tournament-band h2, .bookmaker .tournament-copy h2 { color: #fff; }
+.bookmaker .tournament-copy p, .bookmaker .tournament-meta { color: rgba(235, 235, 245, 0.76); }
+.bookmaker .tournament-band .leaderboard { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.12); }
+.bookmaker .tournament-band .leaderboard-head { color: rgba(235, 235, 245, 0.72); border-color: rgba(255, 255, 255, 0.12); }
+.bookmaker .tournament-band .leaderboard-row { color: #f5f5f7; border-color: rgba(255, 255, 255, 0.09); }
+
+.bookmaker .trust-band { border-color: transparent; background: transparent; gap: 12px; }
+.bookmaker .trust-band > div {
+  background: linear-gradient(180deg, #161618 0%, #101012 100%);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 20px;
+  box-shadow: var(--apple-inset);
+}
+.bookmaker .trust-band strong { color: #f5f5f7; }
+.bookmaker .trust-band p { color: var(--muted); }
+.bookmaker .trust-icon { background: rgba(10, 132, 255, 0.14); color: #64b5ff; border-radius: 12px; }
+.bookmaker .responsible-cta {
+  background:
+    radial-gradient(520px 260px at 92% 0%, rgba(48, 209, 88, 0.14), transparent 62%),
+    radial-gradient(440px 260px at 4% 100%, rgba(10, 132, 255, 0.14), transparent 64%),
+    linear-gradient(180deg, #131416 0%, #0c0d0f 100%);
+  border-color: rgba(255, 255, 255, 0.09);
+  border-radius: 24px;
+}
+.bookmaker .responsible-cta h2 { color: #f5f5f7; }
+.bookmaker .responsible-cta p { color: var(--muted); }
+.bookmaker .responsible-cta .btn-secondary { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.12); }
+
+/* ==========================================================================
+   Casino, tournaments, static pages, help, support
+   ========================================================================== */
+.bookmaker .casino-hero {
+  background:
+    radial-gradient(760px 360px at 86% -10%, rgba(191, 90, 242, 0.18), transparent 62%),
+    radial-gradient(520px 300px at 8% 110%, rgba(10, 132, 255, 0.14), transparent 64%),
+    linear-gradient(180deg, #0c0c10 0%, #050506 100%);
+}
+.bookmaker .filter-chip {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: var(--text-soft);
+  border-radius: 999px;
+  font-weight: 500;
+}
+.bookmaker .filter-chip:hover { color: #fff; border-color: rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.1); }
+.bookmaker .filter-chip.active { background: #f5f5f7; color: #000; border-color: transparent; }
+.bookmaker .live-casino-notice { background: rgba(255, 159, 10, 0.09); border-color: rgba(255, 159, 10, 0.24); border-radius: 16px; }
+.bookmaker .notice-icon { background: rgba(255, 159, 10, 0.16); color: #ffb340; }
+.bookmaker .live-casino-notice strong { color: #ffd88a; }
+.bookmaker .live-casino-notice p { color: #d9b77a; }
+.bookmaker .lobby-note { color: var(--muted); }
+.bookmaker .lobby-note svg { color: #4cd964; }
+.bookmaker .lobby-info p { color: var(--muted); }
+.bookmaker .live-casino-promo { background: linear-gradient(180deg, #161618, #101012); border-color: rgba(255, 255, 255, 0.08); border-radius: 20px; overflow: hidden; }
+.bookmaker .live-casino-art {
+  background:
+    radial-gradient(400px 240px at 70% 20%, rgba(255, 69, 58, 0.22), transparent 62%),
+    linear-gradient(145deg, #10254a 0%, #0a1326 100%);
+}
+.bookmaker .live-casino-copy p { color: rgba(235, 235, 245, 0.78); }
+.bookmaker .live-casino-copy h3 { color: #fff; }
+.bookmaker .live-casino-rail { background: transparent; }
+
+.bookmaker .tournament-card { background: linear-gradient(180deg, #161618, #101012); border-color: rgba(255, 255, 255, 0.075); box-shadow: var(--apple-inset); border-radius: 20px; }
+.bookmaker .tournament-card.featured { border-color: rgba(10, 132, 255, 0.45); }
+.bookmaker .tournament-card-head { border-color: rgba(255, 255, 255, 0.07); }
+.bookmaker .tournament-card-head h3 { color: #f5f5f7; }
+.bookmaker .tournament-game { color: var(--muted); }
+.bookmaker .tournament-prize span { color: var(--muted); }
+.bookmaker .tournament-prize strong { color: #4cd964; }
+.bookmaker .tournament-leaderboard { background: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.065); border-radius: 14px; }
+.bookmaker .tournament-leaderboard .leaderboard-head { color: var(--muted); border-color: rgba(255, 255, 255, 0.07); }
+.bookmaker .tournament-leaderboard .leaderboard-row { color: var(--text-soft); border-color: rgba(255, 255, 255, 0.055); }
+.bookmaker .tournament-card-foot { background: rgba(255, 255, 255, 0.025); border-color: rgba(255, 255, 255, 0.07); color: var(--muted); }
+.bookmaker .tournament-rules { background: transparent; }
+.bookmaker .tournament-rules p, .bookmaker .tournament-rules li { color: var(--muted); }
+
+/* Support / help / legal */
+.bookmaker .support-list, .bookmaker .support-thread, .bookmaker .support-help-card, .bookmaker .help-sidebar, .bookmaker .help-article, .bookmaker .static-nav, .bookmaker .static-article {
+  background: linear-gradient(180deg, #141416 0%, #0f0f11 100%);
+  border-color: rgba(255, 255, 255, 0.075);
+  border-radius: var(--radius);
+  box-shadow: var(--apple-inset);
+}
+.bookmaker .ticket-item { border-color: rgba(255, 255, 255, 0.06); color: var(--text-soft); }
+.bookmaker .ticket-item:hover { background: rgba(255, 255, 255, 0.045); }
+.bookmaker .ticket-item.active { background: rgba(10, 132, 255, 0.14); }
+.bookmaker .ticket-item span, .bookmaker .ticket-form .form-note { color: var(--muted); }
+.bookmaker .thread-head { border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .thread-head h2 { color: #f5f5f7; }
+.bookmaker .thread-head span { color: var(--muted); }
+.bookmaker .thread-head .badge-lime { color: #4cd964; background: rgba(48, 209, 88, 0.14); border-color: rgba(48, 209, 88, 0.24); }
+.bookmaker .thread-head .badge-outline { color: var(--muted); }
+.bookmaker .thread-message-meta { color: var(--muted); }
+.bookmaker .thread-message-meta strong { color: var(--muted); }
+.bookmaker .thread-message p { background: rgba(255, 255, 255, 0.055); border-color: rgba(255, 255, 255, 0.07); color: var(--text-soft); border-radius: 14px; }
+.bookmaker .thread-message.mine p { background: rgba(10, 132, 255, 0.16); border-color: rgba(10, 132, 255, 0.28); color: #eaf4ff; }
+.bookmaker .thread-message.internal p { background: rgba(255, 159, 10, 0.12); border-color: rgba(255, 159, 10, 0.26); color: #ffd88a; }
+.bookmaker .thread-reply { border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .thread-reply > div > span { color: var(--muted); }
+.bookmaker .support-help-card span { color: var(--muted); }
+.bookmaker .help-categories button { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.08); color: var(--muted); border-radius: 999px; }
+.bookmaker .help-categories button.active { color: #fff; border-color: rgba(10, 132, 255, 0.55); background: rgba(10, 132, 255, 0.18); }
+.bookmaker .help-list-item > span { color: var(--muted-2); }
+.bookmaker .help-list-item strong { color: var(--text-soft); }
+.bookmaker .help-list-item:hover, .bookmaker .help-list-item.active { background: rgba(255, 255, 255, 0.045); border-color: rgba(255, 255, 255, 0.08); }
+.bookmaker .help-list-item.active strong { color: #64b5ff; }
+.bookmaker .help-hero-card { background: linear-gradient(180deg, #17171a, #101012); border-color: rgba(255, 255, 255, 0.08); box-shadow: var(--apple-inset); }
+.bookmaker .help-hero-card svg { color: #da8fff; }
+.bookmaker .help-hero-card strong { color: #f5f5f7; }
+.bookmaker .help-hero-card span { color: var(--muted); }
+.bookmaker .help-hero-card > div { color: var(--text-soft); }
+.bookmaker .help-article > p, .bookmaker .help-welcome > p { color: var(--muted); }
+.bookmaker .help-article-meta > span { color: var(--muted); }
+.bookmaker .help-article-note { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.07); border-radius: 14px; }
+.bookmaker .help-article-note span { color: var(--muted); }
+.bookmaker .help-related a { border-color: rgba(255, 255, 255, 0.07); color: var(--text-soft); }
+.bookmaker .help-quick-grid a { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.07); border-radius: 14px; }
+.bookmaker .help-quick-grid a:hover { border-color: rgba(10, 132, 255, 0.4); background: rgba(255, 255, 255, 0.06); }
+.bookmaker .help-quick-grid span { color: #64b5ff; }
+.bookmaker .help-quick-grid strong { color: #f5f5f7; }
+.bookmaker .static-nav a { color: var(--muted); border-radius: 10px; }
+.bookmaker .static-nav a:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
+.bookmaker .static-nav a.active { background: rgba(10, 132, 255, 0.15); color: #64b5ff; }
+.bookmaker .static-nav-note { color: var(--muted-2); border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .static-article-head { border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .static-prose p { color: var(--text-soft); }
+.bookmaker .static-prose p.lead { color: #f5f5f7; font-size: 1.05rem; }
+.bookmaker .about-values > div { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.07); border-radius: 14px; }
+.bookmaker .about-values strong { color: #f5f5f7; }
+.bookmaker .about-values p { color: var(--muted); }
+.bookmaker .safety-callout { background: rgba(48, 209, 88, 0.09); border-color: rgba(48, 209, 88, 0.24); border-radius: 16px; }
+.bookmaker .safety-callout p { color: var(--text-soft); }
+.bookmaker .static-legal-note { color: var(--muted-2); border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .static-hero { padding: 40px 0 30px; }
+.bookmaker .static-hero-meta { color: var(--muted); }
+.bookmaker .not-found-page p { color: var(--muted); }
+.bookmaker .not-found-orbit { border-color: rgba(10, 132, 255, 0.32); }
+
+/* ==========================================================================
+   Fantasy cricket
+   ========================================================================== */
+.bookmaker .fantasy-hero, .fantasy-hero {
+  background:
+    radial-gradient(760px 340px at 84% -10%, rgba(48, 209, 88, 0.14), transparent 62%),
+    radial-gradient(520px 300px at 8% 110%, rgba(10, 132, 255, 0.14), transparent 64%),
+    linear-gradient(180deg, #0b0d0c 0%, #050506 100%);
+  border-color: rgba(255, 255, 255, 0.075);
+}
+.fantasy-hero h1 em { color: #4cd964; }
+.fantasy-hero-stats strong, .bookmaker .fantasy-hero-stats strong { color: #f5f5f7; letter-spacing: -0.03em; }
+.fantasy-hero-stats span, .bookmaker .fantasy-hero-stats span { color: var(--muted); }
+.fantasy-how > div, .bookmaker .fantasy-how > div { background: linear-gradient(180deg, #161618, #101012); border-color: rgba(255, 255, 255, 0.075); border-radius: 16px; }
+.fantasy-step, .bookmaker .fantasy-step { color: #4cd964; }
+.fantasy-how strong, .bookmaker .fantasy-how strong { color: #f5f5f7; }
+.fantasy-how span:not(.fantasy-step), .bookmaker .fantasy-how span:not(.fantasy-step) { color: var(--muted); }
+.fantasy-card-top > div > span, .bookmaker .fantasy-card-top > div > span { color: var(--muted); }
+.fantasy-lock, .bookmaker .fantasy-lock { color: var(--muted); }
+.fantasy-match, .bookmaker .fantasy-match { color: var(--text-soft); }
+.fantasy-match span, .bookmaker .fantasy-match span { color: var(--muted-2); }
+.fantasy-card-metrics, .bookmaker .fantasy-card-metrics { border-color: rgba(255, 255, 255, 0.075); }
+.fantasy-card-metrics span, .bookmaker .fantasy-card-metrics span { color: var(--muted); }
+.fantasy-card-metrics strong, .bookmaker .fantasy-card-metrics strong { color: #f5f5f7; }
+.fantasy-card-foot > span, .bookmaker .fantasy-card-foot > span { color: var(--muted); }
+.fantasy-entered, .bookmaker .fantasy-entered { color: #4cd964; }
+.fantasy-rules-grid > div, .bookmaker .fantasy-rules-grid > div { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.07); border-radius: 12px; }
+.fantasy-rules-grid strong, .bookmaker .fantasy-rules-grid strong { color: #f5f5f7; }
+.fantasy-rules-grid span, .bookmaker .fantasy-rules-grid span { color: var(--muted); }
+.fantasy-player, .bookmaker .fantasy-player { border-color: rgba(255, 255, 255, 0.075); background: rgba(255, 255, 255, 0.035); color: var(--text-soft); border-radius: 12px; }
+.fantasy-player:hover:not(:disabled), .bookmaker .fantasy-player:hover:not(:disabled) { border-color: rgba(10, 132, 255, 0.4); background: rgba(255, 255, 255, 0.06); }
+.fantasy-player.selected, .bookmaker .fantasy-player.selected { border-color: rgba(48, 209, 88, 0.55); background: rgba(48, 209, 88, 0.12); }
+.fantasy-player-role, .bookmaker .fantasy-player-role { background: rgba(10, 132, 255, 0.15); color: #64b5ff; border-radius: 6px; }
+.fantasy-player-copy strong, .bookmaker .fantasy-player-copy strong { color: #f5f5f7; }
+.fantasy-player-copy small, .bookmaker .fantasy-player-copy small { color: var(--muted); }
+.fantasy-player-salary, .bookmaker .fantasy-player-salary { color: #f5f5f7; }
+.fantasy-player-salary small, .bookmaker .fantasy-player-salary small { color: var(--muted-2); }
+.fantasy-player-check, .bookmaker .fantasy-player-check { background: rgba(255, 255, 255, 0.08); color: #64b5ff; }
+.fantasy-player.selected .fantasy-player-check, .bookmaker .fantasy-player.selected .fantasy-player-check { background: #30d158; color: #00230c; }
+.fantasy-salary-bar, .bookmaker .fantasy-salary-bar { background: rgba(255, 255, 255, 0.1); }
+.fantasy-salary-bar span, .bookmaker .fantasy-salary-bar span { background: #30d158; }
+.fantasy-role-grid > div, .bookmaker .fantasy-role-grid > div { background: rgba(255, 255, 255, 0.05); color: var(--muted); border-radius: 8px; }
+.fantasy-role-grid > div.complete, .bookmaker .fantasy-role-grid > div.complete { background: rgba(48, 209, 88, 0.14); color: #4cd964; }
+.fantasy-lineup-empty, .bookmaker .fantasy-lineup-empty { color: var(--muted); }
+.fantasy-selected-player, .bookmaker .fantasy-selected-player { background: rgba(255, 255, 255, 0.045); border-radius: 10px; }
+.fantasy-selected-player.captain, .fantasy-selected-player.vice, .bookmaker .fantasy-selected-player.captain, .bookmaker .fantasy-selected-player.vice { background: rgba(48, 209, 88, 0.12); }
+.fantasy-selected-player strong, .bookmaker .fantasy-selected-player strong { color: #f5f5f7; }
+.fantasy-selected-player small, .bookmaker .fantasy-selected-player small { color: var(--muted-2); }
+.fantasy-cvc button, .fantasy-remove, .bookmaker .fantasy-cvc button, .bookmaker .fantasy-remove { border-color: rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.06); color: var(--muted); border-radius: 7px; }
+.fantasy-cvc button.active, .bookmaker .fantasy-cvc button.active { background: #30d158; border-color: #30d158; color: #00230c; }
+.fantasy-remove, .bookmaker .fantasy-remove { border: 0; background: none; }
+.fantasy-entry-summary, .bookmaker .fantasy-entry-summary { border-color: rgba(255, 255, 255, 0.075); }
+.fantasy-entry-summary > div, .bookmaker .fantasy-entry-summary > div { color: var(--muted); }
+.fantasy-entry-summary strong, .bookmaker .fantasy-entry-summary strong { color: #f5f5f7; }
+.fantasy-validation, .bookmaker .fantasy-validation { color: #ffb340; }
+.fantasy-entry-done, .bookmaker .fantasy-entry-done { background: rgba(48, 209, 88, 0.12); border-color: rgba(48, 209, 88, 0.28); color: #4cd964; border-radius: 12px; }
+.fantasy-note, .bookmaker .fantasy-note { color: var(--muted); }
+.fantasy-card, .bookmaker .fantasy-card { border-radius: var(--radius); }
+
+/* ==========================================================================
+   Game page surfaces
+   ========================================================================== */
+.bookmaker .breadcrumbs { color: var(--muted-2); }
+.bookmaker .breadcrumbs a:hover { color: #64b5ff; }
+.bookmaker .game-page-head h1 { color: #f5f5f7; }
+.bookmaker .game-page-head p { color: var(--muted); }
+.bookmaker .game-stage-panel { box-shadow: var(--shadow-soft), var(--apple-inset); }
+.bookmaker .stage-toolbar { background: rgba(255, 255, 255, 0.035); border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .stage-status { color: var(--muted); }
+.bookmaker .stage-status.online .status-dot { background: #30d158; }
+.bookmaker .stage-balance { color: var(--muted); }
+.bookmaker .stage-balance strong { color: #4cd964; }
+.bookmaker .game-control-grid { background: rgba(255, 255, 255, 0.028); border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .stake-box-head label { color: var(--text-soft); }
+.bookmaker .stake-box-head span { color: #4cd964; }
+.bookmaker .stake-input { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.1); border-radius: 12px; }
+.bookmaker .stake-input input { color: #f5f5f7; }
+.bookmaker .stake-input svg { color: #4cd964; }
+.bookmaker .quick-stakes button { background: rgba(255, 255, 255, 0.055); border-color: rgba(255, 255, 255, 0.08); color: var(--text-soft); border-radius: 999px; }
+.bookmaker .quick-stakes button:hover, .bookmaker .quick-stakes button.active { background: rgba(48, 209, 88, 0.16); border-color: rgba(48, 209, 88, 0.45); color: #4cd964; }
+.bookmaker .stake-meta { color: var(--muted); }
+.bookmaker .game-facts { background: rgba(255, 255, 255, 0.035); border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .game-facts > div { border-color: rgba(255, 255, 255, 0.06); color: var(--muted); }
+.bookmaker .game-facts > div span { color: var(--muted); }
+.bookmaker .game-facts > div strong { color: #f5f5f7; }
+.bookmaker .game-facts .fact-note { color: var(--muted-2); }
+.bookmaker .detail-tabs { border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .detail-tabs button { color: var(--muted); }
+.bookmaker .detail-tabs button.active { color: #f5f5f7; }
+.bookmaker .detail-tabs button::after { background: #0a84ff; }
+.bookmaker .detail-copy > p { color: var(--muted); }
+.bookmaker .detail-warning { background: rgba(255, 159, 10, 0.09); border-color: rgba(255, 159, 10, 0.24); color: #d9b77a; border-radius: 12px; }
+.bookmaker .howto-list p { color: var(--muted); }
+.bookmaker .feature-list span { color: var(--muted); }
+.bookmaker .game-facts-panel, .bookmaker .activity-panel, .bookmaker .rounds-panel, .bookmaker .responsible-mini { background: linear-gradient(180deg, #141416, #0f0f11); }
+.bookmaker .fact-list > div { border-color: rgba(255, 255, 255, 0.065); color: var(--muted); }
+.bookmaker .fact-list span { color: var(--muted); }
+.bookmaker .fact-list strong { color: #f5f5f7; }
+.bookmaker .activity-stats { border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .activity-stats span, .bookmaker .top-wins-label { color: var(--muted); }
+.bookmaker .top-win { border-color: rgba(255, 255, 255, 0.06); }
+.bookmaker .top-win > span:nth-child(2) { color: var(--muted); }
+.bookmaker .mini-round { border-color: rgba(255, 255, 255, 0.06); }
+.bookmaker .mini-round span { color: var(--muted); }
+.bookmaker .responsible-mini span { color: var(--muted); }
+.bookmaker .provider-preview { background: #0b1322; }
+.bookmaker .provider-overlay p, .bookmaker .provider-fineprint { color: rgba(235, 235, 245, 0.72); }
+
+/* ==========================================================================
+   Account area
+   ========================================================================== */
+.bookmaker .account-hero {
+  background:
+    radial-gradient(700px 300px at 86% -20%, rgba(10, 132, 255, 0.2), transparent 62%),
+    radial-gradient(480px 260px at 6% 120%, rgba(191, 90, 242, 0.1), transparent 64%),
+    linear-gradient(180deg, #0c0c10 0%, #050506 100%);
+  border-color: rgba(255, 255, 255, 0.075);
+}
+.bookmaker .account-hero-inner { padding: 26px 0 24px; }
+.bookmaker .account-identity h1 { color: #f5f5f7; font-size: 1.9rem; letter-spacing: -0.04em; }
+.bookmaker .account-meta { color: var(--muted); }
+.bookmaker .account-balance-block { border-color: rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.045); border-radius: 16px; padding: 10px 16px; }
+.bookmaker .account-balance-block span { color: var(--muted); }
+.bookmaker .account-balance-block strong { color: #4cd964; }
+.bookmaker .account-xp > div { color: var(--muted); }
+.bookmaker .account-xp small { color: var(--muted-2); }
+.bookmaker .account-nav-card { background: linear-gradient(180deg, #151517, #0f0f11); border-color: rgba(255, 255, 255, 0.075); border-radius: 20px; box-shadow: var(--apple-inset); }
+.bookmaker .account-nav-link { color: var(--muted); border-radius: 11px; font-weight: 500; }
+.bookmaker .account-nav-link:hover { background: rgba(255, 255, 255, 0.06); color: #f5f5f7; }
+.bookmaker .account-nav-link.active { background: rgba(10, 132, 255, 0.16); color: #64b5ff; }
+.bookmaker .account-nav-link em { background: #d92d20; color: #fff; }
+.bookmaker .support-card > span, .bookmaker .account-nav-note { color: var(--muted); }
+.bookmaker .support-card-icon { background: rgba(48, 209, 88, 0.14); color: #4cd964; border-radius: 10px; }
+.bookmaker .account-welcome h2 { color: #f5f5f7; }
+.bookmaker .account-welcome p { color: var(--muted); }
+.bookmaker .txn-row, .bookmaker .round-row, .bookmaker .limits-summary > div, .bookmaker .snippet-row { border-color: rgba(255, 255, 255, 0.065); }
+.bookmaker .txn-copy strong, .bookmaker .round-row strong, .bookmaker .snippet-row strong { color: #f5f5f7; }
+.bookmaker .txn-copy span, .bookmaker .txn-amount span, .bookmaker .round-row span, .bookmaker .snippet-row span { color: var(--muted); }
+.bookmaker .txn-icon { background: rgba(255, 69, 58, 0.14); color: #ff6961; border-radius: 10px; }
+.bookmaker .txn-icon.in { background: rgba(48, 209, 88, 0.14); color: #4cd964; }
+.bookmaker .round-dot { background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+.bookmaker .round-dot.win { background: rgba(48, 209, 88, 0.15); color: #4cd964; }
+.bookmaker .limits-summary span { color: var(--muted); }
+.bookmaker .limits-summary strong { color: #f5f5f7; }
+.bookmaker .limits-note { color: var(--muted); border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .quick-card { background: rgba(255, 255, 255, 0.045); border-color: rgba(255, 255, 255, 0.075); color: var(--text-soft); border-radius: 14px; }
+.bookmaker .quick-card:hover { border-color: rgba(10, 132, 255, 0.45); background: rgba(255, 255, 255, 0.07); }
+.bookmaker .quick-card > svg:first-child { color: #64b5ff; }
+.bookmaker .quick-card span { color: var(--muted); }
+.bookmaker .account-fineprint { color: var(--muted-2); }
+.bookmaker .subpage-head h2 { color: #f5f5f7; }
+.bookmaker .subpage-head p { color: var(--muted); }
+.bookmaker .profile-card, .bookmaker .profile-form, .bookmaker .identity-panel { background: linear-gradient(180deg, #141416 0%, #0f0f11 100%); border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .profile-avatar-row { border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .profile-avatar-row > div > span { color: var(--muted); }
+.bookmaker .profile-facts > div { border-color: rgba(255, 255, 255, 0.065); color: var(--muted); }
+.bookmaker .profile-facts span { color: var(--muted); }
+.bookmaker .identity-panel p, .bookmaker .identity-panel h3 { color: var(--text-soft); }
+.bookmaker .account-page-head p { color: var(--muted); }
+.bookmaker .account-callout { border-color: rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.04); border-radius: 14px; }
+.bookmaker .account-callout > svg { color: #64b5ff; }
+.bookmaker .account-callout strong { color: #f5f5f7; }
+.bookmaker .account-callout span { color: var(--muted); }
+.bookmaker .account-callout.success { background: rgba(48, 209, 88, 0.09); border-color: rgba(48, 209, 88, 0.24); }
+.bookmaker .account-callout.success > svg { color: #4cd964; }
+.bookmaker .account-callout.danger { background: rgba(255, 69, 58, 0.09); border-color: rgba(255, 69, 58, 0.26); }
+.bookmaker .account-callout.danger > svg { color: #ff6961; }
+
+.bookmaker .wallet-hero {
+  background:
+    radial-gradient(520px 240px at 12% 0%, rgba(48, 209, 88, 0.13), transparent 62%),
+    linear-gradient(180deg, #141416 0%, #0f0f11 100%);
+  border-color: rgba(255, 255, 255, 0.075);
+}
+.bookmaker .wallet-balance > span { color: var(--muted); }
+.bookmaker .wallet-balance strong, .bookmaker .wallet-balance-amount { color: #4cd964; font-family: var(--font-display); letter-spacing: -0.035em; }
+.bookmaker .wallet-balance small, .bookmaker .wallet-disabled-note { color: var(--muted); }
+.bookmaker .wallet-summary > div { background: linear-gradient(180deg, #161618, #101012); border-color: rgba(255, 255, 255, 0.075); border-radius: 16px; }
+.bookmaker .wallet-summary span { color: var(--muted); }
+.bookmaker .wallet-summary strong { color: #f5f5f7; }
+.bookmaker .bets-toolbar, .bookmaker .wallet-toolbar { border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .bet-card { background: linear-gradient(180deg, #151517, #101012); border-color: rgba(255, 255, 255, 0.075); border-radius: 18px; box-shadow: var(--apple-inset); }
+.bookmaker .bet-card-head, .bookmaker .bet-card-foot { border-color: rgba(255, 255, 255, 0.07); }
+.bookmaker .bet-card-head > div:first-child > strong { color: #f5f5f7; }
+.bookmaker .bet-card-head > div:first-child > span:last-child, .bookmaker .bet-card-foot { color: var(--muted); }
+.bookmaker .bet-head-numbers span { color: var(--muted); }
+.bookmaker .bet-head-numbers strong { color: #f5f5f7; }
+.bookmaker .bet-selection { border-color: rgba(255, 255, 255, 0.065); }
+.bookmaker .bet-selection strong { color: var(--text-soft); }
+.bookmaker .selection-match { color: var(--muted); }
+.bookmaker .selection-side > strong { color: #64b5ff; }
+.bookmaker .selection-result { background: rgba(255, 255, 255, 0.07); color: var(--muted); }
+.bookmaker .selection-result.won { background: rgba(48, 209, 88, 0.15); color: #4cd964; }
+.bookmaker .selection-result.lost { background: rgba(255, 69, 58, 0.15); color: #ff6961; }
+.bookmaker .round-history-row { border-color: rgba(255, 255, 255, 0.065); }
+.bookmaker .round-history-main strong { color: var(--text-soft); }
+.bookmaker .round-history-main span, .bookmaker .round-history-main small { color: var(--muted); }
+.bookmaker .round-history-numbers span { color: var(--muted); }
+.bookmaker .round-history-numbers strong { color: #f5f5f7; }
+.bookmaker .round-detail { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.07); border-radius: 12px; }
+.bookmaker .round-detail span { color: var(--muted); }
+.bookmaker .round-detail strong { color: var(--text-soft); }
+
+.bookmaker .notification-centre-row { border-color: rgba(255, 255, 255, 0.065); background: rgba(255, 255, 255, 0.028); border-radius: 14px; }
+.bookmaker .notification-centre-row:hover { background: rgba(255, 255, 255, 0.055); }
+.bookmaker .notification-centre-row.unread { background: rgba(10, 132, 255, 0.1); }
+.bookmaker .notification-centre-copy strong { color: #f5f5f7; }
+.bookmaker .notification-centre-copy p, .bookmaker .notification-centre-copy small { color: var(--muted); }
+.bookmaker .notification-open { color: #64b5ff; }
+
+.bookmaker .security-card, .bookmaker .sessions-panel, .bookmaker .security-note, .bookmaker .responsible-tips, .bookmaker .responsible-support, .bookmaker .responsible-facts, .bookmaker .referrals-panel, .bookmaker .referral-rules {
+  background: linear-gradient(180deg, #141416, #0f0f11);
+  border-color: rgba(255, 255, 255, 0.075);
+}
+.bookmaker .security-card-body p, .bookmaker .security-card-head span { color: var(--muted); }
+.bookmaker .session-row { border-color: rgba(255, 255, 255, 0.065); }
+.bookmaker .session-row.current { background: rgba(48, 209, 88, 0.06); }
+.bookmaker .session-copy strong { color: var(--text-soft); }
+.bookmaker .session-copy span, .bookmaker .session-copy small { color: var(--muted); }
+.bookmaker .session-icon { background: rgba(255, 255, 255, 0.07); color: var(--muted); border-radius: 10px; }
+.bookmaker .security-note p { color: var(--muted); }
+.bookmaker .referral-hero {
+  background:
+    radial-gradient(520px 260px at 88% -10%, rgba(48, 209, 88, 0.14), transparent 62%),
+    linear-gradient(180deg, #141416, #0f0f11);
+  border-color: rgba(255, 255, 255, 0.075);
+}
+.bookmaker .referral-copy h3 { color: #f5f5f7; }
+.bookmaker .referral-copy p { color: var(--muted); }
+.bookmaker .referral-code strong { color: #4cd964; }
+.bookmaker .referral-orbit { border-color: rgba(48, 209, 88, 0.32); background: radial-gradient(circle, rgba(48, 209, 88, 0.12), transparent 68%); }
+.bookmaker .referral-orbit span { color: #4cd964; }
+.bookmaker .referral-rules strong { color: var(--text-soft); }
+.bookmaker .referral-rules p { color: var(--muted); }
+.bookmaker .restriction-banner { background: rgba(255, 69, 58, 0.1); border-color: rgba(255, 69, 58, 0.28); border-radius: 14px; }
+.bookmaker .restriction-banner span { color: #ff8a80; }
+.bookmaker .responsible-tips li, .bookmaker .responsible-support span, .bookmaker .responsible-side-note { color: var(--muted); }
+.bookmaker .responsible-facts span { color: var(--muted); }
+.bookmaker .current-limits { border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .current-limits span, .bookmaker .current-limits div span { color: var(--muted); }
+
+/* ==========================================================================
+   Deposit, QR and wagering
+   ========================================================================== */
+.bookmaker .deposit-hero h2 { color: #f5f5f7; }
+.bookmaker .deposit-hero p { color: var(--muted); }
+.bookmaker .deposit-balance {
+  background: linear-gradient(180deg, #161618, #101012);
+  border-color: rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  box-shadow: var(--apple-inset);
+}
+.bookmaker .deposit-balance > span { color: var(--muted); }
+.bookmaker .deposit-balance > strong { color: #4cd964; letter-spacing: -0.035em; }
+.bookmaker .deposit-notice { background: rgba(255, 159, 10, 0.09); border-color: rgba(255, 159, 10, 0.24); color: #e0be82; border-radius: 14px; }
+.bookmaker .deposit-notice.warning { border-color: rgba(255, 69, 58, 0.28); background: rgba(255, 69, 58, 0.09); color: #ff8a80; }
+.bookmaker .deposit-notice strong { color: #ffd88a; }
+.bookmaker .deposit-notice.warning strong { color: #ff9d95; }
+.bookmaker .deposit-payment, .bookmaker .deposit-form-panel { padding: 18px; }
+.bookmaker .qr-frame {
+  background:
+    radial-gradient(420px 260px at 50% 0%, rgba(10, 132, 255, 0.08), transparent 70%),
+    rgba(255, 255, 255, 0.028);
+  border-color: rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+}
+.bookmaker .qr-frame img { border-radius: 12px; background: #fff; padding: 8px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); }
+.bookmaker .qr-placeholder { color: var(--muted); }
+.bookmaker .qr-placeholder svg { color: #64b5ff; }
+.bookmaker .qr-placeholder strong { color: #f5f5f7; }
+.bookmaker .deposit-instructions { color: var(--muted); }
+.bookmaker .deposit-tiers { background: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.075); border-radius: 14px; }
+.bookmaker .deposit-tiers > div { color: var(--muted); }
+.bookmaker .deposit-tiers > div.active { background: rgba(48, 209, 88, 0.13); color: #4cd964; }
+.bookmaker .deposit-tiers strong { color: #4cd964; }
+.bookmaker .deposit-fineprint { color: var(--muted-2); }
+.bookmaker .deposit-fineprint svg { color: #64b5ff; }
+.bookmaker .deposit-preview { background: rgba(255, 255, 255, 0.045); border-color: rgba(255, 255, 255, 0.08); border-radius: 12px; }
+.bookmaker .deposit-preview span { color: var(--muted); }
+.bookmaker .deposit-preview strong { color: #4cd964; }
+.bookmaker .deposit-preview small { color: var(--muted-2); }
+.bookmaker .deposit-history { padding: 18px; }
+.bookmaker .deposit-row { border-color: rgba(255, 255, 255, 0.065); }
+.bookmaker .deposit-row strong { color: #f5f5f7; }
+.bookmaker .deposit-row span { color: var(--muted); }
+.bookmaker .deposit-bonus { color: #4cd964 !important; }
+.bookmaker .deposit-row small { color: var(--muted); }
+
+.bookmaker .qr-order-meta { border-color: rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.035); border-radius: 14px; }
+.bookmaker .qr-order-meta span { color: var(--muted); }
+.bookmaker .qr-order-meta strong { color: #f5f5f7; }
+.bookmaker .qr-order-meta strong small { color: var(--muted); }
+.bookmaker .qr-copy { border-color: rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.07); color: #64b5ff; border-radius: 8px; }
+.bookmaker .qr-copy:hover { background: rgba(10, 132, 255, 0.2); }
+.bookmaker .qr-countdown { background: rgba(255, 159, 10, 0.1); border-color: rgba(255, 159, 10, 0.26); color: #ffd88a; border-radius: 12px; }
+.bookmaker .qr-countdown svg { color: #ffb340; }
+.bookmaker .qr-verify-state { background: rgba(10, 132, 255, 0.11); border-color: rgba(10, 132, 255, 0.28); color: #eaf4ff; border-radius: 12px; }
+.bookmaker .qr-verify-state strong { color: #f5f5f7; }
+.bookmaker .qr-verify-state span { color: var(--muted); }
+.bookmaker .qr-verify-state b { color: #64b5ff; }
+.bookmaker .qr-spinner { border-color: rgba(255, 255, 255, 0.16); border-top-color: #64b5ff; }
+.bookmaker .qr-success { background: rgba(48, 209, 88, 0.09); border-color: rgba(48, 209, 88, 0.26); border-radius: 16px; }
+.bookmaker .qr-success-icon { color: #4cd964; }
+.bookmaker .qr-success h3 { color: #f5f5f7; }
+.bookmaker .qr-success p { color: var(--muted); }
+.bookmaker .qr-steps > div { border-color: rgba(255, 255, 255, 0.075); background: rgba(255, 255, 255, 0.035); border-radius: 12px; }
+.bookmaker .qr-steps > div > span { background: #0071e3; color: #fff; }
+.bookmaker .qr-steps strong { color: #f5f5f7; }
+.bookmaker .qr-steps small { color: var(--muted); }
+.bookmaker .deposit-presets button { border-color: rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.055); color: var(--text-soft); border-radius: 999px; }
+.bookmaker .deposit-presets button:hover { background: rgba(255, 255, 255, 0.1); }
+.bookmaker .deposit-presets button.active { border-color: transparent; background: #0071e3; color: #fff; }
+.bookmaker .qr-upload-preview { border-color: rgba(255, 255, 255, 0.1); background: #fff; border-radius: 12px; }
+.bookmaker .qr-upload-empty { border-color: rgba(255, 255, 255, 0.14); color: var(--muted); background: rgba(255, 255, 255, 0.03); border-radius: 12px; }
+.bookmaker .qr-upload-control small { color: var(--muted); }
+.bookmaker .qr-upload-control { color: var(--text-soft); }
+.bookmaker .deposit-events-note { color: var(--muted); border-color: rgba(255, 255, 255, 0.065); }
+
+.bookmaker .wager-panel { border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .wager-metrics > div { border-color: rgba(255, 255, 255, 0.075); background: rgba(255, 255, 255, 0.035); border-radius: 12px; }
+.bookmaker .wager-metrics span { color: var(--muted); }
+.bookmaker .wager-metrics strong { color: #f5f5f7; letter-spacing: -0.025em; }
+.bookmaker .wager-progress { background: rgba(255, 255, 255, 0.1); }
+.bookmaker .wager-progress span { background: linear-gradient(90deg, #30d158, #248a3d); }
+.bookmaker .wager-note { color: var(--muted); }
+.bookmaker .wager-note svg { color: #4cd964; }
+.bookmaker .withdrawal-form .form-note { color: var(--muted); }
+.bookmaker .wallet-wager-strip {
+  background: linear-gradient(180deg, #151517, #0f0f11);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: var(--radius);
+  box-shadow: var(--apple-inset);
+}
+.bookmaker .wallet-wager-strip span { color: var(--muted); }
+.bookmaker .wallet-wager-strip strong { color: #f5f5f7; }
+
+/* ==========================================================================
+   Bet slip, drawer, modal
+   ========================================================================== */
+.bookmaker .drawer-backdrop, .bookmaker .modal-backdrop { background: rgba(0, 0, 0, 0.62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.bookmaker .bet-slip {
+  background: rgba(20, 20, 22, 0.98);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: -24px 0 70px rgba(0, 0, 0, 0.65);
+  -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: blur(28px);
+}
+.bookmaker .bet-slip-head { border-color: rgba(255, 255, 255, 0.08); }
+.bookmaker .bet-slip-head h2 { color: #f5f5f7; font-size: 1.4rem; }
+.bookmaker .bet-slip-head h2 em { color: #4cd964; }
+.bookmaker .slip-empty-icon { background: rgba(10, 132, 255, 0.14); border-color: rgba(10, 132, 255, 0.24); color: #64b5ff; border-radius: 16px; }
+.bookmaker .slip-empty p { color: var(--muted); }
+.bookmaker .slip-selection { border-color: rgba(255, 255, 255, 0.065); }
+.bookmaker .slip-league { color: var(--muted); }
+.bookmaker .slip-selection-copy strong { color: #f5f5f7; }
+.bookmaker .slip-selection-copy small { color: var(--muted); }
+.bookmaker .slip-selection-side > strong { color: #64b5ff; }
+.bookmaker .slip-pick { background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+.bookmaker .slip-pick.home { background: rgba(10, 132, 255, 0.16); color: #64b5ff; }
+.bookmaker .slip-pick.draw { background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+.bookmaker .slip-pick.away { background: rgba(48, 209, 88, 0.15); color: #4cd964; }
+.bookmaker .slip-mode { color: var(--text-soft); }
+.bookmaker .slip-mode-note, .bookmaker .slip-stake > label span { color: var(--muted); }
+.bookmaker .slip-summary { border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .slip-summary span { color: var(--muted); }
+.bookmaker .slip-summary strong { color: #f5f5f7; }
+.bookmaker .slip-signin { background: rgba(10, 132, 255, 0.1); border-color: rgba(10, 132, 255, 0.25); border-radius: 12px; }
+.bookmaker .slip-signin span { color: var(--text-soft); }
+.bookmaker .slip-signin a { color: #64b5ff; }
+.bookmaker .slip-low-balance { background: rgba(255, 159, 10, 0.1); border-color: rgba(255, 159, 10, 0.26); color: #ffd88a; border-radius: 12px; }
+.bookmaker .slip-low-balance strong { color: #ffd88a; }
+.bookmaker .slip-low-balance span { color: #ffcc66; }
+.bookmaker .slip-low-balance a { color: #64b5ff; }
+.bookmaker .slip-disclaimer { color: var(--muted-2); }
+
+.bookmaker .modal {
+  background: rgba(28, 28, 30, 0.97);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+  backdrop-filter: saturate(180%) blur(30px);
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.7), var(--apple-inset);
+  border-radius: 22px;
+  color: var(--text);
+}
+.bookmaker .modal-head, .bookmaker .modal-foot { background: transparent; border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .modal-head h2 { color: #f5f5f7; }
+.bookmaker .modal .icon-btn { color: var(--muted); }
+
+/* Session gate (responsible play) */
+.session-gate-backdrop { background: rgba(0, 0, 0, 0.66); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.bookmaker .session-gate {
+  background: rgba(28, 28, 30, 0.97);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+  backdrop-filter: saturate(180%) blur(30px);
+  border-color: rgba(255, 255, 255, 0.11);
+  border-radius: 22px;
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.7), var(--apple-inset);
+}
+.bookmaker .session-gate h2 { color: #f5f5f7; }
+.bookmaker .session-gate p { color: var(--muted); }
+.session-gate-stats > div { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.08); border-radius: 12px; }
+.session-gate-stats span { color: var(--muted); }
+.session-gate-stats strong { color: #f5f5f7; }
+.bookmaker .session-gate-note { color: var(--muted-2); }
+.bookmaker .profile-email-fields p { color: var(--muted); }
+
+/* ==========================================================================
+   Auth — split dark glass
+   ========================================================================== */
+.bookmaker.auth-page, .auth-page.bookmaker { background: #000; }
+.bookmaker.auth-page .auth-art, .bookmaker .auth-page .auth-art {
+  background:
+    radial-gradient(700px 520px at 58% 30%, rgba(10, 132, 255, 0.34), transparent 64%),
+    radial-gradient(520px 420px at 12% 92%, rgba(191, 90, 242, 0.22), transparent 64%),
+    linear-gradient(155deg, #0b1226 0%, #05060c 74%);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.auth-art::before { background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px); }
+.auth-ring { border-color: rgba(100, 181, 255, 0.2); }
+.auth-ring.r1 { border-color: rgba(191, 90, 242, 0.22); }
+.auth-ring.r3 { border-color: rgba(100, 181, 255, 0.42); background: radial-gradient(circle, rgba(10, 132, 255, 0.12), transparent 70%); }
+.auth-core { color: #f5f5f7; text-shadow: 0 0 40px rgba(10, 132, 255, 0.55); }
+.auth-art-copy .eyebrow { color: #8fd3ff; }
+.bookmaker.auth-page .auth-art-copy h2 { color: #fff; letter-spacing: -0.045em; }
+.bookmaker.auth-page .auth-art-copy p { color: #a1a1a6; }
+.bookmaker.auth-page .auth-perks span { color: #d2d2d7; }
+.bookmaker.auth-page .auth-art-foot { color: var(--muted); }
+.bookmaker.auth-page .auth-panel {
+  background: #050506;
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+}
+.bookmaker.auth-page .auth-panel .logo-word { color: #f5f5f7; }
+.bookmaker.auth-page .auth-panel .logo-word span { color: #64b5ff; }
+.bookmaker.auth-page .auth-heading h1 { color: #f5f5f7; letter-spacing: -0.04em; }
+.bookmaker.auth-page .auth-heading p { color: var(--muted); }
+.bookmaker.auth-page .auth-legal, .bookmaker.auth-page .auth-switch { color: var(--muted-2); }
+.bookmaker.auth-page .auth-switch a { color: #64b5ff; }
+.bookmaker.auth-page .auth-legal a { color: var(--muted); }
+.bookmaker.auth-page .auth-heading .eyebrow { color: #64b5ff; }
+.bookmaker.auth-page .demo-login { background: rgba(255, 255, 255, 0.035); border-color: rgba(255, 255, 255, 0.08); border-radius: 16px; }
+.bookmaker.auth-page .demo-login button { background: rgba(255, 255, 255, 0.055); border-color: rgba(255, 255, 255, 0.09); color: var(--text-soft); border-radius: 999px; }
+.bookmaker.auth-page .demo-login button:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.bookmaker.auth-page .success-panel { background: rgba(48, 209, 88, 0.1); border-color: rgba(48, 209, 88, 0.26); border-radius: 16px; }
+.bookmaker.auth-page .success-panel p { color: var(--muted); }
+.bookmaker .auth-form .input { min-height: 48px; }
+.bookmaker .auth-form .btn { width: 100%; }
+.bookmaker .auth-cancel-2fa { display: block; margin: 2px auto 0; }
+
+/* Global home spacing + radii polish */
+.bookmaker .home-shell { padding-top: 24px; }
+.bookmaker .home-section { margin-top: 42px; }
+.bookmaker .promo-card, .bookmaker .tournament-card, .bookmaker .help-hero-card,
+.bookmaker .leaderboard, .bookmaker .promo-hero-mark, .bookmaker .account-nav-card,
+.bookmaker .identity-panel, .bookmaker .deposit-balance, .bookmaker .modal { border-radius: 20px; }
+.bookmaker .quick-strip { gap: 4px; padding: 7px; }
+.bookmaker .game-grid { gap: 16px; }
+.bookmaker .sports-shell { gap: 18px; padding: 22px 0 60px; }
+.bookmaker .account-shell { gap: 22px; padding: 22px 0 60px; }
+
+/* ==========================================================================
+   Sportsbook 2.0 — hero carousel, match centre, slip modes, 2FA, mobile nav
+   ========================================================================== */
+.bookmaker .hero-controls {
+  top: 16px; right: 20px;
+  padding: 4px 6px;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(24, 24, 27, 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4), var(--apple-inset);
+}
+.bookmaker .hero-arrow { background: rgba(255, 255, 255, 0.08); color: #f5f5f7; transition: background 0.16s ease, transform 0.16s ease; }
+.bookmaker .hero-arrow:hover { background: rgba(255, 255, 255, 0.17); }
+.bookmaker .hero-dot { background: rgba(255, 255, 255, 0.26); }
+.bookmaker .hero-dot.active { background: #0a84ff; width: 22px; }
+
+.bookmaker .hero-slip-art {
+  border-color: rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  background: linear-gradient(165deg, rgba(38, 38, 42, 0.86), rgba(18, 18, 21, 0.92));
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+.bookmaker .hero-slip-head { border-color: rgba(255, 255, 255, 0.08); padding-bottom: 10px; }
+.bookmaker .hero-slip-head span { color: #4cd964; }
+.bookmaker .hero-slip-head strong { color: #f5f5f7; }
+.bookmaker .hero-slip-head em { color: #64b5ff; background: rgba(10, 132, 255, 0.16); }
+.bookmaker .hero-slip-row { border-color: rgba(255, 255, 255, 0.07); background: rgba(255, 255, 255, 0.045); border-radius: 12px; }
+.bookmaker .hero-slip-row span { color: #f5f5f7; }
+.bookmaker .hero-slip-row small { color: var(--muted); }
+.bookmaker .hero-slip-row strong { color: #64b5ff; background: rgba(10, 132, 255, 0.16); }
+.bookmaker .hero-slip-row em { color: #4cd964; }
+.bookmaker .hero-slip-total { background: rgba(48, 209, 88, 0.11); border-color: rgba(48, 209, 88, 0.24); color: #4cd964; border-radius: 12px; }
+.bookmaker .hero-slip-total strong { color: #f5f5f7; }
+
+.bookmaker .match-markets-head { border-color: rgba(255, 255, 255, 0.1); color: var(--muted); }
+.bookmaker .match-markets-panel { background: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.075); border-radius: 16px; padding: 12px; }
+.bookmaker .market-group-title { color: var(--text-soft); }
+.bookmaker .odds-more-btn { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.1); color: #64b5ff; border-radius: 999px; }
+.bookmaker .odds-more-btn:hover { background: rgba(10, 132, 255, 0.16); color: #fff; }
+
+.bookmaker .match-centre-hero {
+  background:
+    radial-gradient(620px 300px at 82% -20%, rgba(10, 132, 255, 0.2), transparent 62%),
+    linear-gradient(180deg, #16161a 0%, #101013 100%);
+  border-color: rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  box-shadow: var(--apple-inset);
+}
+.bookmaker .mc-team small { color: var(--muted); font-family: var(--font-body); letter-spacing: 0.06em; }
+.bookmaker .mc-team h1 { color: #f5f5f7; letter-spacing: -0.03em; }
+.bookmaker .mc-score-line { color: #f5f5f7; }
+.bookmaker .mc-score-line em { color: var(--muted-2); }
+.bookmaker .mc-score .mc-vs { color: #f5f5f7; }
+.bookmaker .mc-score small { color: #64b5ff; background: rgba(10, 132, 255, 0.14); border: 1px solid rgba(10, 132, 255, 0.22); }
+.bookmaker .mc-progress { background: rgba(255, 255, 255, 0.09); }
+.bookmaker .mc-progress span { background: linear-gradient(90deg, #0a84ff, #30d158); }
+.bookmaker .mc-hero-odds { border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .mc-hero-note { color: var(--muted); }
+.bookmaker .mc-market { border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .mc-market-head strong { color: #f5f5f7; }
+.bookmaker .mc-market-head span { color: var(--muted); }
+.bookmaker .mc-odds-btn .odds-label { color: var(--text-soft); font-weight: 500; }
+.bookmaker .mc-odds-btn strong { color: #f5f5f7; }
+.bookmaker .mc-odds-btn.active .odds-label { color: #8ee9a3; }
+.bookmaker .mc-tracker-meta { color: var(--muted); }
+.bookmaker .mc-stat-row { background: rgba(255, 255, 255, 0.035); border-color: rgba(255, 255, 255, 0.065); border-radius: 12px; }
+.bookmaker .mc-stat-row span { color: var(--muted); }
+.bookmaker .mc-stat-row strong { color: #f5f5f7; }
+.bookmaker .mc-form-row { border-color: rgba(255, 255, 255, 0.075); }
+.bookmaker .mc-form-row > div > span { color: var(--muted); }
+.bookmaker .mc-form .form-w { background: rgba(48, 209, 88, 0.16); color: #6fe58a; }
+.bookmaker .mc-form .form-d { background: rgba(10, 132, 255, 0.16); color: #64b5ff; }
+.bookmaker .mc-form .form-l { background: rgba(255, 69, 58, 0.16); color: #ff8a80; }
+.bookmaker .mc-h2h strong { color: var(--text-soft); }
+.bookmaker .mc-h2h small { color: var(--muted); }
+.bookmaker .mc-disclaimer { color: var(--muted-2); }
+.bookmaker .mc-timeline-item { color: var(--text-soft); }
+.bookmaker .mc-timeline-minute { color: #64b5ff; }
+.bookmaker .mc-timeline-dot { background: rgba(255, 255, 255, 0.28); }
+.bookmaker .mc-timeline-item:not(:last-child) .mc-timeline-dot::after { background: rgba(255, 255, 255, 0.12); }
+.bookmaker .mc-timeline-item.type-goal .mc-timeline-dot { background: #30d158; }
+.bookmaker .mc-timeline-item.type-live .mc-timeline-dot { background: #ff453a; box-shadow: 0 0 0 3px rgba(255, 69, 58, 0.2); }
+.bookmaker .mc-timeline-item.type-final .mc-timeline-dot { background: #64b5ff; }
+.bookmaker .mc-upcoming-note { background: rgba(255, 255, 255, 0.035); border-color: rgba(255, 255, 255, 0.075); color: var(--muted); border-radius: 14px; }
+.bookmaker .mc-upcoming-note strong { color: #f5f5f7; }
+.bookmaker .mc-empty { color: var(--muted); }
+
+/* Slip system/cash-out controls */
+.bookmaker .slip-tabs { border-color: rgba(255, 255, 255, 0.075); background: rgba(255, 255, 255, 0.03); }
+.bookmaker .slip-tab { color: var(--muted); }
+.bookmaker .slip-tab.active { color: #f5f5f7; border-bottom-color: #0a84ff; }
+.bookmaker .slip-tab > span { background: #0071e3; color: #fff; }
+.bookmaker .slip-tabs > .slip-tab > span { background: #0071e3; }
+.bookmaker .slip-modes { border-color: rgba(255, 255, 255, 0.075); background: rgba(255, 255, 255, 0.03); border-radius: 14px; }
+.bookmaker .slip-mode-btn { border-color: rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.05); color: var(--text-soft); border-radius: 10px; }
+.bookmaker .slip-mode-btn.active { background: rgba(10, 132, 255, 0.18); border-color: rgba(10, 132, 255, 0.6); color: #8ecbff; }
+.bookmaker .slip-system-sizes { gap: 6px; }
+.bookmaker .slip-size-btn { border-color: rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.05); color: var(--text-soft); border-radius: 10px; }
+.bookmaker .slip-size-btn small { color: var(--muted); }
+.bookmaker .slip-size-btn.active { border-color: rgba(10, 132, 255, 0.65); background: rgba(10, 132, 255, 0.18); color: #fff; }
+.bookmaker .slip-mode-note { color: var(--muted); }
+.bookmaker .slip-open-bets { gap: 10px; }
+.bookmaker .slip-open-bet { border-color: rgba(255, 255, 255, 0.075); background: rgba(255, 255, 255, 0.035); border-radius: 14px; }
+.bookmaker .slip-open-bet-head strong { color: #f5f5f7; }
+.bookmaker .slip-open-bet-head small, .bookmaker .slip-open-bet-ref { color: var(--muted); }
+.bookmaker .slip-open-bet-selections { background: rgba(0, 0, 0, 0.28); border-color: rgba(255, 255, 255, 0.065); border-radius: 10px; }
+.bookmaker .slip-open-bet-selections > div { color: var(--text-soft); }
+.bookmaker .slip-open-bet-selections > div strong { color: #f5f5f7; }
+.bookmaker .slip-open-bet-numbers { color: var(--muted); }
+.bookmaker .slip-open-bet-numbers strong { color: #f5f5f7; }
+.bookmaker .slip-cashout-row { background: rgba(48, 209, 88, 0.1); border-color: rgba(48, 209, 88, 0.24); color: #8ee9a3; border-radius: 12px; }
+.bookmaker .slip-cashout-row strong { color: #f5f5f7; }
+.bookmaker .slip-cashout-confirm { background: rgba(255, 159, 10, 0.09); border-color: rgba(255, 159, 10, 0.26); color: #ffd88a; border-radius: 12px; }
+.bookmaker .slip-cashout-note { color: var(--muted); }
+.bookmaker .bet-status.cashed_out { background: rgba(10, 132, 255, 0.14); color: #64b5ff; border-color: rgba(10, 132, 255, 0.26); }
+.bookmaker .bet-status.void { background: rgba(255, 255, 255, 0.08); color: var(--muted); border-color: rgba(255, 255, 255, 0.1); }
+.bookmaker .bet-card.is-cashed-out { border-color: rgba(10, 132, 255, 0.3); }
+.bookmaker .bet-cashout-row { background: rgba(48, 209, 88, 0.09); border-color: rgba(48, 209, 88, 0.24); border-radius: 14px; }
+.bookmaker .bet-cashout-row > span { color: #8ee9a3; }
+.bookmaker .bet-cashout-row strong { color: #f5f5f7; }
+.bookmaker .bet-cashout-row small { color: #79c98d; }
+.bookmaker .bet-cashout-confirm { background: rgba(255, 159, 10, 0.09); border-color: rgba(255, 159, 10, 0.26); border-radius: 14px; }
+.bookmaker .bet-cashout-confirm > div:first-child { color: #ffd88a; }
+.bookmaker .bet-cashout-confirm strong { color: #f5f5f7; }
+.bookmaker .bet-cashout-note { color: var(--muted); }
+.bookmaker .leaderboard-empty { color: var(--muted); }
+
+/* 2FA */
+.bookmaker .twofa-login-note { border-color: rgba(10, 132, 255, 0.24); background: rgba(10, 132, 255, 0.1); color: var(--text-soft); border-radius: 12px; }
+.bookmaker .twofa-login-note svg { color: #64b5ff; }
+.bookmaker .twofa-setup-grid { border-radius: 16px; }
+.bookmaker .twofa-qr { border-color: rgba(255, 255, 255, 0.15); background: #fff; border-radius: 14px; padding: 8px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); }
+.bookmaker .twofa-secret { border-color: rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.05); color: #64b5ff; border-radius: 10px; }
+.bookmaker .twofa-setup small { color: var(--muted); }
+.bookmaker .twofa-recovery > strong { color: #f5f5f7; }
+.bookmaker .twofa-recovery p { color: var(--muted); }
+.bookmaker .twofa-code-grid { gap: 8px; }
+.bookmaker .twofa-code-grid code { padding: 10px; border-color: rgba(255, 255, 255, 0.09); background: rgba(255, 255, 255, 0.05); color: #f5f5f7; border-radius: 10px; }
+
+@media (max-width: 900px) {
+  .bookmaker .mobile-bottom-nav {
+    background: rgba(14, 14, 16, 0.9);
+    -webkit-backdrop-filter: saturate(180%) blur(26px);
+    backdrop-filter: saturate(180%) blur(26px);
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 -12px 34px rgba(0, 0, 0, 0.5);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  .bookmaker .mbn-item { color: #8e8e93; font-family: var(--font-body); font-weight: 600; font-size: 0.6rem; gap: 3px; letter-spacing: 0.01em; }
+  .bookmaker .mbn-item svg { color: #98989f; }
+  .bookmaker .mbn-item.active { color: #64b5ff; }
+  .bookmaker .mbn-item.active svg { color: #64b5ff; }
+  .bookmaker .mbn-icon-wrap em { background: #d92d20; color: #fff; border: 2px solid #0e0e10; min-width: 18px; height: 18px; font-size: 0.56rem; }
+  .bookmaker .header-login { width: 34px; padding: 0; gap: 0; }
+  .bookmaker .slip-trigger { width: 34px; padding: 0; justify-content: center; }
+  .bookmaker .header-join { padding: 0 11px; gap: 5px; }
+  .bookmaker .site-main { padding-bottom: 78px; }
+  .bookmaker .hero-controls { top: auto; right: auto; bottom: auto; }
+  .bookmaker .hero-slip-art { transform: rotate(-1deg); }
+}
+
+/* ==========================================================================
+   Live feed, live match centre, home live band
+   ========================================================================== */
+.live-page { background: var(--bg); }
+.live-source-bar {
+  background: linear-gradient(180deg, #141416 0%, #0f0f11 100%);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 18px;
+  box-shadow: var(--apple-inset);
+}
+.live-source-copy strong { color: #f5f5f7; }
+.live-source-copy span { color: var(--muted); }
+.live-real-badge { background: rgba(255, 69, 58, 0.12); border-color: rgba(255, 69, 58, 0.28); color: #ff8a80; border-radius: 999px; padding: 0 10px; }
+.live-filters .filter-chip small { background: rgba(255, 255, 255, 0.1); color: var(--text-soft); }
+.live-filters .filter-chip.active small { background: rgba(0, 0, 0, 0.09); color: #1d1d1f; }
+
+.live-match-card {
+  border-color: rgba(255, 255, 255, 0.075);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #17171a 0%, #111113 100%);
+  box-shadow: var(--apple-inset);
+  padding: 16px 16px 13px;
+}
+.live-match-card:hover { border-color: rgba(10, 132, 255, 0.45); box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48); transform: translateY(-2px); }
+.live-match-card:focus-visible { outline-color: #0a84ff; }
+.live-match-card.is-live { border-left: 3px solid #ff453a; }
+.live-match-card.is-finished { background: rgba(255, 255, 255, 0.028); }
+.live-card-league { color: var(--muted); }
+.live-card-league svg { color: #64b5ff; }
+.live-card-team > span:not(.team-badge) { color: #f5f5f7; }
+.live-card-team strong { color: #f5f5f7; }
+.live-card-team strong.cricket-score { color: #64b5ff; }
+.live-match-card.is-finished .live-card-team strong { color: var(--muted); }
+.live-card-detail { background: rgba(48, 209, 88, 0.09); border-left-color: #30d158; color: #a8e7b7; border-radius: 10px; padding: 8px 10px; }
+.live-match-card.is-finished .live-card-detail { background: rgba(255, 255, 255, 0.04); border-left-color: rgba(255, 255, 255, 0.22); color: var(--muted); }
+.live-card-meta { color: var(--muted); }
+.live-card-meta em { background: rgba(10, 132, 255, 0.15); color: #64b5ff; border-radius: 6px; padding: 2px 6px; }
+.live-card-link { color: #64b5ff; }
+.live-demo-section { border-color: rgba(255, 255, 255, 0.1); }
+.live-demo-head p { color: var(--muted); }
+.live-about-body p { color: var(--muted); }
+.live-about-body p strong { color: var(--text-soft); }
+.live-warning { background: rgba(255, 159, 10, 0.09); border-color: rgba(255, 159, 10, 0.26); color: #d9b77a; border-radius: 12px; }
+.live-warning > svg { color: #ffb340; }
+
+.live-back { color: #64b5ff; }
+.live-back:hover { color: #fff; }
+.live-source-inline { color: var(--muted); }
+.bookmaker .live-match-league .league-icon { background: rgba(10, 132, 255, 0.15); color: #64b5ff; border-radius: 10px; }
+.live-match-league strong { color: #f5f5f7; }
+.live-match-league span { color: var(--muted); }
+.live-tag-lg { background: rgba(255, 69, 58, 0.12); border-color: rgba(255, 69, 58, 0.3); border-radius: 999px; color: #ff8a80; }
+.live-scoreboard { background: rgba(255, 255, 255, 0.035); border-color: rgba(255, 255, 255, 0.07); border-radius: 14px; }
+.live-score-team { border-color: rgba(255, 255, 255, 0.065); }
+.live-score-team-name strong { color: #f5f5f7; }
+.live-score-team-name span { color: var(--muted); }
+.live-score-team.winner .live-score-team-name strong { color: #4cd964; }
+.live-score-team-score strong { color: #f5f5f7; }
+.live-score-pending { color: var(--muted); }
+.live-status-line { background: rgba(48, 209, 88, 0.09); border-color: rgba(48, 209, 88, 0.24); color: #a8e7b7; border-radius: 10px; }
+.live-match-meta { color: var(--muted); }
+.live-match-meta svg { color: #64b5ff; }
+.live-tabs { border-color: rgba(255, 255, 255, 0.08); }
+.live-tabs button { color: var(--muted); font-family: var(--font-body); font-weight: 600; }
+.live-tabs button:hover { color: #f5f5f7; }
+.live-tabs button.active { color: #f5f5f7; border-bottom-color: #0a84ff; }
+.live-tabs button svg { color: #64b5ff; }
+.live-tabs button small { background: rgba(10, 132, 255, 0.15); color: #64b5ff; }
+.live-commentary-item { border-color: rgba(255, 255, 255, 0.06); }
+.live-commentary-item.latest { background: rgba(48, 209, 88, 0.07); border-left-color: #30d158; }
+.live-commentary-over span { background: rgba(10, 132, 255, 0.16); color: #64b5ff; border-radius: 6px; }
+.live-commentary-item.latest .live-commentary-over span { background: #30d158; color: #00230c; }
+.live-commentary-over small { color: var(--muted); }
+.live-commentary-copy p { color: #f5f5f7; }
+.live-commentary-copy span { color: var(--muted); }
+.live-scorecard-block { border-color: rgba(255, 255, 255, 0.065); }
+.live-scorecard-team strong { color: #f5f5f7; }
+.live-scorecard-team span { color: var(--muted); }
+.live-target-note { color: var(--muted); }
+.live-scorecard-foot { color: var(--muted); border-color: rgba(255, 255, 255, 0.065); background: transparent; }
+.live-squad-card { border-color: rgba(255, 255, 255, 0.07); background: rgba(255, 255, 255, 0.035); border-radius: 14px; }
+.live-squad-team strong { color: #f5f5f7; }
+.live-squad-card li { border-color: rgba(255, 255, 255, 0.065); color: var(--text-soft); }
+.live-squad-card li small { color: var(--muted-2); }
+.live-current-panel { border-top-color: #30d158; }
+.live-current-row { color: var(--text-soft); }
+.live-current-row strong { color: #f5f5f7; }
+.live-current-row small { color: var(--muted); }
+.live-current-bowler, .live-current-score { border-color: rgba(255, 255, 255, 0.065); }
+.live-current-bowler span, .live-current-score span { color: var(--muted); }
+.live-current-bowler strong, .live-current-score strong { color: #f5f5f7; }
+.live-info-body > div > span { color: var(--muted-2); }
+.live-info-body > div > strong { color: var(--text-soft); }
+.live-info-copy p { color: var(--muted); }
+.live-notes { border-color: rgba(255, 255, 255, 0.065); }
+.live-notes strong { color: #f5f5f7; }
+.live-notes li { color: var(--muted); }
+.live-non-cricket-body > p { color: var(--muted); }
+.live-non-cricket-facts > div { background: rgba(255, 255, 255, 0.035); border-color: rgba(255, 255, 255, 0.07); border-radius: 12px; }
+.live-non-cricket-facts span { color: var(--muted); }
+.live-non-cricket-facts strong { color: #f5f5f7; }
+.live-page .sk-live-card, .live-page .sk-live-hero, .live-page .sk-live-panel { border-radius: 18px; }
+
+.home-live-band {
+  background: linear-gradient(180deg, #141416 0%, #0f0f11 100%);
+  border-color: rgba(255, 255, 255, 0.075);
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: var(--apple-inset);
+}
+.home-live-head p { color: var(--muted); }
+.home-live-card {
+  border-color: rgba(255, 255, 255, 0.065);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 12px 13px;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+.home-live-card:hover { border-color: rgba(10, 132, 255, 0.42); background: rgba(255, 255, 255, 0.065); box-shadow: none; transform: translateY(-1px); }
+.home-live-top { color: var(--muted); }
+.home-live-top svg { color: #64b5ff; }
+.home-live-team span { color: #f5f5f7; }
+.home-live-team strong { color: #64b5ff; }
+.home-live-card p { color: var(--muted); }
+.home-live-placeholder > svg { color: #64b5ff; }
+.home-live-placeholder strong { color: #f5f5f7; }
+.home-live-placeholder span { color: var(--muted); }
+
+/* ==========================================================================
+   Game engines — shared light controls, paytables, table chips
+   ========================================================================== */
+.slot-chip { border-color: rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.06); color: var(--muted); }
+.slot-chip.bonus { color: #6fe58a; border-color: rgba(48, 209, 88, 0.28); background: rgba(48, 209, 88, 0.11); }
+.slot-bonus-strip { border-color: rgba(48, 209, 88, 0.26); background: rgba(48, 209, 88, 0.09); color: #a8e7b7; border-radius: 12px; }
+.slot-bonus-strip span { color: var(--text-soft); }
+.slot-win-lines { gap: 6px; }
+.slot-win-chip { border-color: rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.06); color: var(--text-soft); }
+.slot-win-chip svg { color: #4cd964; }
+.slot-win-empty { color: var(--muted); }
+.slot-paytable { background: rgba(255, 255, 255, 0.022); border-top-color: rgba(255, 255, 255, 0.075); }
+.slot-paytable-head { color: var(--text-soft); }
+.slot-paytable-head small { color: var(--muted); }
+.slot-pay-row { border-color: rgba(255, 255, 255, 0.065); color: var(--text-soft); }
+.slot-pay-glyph { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 9px; }
+.slot-pay-glyph.tone-gold { color: #ffd166; } .slot-pay-glyph.tone-red { color: #ff8b98; } .slot-pay-glyph.tone-teal { color: #5ee7ff; }
+.slot-pay-glyph.tone-blue { color: #8ec5ff; } .slot-pay-glyph.tone-pink { color: #ff9bd2; } .slot-pay-glyph.tone-purple { color: #c9a6ff; }
+.slot-pay-glyph.tone-orange { color: #ffb36b; } .slot-pay-glyph.tone-green { color: #b6f36a; } .slot-pay-glyph.tone-silver { color: #d7e3ee; }
+.slot-pay-glyph.tone-lime { color: #c9ff63; }
+.slot-pay-name em { color: var(--muted); }
+.slot-pay-values { color: var(--muted); }
+.slot-pay-values b { color: #f5f5f7; }
+.slot-pay-row.wild .slot-pay-name { color: #b6f36a; }
+.slot-pay-row.scatter .slot-pay-name { color: #c9a6ff; }
+.sicbo-tab { border-color: rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.055); color: var(--muted); }
+.sicbo-tab.active { border-color: rgba(48, 209, 88, 0.55); background: rgba(48, 209, 88, 0.15); color: #6fe58a; }
+.sicbo-bet { border-color: rgba(255, 255, 255, 0.075); background: rgba(255, 255, 255, 0.045); color: var(--text-soft); border-radius: 12px; transition: border-color 0.16s ease, background 0.16s ease; }
+.sicbo-bet:hover { border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.075); }
+.sicbo-bet strong { color: #4cd964; }
+.sicbo-bet.active { border-color: rgba(48, 209, 88, 0.62); background: rgba(48, 209, 88, 0.13); box-shadow: 0 0 0 3px rgba(48, 209, 88, 0.1); }
+.baccarat-chip em { color: #8ee9a3; }
+.baccarat-chip.active em { color: #6fe58a; }
+.baccarat-felt, .holdem-felt { border-radius: 16px; border-color: rgba(48, 209, 88, 0.18); }
+.slot-machine-v2 { border-radius: 20px; }
+.slot-machine-v2 .slot-machine-top { color: var(--muted); }
+
+/* Light physical game faces kept intentionally bright + legible */
+.tg-card { background: #f8fbff; color: #173451; }
+.tg-card.red { color: #b3263c; }
+.tg-card.back { background: linear-gradient(135deg, #10243a, #0a84ff); color: rgba(255, 255, 255, 0.9); border-color: rgba(100, 181, 255, 0.35); }
+.sicbo-die { background: #f6fbff; color: #173451; }
+.sicbo-die.placeholder { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.4); }
+
+/* ==========================================================================
+   Admin — Apple graphite treatment over the existing dark console
+   ========================================================================== */
+.admin-app {
+  background:
+    radial-gradient(900px 460px at 88% -12%, rgba(10, 132, 255, 0.08), transparent 62%),
+    radial-gradient(700px 400px at 0% 100%, rgba(48, 209, 88, 0.035), transparent 64%),
+    #050506;
+  color: #f5f5f7;
+  font-family: var(--font-body);
+}
+.admin-sidebar { background: linear-gradient(180deg, #0e0e11 0%, #08080a 100%); border-right-color: rgba(255, 255, 255, 0.08); }
+.admin-topbar {
+  background: rgba(8, 8, 10, 0.8);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+.admin-nav-link { border-radius: 10px; color: #a1a1a6; font-weight: 500; }
+.admin-nav-link:hover { background: rgba(255, 255, 255, 0.06); color: #f5f5f7; }
+.admin-nav-link.active { background: rgba(10, 132, 255, 0.16); color: #64b5ff; box-shadow: inset 0 0 0 1px rgba(10, 132, 255, 0.24); }
+.admin-quick-actions a, .admin-toolbar, .admin-search { background: rgba(255, 255, 255, 0.035); border-color: rgba(255, 255, 255, 0.085); border-radius: 12px; }
+.admin-quick-actions a:hover { border-color: rgba(10, 132, 255, 0.42); background: rgba(255, 255, 255, 0.06); }
+.admin-search input { color: #f5f5f7; }
+.admin-search input::placeholder { color: #6e6e73; }
+.admin-account-menu { border-radius: 16px; background: rgba(28, 28, 30, 0.96); border-color: rgba(255, 255, 255, 0.1); }
+.admin-sidebar-backdrop { background: rgba(0, 0, 0, 0.62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.admin-card, .admin-panel, .admin-table-wrap, .admin-stat { border-radius: 16px; }
+.admin-topbar h1, .admin-page-head h2, .admin-app h2, .admin-app h3 { font-family: var(--font-display); letter-spacing: -0.03em; }
+.admin-app .btn { border-radius: 999px; }
+.admin-app .badge { border-radius: 999px; }
+.admin-app .segmented { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.08); border-radius: 999px; padding: 3px; }
+.admin-app .segmented button { border-radius: 999px; color: var(--muted); font-weight: 500; }
+.admin-app .segmented button:hover { color: #fff; }
+.admin-app .segmented button.active { background: rgba(255, 255, 255, 0.15); color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
+.admin-app .deposit-events-note { color: var(--muted); border-color: var(--line); }
+.admin-app .filter-chip { border-radius: 999px; }
+.admin-app .filter-chip.active { background: #f5f5f7; color: #000; border-color: transparent; }
+.admin-app .panel, .admin-app .promo-admin-card {
+  background: linear-gradient(180deg, #141416 0%, #0f0f11 100%);
+  border-color: rgba(255, 255, 255, 0.075);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.admin-app .panel-head { color: #f5f5f7; border-bottom-color: rgba(255, 255, 255, 0.07); }
+.admin-app .admin-scope { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.09); border-radius: 14px; }
+.admin-app .admin-alert-band { background: rgba(255, 159, 10, 0.07); border-color: rgba(255, 159, 10, 0.24); border-radius: 14px; }
+.admin-app .audit-detail-row td { background: rgba(255, 255, 255, 0.03); }
+.admin-app .admin-toggle input:checked + span { background: rgba(48, 209, 88, 0.72); }
+.admin-app .admin-toggle input:checked + span::after { background: #00230c; }
+.admin-app .tree-card.role-master_admin { border-color: rgba(48, 209, 88, 0.24); background: rgba(48, 209, 88, 0.05); }
+.admin-app .alert-row:hover { background: rgba(255, 255, 255, 0.035); }
+.admin-app .admin-stats > .panel, .admin-app .admin-stat { border-radius: 18px; }
+.admin-app .admin-search input::placeholder { color: #8e8e93; }
+.admin-app .badge-cyan { background: rgba(10, 132, 255, 0.15); border-color: rgba(10, 132, 255, 0.28); color: #64b5ff; }
+.admin-app .badge-lime { background: rgba(48, 209, 88, 0.14); border-color: rgba(48, 209, 88, 0.24); color: #4cd964; }
+.admin-app .badge-coral { background: rgba(255, 69, 58, 0.14); border-color: rgba(255, 69, 58, 0.28); color: #ff6961; }
+.admin-app .badge-amber { background: rgba(255, 159, 10, 0.14); border-color: rgba(255, 159, 10, 0.3); color: #ffb340; }
+.admin-app .admin-toolbar .input, .admin-app .admin-toolbar select { background: rgba(255, 255, 255, 0.055); border-color: rgba(255, 255, 255, 0.09); border-radius: 10px; color: #f5f5f7; }
+.admin-app .empty-state p, .admin-app .panel-note { color: var(--muted); }
+
+/* ==========================================================================
+   Late light-rule patches (category search, results/statistics, misc)
+   ========================================================================== */
+.bookmaker .category-search {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  padding: 0 12px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.bookmaker .category-search:focus-within { border-color: #0a84ff; box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.2); }
+.bookmaker .category-search .input { background: transparent; }
+.bookmaker .category-search svg { color: var(--muted); }
+.bookmaker .result-score,
+.bookmaker .result-score strong,
+.bookmaker .statistic-card strong,
+.bookmaker .stat-bar-row strong { color: #f5f5f7; }
+.bookmaker .statistic-card svg { color: #64b5ff; }
+.bookmaker .stat-bar-row > div { background: rgba(255, 255, 255, 0.09); }
+.bookmaker .stat-bar-row > div > i { background: linear-gradient(90deg, #0a84ff, #30d158); }
+.bookmaker .verify-banner {
+  background: linear-gradient(180deg, rgba(255, 159, 10, 0.1), rgba(255, 159, 10, 0.04));
+  border-color: rgba(255, 159, 10, 0.26);
+  color: #ffd88a;
+  border-radius: 16px;
+}
+.bookmaker .featured-kicker { background: rgba(48, 209, 88, 0.92); color: #00230c; }
+.bookmaker .hero-stat-panel strong { color: #f5f5f7; }
+
+/* PART5 */
+
+/* ==========================================================================
+   PART 6 — Real-user smoothness pass (mobile account, deposit flow, toasts,
+   playable fold for slots, top-level overlays)
+   ========================================================================== */
+
+/* Toasts render outside .bookmaker (root provider) — style them globally */
+.toast {
+  background: rgba(32, 32, 35, 0.94);
+  -webkit-backdrop-filter: saturate(180%) blur(26px);
+  backdrop-filter: saturate(180%) blur(26px);
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.6);
+  border-radius: 16px;
+  padding: 12px 13px;
+}
+.toast-copy strong { color: #f5f5f7; font-family: var(--font-body); font-weight: 600; font-size: 0.78rem; letter-spacing: -0.01em; }
+.toast-copy span { color: #b4b4b9; font-size: 0.76rem; line-height: 1.45; }
+.toast-icon { color: #64b5ff; }
+.toast-success .toast-icon { color: #30d158; }
+.toast-error .toast-icon { color: #ff6961; }
+.toast .icon-btn { color: #8e8e93; }
+.toast .icon-btn:hover { color: #f5f5f7; background: rgba(255, 255, 255, 0.08); }
+
+/* Game: keep the primary play action above the fold on laptops */
+.bookmaker .game-page { padding-top: 10px; }
+.bookmaker .breadcrumbs { padding-bottom: 8px; }
+.bookmaker .game-page-head { margin-bottom: 12px; }
+.bookmaker .slot-machine-v2 { margin: 4px auto 6px; padding: 10px; }
+.bookmaker .slot-machine-v2 .slot-cell { aspect-ratio: auto; height: clamp(54px, 8.4vh, 88px); min-height: 0; }
+.bookmaker .slot-strip { margin-top: 6px; }
+.bookmaker .game-control-grid { padding: 12px 16px 14px; }
+.bookmaker .slot-win-lines { margin-bottom: 8px; }
+
+/* Account suspense fallback reads as a real loading page */
+.account-route-loading { display: grid; gap: 10px; padding: 2px 0; }
+.account-route-loading .sk-title { height: 28px; width: 42%; margin: 0; }
+.account-route-loading .sk-line { margin: 0; }
+.account-route-loading .panel { padding: 14px; margin-top: 4px; }
+.account-route-loading .sk-match-block { height: 156px; margin: 0; }
+
+.deposit-loading-copy { width: 100%; max-width: 640px; }
+.deposit-loading-copy .sk-title { margin: 8px 0; }
+.deposit-skeleton-card { padding: 16px; }
+.deposit-skeleton-card .sk-match-block { height: 300px; margin: 0; }
+.bookmaker .deposit-hero h2 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); line-height: 1.12; letter-spacing: -0.035em; max-width: 620px; }
+.bookmaker .deposit-payment { scroll-margin-top: 150px; }
+
+@media (max-width: 900px) {
+  .toast-stack {
+    left: 12px;
+    right: 12px;
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+  }
+  .bookmaker .deposit-grid.no-order .deposit-form-panel { order: -1; }
+}
+
+@media (max-width: 760px) {
+  /* Compact account identity so page content starts within the first screen */
+  .bookmaker .account-hero-inner { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 12px 0 10px; }
+  .bookmaker .account-identity { gap: 10px; min-width: 0; }
+  .bookmaker .account-identity .avatar { width: 44px !important; height: 44px !important; font-size: 0.8rem !important; }
+  .bookmaker .account-identity > div { min-width: 0; }
+  .bookmaker .account-identity .eyebrow { display: none; }
+  .bookmaker .account-identity h1 { font-size: 1.3rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .bookmaker .account-meta { margin-top: 3px; gap: 5px; font-size: 0.68rem; }
+  .bookmaker .account-meta .meta-dot, .bookmaker .account-meta > span:last-child { display: none; }
+  .bookmaker .account-meta > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 132px; }
+  .bookmaker .account-balance-block {
+    padding: 7px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    display: grid;
+    justify-items: end;
+    gap: 0;
+    min-width: 0;
+    max-width: 150px;
+  }
+  .bookmaker .account-balance-block span { font-size: 0.58rem; letter-spacing: 0.02em; white-space: nowrap; }
+  .bookmaker .account-balance-block strong { font-size: 1.12rem; line-height: 1.25; white-space: nowrap; }
+  .bookmaker .account-balance-block .text-btn { display: none; }
+  .bookmaker .account-xp { grid-column: 1 / -1; gap: 3px; }
+  .bookmaker .account-xp > div { font-size: 0.66rem; }
+  .bookmaker .account-xp small { display: none; }
+  .bookmaker .account-shell { gap: 12px; padding: 12px 0 48px; }
+  .bookmaker .account-nav-card:first-child {
+    padding: 5px;
+    gap: 2px;
+    border-radius: 16px;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  }
+  .bookmaker .account-nav-card:first-child::-webkit-scrollbar { display: none; }
+  .bookmaker .account-nav-link { padding: 8px 12px; border-radius: 999px; font-size: 0.76rem; }
+
+  /* Deposit: task-first layout and less vertical chrome */
+  .bookmaker .deposit-hero { flex-direction: column; align-items: stretch; gap: 8px; }
+  .bookmaker .deposit-balance { display: none; }
+  .bookmaker .deposit-hero h2 { font-size: 1.48rem; margin: 4px 0 6px; }
+  .bookmaker .deposit-hero p { font-size: 0.8rem; line-height: 1.58; }
+  .bookmaker .deposit-page { gap: 12px; }
+  .bookmaker .deposit-grid { gap: 12px; }
+  .bookmaker .deposit-payment { scroll-margin-top: 86px; }
+  .bookmaker .deposit-payment, .bookmaker .deposit-form-panel { padding: 13px; border-radius: 18px; }
+  .bookmaker .deposit-notice { padding: 11px 12px; border-radius: 14px; }
+  .bookmaker .deposit-skeleton-card .sk-match-block { height: 210px; }
+}
+
+@media (max-width: 700px) {
+  .bookmaker .header-ticker { display: none; }
+}
+
+/* ==========================================================================
+   PART 7 — Game page: keep the reels and primary action on the first screen
+   ========================================================================== */
+.bookmaker:has(.game-page) .header-ticker { display: none; }
+.bookmaker .game-page-head { margin-bottom: 10px; }
+.bookmaker .game-title-art { width: 62px; height: 62px; border-radius: 13px; }
+.bookmaker .game-page-head h1 { margin: 3px 0 2px; }
+.bookmaker .slot-machine-v2 .slot-cell { height: clamp(50px, 7.3vh, 82px); }
+.bookmaker .plinko-board { min-height: 290px; }
+
+@media (max-width: 760px) {
+  .bookmaker .game-page { padding-top: 8px; padding-bottom: 86px; }
+  .bookmaker .breadcrumbs { font-size: 0.66rem; padding-bottom: 6px; }
+  .bookmaker .game-page-head { gap: 8px; margin-bottom: 8px; }
+  .bookmaker .game-title-block { gap: 10px; align-items: flex-start; }
+  .bookmaker .game-title-art { width: 44px; height: 44px; border-radius: 11px; }
+  .bookmaker .game-title-badges { gap: 5px; }
+  .bookmaker .game-provider-label, .bookmaker .game-category-label { font-size: 0.64rem; }
+  .bookmaker .game-page-head h1 { font-size: 1.42rem; line-height: 1.15; margin: 3px 0 0; }
+  .bookmaker .game-page-head p { display: none; }
+  .bookmaker .game-head-actions { gap: 6px; }
+  .bookmaker .game-head-actions .icon-btn.labeled { height: 32px; padding: 0 10px; font-size: 0.7rem; }
+
+  .bookmaker .stage-toolbar { padding: 7px 12px; gap: 6px; flex-wrap: nowrap; }
+  .bookmaker .stage-toolbar-left { gap: 6px; flex-wrap: nowrap; min-width: 0; white-space: nowrap; }
+  .bookmaker .stage-toolbar-right { display: none; }
+  .bookmaker .stage-status { font-size: 0.62rem; gap: 5px; }
+  .bookmaker .stage-divider { display: none; }
+  .bookmaker .stage-balance { font-size: 0.62rem; gap: 4px; }
+  .bookmaker .stage-balance strong { font-size: 0.68rem; }
+
+  .bookmaker .slots-v2 { padding-top: 4px; }
+  .bookmaker .slot-stage-head { margin-bottom: 5px; justify-content: flex-start; }
+  .bookmaker .slot-badges { display: none; }
+  .bookmaker .slot-machine-v2 { padding: 8px; margin: 0 auto; }
+  .bookmaker .slot-machine-v2 .slot-machine-top { display: none; }
+  .bookmaker .slot-machine-v2 .slot-cell { height: clamp(46px, 6.1vh, 58px); border-radius: 9px; }
+  .bookmaker .slot-strip { display: none; }
+  .bookmaker .game-control-grid { padding: 10px 12px 12px; gap: 10px; }
+}
+
+/* ==========================================================================
+   PART 8 — Mobile game surfaces: compact stake panel and stage chrome so the
+   primary play action stays within reach on a phone
+   ========================================================================== */
+@media (max-width: 760px) {
+  .bookmaker .game-control-grid { padding: 8px 12px 10px; gap: 10px; }
+  .bookmaker .stake-box { gap: 6px; }
+  .bookmaker .stake-input.large input { height: 42px; font-size: 1.05rem; }
+  .bookmaker .quick-stakes { margin-top: 0; }
+  .bookmaker .quick-stakes button { height: 30px; }
+  .bookmaker .stake-meta { font-size: 0.64rem; }
+  .bookmaker .chance-row { padding: 0; font-size: 0.68rem; }
+  .bookmaker .game-action { margin-top: 2px; }
+  .bookmaker .game-action.btn-lg { height: 46px; }
+
+  /* Plinko */
+  .bookmaker .plinko-game { padding-top: 6px; }
+  .bookmaker .plinko-board { min-height: 258px; padding: 2px 4px 0; margin-top: 4px; }
+  .bookmaker .plinko-pegs { gap: 6px; padding-top: 4px; }
+  .bookmaker .plinko-buckets { gap: 2px; margin-top: 8px; }
+  .bookmaker .plinko-bucket { flex: 1 1 0; min-width: 0; padding: 4px 0; font-size: 0.6rem; }
+  .bookmaker .plinko-result-line { padding: 4px 0; margin-top: 4px; gap: 14px; font-size: 0.64rem; }
+
+  /* Mines */
+  .bookmaker .mines-game { padding: 8px 12px 0; }
+  .bookmaker .mines-head { flex-direction: row; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .bookmaker .mines-head > div:first-child { min-width: 0; }
+  .bookmaker .mines-head h3, .bookmaker .mines-head p { display: none; }
+  .bookmaker .mines-score { text-align: right; }
+  .bookmaker .mines-score span { font-size: 0.6rem; }
+  .bookmaker .mines-score strong { font-size: 1.35rem; }
+  .bookmaker .mines-score small { font-size: 0.62rem; }
+  .bookmaker .mines-board { max-width: 282px; gap: 5px; }
+  .bookmaker .mines-actions { padding: 10px 0; }
+  .bookmaker .mines-note { display: none; }
+
+  /* Wheel */
+  .bookmaker .wheel-game { padding-top: 6px; }
+  .bookmaker .wheel-wrap { transform: scale(0.74); transform-origin: top center; margin: 2px auto -76px; }
+  .bookmaker .wheel-segment-label { font-size: 0.8rem; }
+  .bookmaker .wheel-result { margin-top: 0; }
+
+  /* Scratch */
+  .bookmaker .scratch-card-v2 { max-width: 262px; gap: 6px; margin: 4px auto 6px; }
+  .bookmaker .scratch-cell-v2 { min-height: 68px; }
+  .bookmaker .scratch-controls { margin-bottom: 4px; }
+
+  /* Tower */
+  .bookmaker .tower-wrap { flex-wrap: nowrap; gap: 12px; margin: 2px auto 8px; align-items: center; }
+  .bookmaker .tower-floors { width: 148px; gap: 4px; flex: 0 0 auto; }
+  .bookmaker .tower-floor { padding: 5px 9px; font-size: 0.62rem; border-radius: 7px; }
+  .bookmaker .tower-readout { min-width: 0; }
+  .bookmaker .tower-readout strong { font-size: 1.45rem; }
+  .bookmaker .tower-readout small { font-size: 0.62rem; }
+  .bookmaker .tower-buttons { margin-bottom: 6px; }
+  .bookmaker .tower-pick { width: 44px; height: 36px; }
+
+  /* Indian card tables */
+  .bookmaker .card-game { gap: 10px; }
+  .bookmaker .card-game .card-stage { padding: 12px; gap: 10px; min-height: 0; }
+  .bookmaker .tp-table { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
+  .bookmaker .tp-hand { padding: 8px 6px; gap: 6px; min-width: 0; }
+  .bookmaker .tp-hand-head strong { font-size: 0.74rem; }
+  .bookmaker .tp-hand-head em { font-size: 0.54rem; }
+  .bookmaker .tp-cards { gap: 4px; flex-wrap: nowrap; }
+  .bookmaker .tp-cards .playing-card { width: 42px; height: 60px; padding: 4px; border-radius: 6px; }
+  .bookmaker .tp-cards .playing-card strong { font-size: 0.72rem; }
+  .bookmaker .tp-cards .playing-card em { font-size: 0.95rem; }
+
+  /* Roulette */
+  .bookmaker .roulette-stage-v2 { padding: 10px; gap: 10px; }
+  .bookmaker .roulette-wheel { width: 116px; height: 116px; }
+  .bookmaker .roulette-wheel-inner { width: 74px; height: 74px; }
+  .bookmaker .roulette-number-v2 { font-size: 1.8rem; }
+  .bookmaker .roulette-numbers { gap: 3px; }
+  .bookmaker .roulette-num { height: 28px; }
+}
+
+/* ==========================================================================
+   PART 9 — Mobile game surfaces: remaining card, table, bingo and pick games
+   ========================================================================== */
+@media (max-width: 760px) {
+  /* Andar Bahar side-by-side */
+  .bookmaker .ab-joker-row { padding: 8px 10px; }
+  .bookmaker .ab-joker-row .playing-card { width: 42px; height: 58px; padding: 4px; }
+  .bookmaker .ab-table { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+  .bookmaker .ab-side { padding: 8px 7px; gap: 6px; }
+  .bookmaker .ab-side-head strong { font-size: 0.8rem; }
+  .bookmaker .ab-side-head em { font-size: 0.6rem; padding: 2px 6px; }
+  .bookmaker .ab-cards { min-height: 46px; }
+  .bookmaker .ab-cards .playing-card { width: 38px; height: 54px; padding: 3px 4px; }
+  .bookmaker .ab-cards .playing-card strong { font-size: 0.66rem; }
+  .bookmaker .ab-cards .playing-card em { font-size: 0.9rem; }
+  .bookmaker .ab-placeholder { min-height: 44px; font-size: 0.62rem; }
+
+  /* Dragon Tiger compact 3-column arena */
+  .bookmaker .dt-arena { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; padding: 2px 0; }
+  .bookmaker .dt-center { order: 0; min-width: 0; }
+  .bookmaker .dt-side { display: grid; justify-items: center; gap: 6px; padding: 8px 4px; }
+  .bookmaker .dt-side .playing-card { justify-self: center; width: 52px; height: 72px; padding: 4px; }
+  .bookmaker .dt-side .playing-card strong { font-size: 0.8rem; }
+  .bookmaker .dt-side .playing-card em { font-size: 1.2rem; }
+  .bookmaker .dt-tag { font-size: 0.6rem; letter-spacing: 0.08em; }
+  .bookmaker .dt-center strong { font-size: 0.92rem; }
+  .bookmaker .dt-center small { font-size: 0.54rem; }
+  .bookmaker .card-picks.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .bookmaker .card-picks.three .card-pick { flex-direction: column; gap: 0; min-height: 46px; padding: 5px 4px; text-align: center; }
+
+  /* Baccarat + Hold'em */
+  .bookmaker .baccarat-felt { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; padding: 10px 8px; }
+  .bookmaker .holdem-felt { padding: 10px; gap: 8px; }
+  .bookmaker .holdem-seat, .bookmaker .holdem-board { gap: 4px; }
+  .bookmaker .baccarat-options { gap: 5px; margin-bottom: 6px; }
+  .bookmaker .baccarat-chip { padding: 5px 9px; font-size: 0.68rem; }
+
+  /* Bingo */
+  .bookmaker .bingo-game-v2 .bingo-card { width: min(228px, 100%); gap: 5px; margin-bottom: 6px; }
+  .bookmaker .bingo-game-v2 .bingo-cell { aspect-ratio: 1.2; font-size: 1rem; border-radius: 8px; }
+  .bookmaker .bingo-draw-row { min-height: 28px; margin-bottom: 6px; }
+  .bookmaker .bingo-paytable { margin: 2px 0 6px; gap: 4px; }
+  .bookmaker .bingo-paytable span { padding: 4px 8px; font-size: 0.6rem; }
+
+  /* TV WheelBet */
+  .bookmaker .wheelbet-face { margin: 2px auto 8px; }
+  .bookmaker .wheelbet-disc { width: 126px; height: 126px; border-width: 7px; }
+  .bookmaker .wheelbet-disc::after { inset: 10px; }
+  .bookmaker .wheelbet-number { font-size: 2.4rem; }
+  .bookmaker .wheelbet-disc small { font-size: 0.52rem; letter-spacing: 0.1em; }
+  .bookmaker .wheelbet-options { gap: 6px; margin-bottom: 6px; }
+  .bookmaker .wheelbet-chip { min-width: 66px; padding: 6px 9px; }
+  .bookmaker .wheelbet-chip.number { min-width: 104px; }
+
+  /* War of Elements */
+  .bookmaker .elements-arena { gap: 6px; }
+  .bookmaker .element-card { padding: 7px 6px; gap: 2px; }
+  .bookmaker .element-icon { width: 38px; height: 38px; }
+  .bookmaker .element-icon svg { width: 20px; height: 20px; }
+
+  /* Reef Hunter */
+  .bookmaker .reef-grid { gap: 6px; }
+  .bookmaker .reef-card { padding: 5px 6px; gap: 1px; }
+  .bookmaker .reef-icon { width: 32px; height: 32px; }
+  .bookmaker .reef-icon svg { width: 20px; height: 20px; }
+}
+
+/* ==========================================================================
+   PART 10 — Short desktop/laptop viewports (e.g. 1366×768): keep the play
+   action on screen for the most-played games
+   ========================================================================== */
+@media (min-width: 761px) and (max-height: 820px) {
+  .bookmaker:has(.game-page) .breadcrumbs { padding-bottom: 6px; }
+  .bookmaker:has(.game-page) .game-page-head { margin-bottom: 6px; }
+  .bookmaker:has(.game-page) .game-page-head p { display: none; }
+  .bookmaker:has(.game-page) .game-title-art { width: 48px; height: 48px; border-radius: 11px; }
+  .bookmaker:has(.game-page) .game-page-head h1 { font-size: 1.9rem; margin: 2px 0 0; }
+  .bookmaker:has(.game-page) .stage-toolbar { display: none; }
+  .bookmaker:has(.game-page) .game-control-grid { padding: 8px 16px 10px; }
+  .bookmaker:has(.game-page) .stake-box { gap: 6px; }
+  .bookmaker:has(.game-page) .quick-stakes { margin-top: 0; }
+  .bookmaker:has(.game-page) .game-action { margin-top: 2px; }
+  .bookmaker:has(.game-page) .game-action.btn-lg { height: 44px; }
+  .bookmaker:has(.game-page) .slots-v2 { padding-top: 8px; }
+  .bookmaker:has(.game-page) .slot-stage-head { margin-bottom: 4px; }
+  .bookmaker:has(.game-page) .slot-machine-v2 { padding: 8px; margin-top: 0; }
+  .bookmaker:has(.game-page) .slot-machine-v2 .slot-cell { height: clamp(42px, 6.6vh, 60px); }
+  .bookmaker:has(.game-page) .slot-strip { display: none; }
+  .bookmaker:has(.game-page) .mines-board { max-width: min(520px, calc(100vh - 420px)); }
+  .bookmaker:has(.game-page) .mines-game { padding-top: 8px; }
+  .bookmaker:has(.game-page) .mines-head { margin-bottom: 8px; }
+  .bookmaker:has(.game-page) .mines-head h3 { font-size: 1.1rem; margin: 4px 0 2px; }
+  .bookmaker:has(.game-page) .mines-actions { padding: 10px 0; }
+  .bookmaker:has(.game-page) .plinko-game { padding-top: 6px; }
+  .bookmaker:has(.game-page) .plinko-board { min-height: 252px; }
+  .bookmaker:has(.game-page) .plinko-pegs { gap: 5px; padding-top: 2px; }
+  .bookmaker:has(.game-page) .plinko-result-line { padding: 4px 0; margin-top: 4px; }
+  .bookmaker:has(.game-page) .card-game { gap: 10px; }
+  .bookmaker:has(.game-page) .card-game .card-stage { padding: 12px; gap: 10px; min-height: 0; }
+}
+
+/* ==========================================================================
+   PART 11 — Mobile bet slip: full-screen sheet above the site header so the
+   title, Clear and Close controls are always visible and tappable
+   ========================================================================== */
+@media (max-width: 900px) {
+  .bookmaker .drawer-backdrop { z-index: 190; }
+  .bookmaker .bet-slip {
+    z-index: 195;
+    top: 0;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  .bookmaker .bet-slip-head { padding: calc(16px + env(safe-area-inset-top, 0px)) 18px 14px; }
+  .bookmaker .bet-slip-body { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .bookmaker .slip-place { min-height: 48px; }
+}
+

@@ -1,9 +1,36 @@
+import crypto from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "file:///C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs";
+import { ensureCollectionQr } from "./test-qr.mjs";
 
 const BASE = process.env.BASE_URL || "http://127.0.0.1:4000";
 const OUT = "C:/Users/Administrator/19xbet365/capture/card-games";
 mkdirSync(OUT, { recursive: true });
+
+// Use a fresh funded player so the audit is not blocked by the seeded
+// account's cumulative daily wager limit after other test suites run.
+const stamp = Date.now();
+const playerEmail = `cards.${stamp}@19xbet365.test`;
+const playerPassword = "CardsQA#2026";
+await ensureCollectionQr(BASE);
+let setupCookie = "";
+async function apiSetup(path, options = {}, expected = 200) {
+  const res = await fetch(BASE + path, {
+    ...options,
+    headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...(setupCookie ? { Cookie: setupCookie } : {}), ...(options.headers || {}) }
+  });
+  for (const c of res.headers.getSetCookie?.() || []) setupCookie = c.split(";")[0];
+  const text = await res.text();
+  let data; try { data = JSON.parse(text); } catch { data = text; }
+  if (res.status !== expected) throw new Error(`${path}: ${res.status} ${JSON.stringify(data).slice(0, 200)}`);
+  return data;
+}
+await apiSetup("/api/auth/register", { method: "POST", body: JSON.stringify({ email: playerEmail, password: playerPassword, displayName: "Card Games QA" }) }, 201);
+const order = await apiSetup("/api/deposits", { method: "POST", body: JSON.stringify({ amount: 2000 }) }, 201);
+const depositRaw = JSON.stringify({ eventId: `cards-${stamp}`, reference: order.deposit.reference, utr: `C${String(stamp).slice(-10)}`, amount: 2000, currency: "INR" });
+const depositSig = crypto.createHmac("sha256", process.env.QR_PAYMENT_WEBHOOK_SECRET || "19x-local-qr-webhook-secret").update(depositRaw).digest("hex");
+const depositRes = await fetch(`${BASE}/api/deposits/qr/webhook`, { method: "POST", headers: { "Content-Type": "application/json", "x-19x-signature": depositSig }, body: depositRaw });
+if (!depositRes.ok) throw new Error(`Card QA deposit setup failed: ${depositRes.status}`);
 
 const games = [
   { id: "andar-bahar", pick: "Bahar", outcome: "Andar Bahar" },
@@ -27,10 +54,11 @@ page.on("dialog", (dialog) => dialog.dismiss());
 
 try {
   await page.goto(`${BASE}/#/login`, { waitUntil: "networkidle" });
-  await page.getByPlaceholder("you@example.com").fill("player@19xbet365.test");
-  await page.getByPlaceholder("Your password").fill("19X#2026");
+  await page.getByPlaceholder("you@example.com").fill(playerEmail);
+  await page.getByPlaceholder("Your password").fill(playerPassword);
   await page.getByRole("button", { name: /^Sign in/i }).click();
-  await page.waitForTimeout(900);
+  await page.waitForFunction(() => !window.location.hash.includes("/login"), null, { timeout: 15000 });
+  await page.waitForTimeout(700);
 
   for (const game of games) {
     await page.goto(`${BASE}/#/game/${game.id}`, { waitUntil: "networkidle" });

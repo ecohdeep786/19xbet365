@@ -214,7 +214,8 @@ try {
   await page.screenshot({ path: `${OUT}/admin-deposit-reconciliation-1440.jpeg`, fullPage: true });
 
   await page.goto(`${BASE}/#/admin/system`, { waitUntil: "networkidle" });
-  await page.waitForTimeout(700);
+  await page.waitForSelector(".health-hero", { timeout: 20000 });
+  await page.waitForTimeout(300);
   const systemText = await page.locator("body").innerText();
   check("admin system shows INR platform posture", /INR wallet/i.test(systemText) && /QR collection active/i.test(systemText), "INR posture");
   check("admin system lists enforced platform controls", /Active platform controls/i.test(systemText) && /Enforced server-side/i.test(systemText), "controls panel");
@@ -222,7 +223,8 @@ try {
   await page.screenshot({ path: `${OUT}/admin-system-1440.jpeg`, fullPage: true });
 
   await page.goto(`${BASE}/#/admin/revenue`, { waitUntil: "networkidle" });
-  await page.waitForTimeout(700);
+  await page.getByText("Gross gaming revenue", { exact: true }).first().waitFor({ timeout: 20000 });
+  await page.waitForTimeout(300);
   const revenueText = await page.locator("body").innerText();
   check("admin revenue uses INR/QR copy", /UPI QR deposits are verified and credited to the player wallet in INR/i.test(revenueText) && !/sandboxed|sandbox\/manual-review/i.test(revenueText), "revenue copy");
   check("admin revenue displays INR values", /INR|₹/.test(revenueText) && !/\bcoins\b/i.test(revenueText) && !/\btokens\b/i.test(revenueText), "INR terminology");

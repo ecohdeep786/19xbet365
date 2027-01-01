@@ -2,19 +2,40 @@
 
 ## Brand direction
 
-The public product uses a **1xBet-aligned bookmaker language**: deep-navy chrome, a lighter blue navigation strip, bold uppercase navigation, white cards on a pale blue-grey canvas, light-grey odds cells, flat 8px controls and a restrained green conversion accent. The internal Master Admin keeps a dark control-room theme so staff operations are visually distinct from the player product.
+The public product now ships **dark-first** with an Apple-inspired system: OLED black canvas, graphite glass surfaces, hairline borders, system SF-first typography, restrained blue/green/amber accents and generous 20px radii. This is implemented as a last-loaded override stylesheet (`frontend/src/styles/apple-dark.css`, PART 1–11) on top of the legacy 1xBet-aligned bookmaker CSS; the light bookmaker tokens remain documented below as the underlying design system and are superseded visually, except physical game faces (cards, dice, slot symbols, QR content) which stay light and legible. The internal Master Admin console keeps its distinct dark control-room treatment with matching graphite overrides.
 
-All artwork, sport glyphs, team badges, provider marks, game covers and wording are original 19xbet365 assets. No 1xBet code, images, logos or font files are used. The typefaces are open-source Roboto and Roboto Condensed, self-hosted with their SIL Open Font License files.
+All artwork, sport glyphs, team badges, provider marks, game covers and wording are original 19xbet365 assets. No 1xBet code, images, logos or font files are used. Roboto and Roboto Condensed remain self-hosted with their SIL Open Font License files as fallbacks behind the system SF-first stack.
 
 ## Theme scopes
 
 - `body` default / admin: dark control-room tokens in `theme.css`.
-- `.bookmaker` public wrapper: light bookmaker tokens in `bookmaker.css`.
-- `.auth-page.bookmaker`: light auth panel with deep-blue brand artwork.
+- `.bookmaker` public wrapper: legacy light bookmaker tokens in `bookmaker.css`.
+- `.auth-page.bookmaker`: legacy light auth panel superseded by the dark override.
+- `apple-dark.css`: loaded last in `frontend/src/main.tsx`; redefines tokens and component surfaces for the public shell, auth, account, games, bet slip, overlays and `.admin-app` in the dark-first palette.
 
-`PublicLayout` wraps the header, pages, footer and overlays in `.bookmaker`; `AdminLayout` stays outside it.
+`PublicLayout` wraps the header, pages, footer and overlays in `.bookmaker`; `AdminLayout` stays outside it. Both receive dark styling.
 
-## Public colour tokens
+## Dark-first palette (current production look)
+
+| Token | Value | Use |
+| --- | --- | --- |
+| canvas | `#000000` | page background (OLED black) |
+| soft background | `#0b0b0d` | recessed sections |
+| surface / surface 2 / surface 3 | `#121214` / `#1a1a1d` / `#242428` | panels, raised cards, controls |
+| glass | `rgba(24,24,27,0.78)` | sticky headers, nav strips, drawers |
+| hairline | `rgba(255,255,255,0.085)` | 1px borders and dividers |
+| line strong | `rgba(255,255,255,0.16)` | emphasised borders |
+| text / text soft | `#f5f5f7` / `#c7c7cc` | headings and body copy |
+| muted / muted 2 | `#98989f` / `#8e8e93` | helper text and metadata |
+| blue | `#0a84ff` | links, active states, primary actions |
+| green | `#30d158` | success, positive balances, conversion |
+| red / amber / violet | `#ff453a` / `#ff9f0a` / `#bf5af2` | danger / warning / secondary accent |
+| radii | `20px` / `14px` / `10px` | cards, controls, small chips |
+| shadows | `0 24px 70px rgba(0,0,0,.62)` | elevated panels, sheets, modals |
+
+HTML declares `color-scheme: dark` and `theme-color: #000000`. Physical game faces remain light so cards, dice, slot symbols and QR codes stay scannable and legible; `.qr-frame img` keeps a white background and padding. Accessibility is re-verified by `scripts/_dark-audit.mjs` (76 destination records, zero errors/overflow) and `scripts/a11y-smoke.mjs` (29 routes, zero findings).
+
+## Legacy public colour tokens (superseded by dark override)
 
 | Token | Value | Use |
 | --- | --- | --- |

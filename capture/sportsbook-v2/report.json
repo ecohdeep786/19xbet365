@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T14:48:14.255Z",
+  "generatedAt": "2026-12-29T12:39:03.514Z",
   "total": 25,
   "passed": 25,
   "failed": [],
@@ -12,7 +12,7 @@
     {
       "name": "hero slide 2 promotes Sportsbook 2.0",
       "pass": true,
-      "detail": "19X SPORTSBOOK 2.0 | CASH OUT · SYSTEM BETS · LIVE ODDS | More markets. | More control. |  | Footbal"
+      "detail": "19X Sportsbook 2.0 | Cash out · system bets · live odds | More markets. | More control. |  | Footbal"
     },
     {
       "name": "hero slide 3 covers Kabaddi and all-in-one",
@@ -32,7 +32,7 @@
     {
       "name": "expanded match row shows Sportsbook 2.0 markets",
       "pass": true,
-      "detail": "7 EXTRA MARKETS | MATCH CENTRE & ALL MARKETS | DOUBLE CHANCE | 1X | 1.18 | Double Chance: Harbour Rangers or D"
+      "detail": "9 EXTRA MARKETS | MATCH CENTRE & ALL MARKETS | DOUBLE CHANCE | 1X | 1.16 | Double Chance: Riyadh Falcons or Dr"
     },
     {
       "name": "expanded panel links to match centre",
@@ -42,7 +42,7 @@
     {
       "name": "match centre shows teams, scoreboard and all markets",
       "pass": true,
-      "detail": "m051"
+      "detail": "m006"
     },
     {
       "name": "match centre shows tracker stats and upcoming notice",
@@ -77,7 +77,7 @@
     {
       "name": "system bet placement succeeds from UI",
       "pass": true,
-      "detail": "3 bets placed | 3 bets placed. Total stake ₹75.00 · potential return up to ₹283.00."
+      "detail": "3 bets placed | 3 bets placed. Total stake ₹75.00 · potential return up to ₹156.50."
     },
     {
       "name": "backend recorded three open 2/3 system tickets",
@@ -87,7 +87,7 @@
     {
       "name": "open bet card shows cash-out offer",
       "pass": true,
-      "detail": "OPEN | Single bet | 20 Dec 2026, 20:18 | Stake | ₹100.00 | Total odds | 1.55 | Potential return | ₹155.00 | "
+      "detail": "OPEN | Single bet | 29 Dec 2026, 18:08 | Stake | ₹100.00 | Total odds | 2.80 | Potential return | ₹280.00 | "
     },
     {
       "name": "cash-out asks for inline confirmation",
@@ -97,7 +97,7 @@
     {
       "name": "cash out completes from UI and marks ticket",
       "pass": true,
-      "detail": "3 bets placed\n3 bets placed. Total stake ₹75.00 · potential return up to ₹283.00.\nBet cashed out\nCas"
+      "detail": "3 bets placed\n3 bets placed. Total stake ₹75.00 · potential return up to ₹156.50.\nBet cashed out\nCas"
     },
     {
       "name": "cashed-out tab filters tickets",
@@ -107,7 +107,7 @@
     {
       "name": "bet slip open-bets tab lists live cash-out offers",
       "pass": true,
-      "detail": "YOUR SELECTIONS | Bet slip 0 | Bet slip | My open bets | OPEN | 2/3 system | 20 Dec 2026, 20:18 | #AADDD5 | Harbour City vs Bl"
+      "detail": "YOUR SELECTIONS | Bet slip 0 | Bet slip | My open bets | No open bets |  | Place a single, accumulator, multiple singles o"
     },
     {
       "name": "mobile bottom navigation visible with five actions",

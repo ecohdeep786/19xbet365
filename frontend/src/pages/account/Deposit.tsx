@@ -53,6 +53,7 @@ export function AccountDeposit() {
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
   const notifiedCredits = useRef<Set<string>>(new Set());
+  const paymentRef = useRef<HTMLElement>(null);
 
   const updateDeposit = (next: DepositRequest) => {
     setDeposits((current) => current.map((item) => item.id === next.id ? next : item));
@@ -154,6 +155,14 @@ export function AccountDeposit() {
       setUtr("");
       notifiedCredits.current.delete(data.deposit.id);
       push(data.message, "success", "Payment QR ready");
+      window.requestAnimationFrame(() => {
+        const payment = paymentRef.current;
+        if (!payment) return;
+        const rect = payment.getBoundingClientRect();
+        if (rect.top < 96 || rect.bottom > window.innerHeight) {
+          payment.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
     } catch (err) {
       push(err instanceof Error ? err.message : "Could not generate the payment QR.", "error");
     } finally {
@@ -207,12 +216,18 @@ export function AccountDeposit() {
 
   if (loading) {
     return (
-      <div className="deposit-page">
-        <Skeleton className="sk-title" />
-        <Skeleton className="sk-line" />
+      <div className="deposit-page deposit-loading" aria-busy="true">
+        <div className="deposit-hero">
+          <div className="deposit-loading-copy">
+            <Skeleton className="sk-line w30" />
+            <Skeleton className="sk-title" />
+            <Skeleton className="sk-line" />
+            <Skeleton className="sk-line w70" />
+          </div>
+        </div>
         <div className="deposit-grid">
-          <div className="panel"><Skeleton className="sk-match-block" /></div>
-          <div className="panel"><Skeleton className="sk-match-block" /></div>
+          <div className="panel deposit-skeleton-card"><Skeleton className="sk-match-block" /></div>
+          <div className="panel deposit-skeleton-card"><Skeleton className="sk-match-block" /></div>
         </div>
       </div>
     );
@@ -228,6 +243,7 @@ export function AccountDeposit() {
   const qrExpired = activeStage === "awaiting_payment" && activeExpiresAt > 0 && remainingMs <= 0;
   const qrImage = active?.qrImage || config.qrImageData || config.qrImageUrl || "";
   const showUtrForm = active && active.status === "pending" && ["awaiting_payment", "expired", "verifying"].includes(activeStage || "");
+  const awaitingQr = Boolean(active && activePending && activeStage === "awaiting_payment");
 
   return (
     <div className="deposit-page">
@@ -235,7 +251,7 @@ export function AccountDeposit() {
         <div>
           <span className="eyebrow"><ArrowDownToLine size={13} /> Add money</span>
           <h2>Add money via UPI QR. Your wallet is credited after verification.</h2>
-          <p>Choose an amount, generate a payment QR and pay it with any UPI app. Submit the UTR from your payment app — once the payment is verified, the exact amount is credited to your wallet. Current balance: <strong>{inr(user?.balance || 0)}</strong>.</p>
+          <p>Choose an amount, generate a payment QR and pay it with any UPI app. Submit the UTR from your payment app — once the payment is verified, the exact amount is credited to your wallet in INR.</p>
         </div>
         <div className="deposit-balance">
           <span>Wallet balance</span>
@@ -272,8 +288,8 @@ export function AccountDeposit() {
         </div>
       )}
 
-      <div className="deposit-grid">
-        <section className="panel deposit-payment">
+      <div className={`deposit-grid ${active ? "has-order" : "no-order"}`}>
+        <section className="panel deposit-payment" ref={paymentRef}>
           <div className="panel-head">
             <span><QrCode size={15} /> Payment QR</span>
             {active && <Badge tone={STAGE_META[activeStage || "pending"]?.tone || "outline"}>{STAGE_META[activeStage || "pending"]?.label || active.status}</Badge>}
@@ -288,7 +304,7 @@ export function AccountDeposit() {
                   <p>Payment for order <strong>{active.reference}</strong> was verified and the paid amount is now in your wallet.</p>
                   <div className="qr-success-actions">
                     <Link to="/instant" className="btn btn-lime btn-md">Play now</Link>
-                    <Button variant="secondary" size="md" onClick={() => { setActiveId(null); setUtr(""); }} icon={<RefreshCcw size={15} />}>New deposit</Button>
+                    <Button variant="secondary" size="md" onClick={() => { setActiveId(null); setUtr(""); window.scrollTo({ top: 0, behavior: "smooth" }); }} icon={<RefreshCcw size={15} />}>New deposit</Button>
                   </div>
                 </div>
               ) : (
@@ -374,7 +390,7 @@ export function AccountDeposit() {
                 )}
               </div>
               <div className="qr-steps">
-                <div><span>1</span><div><strong>Generate QR</strong><small>Choose the amount on the right.</small></div></div>
+                <div><span>1</span><div><strong>Generate QR</strong><small>Choose an amount, then generate your payment QR.</small></div></div>
                 <div><span>2</span><div><strong>Scan &amp; pay</strong><small>Pay the exact INR amount with any UPI app.</small></div></div>
                 <div><span>3</span><div><strong>Verify &amp; play</strong><small>Submit the UTR; your wallet is credited once the payment is verified.</small></div></div>
               </div>
@@ -386,7 +402,7 @@ export function AccountDeposit() {
         </section>
 
         <section className="panel deposit-form-panel">
-          <div className="panel-head"><span><Smartphone size={15} /> {config.hasUploadedQr ? "Pay with the collection QR" : "Generate a payment QR"}</span></div>
+          <div className="panel-head"><span><Smartphone size={15} /> {active ? "Start a new deposit" : config.hasUploadedQr ? "Pay with the collection QR" : "Generate a payment QR"}</span></div>
           <form className="deposit-form" onSubmit={create}>
             <Field label="Amount (INR)" required hint={`Minimum ${inr(config.min)}, maximum ${inr(config.max)}.`}>
               <div className="input-with-icon"><Coins size={16} /><Input type="number" min={config.min} max={config.max} step={10} value={amount} onChange={(event) => setAmount(Number(event.target.value))} required /></div>
@@ -403,8 +419,8 @@ export function AccountDeposit() {
               <strong>{inr(Number.isFinite(amount) ? amount : 0)}</strong>
               <small>{inr(Number.isFinite(amount) ? amount : 0)} credited to your wallet after verification</small>
             </div>
-            <Button variant="primary" size="lg" type="submit" loading={busy} disabled={disabled || hasVerifying || (activePending && !!active?.utr)} className="full-btn" icon={<QrCode size={16} />}>
-              Get payment QR
+            <Button variant={awaitingQr ? "secondary" : "primary"} size="lg" type="submit" loading={busy} disabled={disabled || hasVerifying || (activePending && !!active?.utr)} className="full-btn" icon={<QrCode size={16} />}>
+              {awaitingQr ? "Generate new QR" : "Get payment QR"}
             </Button>
             {hasVerifying && <p className="form-note">A payment is already awaiting verification. Your wallet will be credited once confirmed.</p>}
             {!hasVerifying && activePending && !active?.utr && (

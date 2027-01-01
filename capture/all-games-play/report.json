@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T14:42:22.762Z",
+  "generatedAt": "2026-12-29T12:47:16.075Z",
   "total": 59,
   "passed": 59,
   "failed": [],
@@ -15,8 +15,8 @@
         "status": "settled",
         "outcome": "Cashed out at 1.11x"
       },
-      "before": 22500,
-      "after": 22505.5,
+      "before": 38559.7,
+      "after": 38565.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -31,8 +31,8 @@
         "status": "settled",
         "outcome": "Cashed out at 1.10x"
       },
-      "before": 22505.5,
-      "after": 22510.5,
+      "before": 38565.2,
+      "after": 38570.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -43,12 +43,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 30,
+        "payout": 100,
         "status": "settled",
-        "outcome": "Landed in bucket 7 at 0.60x"
+        "outcome": "Landed in bucket 9 at 2.00x"
       },
-      "before": 22510.5,
-      "after": 22490.5,
+      "before": 38570.2,
+      "after": 38620.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -59,12 +59,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 99,
+        "payout": 0,
         "status": "settled",
-        "outcome": "Rolled 55.51 — win at 1.98x"
+        "outcome": "Rolled 36.56 — no win at 1.98x"
       },
-      "before": 22490.5,
-      "after": 22539.5,
+      "before": 38620.2,
+      "after": 38570.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -75,12 +75,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 0,
+        "payout": 75,
         "status": "settled",
-        "outcome": "Wheel stopped at 0.00x"
+        "outcome": "Wheel stopped at 1.50x"
       },
-      "before": 22539.5,
-      "after": 22489.5,
+      "before": 38570.2,
+      "after": 38595.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -91,12 +91,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 98,
+        "payout": 0,
         "status": "settled",
-        "outcome": "Coin landed heads — win"
+        "outcome": "Coin landed tails — no win"
       },
-      "before": 22489.5,
-      "after": 22537.5,
+      "before": 38595.2,
+      "after": 38545.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -109,10 +109,10 @@
         "bet": 50,
         "payout": 0,
         "status": "settled",
-        "outcome": "4 → 4 — incorrect call"
+        "outcome": "7 → 3 — incorrect call"
       },
-      "before": 22537.5,
-      "after": 22487.5,
+      "before": 38545.2,
+      "after": 38495.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -123,12 +123,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 0,
+        "payout": 450,
         "status": "settled",
-        "outcome": "Draw: 5 — no match"
+        "outcome": "Draw: 7 — your number hit"
       },
-      "before": 22487.5,
-      "after": 22437.5,
+      "before": 38495.2,
+      "after": 38895.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -143,8 +143,8 @@
         "status": "settled",
         "outcome": "No winning line this spin"
       },
-      "before": 22437.5,
-      "after": 22387.5,
+      "before": 38895.2,
+      "after": 38845.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -155,12 +155,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 0,
+        "payout": 125,
         "status": "settled",
-        "outcome": "Kestrel won — your pick finished 2 of 6"
+        "outcome": "Nova Bolt won — your pick paid 2.50x"
       },
-      "before": 22387.5,
-      "after": 22337.5,
+      "before": 38845.2,
+      "after": 38920.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -171,12 +171,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 0,
+        "payout": 125,
         "status": "settled",
-        "outcome": "0 of 3 numbers matched — no win"
+        "outcome": "2 of 3 numbers matched — 2.50x"
       },
-      "before": 22337.5,
-      "after": 22287.5,
+      "before": 38920.2,
+      "after": 38995.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -191,8 +191,8 @@
         "status": "settled",
         "outcome": "No matching trio"
       },
-      "before": 22287.5,
-      "after": 22237.5,
+      "before": 38995.2,
+      "after": 38945.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -203,12 +203,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 100,
+        "payout": 0,
         "status": "settled",
-        "outcome": "Limbo at 2.04x — target 2.00x beaten"
+        "outcome": "Limbo at 1.22x — target 2.00x missed"
       },
-      "before": 22237.5,
-      "after": 22287.5,
+      "before": 38945.2,
+      "after": 38895.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -219,12 +219,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 0,
+        "payout": 55.5,
         "status": "settled",
-        "outcome": "Crashed at 1.01x"
+        "outcome": "Cashed out at 1.11x"
       },
-      "before": 22287.5,
-      "after": 22237.5,
+      "before": 38895.2,
+      "after": 38900.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -237,10 +237,10 @@
         "bet": 50,
         "payout": 0,
         "status": "settled",
-        "outcome": "Tower collapsed on floor 2 of 3"
+        "outcome": "Tower collapsed on floor 1 of 3"
       },
-      "before": 22237.5,
-      "after": 22187.5,
+      "before": 38900.7,
+      "after": 38850.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -251,12 +251,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 26.5,
+        "payout": 176,
         "status": "settled",
-        "outcome": "1 winning line — 0.53x"
+        "outcome": "2 winning lines — 3.52x"
       },
-      "before": 22187.5,
-      "after": 22164,
+      "before": 38850.7,
+      "after": 38976.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -267,12 +267,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 0,
+        "payout": 11,
         "status": "settled",
-        "outcome": "No winning line this spin"
+        "outcome": "1 winning line — 0.22x"
       },
-      "before": 22164,
-      "after": 22114,
+      "before": 38976.7,
+      "after": 38937.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -283,12 +283,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 0,
+        "payout": 58,
         "status": "settled",
-        "outcome": "No winning line this spin"
+        "outcome": "2 winning lines — 1.16x"
       },
-      "before": 22114,
-      "after": 22064,
+      "before": 38937.7,
+      "after": 38945.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -299,12 +299,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 0,
+        "payout": 17,
         "status": "settled",
-        "outcome": "No winning line this spin"
+        "outcome": "2 winning lines — 0.34x"
       },
-      "before": 22064,
-      "after": 22014,
+      "before": 38945.7,
+      "after": 38912.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -315,12 +315,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 33,
+        "payout": 0,
         "status": "settled",
-        "outcome": "1 winning line — 0.66x"
+        "outcome": "No winning line this spin"
       },
-      "before": 22014,
-      "after": 21997,
+      "before": 38912.7,
+      "after": 38862.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -331,12 +331,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 172,
+        "payout": 775.5,
         "status": "settled",
-        "outcome": "5 winning lines — 3.44x"
+        "outcome": "3 winning lines — 15.51x"
       },
-      "before": 21997,
-      "after": 22119,
+      "before": 38862.7,
+      "after": 39588.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -347,12 +347,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 11.5,
+        "payout": 153,
         "status": "settled",
-        "outcome": "1 winning line — 0.23x"
+        "outcome": "2 winning lines — 3.06x"
       },
-      "before": 22119,
-      "after": 22080.5,
+      "before": 39588.2,
+      "after": 39691.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -363,12 +363,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 243,
+        "payout": 0,
         "status": "settled",
-        "outcome": "8 free spins at 2x — total 4.86x"
+        "outcome": "No winning line this spin"
       },
-      "before": 22080.5,
-      "after": 22273.5,
+      "before": 39691.2,
+      "after": 39641.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -383,8 +383,8 @@
         "status": "settled",
         "outcome": "No winning line this spin"
       },
-      "before": 22273.5,
-      "after": 22223.5,
+      "before": 39641.2,
+      "after": 39591.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -395,12 +395,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 732.5,
+        "payout": 0,
         "status": "settled",
-        "outcome": "1 winning line — 14.65x"
+        "outcome": "No winning line this spin"
       },
-      "before": 22223.5,
-      "after": 22906,
+      "before": 39591.2,
+      "after": 39541.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -415,8 +415,8 @@
         "status": "settled",
         "outcome": "No winning line this spin"
       },
-      "before": 22906,
-      "after": 22856,
+      "before": 39541.2,
+      "after": 39491.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -427,12 +427,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 89.5,
+        "payout": 0,
         "status": "settled",
-        "outcome": "1 winning line — 1.79x"
+        "outcome": "No winning line this spin"
       },
-      "before": 22856,
-      "after": 22895.5,
+      "before": 39491.2,
+      "after": 39441.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -443,12 +443,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 276,
+        "payout": 0,
         "status": "settled",
-        "outcome": "10 free spins at 2x — total 5.52x"
+        "outcome": "No winning line this spin"
       },
-      "before": 22895.5,
-      "after": 23121.5,
+      "before": 39441.2,
+      "after": 39391.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -459,12 +459,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 11,
+        "payout": 0,
         "status": "settled",
-        "outcome": "1 winning line — 0.22x"
+        "outcome": "No winning line this spin"
       },
-      "before": 23121.5,
-      "after": 23082.5,
+      "before": 39391.2,
+      "after": 39341.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -475,12 +475,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 167,
+        "payout": 176,
         "status": "settled",
-        "outcome": "6 free spins at 2x — total 3.34x"
+        "outcome": "1 winning line — 3.52x"
       },
-      "before": 23082.5,
-      "after": 23199.5,
+      "before": 39341.2,
+      "after": 39467.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -491,12 +491,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 26,
+        "payout": 442,
         "status": "settled",
-        "outcome": "2 winning lines — 0.52x"
+        "outcome": "5 free spins at 2x — total 8.84x"
       },
-      "before": 23199.5,
-      "after": 23175.5,
+      "before": 39467.2,
+      "after": 39859.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -507,12 +507,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 0,
+        "payout": 360.5,
         "status": "settled",
-        "outcome": "No winning line this spin"
+        "outcome": "2 winning lines — 7.21x"
       },
-      "before": 23175.5,
-      "after": 23125.5,
+      "before": 39859.2,
+      "after": 40169.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -525,10 +525,10 @@
         "bet": 50,
         "payout": 100,
         "status": "settled",
-        "outcome": "Roulette 21 red — Red paid 2x"
+        "outcome": "Roulette 5 red — Red paid 2x"
       },
-      "before": 23125.5,
-      "after": 23175.5,
+      "before": 40169.7,
+      "after": 40219.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -539,12 +539,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 0,
+        "payout": 100,
         "status": "settled",
-        "outcome": "Dealer wins"
+        "outcome": "Dealer loses"
       },
-      "before": 23175.5,
-      "after": 23125.5,
+      "before": 40219.7,
+      "after": 40269.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -557,10 +557,10 @@
         "bet": 50,
         "payout": 100,
         "status": "settled",
-        "outcome": "Player 8 · Banker 1 — Player paid 2x"
+        "outcome": "Player 7 · Banker 6 — Player paid 2x"
       },
-      "before": 23125.5,
-      "after": 23175.5,
+      "before": 40269.7,
+      "after": 40319.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -571,12 +571,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 100,
+        "payout": 500,
         "status": "settled",
-        "outcome": "Wheel stopped at 2.00x"
+        "outcome": "Wheel stopped at 10.00x"
       },
-      "before": 23175.5,
-      "after": 23225.5,
+      "before": 40319.7,
+      "after": 40769.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -591,8 +591,8 @@
         "status": "settled",
         "outcome": "High card vs Pair — dealer wins"
       },
-      "before": 23225.5,
-      "after": 23175.5,
+      "before": 40769.7,
+      "after": 40719.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -605,10 +605,10 @@
         "bet": 50,
         "payout": 100,
         "status": "settled",
-        "outcome": "Sic Bo 6+1+5 = 12 — Big 11-17 paid 2x"
+        "outcome": "Sic Bo 3+5+6 = 14 — Big 11-17 paid 2x"
       },
-      "before": 23175.5,
-      "after": 23225.5,
+      "before": 40719.7,
+      "after": 40769.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -619,12 +619,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 50,
+        "payout": 100,
         "status": "settled",
-        "outcome": "Player 7 · Banker 7 — tie, stake pushed"
+        "outcome": "Player 9 · Banker 1 — Player paid 2x"
       },
-      "before": 23225.5,
-      "after": 23225.5,
+      "before": 40769.7,
+      "after": 40819.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -639,8 +639,8 @@
         "status": "settled",
         "outcome": "Northbridge FC 1-2 Real Valera — Northbridge FC did not land"
       },
-      "before": 23225.5,
-      "after": 23175.5,
+      "before": 40819.7,
+      "after": 40769.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -651,12 +651,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 160,
+        "payout": 0,
         "status": "settled",
-        "outcome": "Nova Bolt won — your pick paid 3.20x"
+        "outcome": "Kestrel won — your pick finished 2 of 8"
       },
-      "before": 23175.5,
-      "after": 23285.5,
+      "before": 40769.7,
+      "after": 40719.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -667,12 +667,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 125,
+        "payout": 0,
         "status": "settled",
-        "outcome": "Rapid Ember won — your pick paid 2.50x"
+        "outcome": "Silver Arrow won — your pick finished 6 of 6"
       },
-      "before": 23285.5,
-      "after": 23360.5,
+      "before": 40719.7,
+      "after": 40669.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -685,10 +685,10 @@
         "bet": 50,
         "payout": 0,
         "status": "settled",
-        "outcome": "Coastal Hawks 92-105 Metro Kings — Coastal Hawks did not win"
+        "outcome": "Coastal Hawks 121-124 Metro Kings — Coastal Hawks did not win"
       },
-      "before": 23360.5,
-      "after": 23310.5,
+      "before": 40669.7,
+      "after": 40619.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -701,10 +701,10 @@
         "bet": 50,
         "payout": 61,
         "status": "settled",
-        "outcome": "A. Petrov 2-1 M. Silva — A. Petrov won 1.22x"
+        "outcome": "A. Petrov 2-0 M. Silva — A. Petrov won 1.22x"
       },
-      "before": 23310.5,
-      "after": 23321.5,
+      "before": 40619.7,
+      "after": 40630.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -715,12 +715,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 0,
+        "payout": 95.5,
         "status": "settled",
-        "outcome": "No completed line"
+        "outcome": "1 bingo line — 1.91x"
       },
-      "before": 23321.5,
-      "after": 23271.5,
+      "before": 40630.7,
+      "after": 40676.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -735,8 +735,8 @@
         "status": "settled",
         "outcome": "1 bingo line — 1.67x"
       },
-      "before": 23271.5,
-      "after": 23305,
+      "before": 40676.2,
+      "after": 40709.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -751,8 +751,8 @@
         "status": "settled",
         "outcome": "High card"
       },
-      "before": 23305,
-      "after": 23255,
+      "before": 40709.7,
+      "after": 40659.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -765,10 +765,10 @@
         "bet": 50,
         "payout": 100,
         "status": "settled",
-        "outcome": "Wheel 32 red — Red paid 2x"
+        "outcome": "Wheel 34 red — Red paid 2x"
       },
-      "before": 23255,
-      "after": 23305,
+      "before": 40659.7,
+      "after": 40709.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -783,8 +783,8 @@
         "status": "settled",
         "outcome": "Fire won — 1.80x"
       },
-      "before": 23305,
-      "after": 23345,
+      "before": 40709.7,
+      "after": 40749.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -797,10 +797,10 @@
         "bet": 50,
         "payout": 0,
         "status": "settled",
-        "outcome": "5 of 15 correct — no prize"
+        "outcome": "3 of 15 correct — no prize"
       },
-      "before": 23345,
-      "after": 23295,
+      "before": 40749.7,
+      "after": 40699.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -813,10 +813,10 @@
         "bet": 50,
         "payout": 0,
         "status": "settled",
-        "outcome": "1 of 6 matched — no prize"
+        "outcome": "0 of 6 matched — no prize"
       },
-      "before": 23295,
-      "after": 23245,
+      "before": 40699.7,
+      "after": 40649.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -831,8 +831,8 @@
         "status": "settled",
         "outcome": "No matching trio"
       },
-      "before": 23245,
-      "after": 23195,
+      "before": 40649.7,
+      "after": 40599.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -847,8 +847,8 @@
         "status": "settled",
         "outcome": "No matching trio"
       },
-      "before": 23195,
-      "after": 23145,
+      "before": 40599.7,
+      "after": 40549.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -863,8 +863,8 @@
         "status": "settled",
         "outcome": "Sea Turtle caught — no catch"
       },
-      "before": 23145,
-      "after": 23095,
+      "before": 40549.7,
+      "after": 40499.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -877,10 +877,10 @@
         "bet": 50,
         "payout": 0,
         "status": "settled",
-        "outcome": "Fox spotted — no catch"
+        "outcome": "Boar spotted — no catch"
       },
-      "before": 23095,
-      "after": 23045,
+      "before": 40499.7,
+      "after": 40449.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -893,10 +893,10 @@
         "bet": 50,
         "payout": 93.5,
         "status": "settled",
-        "outcome": "A♣ joker — andar matched first after 31 cards · winning pick"
+        "outcome": "Q♣ joker — andar matched first after 3 cards · winning pick"
       },
-      "before": 23045,
-      "after": 23088.5,
+      "before": 40449.7,
+      "after": 40493.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -907,12 +907,12 @@
       "ok": true,
       "round": {
         "bet": 50,
-        "payout": 96.5,
+        "payout": 0,
         "status": "settled",
-        "outcome": "Player wins with High card · winning pick"
+        "outcome": "Dealer wins with Pair"
       },
-      "before": 23088.5,
-      "after": 23135,
+      "before": 40493.2,
+      "after": 40443.2,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -925,10 +925,10 @@
         "bet": 50,
         "payout": 104.5,
         "status": "settled",
-        "outcome": "K♥ vs 3♣ — dragon wins · winning pick"
+        "outcome": "J♠ vs 5♥ — dragon wins · winning pick"
       },
-      "before": 23135,
-      "after": 23189.5,
+      "before": 40443.2,
+      "after": 40497.7,
       "fakeMoney": false,
       "hasResultUi": true
     },
@@ -941,10 +941,10 @@
         "bet": 50,
         "payout": 0,
         "status": "settled",
-        "outcome": "Dice 1 + 3 = 4 — 7 Down"
+        "outcome": "Dice 3 + 2 = 5 — 7 Down"
       },
-      "before": 23189.5,
-      "after": 23139.5,
+      "before": 40497.7,
+      "after": 40447.7,
       "fakeMoney": false,
       "hasResultUi": true
     }

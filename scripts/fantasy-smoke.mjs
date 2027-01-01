@@ -14,9 +14,37 @@ const evidence = {};
 try {
   await login("player@19xbet365.test");
   const contests = (await req("/api/fantasy/contests")).contests;
-  const contest = contests.find((item) => item.status === "open");
+  let contest = contests.find((item) => item.status === "open");
   if (!contest) throw new Error("No open fantasy contest. Reseed first.");
-  const detail = await req(`/api/fantasy/contests/${contest.id}`);
+  let detail = await req(`/api/fantasy/contests/${contest.id}`);
+  if (contest.myEntries > 0) {
+    // A previous browser audit already used this contest. Cancel/refund it and
+    // recreate the same contest so the settlement smoke starts from a clean entry.
+    const original = { ...contest, ...detail.contest };
+    await login("admin@19xbet365.test");
+    const adminDetail = await req(`/api/admin/fantasy/contests/${original.id}`);
+    await req(`/api/admin/fantasy/contests/${original.id}/cancel`, { method: "POST", body: "{}" });
+    const now = Date.now();
+    const recreated = await req("/api/admin/fantasy/contests", {
+      method: "POST",
+      body: JSON.stringify({
+        name: original.name,
+        matchId: original.matchId,
+        entryFee: original.entryFee,
+        salaryCap: original.salaryCap,
+        maxEntries: original.maxEntries,
+        maxEntriesPerUser: original.maxEntriesPerUser,
+        prizePool: original.prizePool,
+        lockAt: new Date(now + 55 * 60_000).toISOString(),
+        startsAt: new Date(now + 60 * 60_000).toISOString(),
+        tiers: adminDetail.tiers.map((tier) => ({ rankFrom: tier.rankFrom, rankTo: tier.rankTo, amount: tier.amount }))
+      })
+    }, 201);
+    contest = recreated.contest;
+    await login("player@19xbet365.test");
+    detail = await req(`/api/fantasy/contests/${contest.id}`);
+    evidence.recreatedContest = contest.id;
+  }
   const lineup = ["kt-wk-1", "kt-bat-1", "kt-bat-2", "kt-bat-4", "pp-bat-4", "kt-ar-1", "kt-ar-3", "pp-ar-1", "kt-bowl-2", "pp-bowl-2", "pp-bowl-3"];
   const entry = await req(`/api/fantasy/contests/${contest.id}/entries`, {
     method: "POST",

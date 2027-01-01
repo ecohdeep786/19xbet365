@@ -50,7 +50,7 @@ try {
   await page.getByPlaceholder("Your password").fill(password);
   await page.getByRole("button", { name: /^Sign in/i }).click();
   await page.waitForURL(/#\/account/, { timeout: 15000 });
-  await page.waitForTimeout(800);
+  await page.getByText("Deposit first to start playing.").waitFor({ timeout: 20000 });
   const accountText = await page.locator(".account-page").innerText();
   check("Firebase email/password signs into the player app", /player dashboard/i.test(accountText), accountText.slice(0, 120));
   check("Unverified email banner is visible", /Verify your email to unlock money flows/.test(accountText), "banner");
@@ -59,13 +59,14 @@ try {
 
   await page.evaluate(() => fetch("/api/auth/logout", { method: "POST" }));
   await page.reload({ waitUntil: "networkidle" });
-  await page.waitForTimeout(1200);
+  await page.getByText(/PLAYER DASHBOARD/i).first().waitFor({ timeout: 20000 });
   const restoredText = await page.locator(".account-page").innerText();
   check("Firebase session restores after the server session ends", /player dashboard/i.test(restoredText), restoredText.slice(0, 90));
 
   await page.getByRole("button", { name: /I have verified/i }).click();
-  await page.waitForTimeout(600);
-  check("Verification check reports pending state", /not verified yet/i.test(await page.locator(".verify-banner").innerText()), "pending");
+  await page.locator(".verify-banner .verify-error").waitFor({ timeout: 15000 });
+  const bannerText = await page.locator(".verify-banner").innerText();
+  check("Verification check reports pending state", /not verified yet/i.test(bannerText), bannerText.replace(/\s+/g, " ").slice(0, 140));
   await page.screenshot({ path: `${evidenceDir}/02-firebase-verification-pending.jpeg`, type: "jpeg", quality: 86 });
 
   await page.goto("http://localhost:4000/#/account/deposit", { waitUntil: "networkidle" });
@@ -90,7 +91,7 @@ try {
   await signupPage.getByLabel(/I am 18 or older/i).check();
   await signupPage.getByRole("button", { name: /Create account/i }).click();
   await signupPage.waitForURL(/#\/account/, { timeout: 20000 });
-  await signupPage.waitForTimeout(800);
+  await signupPage.locator(".account-page .account-hero h1").waitFor({ timeout: 20000 });
   const signupText = await signupPage.locator(".account-page").innerText();
   check("Firebase registration creates a player session", /Firebase Signup QA/.test(signupText), signupText.slice(0, 100));
   check("New Firebase registration shows verification gate", /Verify your email to unlock money flows/.test(signupText), "signup banner");
@@ -120,7 +121,7 @@ try {
   await legacyPage.getByPlaceholder("Your password").fill("19X#2026");
   await legacyPage.getByRole("button", { name: /^Sign in/i }).click();
   await legacyPage.waitForURL(/#\/account/, { timeout: 15000 });
-  await legacyPage.waitForTimeout(700);
+  await legacyPage.getByText(/PLAYER DASHBOARD/i).first().waitFor({ timeout: 20000 });
   const legacyText = await legacyPage.locator(".account-page").innerText();
   check("Seeded password login still works", /player dashboard/i.test(legacyText), legacyText.slice(0, 80));
   check("Verified seeded account has no verification banner", !/Verify your email to unlock money flows/.test(legacyText), "no banner");

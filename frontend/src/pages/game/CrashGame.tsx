@@ -21,11 +21,22 @@ export function CrashGame({ game, stake, setStake, balance, onBalance, onSettled
   const [autoCashout, setAutoCashout] = useState("");
   const [history, setHistory] = useState<{ multiplier: number; win: boolean }[]>([]);
   const [busy, setBusy] = useState(false);
+  const [launchLocked, setLaunchLocked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const settledRef = useRef(false);
   const multiplierRef = useRef(1);
 
   useEffect(() => { multiplierRef.current = multiplier; }, [multiplier]);
+
+  // A round can bust between a player pressing "Cash out" and releasing the
+  // pointer. Keep the launch action briefly disabled after settlement so that
+  // the same tap can never start (and fund) an unintended new round.
+  useEffect(() => {
+    if (phase !== "settled") return;
+    setLaunchLocked(true);
+    const timer = window.setTimeout(() => setLaunchLocked(false), 700);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
 
   const finish = useCallback((win: boolean, payout: number, text: string, crash?: number) => {
     if (settledRef.current) return;
@@ -37,6 +48,7 @@ export function CrashGame({ game, stake, setStake, balance, onBalance, onSettled
   }, []);
 
   const launch = async () => {
+    if (launchLocked) return;
     if (stake < 5) { setError("Minimum stake is ₹5."); return; }
     if (stake > balance) { setError("Insufficient balance. Add money via UPI QR to play."); return; }
     setError(null);
@@ -152,11 +164,11 @@ export function CrashGame({ game, stake, setStake, balance, onBalance, onSettled
         )}
         <div className="crash-controls">
           {phase !== "running" ? (
-            <Button variant="lime" size="lg" loading={busy} onClick={launch} className="crash-action">
+            <Button key="launch" variant="lime" size="lg" loading={busy} disabled={launchLocked} onClick={launch} className="crash-action">
               <Rocket size={18} /> Launch round for {vc(stake)}
             </Button>
           ) : (
-            <Button variant="lime" size="lg" loading={busy} onClick={cashout} className="crash-action cashout">
+            <Button key="cashout" variant="lime" size="lg" loading={busy} onClick={cashout} className="crash-action cashout">
               <TrendingUp size={18} /> Cash out {vc(stake * multiplier)}
             </Button>
           )}

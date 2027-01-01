@@ -1,0 +1,279 @@
+{
+  "ranAt": "2026-12-29T13:12:25.699Z",
+  "email": "darkqa1798549816120@19xbet365.test",
+  "total": 54,
+  "passed": 54,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "dark: home guest",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":131}"
+    },
+    {
+      "name": "home hero visible",
+      "pass": true,
+      "detail": "Play beyond the ordinary."
+    },
+    {
+      "name": "guest header shows Sign in + Join",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "header Sign in navigates to login",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "dark: login",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":0}"
+    },
+    {
+      "name": "dark: register",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":0}"
+    },
+    {
+      "name": "registration lands in account",
+      "pass": true,
+      "detail": "http://127.0.0.1:4000/#/account"
+    },
+    {
+      "name": "dark: account overview new user",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":135}"
+    },
+    {
+      "name": "dark: deposit form",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":135}"
+    },
+    {
+      "name": "deposit QR rendered from uploaded collection QR",
+      "pass": true,
+      "detail": "{\"src\":\"data:image/png;base64,iV\",\"frameBg\":\"rgba(255, 255, 255, 0.027)\",\"w\":359}"
+    },
+    {
+      "name": "deposit order awaiting payment",
+      "pass": true,
+      "detail": "19X-TDA6ZAYJ"
+    },
+    {
+      "name": "UTR submitted enters verifying state",
+      "pass": true,
+      "detail": "454981612001"
+    },
+    {
+      "name": "admin verifies deposit",
+      "pass": true,
+      "detail": "\"credited\""
+    },
+    {
+      "name": "deposit UI updates to credited without reload",
+      "pass": true,
+      "detail": "₹1,000.00 credited |  | Payment for order 19X-TDA6ZAYJ was verified and the paid amount is now in your wallet. | "
+    },
+    {
+      "name": "wallet credited ₹1,000",
+      "pass": true,
+      "detail": "balance=1000"
+    },
+    {
+      "name": "dark: game page Nova Fruits",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":105}"
+    },
+    {
+      "name": "slot spin settles and affects wallet/wagering",
+      "pass": true,
+      "detail": "balance 1000 -> 950, wagered 50"
+    },
+    {
+      "name": "dark: sportsbook",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":135}"
+    },
+    {
+      "name": "odds buttons add selections to bet slip",
+      "pass": true,
+      "detail": "picked=2"
+    },
+    {
+      "name": "bet slip uses dark surface",
+      "pass": true,
+      "detail": "rgba(20, 20, 22, 0.98)"
+    },
+    {
+      "name": "sports bet placed from UI",
+      "pass": true,
+      "detail": "Place bet | acca ₹50"
+    },
+    {
+      "name": "dark: my bets",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":135}"
+    },
+    {
+      "name": "placed bet visible in My bets",
+      "pass": true,
+      "detail": "cards=1"
+    },
+    {
+      "name": "dark: withdraw locked",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":135}"
+    },
+    {
+      "name": "withdrawals gated before wagering/KYC",
+      "pass": true,
+      "detail": "UPI QR deposits · bank withdrawals after 3× wagering. | KYC: not started · Wagering rule: 3× total deposits"
+    },
+    {
+      "name": "dark: verification form",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":135}"
+    },
+    {
+      "name": "KYC submitted from UI",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "KYC visible in admin queue",
+      "pass": true,
+      "detail": "bf756df6-b7e6-47f0-a621-c174fea8c6d8"
+    },
+    {
+      "name": "3x wagering requirement completed",
+      "pass": true,
+      "detail": "wagered 3000/3000 in 118 rounds"
+    },
+    {
+      "name": "withdraw form unlocks after KYC + wagering",
+      "pass": true,
+      "detail": "AVAILABLE BALANCE | Unlocked"
+    },
+    {
+      "name": "bank withdrawal requested from UI",
+      "pass": true,
+      "detail": "{\"id\":\"cb7a49df-83e3-4431-990a-aa851d627ba8\",\"status\":\"pending\",\"masked\":\"********9012\"}"
+    },
+    {
+      "name": "player UI shows masked account only",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "admin marks withdrawal paid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "player sees paid withdrawal + bank ref",
+      "pass": true,
+      "detail": "Dark QA Player · ********9012 · SBIN0001234 | \tpaid | Bank ref: UTR-DARK-1798549816120"
+    },
+    {
+      "name": "dark: wallet after payout",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":135}"
+    },
+    {
+      "name": "dark mobile: home guest",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":59}"
+    },
+    {
+      "name": "mobile guest header fits one row",
+      "pass": true,
+      "detail": "{\"logo\":{\"x\":62,\"r\":178,\"y\":13,\"b\":47},\"menu\":{\"x\":10,\"r\":48,\"y\":11,\"b\":49},\"login\":{\"x\":192,\"r\":226,\"y\":13,\"b\":47},\"join\":{\"x\":235,\"r\":329,\"y\":13,\"b\":47},\"slip"
+    },
+    {
+      "name": "mobile bottom nav has 5 items",
+      "pass": true,
+      "detail": "Sports, Live, Casino, Bet slip, Sign in"
+    },
+    {
+      "name": "mobile menu drawer opens dark",
+      "pass": true,
+      "detail": "{\"open\":true,\"x\":0,\"bg\":\"rgba(18, 18, 20, 0.984)\",\"w\":343}"
+    },
+    {
+      "name": "dark mobile: casino",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":59}"
+    },
+    {
+      "name": "dark mobile: sports",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":59}"
+    },
+    {
+      "name": "dark mobile: login",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":0}"
+    },
+    {
+      "name": "mobile login succeeds",
+      "pass": true,
+      "detail": "http://127.0.0.1:4000/#/account"
+    },
+    {
+      "name": "dark mobile: account",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":59}"
+    },
+    {
+      "name": "mobile account chrome is compact (content starts early)",
+      "pass": true,
+      "detail": "{\"heroH\":108,\"tabsBottom\":225,\"contentTop\":237,\"navTop\":784}"
+    },
+    {
+      "name": "mobile logged-in header swaps to account, fits",
+      "pass": true,
+      "detail": "{\"x\":232,\"r\":274,\"display\":\"flex\"}"
+    },
+    {
+      "name": "dark mobile: deposit",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":59}"
+    },
+    {
+      "name": "mobile deposit asks for amount before QR",
+      "pass": true,
+      "detail": "{\"formTop\":550,\"payTop\":970,\"balanceVisible\":false}"
+    },
+    {
+      "name": "dark mobile: withdraw",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":59}"
+    },
+    {
+      "name": "dark mobile: game",
+      "pass": true,
+      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":59}"
+    },
+    {
+      "name": "mobile game spin button visible without deep scroll",
+      "pass": true,
+      "detail": "{\"top\":603,\"bottom\":649,\"vh\":844}"
+    },
+    {
+      "name": "mobile has no page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop has no runtime page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no failing API/page responses (non-favicon)",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import { randomInt } from "../lib/crypto.js";
 import { lockAccount, creditWin, walletTransaction } from "./wallet.js";
 import { round2 } from "./gameEngine.js";
 import { resolveSelectionResult } from "./sportsOdds.js";
+import { ensureDemoFantasyContest } from "./fantasy.js";
 import { broadcast } from "../ws.js";
 
 const DEMO_DURATION_MINUTES = Math.max(5, Number(process.env.DEMO_MATCH_MINUTES || 90));
@@ -45,7 +46,11 @@ function scoreLabel(sport, score) {
   return String(score);
 }
 
-export async function settleBetsForMatch(client, match) {
+export async function settleBetsForMatch(client, match, audits = null) {
+  const recordAudit = async (event) => {
+    if (audits) audits.push(event);
+    else await appendAudit(client, event);
+  };
   const outcome = outcomeFor(match.result_home, match.result_away);
   const pendingSelections = await client.query(
     "SELECT id, market, selection FROM bet_selections WHERE match_id = $1 AND result = 'pending'",
@@ -130,7 +135,7 @@ export async function settleBetsForMatch(client, match) {
       [bet.account_id, title, body]
     );
 
-    await appendAudit(client, {
+    await recordAudit({
       action: "sportsbook.bet_settled",
       entityType: "bet",
       entityId: bet.id,
@@ -145,21 +150,82 @@ export async function settleBetsForMatch(client, match) {
 }
 
 const MIN_OPEN_DEMO_FIXTURES = 12;
+const TARGET_LIVE_DEMO_FIXTURES = 4;
+const TARGET_UPCOMING_DEMO_FIXTURES = 11;
+const MAX_OPEN_DEMO_FIXTURES = 16;
+// Guarantee the sportsboard always offers a usable pre-match slate: at least
+// six clean football fixtures, Kabaddi, basketball, two two-way tennis
+// fixtures and one cricket fixture for fantasy. The remaining slots rotate by
+// variety.
+const LIVE_SPORT_FLOOR = { football: 1 };
+const UPCOMING_SPORT_FLOOR = { football: 6, kabaddi: 1, basketball: 1, tennis: 2, cricket: 1 };
 
 /**
- * Keep the simulated sportsbook board alive: once fewer than 12 demo
- * fixtures remain upcoming/live, roll finished fixtures with no open bets and
- * no active fantasy contest into a fresh cycle (four live, the rest upcoming).
+ * Keep the simulated sportsbook board alive with both live action and a
+ * pre-match schedule. When either pool runs short, roll finished fixtures
+ * with no open bets and no active fantasy contest into a fresh cycle,
+ * preserving sport coverage instead of resurfacing one sport at random.
  */
-async function replenishDemoFixtures(client) {
-  const open = await client.query(
-    "SELECT COUNT(*)::int AS count FROM matches WHERE is_demo AND status IN ('upcoming','live')"
+async function replenishDemoFixtures(client, audits = null, excludeIds = []) {
+  const recordAudit = async (event) => {
+    if (audits) audits.push(event);
+    else await appendAudit(client, event);
+  };
+  const stats = await client.query(
+    `SELECT status, sport, COUNT(*)::int AS count
+     FROM matches
+     WHERE is_demo AND status IN ('live','upcoming')
+     GROUP BY status, sport`
   );
-  const openCount = open.rows[0].count;
-  if (openCount >= MIN_OPEN_DEMO_FIXTURES) return { rescheduled: 0, open: openCount };
-  const needed = MIN_OPEN_DEMO_FIXTURES - openCount;
+  const liveBySport = {};
+  const upcomingBySport = {};
+  let live = 0;
+  let upcoming = 0;
+  for (const row of stats.rows) {
+    if (row.status === "live") { liveBySport[row.sport] = row.count; live += row.count; }
+    else { upcomingBySport[row.sport] = row.count; upcoming += row.count; }
+  }
+  const openCount = live + upcoming;
+  const floorSum = (floors, counts) => Object.entries(floors).reduce((sum, [sport, floor]) => sum + Math.max(0, floor - (counts[sport] || 0)), 0);
+  let liveNeeded = Math.max(TARGET_LIVE_DEMO_FIXTURES - live, floorSum(LIVE_SPORT_FLOOR, liveBySport), 0);
+  let upcomingNeeded = Math.max(TARGET_UPCOMING_DEMO_FIXTURES - upcoming, floorSum(UPCOMING_SPORT_FLOOR, upcomingBySport), 0);
+  const totalNeeded = Math.max(0, MIN_OPEN_DEMO_FIXTURES - openCount);
+  if (liveNeeded + upcomingNeeded < totalNeeded) {
+    upcomingNeeded += totalNeeded - (liveNeeded + upcomingNeeded);
+  }
+  const room = Math.max(0, MAX_OPEN_DEMO_FIXTURES - openCount);
+  if (liveNeeded + upcomingNeeded > room) {
+    upcomingNeeded = Math.min(upcomingNeeded, room);
+    liveNeeded = Math.min(liveNeeded, room - upcomingNeeded);
+  }
+  if (!liveNeeded && !upcomingNeeded) {
+    return { rescheduled: 0, open: openCount, live, upcoming, liveAdded: 0, upcomingAdded: 0 };
+  }
+
+  const sports = Object.keys(SCORE_RANGES);
+  const slots = [];
+  const planSlots = (status, count, floors, counts) => {
+    let remaining = count;
+    for (const [sport, floor] of Object.entries(floors)) {
+      const deficit = Math.min(remaining, Math.max(0, floor - (counts[sport] || 0)));
+      for (let i = 0; i < deficit; i += 1) {
+        slots.push({ status, sport });
+        counts[sport] = (counts[sport] || 0) + 1;
+      }
+      remaining -= deficit;
+    }
+    while (remaining > 0) {
+      const sport = [...sports].sort((a, b) => ((counts[a] || 0) - (counts[b] || 0)) || a.localeCompare(b))[0];
+      slots.push({ status, sport });
+      counts[sport] = (counts[sport] || 0) + 1;
+      remaining -= 1;
+    }
+  };
+  planSlots("live", liveNeeded, LIVE_SPORT_FLOOR, liveBySport);
+  planSlots("upcoming", upcomingNeeded, UPCOMING_SPORT_FLOOR, upcomingBySport);
+
   const candidates = await client.query(
-    `SELECT m.id FROM matches m
+    `SELECT m.id, m.sport FROM matches m
      WHERE m.is_demo AND m.status = 'finished'
        AND NOT EXISTS (
          SELECT 1 FROM bet_selections bs JOIN bets b ON b.id = bs.bet_id
@@ -169,38 +235,55 @@ async function replenishDemoFixtures(client) {
          SELECT 1 FROM fantasy_contests fc
          WHERE fc.match_id = m.id AND fc.status NOT IN ('settled','cancelled')
        )
+       AND NOT (m.id = ANY($1::text[]))
      ORDER BY m.start_time ASC NULLS FIRST, m.id ASC
-     LIMIT $1`,
-    [needed]
+     LIMIT 80`,
+    [excludeIds]
   );
-  let index = 0;
-  for (const row of candidates.rows) {
-    const live = index < 4;
-    const offsetMinutes = live ? -(1 + index) : 20 + (index - 4) * 15;
+  const used = new Set();
+  let liveAdded = 0;
+  let upcomingAdded = 0;
+  for (const slot of slots) {
+    let pick = candidates.rows.find((row) => !used.has(row.id) && row.sport === slot.sport);
+    if (!pick) pick = candidates.rows.find((row) => !used.has(row.id));
+    if (!pick) break;
+    used.add(pick.id);
+    const makeLive = slot.status === "live";
+    const offsetMinutes = makeLive ? -(2 + liveAdded * 4) : 18 + upcomingAdded * 12;
+    const minute = makeLive ? `${15 + liveAdded * 20} min` : null;
     await client.query(
       `UPDATE matches
        SET status = $1, minute = $2, start_time = now() + ($3 * interval '1 minute'),
            score_home = NULL, score_away = NULL, result_home = NULL, result_away = NULL,
            settled_at = NULL, updated_at = now()
        WHERE id = $4`,
-      [live ? "live" : "upcoming", live ? `${1 + index * 5} min` : null, offsetMinutes, row.id]
+      [makeLive ? "live" : "upcoming", minute, offsetMinutes, pick.id]
     );
-    await appendAudit(client, {
+    await recordAudit({
       action: "sportsbook.fixture_rescheduled",
       entityType: "match",
-      entityId: row.id,
-      summary: `Rolled 19X Sports event into a new ${live ? "live" : "upcoming"} cycle`,
-      after: { status: live ? "live" : "upcoming", startOffsetMinutes: offsetMinutes },
+      entityId: pick.id,
+      summary: `Rolled 19X Sports event into a new ${makeLive ? "live" : "upcoming"} cycle`,
+      after: { status: makeLive ? "live" : "upcoming", sport: pick.sport, startOffsetMinutes: offsetMinutes },
       ip: "19x-sportsbook-worker"
     });
-    index += 1;
+    if (makeLive) liveAdded += 1;
+    else upcomingAdded += 1;
   }
-  return { rescheduled: index, open: openCount + index };
+  const added = liveAdded + upcomingAdded;
+  return {
+    rescheduled: added,
+    open: openCount + added,
+    live,
+    upcoming,
+    liveAdded,
+    upcomingAdded
+  };
 }
 
 export async function runDemoSettlementCycle() {
   return withTransaction(async (client) => {
-    const rollover = await replenishDemoFixtures(client);
+    const audits = [];
     const started = await client.query(
       `UPDATE matches
        SET status = 'live', minute = COALESCE(minute, '1 min')
@@ -233,10 +316,10 @@ export async function runDemoSettlementCycle() {
         [scoreLabel(match.sport, home), scoreLabel(match.sport, away), home, away, match.id]
       );
       const updated = { ...match, result_home: home, result_away: away };
-      const bets = await settleBetsForMatch(client, updated);
+      const bets = await settleBetsForMatch(client, updated, audits);
       settlements.push(...bets);
       finishedMatches.push({ id: match.id, home, away, outcome: outcomeFor(home, away), bets: bets.length });
-      await appendAudit(client, {
+      audits.push({
         action: "sportsbook.fixture_settled",
         entityType: "match",
         entityId: match.id,
@@ -246,12 +329,26 @@ export async function runDemoSettlementCycle() {
       });
     }
 
+    // Ensure an open fantasy fixture before topping up the board so the
+    // replenisher counts it and the slate keeps its 4 live / 11 upcoming shape.
+    // Fixtures that finished this cycle stay in Results for one cycle first.
+    const justFinished = finishedMatches.map((item) => item.id);
+    const fantasy = await ensureDemoFantasyContest(client, audits, justFinished);
+    // Top up the board after status changes so fixtures that just kicked off
+    // or finished free their slot in the same cycle. Newly finished fixtures
+    // are held back for one cycle so their result stays visible briefly.
+    const rollover = await replenishDemoFixtures(client, audits, justFinished);
+    // Append the audit trail at the very end so the transaction-scoped audit
+    // chain lock is held only for the inserts, never for the whole settlement.
+    for (const event of audits) await appendAudit(client, event);
+
     return {
       started: started.rowCount,
       finished: finishedMatches.length,
       matches: finishedMatches,
       settled: settlements,
-      rollover
+      rollover,
+      fantasy
     };
   }).then((result) => {
     for (const bet of result.settled) {
@@ -290,8 +387,9 @@ export function startDemoSettlementWorker() {
     workerRunning = true;
     runDemoSettlementCycle()
       .then((result) => {
-        if (result.finished || result.started || result.settled.length) {
-          console.log(`[sportsbook] settlement: ${result.finished} fixture(s) finished, ${result.settled.length} bet(s) settled`);
+        if (result.finished || result.started || result.settled.length || result.rollover?.rescheduled || result.fantasy?.created) {
+          const fantasyNote = result.fantasy?.created ? ", fantasy contest scheduled" : result.fantasy?.cancelled ? `, ${result.fantasy.cancelled} stale fantasy contest(s) closed` : "";
+          console.log(`[sportsbook] settlement: ${result.finished} fixture(s) finished, ${result.settled.length} bet(s) settled${result.rollover?.rescheduled ? `, ${result.rollover.rescheduled} fixture(s) rolled` : ""}${fantasyNote}`);
         }
       })
       .catch((error) => console.error("[sportsbook] settlement failed", error.message))

@@ -27,6 +27,153 @@ export function startFantasyWorker() {
   return timer;
 }
 
+/**
+ * Keep the simulated cricket fantasy lobby playable. Contests with a finished
+ * fixture and no paid entries are closed so their fixture can be recycled.
+ * When no contest is open, locked or live, schedule the next 19X T20
+ * Showdown on an eligible house fixture with a full two-team player pool.
+ */
+export async function ensureDemoFantasyContest(client, audits = null, excludeIds = []) {
+  const recordAudit = async (event) => {
+    if (audits) audits.push(event);
+    else await appendAudit(client, event);
+  };
+  const stale = await client.query(
+    `UPDATE fantasy_contests fc
+     SET status = 'cancelled', updated_at = now()
+     FROM matches m
+     WHERE fc.match_id = m.id
+       AND fc.status IN ('open','locked','live')
+       AND m.status = 'finished'
+       AND NOT EXISTS (
+         SELECT 1 FROM fantasy_entries fe WHERE fe.contest_id = fc.id AND fe.status = 'confirmed'
+       )
+     RETURNING fc.id, fc.name`
+  );
+  for (const row of stale.rows) {
+    await recordAudit({
+      action: "fantasy.contest_cancelled",
+      entityType: "fantasy_contest",
+      entityId: row.id,
+      summary: `Closed stale ${row.name} contest with no entries`,
+      after: { reason: "fixture_finished_no_entries" },
+      ip: "19x-sportsbook-worker"
+    });
+  }
+
+  const active = await client.query(
+    "SELECT COUNT(*)::int AS count FROM fantasy_contests WHERE status IN ('open','locked','live')"
+  );
+  if (active.rows[0].count > 0) {
+    return { created: null, cancelled: stale.rowCount };
+  }
+
+  const poolClause = `
+    (SELECT COUNT(*) FROM fantasy_players fp WHERE fp.active AND fp.team = m.home_team) >= 11
+    AND (SELECT COUNT(*) FROM fantasy_players fp WHERE fp.active AND fp.team = m.away_team) >= 11`;
+  let match = (
+    await client.query(
+      `SELECT m.* FROM matches m
+       WHERE m.is_demo AND m.sport = 'cricket' AND m.status = 'upcoming'
+         AND m.start_time > now() + interval '10 minutes'
+         AND ${poolClause}
+       ORDER BY m.start_time ASC LIMIT 1`
+    )
+  ).rows[0];
+  if (!match) {
+    const candidate = (
+      await client.query(
+        `SELECT m.* FROM matches m
+         WHERE m.is_demo AND m.sport = 'cricket' AND m.status = 'finished'
+           AND NOT (m.id = ANY($1::text[]))
+           AND ${poolClause}
+           AND NOT EXISTS (
+             SELECT 1 FROM bet_selections bs JOIN bets b ON b.id = bs.bet_id
+             WHERE bs.match_id = m.id AND b.status = 'open'
+           )
+         ORDER BY (m.id = 'm009') DESC, m.start_time ASC LIMIT 1`,
+        [excludeIds]
+      )
+    ).rows[0];
+    if (!candidate) return { created: null, cancelled: stale.rowCount };
+    match = (
+      await client.query(
+        `UPDATE matches
+         SET status = 'upcoming', minute = NULL, start_time = now() + interval '60 minutes',
+             score_home = NULL, score_away = NULL, result_home = NULL, result_away = NULL,
+             settled_at = NULL, updated_at = now()
+         WHERE id = $1 RETURNING *`,
+        [candidate.id]
+      )
+    ).rows[0];
+    await recordAudit({
+      action: "sportsbook.fixture_rescheduled",
+      entityType: "match",
+      entityId: match.id,
+      summary: "Rolled 19X Sports event into a new upcoming fantasy cycle",
+      after: { status: "upcoming", startOffsetMinutes: 60 },
+      ip: "19x-sportsbook-worker"
+    });
+  }
+
+  const creator = (
+    await client.query(
+      `SELECT id FROM accounts
+       WHERE role_code IN ('master_admin','admin')
+       ORDER BY CASE role_code WHEN 'master_admin' THEN 0 ELSE 1 END, created_at ASC
+       LIMIT 1`
+    )
+  ).rows[0];
+  const start = new Date(match.start_time);
+  const lock = new Date(start.getTime() - 5 * 60_000);
+  const contest = (
+    await client.query(
+      `INSERT INTO fantasy_contests
+        (name, sport, match_id, status, salary_cap, entry_fee, max_entries, max_entries_per_user,
+         prize_pool, rake_percent, lock_at, starts_at, rules, created_by)
+       VALUES ($1,'cricket',$2,'open',100,100,100,1,9000,10,$3,$4,$5,$6)
+       RETURNING *`,
+      [
+        "19X T20 Showdown",
+        match.id,
+        lock.toISOString(),
+        start.toISOString(),
+        JSON.stringify({
+          positions: { wk: 1, bat: 4, ar: 3, bowl: 3 },
+          maxFromOneTeam: 7,
+          captainMultiplier: 2,
+          viceCaptainMultiplier: 1.5,
+          tieBreak: "Earlier entry wins the higher rank when scores are equal.",
+          sandbox: true
+        }),
+        creator?.id || null
+      ]
+    )
+  ).rows[0];
+  const tiers = [
+    [1, 1, 4000],
+    [2, 2, 2000],
+    [3, 3, 1200],
+    [4, 10, 200],
+    [11, 20, 40]
+  ];
+  for (const [from, to, amount] of tiers) {
+    await client.query(
+      "INSERT INTO fantasy_prize_tiers (contest_id, rank_from, rank_to, amount) VALUES ($1,$2,$3,$4)",
+      [contest.id, from, to, amount]
+    );
+  }
+  await recordAudit({
+    action: "fantasy.contest_created",
+    entityType: "fantasy_contest",
+    entityId: contest.id,
+    summary: `Scheduled ${contest.name} for ${match.home_team} vs ${match.away_team}`,
+    after: { matchId: match.id, entryFee: 100, prizePool: 9000 },
+    ip: "19x-sportsbook-worker"
+  });
+  return { created: contest.id, cancelled: stale.rowCount, matchId: match.id };
+}
+
 export async function getFantasyContest(id, accountId = null) {
   const contest = await query(
     `SELECT fc.*, m.home_team, m.away_team, m.league, m.start_time AS match_start, m.status AS match_status,

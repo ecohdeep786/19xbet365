@@ -45,6 +45,9 @@ export function Home() {
     .filter(Boolean) as typeof games;
   const quickGames = shortcutGames.length >= 4 ? shortcutGames : playable.slice(0, 8);
   const sportsCount = bootstrap.sports.length;
+  // Only surface sports with live or upcoming fixtures so every chip on the
+  // strip leads to a populated board instead of a dead "0 events" link.
+  const activeSports = bootstrap.sports.filter((sport) => sport.count > 0).slice(0, 8);
 
   return (
     <div className="home-page">
@@ -235,15 +238,17 @@ export function Home() {
       </section>
 
       <div className="page-shell home-shell">
-        <section className="quick-strip">
-          {bootstrap.sports.slice(0, 8).map((sport) => (
-            <Link to={`/sports?sport=${sport.slug}`} key={sport.slug} className="quick-sport">
-              <span className="quick-sport-icon"><SportIcon sport={sport.slug} size={18} /></span>
-              <div><strong>{sport.name}</strong><small>{number(sport.count)} events</small></div>
-              <ChevronRight size={14} />
-            </Link>
-          ))}
-        </section>
+        {activeSports.length > 0 && (
+          <section className="quick-strip" aria-label="Sports with open events">
+            {activeSports.map((sport) => (
+              <Link to={`/sports?sport=${sport.slug}`} key={sport.slug} className="quick-sport">
+                <span className="quick-sport-icon"><SportIcon sport={sport.slug} size={18} /></span>
+                <div><strong>{sport.name}</strong><small>{number(sport.count)} {sport.count === 1 ? "event" : "events"}</small></div>
+                <ChevronRight size={14} />
+              </Link>
+            ))}
+          </section>
+        )}
 
         <section className="quick-game-strip" aria-label="Popular games">
           <div className="quick-game-head">

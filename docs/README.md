@@ -1,5 +1,6 @@
 # 19xbet365 Documentation Index
 
+- [Apple-Inspired Dark-First Release - 1 Jan 2027](APPLE_DARK_RELEASE_2027-01-01.md)
 - [1xBet Product Study & Parity 2.0 Release - 20 Dec 2026](IXBET_PARITY_2_0_2026-12-20.md)
 - [Production QA Rework Addendum & Live Feed Release - 20 Dec 2026](PRODUCTION_QA_REWORK_2026-12-20.md)
 - [Production QA & Readiness Report — 20 Dec 2026](PRODUCTION_QA_REPORT_2026-12-20.md)

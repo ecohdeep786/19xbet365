@@ -40,8 +40,14 @@ for (const game of games) {
       await page.locator(".crash-action").first().click();
       await page.waitForTimeout(500);
       const cash = page.locator(".crash-action.cashout");
-      if (await cash.count()) await cash.click().catch(() => null);
-      await page.waitForTimeout(1200);
+      if (await cash.count()) await cash.click({ timeout: 1200 }).catch(() => null);
+      // Wait for the round to settle (a fast bust can occur before the first poll).
+      await page.waitForFunction(async (id) => {
+        const data = await (await fetch(`/api/player/rounds?limit=1&game=${encodeURIComponent(id)}`)).json();
+        const round = data.rounds?.[0];
+        return !round || round.status !== "open";
+      }, game.id, { timeout: 15000 }).catch(() => null);
+      await page.waitForTimeout(350);
     } else if (game.id === "mines-vault") {
       await page.getByRole("button", { name: /Arm vault/i }).click();
       await page.waitForTimeout(450);

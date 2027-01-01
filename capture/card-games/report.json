@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T14:44:27.607Z",
+  "generatedAt": "2026-12-29T12:39:25.105Z",
   "total": 14,
   "passed": 14,
   "failed": [],
@@ -7,12 +7,12 @@
     {
       "name": "andar-bahar: stage renders playable table",
       "pass": true,
-      "detail": "Game engine online | Wallet balance | ₹22,500.00 | SERVER RECORDS | CHOOSE ANDAR OR BAHA"
+      "detail": "Game engine online | Wallet balance | ₹2,000.00 | Server records | CHOOSE ANDAR OR BAHAR"
     },
     {
       "name": "andar-bahar: round settles and wallet reconciles",
       "pass": true,
-      "detail": "settled bet=50 payout=0 balance=22450"
+      "detail": "settled bet=50 payout=0 balance=1950"
     },
     {
       "name": "andar-bahar: result presentation shows cards/dice outcome",
@@ -22,12 +22,12 @@
     {
       "name": "teen-patti: stage renders playable table",
       "pass": true,
-      "detail": "Game engine online | Wallet balance | ₹22,450.00 | SERVER RECORDS | PLAYER VS DEALER | Pla"
+      "detail": "Game engine online | Wallet balance | ₹1,950.00 | Server records | PLAYER VS DEALER | Play"
     },
     {
       "name": "teen-patti: round settles and wallet reconciles",
       "pass": true,
-      "detail": "settled bet=50 payout=96.5 balance=22496.5"
+      "detail": "settled bet=50 payout=0 balance=1900"
     },
     {
       "name": "teen-patti: result presentation shows cards/dice outcome",
@@ -37,12 +37,12 @@
     {
       "name": "dragon-tiger: stage renders playable table",
       "pass": true,
-      "detail": "Game engine online | Wallet balance | ₹22,496.50 | SERVER RECORDS | DRAGON VS TIGER | DRAG"
+      "detail": "Game engine online | Wallet balance | ₹1,900.00 | Server records | DRAGON VS TIGER | DRAGO"
     },
     {
       "name": "dragon-tiger: round settles and wallet reconciles",
       "pass": true,
-      "detail": "settled bet=50 payout=104.5 balance=22551"
+      "detail": "settled bet=50 payout=104.5 balance=1954.5"
     },
     {
       "name": "dragon-tiger: result presentation shows cards/dice outcome",
@@ -52,12 +52,12 @@
     {
       "name": "seven-up-down: stage renders playable table",
       "pass": true,
-      "detail": "Game engine online | Wallet balance | ₹22,551.00 | SERVER RECORDS | WILL THE TOTAL BE UP"
+      "detail": "Game engine online | Wallet balance | ₹1,954.50 | Server records | WILL THE TOTAL BE UP,"
     },
     {
       "name": "seven-up-down: round settles and wallet reconciles",
       "pass": true,
-      "detail": "settled bet=50 payout=0 balance=22501"
+      "detail": "settled bet=50 payout=0 balance=1904.5"
     },
     {
       "name": "seven-up-down: result presentation shows cards/dice outcome",

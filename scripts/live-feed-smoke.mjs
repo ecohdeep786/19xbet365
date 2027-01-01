@@ -111,7 +111,7 @@ try {
   const home = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   home.on("pageerror", (error) => errors.push(`home: ${error.message}`));
   await home.goto(`${BASE}/#/`, { waitUntil: "networkidle" });
-  await home.waitForTimeout(1600);
+  await home.waitForSelector(".home-live-band", { timeout: 20000 });
   const homeText = await home.locator("body").innerText();
   check("home shows real live sport band", /Real live sport|Live cricket & real scores/i.test(homeText), "band visible");
   await home.screenshot({ path: `${OUT}/home-live-band-1440.jpeg`, fullPage: false });

@@ -10,7 +10,7 @@ import { broadcast } from "../ws.js";
 import { round2 } from "../services/gameEngine.js";
 import { approveDeposit, getDepositSettings, publicDepositConfig, rejectDeposit, serializeDeposit } from "../services/deposits.js";
 import { config as runtimeConfig } from "../config.js";
-import { getAllPlatformSettings, settingBool } from "../lib/settings.js";
+import { getAllPlatformSettings, invalidatePlatformSettingsCache, settingBool } from "../lib/settings.js";
 import { getRetentionStatus } from "../services/retention.js";
 
 const router = express.Router();
@@ -1472,6 +1472,7 @@ router.patch("/settings/:key", requireMaster, async (req, res, next) => {
         ip: requestMeta(req).ip
       });
     });
+    invalidatePlatformSettingsCache();
     res.json({ ok: true, message: "Setting updated." });
   } catch (error) {
     next(error);

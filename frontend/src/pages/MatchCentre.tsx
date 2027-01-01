@@ -44,7 +44,7 @@ export function MatchCentrePage() {
     return (
       <div className="match-centre-page">
         <div className="page-shell">
-          <div className="panel match-centre-hero"><Skeleton className="sk-title" /><Skeleton className="sk-line w70" /><Skeleton className="sk-line w50" /></div>
+          <div className="panel match-centre-hero-skeleton" aria-busy="true"><Skeleton className="sk-title" /><Skeleton className="sk-line w70" /><Skeleton className="sk-line w50" /></div>
           <div className="match-centre-shell"><div className="panel"><Skeleton className="sk-match-block" /></div></div>
         </div>
       </div>

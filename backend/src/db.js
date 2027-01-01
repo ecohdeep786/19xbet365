@@ -19,8 +19,9 @@ export const pool = new Pool({
   connectionString: config.databaseUrl,
   ...(ssl ? { ssl } : {}),
   max: Number(process.env.PG_POOL_MAX || 10),
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
+  idleTimeoutMillis: Number(process.env.PG_IDLE_TIMEOUT_MS || 60000),
+  connectionTimeoutMillis: Number(process.env.PG_CONNECT_TIMEOUT_MS || 30000),
+  keepAlive: true,
   application_name: "19xbet365-api"
 });
 
