@@ -70,6 +70,13 @@ check(
 );
 const centreProbe = houseMatches[0] ? await request(`/api/matches/${encodeURIComponent(houseMatches[0].id)}`) : { status: 0, data: null };
 check("Match centre API returns markets and 19X tracker", centreProbe.status === 200 && centreProbe.data?.match?.id === houseMatches[0]?.id && Boolean(centreProbe.data?.centre?.stats?.length), `id=${houseMatches[0]?.id || "none"}`);
+check(
+  "Public bootstrap omits retired KYC and wagering settings",
+  bootstrap.status === 200 && Boolean(bootstrap.data?.settings)
+    && !("kycRequired" in bootstrap.data.settings)
+    && !("withdrawalWagerMultiplier" in bootstrap.data.settings),
+  `settings=${Object.keys(bootstrap.data?.settings || {}).length}`
+);
 const publicTournaments = await request("/api/tournaments");
 check(
   "Tournaments API returns computed standings",

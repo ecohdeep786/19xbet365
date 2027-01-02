@@ -92,7 +92,7 @@ export async function buildBootstrap() {
     query("SELECT * FROM matches WHERE source <> 'espn' ORDER BY featured DESC, start_time ASC LIMIT 120"),
     query("SELECT * FROM games WHERE status <> 'hidden' ORDER BY sort_order ASC"),
     query("SELECT * FROM promotions WHERE active = true ORDER BY sort_order ASC"),
-    query("SELECT key, value FROM platform_settings"),
+    query("SELECT key, value FROM platform_settings WHERE key NOT IN ('kycRequired', 'withdrawalWagerMultiplier')"),
     hydrateTournaments()
   ]);
   const settingsMap = Object.fromEntries(settings.rows.map((row) => [row.key, row.value]));
@@ -334,7 +334,7 @@ router.get("/content/:slug", async (req, res, next) => {
 
 router.get("/settings/public", async (req, res, next) => {
   try {
-    const result = await query("SELECT key, value FROM platform_settings WHERE key NOT LIKE '%secret%'");
+    const result = await query("SELECT key, value FROM platform_settings WHERE key NOT LIKE '%secret%' AND key NOT IN ('kycRequired', 'withdrawalWagerMultiplier')");
     res.json({ settings: Object.fromEntries(result.rows.map((row) => [row.key, row.value])) });
   } catch (error) {
     next(error);
