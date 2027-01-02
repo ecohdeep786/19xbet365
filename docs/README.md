@@ -1,6 +1,9 @@
 # 19xbet365 Documentation Index
 
-- [Apple-Inspired Dark-First Release - 1 Jan 2027](APPLE_DARK_RELEASE_2027-01-01.md)
+- [No-KYC Withdrawals, WhatsApp Support and Copy Cleanup - 2 Jan 2027](NO_KYC_WHATSAPP_SUPPORT_2027-01-02.md) — **current release**
+- [Apple-Inspired Dark-First Release - 1 Jan 2027](APPLE_DARK_RELEASE_2027-01-01.md) — visual system and board work current; earlier KYC/3× flows superseded by the 2 Jan 2027 release
+
+> Earlier dated QA and parity reports below are historical snapshots. They describe the product at the time of writing and may reference removed KYC/email-verification gates, the 3× wagering rule or older catalogue counts. See the 2 Jan 2027 release note for current behavior.
 - [1xBet Product Study & Parity 2.0 Release - 20 Dec 2026](IXBET_PARITY_2_0_2026-12-20.md)
 - [Production QA Rework Addendum & Live Feed Release - 20 Dec 2026](PRODUCTION_QA_REWORK_2026-12-20.md)
 - [Production QA & Readiness Report — 20 Dec 2026](PRODUCTION_QA_REPORT_2026-12-20.md)

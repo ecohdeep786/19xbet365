@@ -1,15 +1,15 @@
 {
-  "email": "audit.1798816578155@19xbet365.test",
+  "email": "audit.1798879831484@19xbet365.test",
   "password": "Audit#2026",
   "state": {
     "publicRoutesChecked": 26,
     "startBalance": "₹0.00",
-    "ref1": "19X-GJS79HC6",
-    "ref2": "19X-LTPLKKKM",
-    "balanceBeforeWithdrawal": 1960
+    "ref1": "19X-6PWR3S6F",
+    "ref2": "19X-JXCJMD5B",
+    "balanceBeforeWithdrawal": 1790
   },
-  "pass": 63,
-  "total": 63,
+  "pass": 60,
+  "total": 60,
   "checks": [
     {
       "name": "home renders",
@@ -59,7 +59,7 @@
     {
       "name": "playing before deposit is blocked with deposit instruction",
       "pass": true,
-      "detail": "Account created\nWelcome to 19X, Audit. Generate a deposit QR to add money."
+      "detail": "Signed in\nAccount created. Add money with a UPI QR deposit to start playing."
     },
     {
       "name": "deposit page explains UPI QR flow and INR wallet",
@@ -74,7 +74,7 @@
     {
       "name": "QR order reference and amount displayed",
       "pass": true,
-      "detail": "19X-GJS79HC6"
+      "detail": "19X-6PWR3S6F"
     },
     {
       "name": "UTR submission moves order to verification",
@@ -84,12 +84,12 @@
     {
       "name": "signed QR notification credits the order",
       "pass": true,
-      "detail": "{\"ok\":true,\"duplicate\":false,\"credited\":1000,\"reference\":\"19X-GJS79HC6\",\"referenceId\":\"ab457e16-e9de-411e-93a3-800e2aace448\",\"status\":\"approved\",\"balance\":1000}"
+      "detail": "{\"ok\":true,\"duplicate\":false,\"credited\":1000,\"reference\":\"19X-6PWR3S6F\",\"referenceId\":\"8338dd17-e0fd-477c-81c3-09bc16985b19\",\"status\":\"approved\",\"balance\":1000}"
     },
     {
       "name": "player page auto-updates to credited",
       "pass": true,
-      "detail": "₹1,000.00 credited\n\nPayment for order 19X-GJS79HC6 was verified and the paid amount is now in your wallet.\n\nPlay now\nNew"
+      "detail": "₹1,000.00 credited\n\nPayment for order 19X-6PWR3S6F was verified and the paid amount is now in your wallet.\n\nPlay now\nNew"
     },
     {
       "name": "wallet balance updated after auto verification",
@@ -104,17 +104,17 @@
     {
       "name": "second QR order awaiting manual verification",
       "pass": true,
-      "detail": "19X-LTPLKKKM"
+      "detail": "19X-JXCJMD5B"
     },
     {
-      "name": "KYC verification submitted",
+      "name": "withdraw form available without KYC or wagering",
       "pass": true,
       "detail": "Skip to content\n19\nXBET365\nTop Events\nCricket\nSports\nLive\nFantasy\n1xGames\nSlots\nLive Casino\nMore\n₹1,000.00\n4\nOpen accoun"
     },
     {
       "name": "admin sees QR orders with UTR",
       "pass": true,
-      "detail": "19X-GJS79HC6/19X-LTPLKKKM"
+      "detail": "19X-6PWR3S6F/19X-JXCJMD5B"
     },
     {
       "name": "admin sees auto-verification indicator",
@@ -124,27 +124,22 @@
     {
       "name": "approval modal prefills UTR and received amount",
       "pass": true,
-      "detail": "381657815502/1000.00/Verify QR payment & credit wallet\n\nConfirm that a payment of ₹1,000.00 for order 19X-LTPLK"
+      "detail": "387983148402/1000.00/Verify QR payment & credit wallet\n\nConfirm that a payment of ₹1,000.00 for order 19X-JXCJM"
     },
     {
       "name": "admin manual verification credits order",
       "pass": true,
-      "detail": "Welcome back, Nadia.\nDeposit verified\nDeposit verified and ₹1000.00 credited to the wallet."
+      "detail": "Signed in as Nadia.\nDeposit verified\nDeposit verified and ₹1000.00 credited to the wallet."
     },
     {
       "name": "admin order now shows credited with verification source",
       "pass": true,
-      "detail": "₹1,000.00\ncredited to wallet in INR\nAudit Player\naudit.1798816578155@19xbet365.test · @audit1798816578155\nOrder reference\n19X-LTPLKKKM\nPayment UTR\n381657815502\nCreated\n01 Jan 2027,"
+      "detail": "₹1,000.00\ncredited to wallet in INR\nAudit Player\naudit.1798879831484@19xbet365.test · @audit1798879831484\nOrder reference\n19X-JXCJMD5B\nPayment UTR\n387983148402\nCreated\n02 Jan 2027,"
     },
     {
-      "name": "admin sees KYC submission",
+      "name": "admin compliance page is withdrawals-only",
       "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "admin approves KYC",
-      "pass": true,
-      "detail": ""
+      "detail": "Skip to control-room content\n19\nXBET365\nCONTROL ROOM\nAUTHORIZED SCOPE\nEntire platform network\nMaster Admin\nGlobal\nOVERVIEW\nCommand centre\nRe"
     },
     {
       "name": "both deposits credited before play",
@@ -164,7 +159,7 @@
     {
       "name": "sports bet placed through UI",
       "pass": true,
-      "detail": "Dice Roll\nDice Roll: no win this time.\nBet placed\nBet placed. Potential return ₹235.00."
+      "detail": "Dice Roll\nDice Roll: no win this time.\nBet placed\nBet placed. Potential return ₹234.00."
     },
     {
       "name": "football fixture exposes extra markets",
@@ -174,17 +169,17 @@
     {
       "name": "extra markets show Double Chance, Total Goals and BTTS",
       "pass": true,
-      "detail": "9 EXTRA MARKETS\nMATCH CENTRE & ALL MARKETS\nDOUBLE CHANCE\n1X\n1.29\nDouble Chance: Kingsport United or Draw odds, Kingsport United vs Westgate "
+      "detail": "9 EXTRA MARKETS\nMATCH CENTRE & ALL MARKETS\nDOUBLE CHANCE\n1X\n1.18\nDouble Chance: Harbour City or Draw odds, Harbour City vs Blackthorn Rovers"
     },
     {
       "name": "bet slip shows the selected Double Chance market",
       "pass": true,
-      "detail": "YOUR SELECTIONS\nBet slip 1\nClear\nBet slip\n1\nMy open bets\nPREMIER DIVISION\nKingsport United or Draw\nDouble Chance · Kingsport United vs Westgate Athletic\n1X\n1.29"
+      "detail": "YOUR SELECTIONS\nBet slip 1\nClear\nBet slip\n1\nMy open bets\nPREMIER DIVISION\nHarbour City or Draw\nDouble Chance · Harbour City vs Blackthorn Rovers\n1X\n1.18\nStake\nI"
     },
     {
       "name": "extra-market bet placed through UI",
       "pass": true,
-      "detail": "Bet placed\nBet placed. Potential return ₹12.90."
+      "detail": "Bet placed\nBet placed. Potential return ₹11.80."
     },
     {
       "name": "blackjack table exposes Hit, Stand, Double and Split controls",
@@ -197,24 +192,14 @@
       "detail": "riginals | Deal again for ₹50.00 | Max win | 2.5x | Volatility | Low | Target RTP | 95.7% | Rules | Dealer stands on 17 · Double & split (up to 4 hands) · Split aces get one card"
     },
     {
-      "name": "wagering requirement is 3x deposits before play",
+      "name": "withdrawal config allows request after admin approval only",
       "pass": true,
-      "detail": "{\"deposited\":2000,\"required\":6000,\"wagered\":100,\"remaining\":5900,\"hasDeposit\":true,\"eligible\":false,\"gameWagered\":100,\"sportsWagered\":0,\"fantasyWagered\":0}"
+      "detail": "{\"enabled\":true,\"min\":500,\"max\":50000,\"canRequest\":true}"
     },
     {
-      "name": "120 limbo rounds settled for turnover",
+      "name": "withdraw form available without KYC or wagering",
       "pass": true,
-      "detail": "{\"ok\":120,\"balance\":1960}"
-    },
-    {
-      "name": "3x wagering unlocks withdrawal",
-      "pass": true,
-      "detail": "{\"deposited\":2000,\"required\":6000,\"wagered\":6100,\"remaining\":0,\"hasDeposit\":true,\"eligible\":true,\"gameWagered\":6100,\"sportsWagered\":0,\"fantasyWagered\":0}"
-    },
-    {
-      "name": "withdraw page shows unlocked wagering progress",
-      "pass": true,
-      "detail": "Wagering rule: 3× total deposits"
+      "detail": "Skip to content\n19\nXBET365\nTop Events\nCricket\nSports\nLive\nFantasy\n1xGames\nSlots\nLive Casino\nMore\n₹1,790.00\n9\nOpen account menu\nAP\nAudit\nLeve"
     },
     {
       "name": "withdraw form collects full bank details",
@@ -224,7 +209,7 @@
     {
       "name": "withdrawal request submitted",
       "pass": true,
-      "detail": "Withdrawal requested\nWithdrawal request submitted. After Master Admin approval the amount is transferred to your bank account."
+      "detail": "Withdrawal requested\nWithdrawal request submitted. After admin approval the amount is transferred to your bank account."
     },
     {
       "name": "withdrawal history shows pending request and masked account",
@@ -257,14 +242,14 @@
       "detail": "{\"withdraw\":0,\"wallet\":0,\"deposit\":0}"
     },
     {
-      "name": "admin bank details are masked by default with wagering snapshot",
+      "name": "admin bank details are masked by default",
       "pass": true,
-      "detail": "Audit Player | audit.1798816578155@19xbet365.test | Amount | ₹500.00 | Requested | 01 Jan 2027, 20:47 | Wagering at request | ₹6,100.00 / ₹6,000.00 (deposited ₹2,000.00) | pending | ACCOUNT HOLDER | Audit Player | BANK NAME | State Bank of "
+      "detail": "Audit Player | audit.1798879831484@19xbet365.test | Amount | ₹500.00 | Requested | 02 Jan 2027, 14:21 | pending | ACCOUNT HOLDER | Audit Player | BANK NAME | State Bank of India | ACCOUNT NUMBER | ********9012 | IFSC CODE | SBIN0001234 | UP"
     },
     {
       "name": "admin sees complete bank details after audited reveal",
       "pass": true,
-      "detail": "Audit Player | audit.1798816578155@19xbet365.test | Amount | ₹500.00 | Requested | 01 Jan 2027, 20:47 | Wagering at request | ₹6,100.00 / ₹6,000.00 (deposited ₹2,000.00) | pending | ACCOUNT HOLDER | Audit Player | BANK NAME | State Bank of "
+      "detail": "Audit Player | audit.1798879831484@19xbet365.test | Amount | ₹500.00 | Requested | 02 Jan 2027, 14:21 | pending | ACCOUNT HOLDER | Audit Player | BANK NAME | State Bank of India | ACCOUNT NUMBER | 123456789012 | IFSC CODE | SBIN0001234 | UP"
     },
     {
       "name": "admin approves bank withdrawal",
@@ -279,7 +264,7 @@
     {
       "name": "admin marks withdrawal paid with bank reference",
       "pass": true,
-      "detail": "Audit Player | audit.1798816578155@19xbet365.test | Amount | ₹500.00 | Requested | 01 Jan 2027, 20:47 | Wagering at request | ₹6,100.00 / ₹6,000.00 (deposited ₹2,000.00) | paid | ACCOUNT HOLDER | Audi"
+      "detail": "Audit Player | audit.1798879831484@19xbet365.test | Amount | ₹500.00 | Requested | 02 Jan 2027, 14:21 | paid | ACCOUNT HOLDER | Audit Player | BANK NAME | State Bank of India | ACCOUNT NUMBER | 123456"
     },
     {
       "name": "audit trail records money-flow actions",
@@ -287,7 +272,7 @@
       "detail": "Skip to control-room content\n19\nXBET365\nCONTROL ROOM\nAUTHORIZED SCOPE\nEntire platform network\nMaster Admin\nGlobal\nOVERVIEW\nCommand centre\nRevenue & risk\nNETWORK\nHierarchy\nAccounts\n"
     },
     {
-      "name": "admin settings expose QR upload and wagering controls",
+      "name": "admin settings expose QR upload and support contact controls",
       "pass": true,
       "detail": ""
     },

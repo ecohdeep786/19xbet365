@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-12-29T13:12:25.699Z",
-  "email": "darkqa1798549816120@19xbet365.test",
-  "total": 54,
-  "passed": 54,
+  "ranAt": "2027-01-02T08:48:17.070Z",
+  "email": "darkqa1798879581356@19xbet365.test",
+  "total": 51,
+  "passed": 51,
   "failed": 0,
   "checks": [
     {
@@ -13,7 +13,7 @@
     {
       "name": "home hero visible",
       "pass": true,
-      "detail": "Play beyond the ordinary."
+      "detail": "Original games, settled on the server."
     },
     {
       "name": "guest header shows Sign in + Join",
@@ -58,12 +58,12 @@
     {
       "name": "deposit order awaiting payment",
       "pass": true,
-      "detail": "19X-TDA6ZAYJ"
+      "detail": "19X-9G4NQ527"
     },
     {
       "name": "UTR submitted enters verifying state",
       "pass": true,
-      "detail": "454981612001"
+      "detail": "487958135601"
     },
     {
       "name": "admin verifies deposit",
@@ -73,7 +73,7 @@
     {
       "name": "deposit UI updates to credited without reload",
       "pass": true,
-      "detail": "₹1,000.00 credited |  | Payment for order 19X-TDA6ZAYJ was verified and the paid amount is now in your wallet. | "
+      "detail": "₹1,000.00 credited |  | Payment for order 19X-9G4NQ527 was verified and the paid amount is now in your wallet. | "
     },
     {
       "name": "wallet credited ₹1,000",
@@ -86,9 +86,9 @@
       "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":105}"
     },
     {
-      "name": "slot spin settles and affects wallet/wagering",
+      "name": "slot spin settles and affects wallet",
       "pass": true,
-      "detail": "balance 1000 -> 950, wagered 50"
+      "detail": "balance 1000 -> 950"
     },
     {
       "name": "dark: sportsbook",
@@ -121,44 +121,29 @@
       "detail": "cards=1"
     },
     {
-      "name": "dark: withdraw locked",
+      "name": "withdrawal config requires admin approval only",
+      "pass": true,
+      "detail": "{\"enabled\":true,\"min\":500,\"max\":50000,\"canRequest\":true}"
+    },
+    {
+      "name": "legacy KYC admin queue removed",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "dark: withdraw form",
       "pass": true,
       "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":135}"
     },
     {
-      "name": "withdrawals gated before wagering/KYC",
+      "name": "withdraw form available without KYC or wagering",
       "pass": true,
-      "detail": "UPI QR deposits · bank withdrawals after 3× wagering. | KYC: not started · Wagering rule: 3× total deposits"
-    },
-    {
-      "name": "dark: verification form",
-      "pass": true,
-      "detail": "{\"bodyLum\":0,\"htmlBg\":\"rgb(0, 0, 0)\",\"overflow\":0,\"light\":[],\"headerH\":135}"
-    },
-    {
-      "name": "KYC submitted from UI",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "KYC visible in admin queue",
-      "pass": true,
-      "detail": "bf756df6-b7e6-47f0-a621-c174fea8c6d8"
-    },
-    {
-      "name": "3x wagering requirement completed",
-      "pass": true,
-      "detail": "wagered 3000/3000 in 118 rounds"
-    },
-    {
-      "name": "withdraw form unlocks after KYC + wagering",
-      "pass": true,
-      "detail": "AVAILABLE BALANCE | Unlocked"
+      "detail": "UPI QR deposits · bank withdrawals after admin approval. | Bank transfer · Admin approval"
     },
     {
       "name": "bank withdrawal requested from UI",
       "pass": true,
-      "detail": "{\"id\":\"cb7a49df-83e3-4431-990a-aa851d627ba8\",\"status\":\"pending\",\"masked\":\"********9012\"}"
+      "detail": "{\"id\":\"e73124a2-d4f6-426d-bdca-60b772a1effc\",\"status\":\"pending\",\"masked\":\"********9012\"}"
     },
     {
       "name": "player UI shows masked account only",
@@ -173,7 +158,7 @@
     {
       "name": "player sees paid withdrawal + bank ref",
       "pass": true,
-      "detail": "Dark QA Player · ********9012 · SBIN0001234 | \tpaid | Bank ref: UTR-DARK-1798549816120"
+      "detail": "Request a transfer from your wallet balance to your Indian bank account. The amount is debited immediately and paid after an admin approves the request. | Dark "
     },
     {
       "name": "dark: wallet after payout",

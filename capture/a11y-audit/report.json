@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-29T12:25:47.914Z",
-  "routesChecked": 29,
-  "cleanRoutes": 29,
+  "generatedAt": "2027-01-02T08:55:31.493Z",
+  "routesChecked": 28,
+  "cleanRoutes": 28,
   "marketLabelCheck": {
     "pass": true,
     "detail": {
-      "count": 2,
+      "count": 23,
       "duplicates": []
     }
   },

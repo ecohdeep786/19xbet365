@@ -2,7 +2,7 @@
 
 **Date:** 1 January 2027 (QA runs 27 December 2026 – 1 January 2027)  
 **Scope:** public storefront, auth, deposit, games, Sportsbook 2.0, fantasy, account, withdrawal, admin console and mobile  
-**Status:** implemented, locally verified and deployed to production (`xbet365-00015-nnd`; see §5)
+**Status:** implemented, locally verified and deployed to production (`xbet365-00015-nnd`; see §5). **Superseded in part:** the 2 January 2027 release (`xbet365-00017-x8l`, `docs/NO_KYC_WHATSAPP_SUPPORT_2027-01-02.md`) removed the player KYC/email-verification gates and 3× wagering requirement, added WhatsApp support and cleaned copy. The dark-first visual system, Sportsbook board work and reliability fixes below remain current; earlier test counts and flow descriptions are a historical snapshot.
 
 ---
 

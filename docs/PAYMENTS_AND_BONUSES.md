@@ -1,6 +1,6 @@
-# Internal QR Deposits, Wagering and Bank Withdrawals
+# Internal QR Deposits and Bank Withdrawals
 
-**Status:** implemented end-to-end (API, PostgreSQL migrations `004` and `009`, player UI, Master Admin review, tests). Operators remain responsible for licensing, KYC/AML, tax and payment compliance in the jurisdictions they serve.
+**Status:** implemented end-to-end (API, PostgreSQL migrations `004` and `009`, player UI, Master Admin review, tests). Admin approval is the only payment gate: player KYC, email-verification gates and the 3× wagering requirement were removed on 2 January 2027. Operators remain responsible for licensing, AML/sanctions, tax and payment compliance in the jurisdictions they serve.
 
 ## Model
 
@@ -9,9 +9,9 @@
 1. **Credit rate:** verified UPI QR payments are credited 1:1 in INR to the player's wallet.
 2. **Deposit:** the player chooses an amount and gets a payment QR. Master Admin uploads the real collection QR image in **Configuration → Deposit QR & payment collection**; every order shows that uploaded QR. The player scans it, pays the exact amount with any UPI app and submits the UTR. When the payment is verified, the paid amount is credited in INR to the player's wallet and they can play.
 3. **New players start empty:** registration credits `₹0`. There is no welcome allocation; a player must complete a verified deposit before playing.
-4. **Withdrawal:** bank withdrawals unlock only when the player has deposited at least once, has wagered at least `withdrawalWagerMultiplier` × total verified deposits (default **3×**), has an approved KYC record, and submits full bank details. The request debits the wallet immediately. Master Admin approves it, transfers the funds to the registered bank account, and records the bank/UPI reference as paid.
+4. **Withdrawal:** a signed-in player with sufficient balance submits the amount and full bank details. There is no KYC record, email-verification check or wagering requirement. The request debits the wallet immediately. Master Admin approves it, transfers the funds to the registered bank account, and records the bank/UPI reference as paid. Rejection or cancellation refunds the debited amount.
 
-`realMoneyEnabled` remains a legacy hard-locked flag and is not used to gate this internal QR flow. There is no automatic PSP/bank payout API; payouts are manual bank transfers approved and recorded by Master Admin.
+`realMoneyEnabled` remains a legacy hard-locked flag and is not used to gate this internal QR flow. There is no automatic PSP/bank payout API; payouts are manual bank transfers approved and recorded by Master Admin. `kycRequired` and `withdrawalWagerMultiplier` are retired settings kept in the database only for history (`false` / `0` since the 2 January 2027 bootstrap) and hidden from admin/public settings APIs.
 
 ## Deposit QR generation and admin QR upload
 
@@ -42,7 +42,7 @@ Guards:
 - A player with a pending order that already has a UTR awaiting verification cannot create another QR (`verification_pending`).
 - Up to three unpaid active QRs can exist per account.
 - A pending order cannot be cancelled after a UTR has been submitted.
-- Email verification is required before creating a deposit or submitting a UTR.
+- Email verification is not required to create a deposit or submit a UTR.
 
 ## Payment verification
 
@@ -97,25 +97,9 @@ The player's Deposit page polls `GET /api/deposits/:id` every three seconds whil
 - The admin UI (`Control room → Deposit review`) shows order reference, submitted UTR, amount, stage and a verification modal prefilled with the UTR and received amount.
 - Rejection (`POST /api/admin/deposits/:id/reject`) requires a reason and notifies the player; nothing is credited.
 
-## Wagering requirement and bank withdrawal
+## Bank withdrawal
 
-### Turnover calculation
-
-`getWageringProgress(accountId)` computes, from the PostgreSQL ledger/state:
-
-- **Deposited:** `SUM(transactions.amount)` where `type = 'deposit'` (verified QR deposits only).
-- **Wagered:** settled gameplay stakes:
-  - `game_rounds.bet` where `status = 'settled'`
-  - `bets.stake` where `status IN ('won','lost','cashed_out')` (void bets excluded)
-  - `fantasy_entries.entry_fee` where `status = 'settled'`
-- **Required:** `deposited × withdrawalWagerMultiplier` (default 3).
-- **Eligibility:** `deposited > 0 AND wagered >= required`.
-
-The Withdraw page displays deposited, required, wagered, remaining and a progress bar. Withdrawals are blocked server-side with:
-
-- `403 deposit_required` when no verified deposit exists.
-- `403 wagering_required` when turnover is below the requirement (with current progress in `details.wagering`).
-- `403 kyc_required` when KYC is required and not approved.
+Bank withdrawals are gated only by standard request validation and Master Admin approval. `GET /api/withdrawals/config` returns `{ enabled, min, max, canRequest }`; there is no wagering progress panel, KYC status or email-verification block. Legacy `withdrawal_requests` wagering columns remain `NOT NULL DEFAULT 0` for schema compatibility and are not populated or serialized. The `/api/verification` endpoint and all `/api/admin/compliance/kyc*` endpoints were removed.
 
 ### Bank details collected
 
@@ -134,14 +118,14 @@ The Withdraw page displays deposited, required, wagered, remaining and a progres
 On request:
 
 - Wallet is debited immediately with a `withdrawal_request` ledger entry.
-- The `withdrawal_requests` row stores the full bank fields (`bank_account_holder`, `bank_name`, `bank_account_number`, `bank_ifsc`, `upi_id`), a masked destination (`********9012 · SBIN0001234`) for player history/audit, and a snapshot of `wagering_required`, `wagering_completed` and `deposit_total`.
+- The `withdrawal_requests` row stores the encrypted bank fields (`bank_details_encrypted`; legacy plaintext columns are scrubbed after migration), a masked destination (`********9012 · SBIN0001234`) for player history/audit. Legacy wagering snapshot columns remain at their column defaults and are not returned.
 - Only one pending/approved withdrawal per player is allowed.
 - Player history exposes only masked account details.
 - Player cancellation (`POST /api/withdrawals/:id/cancel`) is allowed while pending and refunds the debited INR amount.
 
 ### Master Admin payout flow
 
-`GET /api/admin/compliance/withdrawals` (Master Admin only) returns the full bank details, wagering snapshot and status.
+`GET /api/admin/compliance/withdrawals` (Master Admin only) returns requests with bank details masked by default (account number and UPI). `POST /api/admin/compliance/withdrawals/:id/reveal-bank` requires a reason (minimum 4 characters), returns the full decrypted bank details and appends an immutable `withdrawal.bank_details_revealed` audit event.
 
 1. `POST /api/admin/compliance/withdrawals/:id/approve` — moves `pending → approved`; notifies player.
 2. Master Admin transfers the amount to the bank account outside the platform and calls `POST /api/admin/compliance/withdrawals/:id/paid` with `{ paymentReference }` → `approved → paid`; notifies player with the bank reference.
@@ -165,8 +149,9 @@ Platform settings (Master Admin → Configuration):
 | `depositMin` / `depositMax` | `50` / `100000` | Deposit range |
 | `withdrawalsEnabled` | env `WITHDRAWALS_ENABLED` or `true` | Enable bank withdrawal requests |
 | `withdrawalMin` / `withdrawalMax` | `500` / `50000` | Withdrawal range |
-| `withdrawalWagerMultiplier` | `3` | Required turnover multiple of total verified deposits (0–100) |
-| `kycRequired` | `true` | Require approved KYC before withdrawal |
+| `supportWhatsapp` | env `SUPPORT_WHATSAPP` or empty | Optional support WhatsApp number (digits including country code, 8–15 digits); direct `wa.me` links shown when set, email fallback otherwise. Master Admin-only, validated 400 on invalid input. |
+
+Retired settings: `kycRequired` and `withdrawalWagerMultiplier` are no longer editable or returned by admin/public settings endpoints. Bootstrap and seed keep them in `platform_settings` only for history (`false` / `0`).
 
 Environment secret:
 
@@ -192,22 +177,22 @@ Existing immutability triggers still protect deposit amount/reference and withdr
 
 ```bash
 node scripts/deposit-smoke.mjs         # full API money flow
-node scripts/live-user-audit.mjs       # full browser journey incl. every public/account/admin section (63 checks)
+node scripts/live-user-audit.mjs       # full browser journey incl. every public/account/admin section (60 checks)
 node scripts/qr-upload-journey-smoke.mjs # real browser journey: admin QR upload -> player UPI deposit -> game -> wallet
-node scripts/all-games-play-ui-qa.mjs  # all 55 games played and settled through the UI
-node scripts/compliance-ui-audit.mjs   # KYC + bank withdrawal UI review
-node scripts/production-smoke.mjs      # live header/auth/DB/QR settings checks
+node scripts/all-games-play-ui-qa.mjs  # all 59 games played and settled through the UI
+node scripts/compliance-ui-audit.mjs   # bank withdrawal admin review UI (no KYC/wagering)
+node scripts/production-smoke.mjs      # live header/auth/DB/QR/support settings checks
 ```
 
-`deposit-smoke.mjs` uploads a generated collection QR via the admin API (`scripts/test-qr.mjs` `ensureCollectionQr`) because seed defaults have no QR/UPI, then covers: empty starting wallet and deposit-first play block; uploaded QR precedence and config; generated PNG / UPI payload when no upload; UTR submission; bad/missing signature; amount mismatch; idempotent webhook credit; duplicate UTR; cancellation; admin manual approval with UTR/paid amount; rejection; disabled mode; KYC; 3× wagering gate; IFSC/account confirmation validation; bank withdrawal request with masked history; admin seeing masked bank details with audited reveal + wagering snapshot; approve/mark-paid; ledger reconciliation. `qr-upload-journey-smoke.mjs` drives the real Admin Settings upload control, checks the uploaded QR persists and is shown pixel-identical on the player Deposit page, submits a UTR, verifies + credits in Deposit review, waits for the live wallet update, plays Dice Roll and reconciles the settled round with the wallet ledger (`capture/qr-upload-journey/`).
+`deposit-smoke.mjs` uploads a generated collection QR via the admin API (`scripts/test-qr.mjs` `ensureCollectionQr`) because seed defaults have no QR/UPI, then covers: empty starting wallet and deposit-first play block; uploaded QR precedence and config; generated PNG / UPI payload when no upload; UTR submission; bad/missing signature; amount mismatch; idempotent webhook credit; duplicate UTR; cancellation; admin manual approval with UTR/paid amount; rejection; disabled mode; immediate bank withdrawal without KYC or wagering; IFSC/account confirmation validation; bank withdrawal request with masked history; admin seeing masked bank details with audited reveal; approve/mark-paid; ledger reconciliation. `qr-upload-journey-smoke.mjs` drives the real Admin Settings upload control, checks the uploaded QR persists and is shown pixel-identical on the player Deposit page, submits a UTR, verifies + credits in Deposit review, waits for the live wallet update, plays Dice Roll and reconciles the settled round with the wallet ledger (`capture/qr-upload-journey/`).
 
 ## Operational checklist before collecting real funds
 
-1. Gaming/legal sign-off for the operating jurisdiction; terms, privacy and AML/KYC policies reviewed.
+1. Gaming/legal sign-off for the operating jurisdiction; terms, privacy and AML/sanctions policies reviewed. The product does not run identity checks, but operator legal/AML obligations still apply.
 2. Collection account/UPI owned by the legal entity (never a personal QR); upload the real collection QR image in Master Admin → Configuration → Deposit QR & payment collection (or set `depositUpiId` for dynamic QRs).
 3. Bank/UPI notification relay configured to POST signed callbacks to `/api/deposits/qr/webhook`; rotate `QR_PAYMENT_WEBHOOK_SECRET` in Secret Manager and redeploy.
 4. Daily reconciliation of `deposit_requests` and `qr_payment_events` against the bank statement, including rejected/mismatched events and late payments.
 5. Payout SOP for Master Admin bank transfers, rejection refunds and customer support for unmatched UTRs.
-6. KYC/AML provider, sanctions/PEP screening, source-of-funds checks and transaction monitoring.
-7. Responsible-gaming limits, self-exclusion and support escalation.
-8. Tax reporting, record retention, backups/PITR and monitoring/alerts.
+6. Operator-side AML/sanctions screening, source-of-funds checks, transaction monitoring and record retention where required by law (not implemented in-app).
+7. Responsible-gaming limits, self-exclusion and support escalation; configure `supportWhatsapp` / `SUPPORT_WHATSAPP` if direct WhatsApp support should be shown.
+8. Tax reporting, backups/PITR and monitoring/alerts.

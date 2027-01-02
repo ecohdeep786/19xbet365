@@ -39,7 +39,7 @@ Important permissions:
 | Command centre | `/admin` | metrics, 7-day series, role counts, alerts, audit tip, JSON export | actor scope |
 | Revenue & risk | `/admin/revenue` | GGR, sports/game/fantasy product mix, open exposure, deposits, withdrawals, bonus cost, NGR, active players | `reports.view.scope`; actor scope |
 | Fantasy contests | `/admin/fantasy` | create, score, settle, cancel and refund contests | `games.manage`; audited |
-| KYC & withdrawals | `/admin/compliance` | manual identity review and withdrawal approve/reject/mark-paid | Master only |
+| Bank withdrawals | `/admin/compliance` | review requests, masked bank details with audited reveal, approve/reject/mark-paid (KYC review removed 2 Jan 2027) | Master only |
 | Hierarchy | `/admin/network` | recursive tree, role/status/balance, search | actor branch |
 | Accounts | `/admin/accounts` | search/filter/paginate, manage modal | actor branch |
 | Account actions | modal | suspend/restore, credit adjustment, role change, revoke sessions | target must be descendant; rank checks |
@@ -52,7 +52,7 @@ Important permissions:
 | Transfers | `/admin/transfers` | request move, approve/reject, reason | `transfers.approve` |
 | Security | `/admin/security` | failed logins, active sessions, suspended accounts, credit events, chain status, revoke sessions | scope |
 | Audit | `/admin/audit` | pagination, action filter, expand before/after/hash, CSV export | scope |
-| Configuration | `/admin/settings` | grouped settings including sports stake/payout caps; `realMoneyEnabled` hard locked false | Master only |
+| Configuration | `/admin/settings` | grouped settings including sports stake/payout caps, collection QR and `supportWhatsapp`; retired KYC/wagering keys hidden; `realMoneyEnabled` hard locked false | Master only |
 | Health | `/admin/system` | API, DB latency/size, memory, counts, integrations, audit chain, rails | scope/system |
 
 ## Protections
@@ -62,7 +62,7 @@ Important permissions:
 - Master Admin cannot be suspended, demoted, or role-changed through the API.
 - Credit adjustments are limited to player accounts and require a reason of at least 8 characters.
 - Target accounts are checked against the actor's recursive scope.
-- Only the Master Admin can create any staff login or issue a temporary password. Administrators can manage scoped users and the game catalogue but cannot create staff accounts, issue credentials, change roles, open settings, review deposits or access other Master-only controls.
+- Only the Master Admin can create any staff login or issue a temporary password. Administrators can manage scoped users and the game catalogue but cannot create staff accounts, issue credentials, change roles, open settings, review deposits, review bank withdrawals or edit `supportWhatsapp`.
 - Transfer approval checks destination branch scope and records a reason.
 - All privileged changes append an audit event with actor, action, entity, before/after, IP, and hash chain.
 - Audit and settled rounds are protected by PostgreSQL triggers.

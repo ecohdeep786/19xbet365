@@ -1,0 +1,138 @@
+{
+  "generatedAt": "2027-01-02T09:06:11.292Z",
+  "base": "https://xbet365-yf3vte6pka-uc.a.run.app",
+  "checks": [
+    {
+      "name": "production live feed is fresh and attributed",
+      "pass": true,
+      "detail": "221 total / 6 live"
+    },
+    {
+      "name": "live page shows real ESPN match cards",
+      "pass": true,
+      "detail": "221"
+    },
+    {
+      "name": "live page separates 19X in-play sportsbook",
+      "pass": true,
+      "detail": "in-play section"
+    },
+    {
+      "name": "live page uses token terminology",
+      "pass": true,
+      "detail": "tokens only"
+    },
+    {
+      "name": "live cricket match centre renders real scorecard header",
+      "pass": true,
+      "detail": "Jay Trophy (Men's Elite Cup) | Other match · Siddhartha Cricket Stadium, Siddharthanagar | LIV"
+    },
+    {
+      "name": "live cricket scorecard tab renders innings",
+      "pass": true,
+      "detail": "Scorecard | Other match | MP | Madhesh Province | 148/7 (36.4 ov) | INNINGS\tR\tW\tOVERS\tRUN RATE\t4S\t6S"
+    },
+    {
+      "name": "production home shows real live sport band",
+      "pass": true,
+      "detail": "home band"
+    },
+    {
+      "name": "production home shows hero carousel and quick games",
+      "pass": true,
+      "detail": "dots=3 quick=8"
+    },
+    {
+      "name": "home uses token terminology",
+      "pass": true,
+      "detail": "tokens only"
+    },
+    {
+      "name": "sportsbook shows accurate counts and Results tab",
+      "pass": true,
+      "detail": "sports counts"
+    },
+    {
+      "name": "production sportsbook exposes Kabaddi and Sportsbook 2.0 markets",
+      "pass": true,
+      "detail": "markets panel"
+    },
+    {
+      "name": "production match centre renders all markets and 19X tracker",
+      "pass": true,
+      "detail": "markets=10"
+    },
+    {
+      "name": "production support page offers direct contact without sign-in",
+      "pass": true,
+      "detail": "Skip to content | 19 | XBET365 | Top Events | Cricket | Sports | Live | Fantasy | 1xGames | Slots | Live Casino | More | Sign in | Join 19X | Bet sl"
+    },
+    {
+      "name": "live admin system shows INR platform and enforced controls",
+      "pass": true,
+      "detail": "system posture"
+    },
+    {
+      "name": "live admin system shows live sports feed service",
+      "pass": true,
+      "detail": "feed service"
+    },
+    {
+      "name": "live admin deposits shows webhook reconciliation log",
+      "pass": true,
+      "detail": "reconciliation panel"
+    },
+    {
+      "name": "live admin revenue uses INR/QR copy",
+      "pass": true,
+      "detail": "revenue copy"
+    },
+    {
+      "name": "live admin revenue uses INR values",
+      "pass": true,
+      "detail": "INR terminology"
+    },
+    {
+      "name": "live admin settings lists enforceable operational controls",
+      "pass": true,
+      "detail": "settings"
+    },
+    {
+      "name": "live admin settings exposes collection QR upload",
+      "pass": true,
+      "detail": "QR upload control"
+    },
+    {
+      "name": "live admin settings has no placeholder UPI baked into page",
+      "pass": true,
+      "detail": "settings clean"
+    },
+    {
+      "name": "production mobile live page has no horizontal overflow",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "production mobile cricket match centre has no horizontal overflow",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "production mobile home shows bottom navigation without overflow",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "production mobile match centre has no horizontal overflow",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "no production browser console/page errors",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "errors": [],
+  "pass": true
+}

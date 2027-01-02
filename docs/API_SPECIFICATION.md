@@ -32,7 +32,7 @@ Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{stat
 | --- | --- | --- | --- |
 | POST | `/auth/register` | none | `{email,password,displayName,username?,referralCode?,marketingOptIn}`; development/QA only — returns `403 registration_via_firebase_required` when legacy registration is disabled (production default). Creates player with an empty token wallet (`0` balance) + session. |
 | POST | `/auth/login` | none | `{email,password}` for local/staff accounts; session cookie. Firebase player accounts return `200 {user:null,requiresFirebase:true}`. Accounts with 2FA enabled return `{user:null,requiresTwoFactor:true,challengeToken}` and no session. Failed attempts are locked after 8 per account or 50 per IP in 15 minutes (`429 login_rate_limited`). |
-| POST | `/auth/firebase` | none | `{idToken,displayName?,referralCode?,marketingOptIn?}`; verifies Firebase ID token, creates/links a player and issues the server session. Accounts with 2FA enabled return `{requiresTwoFactor:true,challengeToken}` with no session. |
+| POST | `/auth/firebase` | none | `{idToken,displayName?,referralCode?,marketingOptIn?}`; verifies Firebase ID token, creates/links a player and issues the server session. Linking an existing local account requires `email_verified === true` in the token; otherwise returns `409 account_exists_use_password`. Accounts with 2FA enabled return `{requiresTwoFactor:true,challengeToken}` with no session. |
 | POST | `/auth/2fa/verify` | challenge token | `{challengeToken,code}`; validates a 6-digit TOTP code or single-use recovery code (max 5 attempts per 10-minute challenge, rate-limited), consumes challenge/recovery code, creates session, audits method |
 | POST | `/auth/2fa/setup` | session | Generates TOTP secret, `otpauthUri` and QR `qrDataUrl`; stores secret encrypted; fails `409 two_factor_already_enabled` when already enabled |
 | POST | `/auth/2fa/enable` | session | `{code}`; verifies current TOTP code, enables 2FA, returns 8 recovery codes once (stored as SHA-256 hashes) and updated user |
@@ -88,26 +88,23 @@ Root health probes (outside `/api`, not rate limited): `GET /healthz` → `{stat
 
 `depositMode` accepts `qr`, `manual_review`, `sandbox` (all enable the internal QR flow; sandbox shows a test-mode notice) or `disabled`. Master Admin uploads the collection QR image in **Configuration → Deposit QR & payment collection** (`platform_settings.depositQrImageData`, PNG/JPG/WebP data URL, validated by `PATCH /api/admin/settings/depositQrImageData`, audited without base64 payload). When an uploaded QR exists, every deposit order uses it as `qr_image_data`; optional `depositUpiId` / `depositPayeeName` then only build the informational `qr_payload`. Without an uploaded QR, `depositQrImageUrl` or a dynamic UPI QR from `depositUpiId` / `depositPayeeName` is used; blank shipping defaults mean a fresh deployment has no collection QR until the operator uploads one. There is no deposit bonus; the verified paid amount is credited 1:1 in INR. See `docs/PAYMENTS_AND_BONUSES.md`.
 
-## KYC, wagering and bank withdrawals
+## Bank withdrawals (admin approval only)
+
+Player KYC, email-verification gates and the wagering requirement were removed on 2 January 2027. `/api/verification` and `/api/admin/compliance/kyc*` no longer exist (404). Master Admin approval is the only payment gate.
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
-| GET | `/verification` | session | own KYC status |
-| POST | `/verification` | session | `{legalName,dateOfBirth,country,address,documentType,documentReference}`; submits/re-submits pending KYC |
-| GET | `/withdrawals/config` | session | `enabled`, `min`, `max`, `kycRequired`, `kycStatus`, `wagerMultiplier`, `wagering {deposited,required,wagered,remaining,hasDeposit,eligible}`, `canRequest` |
+| GET | `/withdrawals/config` | session | `enabled`, `min`, `max`, `canRequest` (no KYC or wagering fields) |
 | GET | `/withdrawals` | session | own withdrawal history with masked bank account |
-| POST | `/withdrawals` | session | `{amount,accountHolderName,bankName,accountNumber,confirmAccountNumber,ifscCode,upiId?}`; requires verified deposit, KYC approved (if required), wagering `>= multiplier × deposited`, balance, no open request; debits balance immediately; stores full bank details + wagering snapshot |
+| POST | `/withdrawals` | session | `{amount,accountHolderName,bankName,accountNumber,confirmAccountNumber,ifscCode,upiId?}`; requires balance within withdrawal limits and no open request; debits balance immediately; stores encrypted bank details and masked destination |
 | POST | `/withdrawals/:id/cancel` | session | cancel own pending request and refund the debited INR amount to the wallet |
-| GET | `/admin/compliance/kyc` | Master Admin | KYC review queue |
-| POST | `/admin/compliance/kyc/:id/approve` | Master Admin | approve KYC |
-| POST | `/admin/compliance/kyc/:id/reject` | Master Admin | `{reason}`; reject KYC |
-| GET | `/admin/compliance/withdrawals` | Master Admin | masked bank details by default (account number and UPI masked), wagering snapshot and status for all requests |
+| GET | `/admin/compliance/withdrawals` | Master Admin | masked bank details by default (account number and UPI masked) and status for all requests |
 | POST | `/admin/compliance/withdrawals/:id/reveal-bank` | Master Admin | `{reason}` (min 4 chars); returns full decrypted bank details after appending immutable audit event `withdrawal.bank_details_revealed` |
 | POST | `/admin/compliance/withdrawals/:id/approve` | Master Admin | `pending → approved` |
 | POST | `/admin/compliance/withdrawals/:id/reject` | Master Admin | `{reason}`; refund the debited INR amount and reject from pending/approved |
 | POST | `/admin/compliance/withdrawals/:id/paid` | Master Admin | `{paymentReference}`; `approved → paid` with bank reference |
 
-Withdrawal errors: `403 deposit_required`, `403 wagering_required`, `403 kyc_required`, `400 invalid_ifsc`, `400 account_number_mismatch`, `409 withdrawal_pending`.
+Withdrawal errors: `400 invalid_ifsc`, `400 account_number_mismatch`, `400 invalid_amount`, `409 withdrawal_pending`. Retired `kycRequired` / `withdrawalWagerMultiplier` settings are hidden from `GET/PATCH /admin/settings` and omitted from public bootstrap/settings responses. `/support` is public; support ticket APIs require a signed-in player and `supportWhatsapp` is editable by Master Admin only (8–15 digits; invalid values return 400).
 
 ## Sports (Sportsbook 2.0)
 
