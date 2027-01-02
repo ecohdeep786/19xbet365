@@ -287,7 +287,7 @@ export function LiveFeedPage() {
                 <div className="live-about-body">
                   <p><strong>Real feed:</strong> scores, scorecards and commentary come from ESPN. No odds are shown or accepted for real-feed matches.</p>
                   <p><strong>19X Sports markets:</strong> server-priced events that settle in your INR wallet.</p>
-                  <p><strong>Responsible play:</strong> payments are credited to your INR wallet after QR verification. Bank withdrawals need KYC, 3× wagering and admin approval.</p>
+                  <p><strong>Responsible play:</strong> payments are credited to your INR wallet after QR verification. Bank withdrawals are paid after admin approval.</p>
                   <Link to="/account/responsible" className="text-btn">Responsible gaming <ArrowRight size={13} /></Link>
                 </div>
               </div>

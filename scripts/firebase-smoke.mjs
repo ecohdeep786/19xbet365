@@ -49,16 +49,20 @@ try {
   check("Firebase identity creates a server player", secured.user?.email === created.body.email && secured.isNew === true, secured.user?.email);
   check("New players start with an empty INR wallet", Number(secured.user.balance) === 0, secured.user.balance);
   check("Account is marked Firebase-managed", secured.user.authProvider === "firebase" && secured.user.firebaseLinked === true, secured.user.authProvider);
-  check("Unverified email is recorded", secured.user.emailVerified === false, secured.user.emailVerified);
+  check("Account response has no email-verification field", secured.user.emailVerified === undefined, secured.user.emailVerified);
 
   const me = await backend("/api/auth/me");
   check("Server session issued after Firebase exchange", me.user?.id === secured.user.id, me.user?.id);
 
-  const deposit = await backend("/api/deposits", {
+  const depositSettings = await backend("/api/deposits/config");
+  check("Deposit config is reachable without email verification", Boolean(depositSettings.config || depositSettings.mode), JSON.stringify(depositSettings).slice(0, 80));
+  const depositRes = await fetch(`${base}/api/deposits`, {
     method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookie },
     body: JSON.stringify({ amount: 500, reference: `FIREBASE-QA-${stamp}` })
-  }, 403);
-  check("Unverified email blocks deposits", deposit.error === "email_verification_required", deposit.error);
+  });
+  const deposit = await depositRes.json();
+  check("Unverified email does not block deposits", depositRes.status !== 403 && deposit.error !== "email_verification_required", `${depositRes.status} ${deposit.error || ""}`);
 
   const returned = await backend("/api/auth/firebase", {
     method: "POST",
@@ -85,8 +89,8 @@ try {
     const denied = await backend("/api/auth/firebase", {
       method: "POST",
       body: JSON.stringify({ idToken: collision.body.idToken })
-    }, 403);
-    check("Unverified email cannot take over an existing player", denied.error === "email_verification_required", denied.error);
+    }, 409);
+    check("Unverified email cannot take over an existing player", denied.error === "account_exists_use_password", denied.error);
   } else {
     check("Existing player email cannot be registered again in Firebase", collision.status === 400, collision.status);
   }

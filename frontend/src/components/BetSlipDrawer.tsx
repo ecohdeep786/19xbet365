@@ -294,7 +294,7 @@ export function BetSlipDrawer() {
                   <Button variant="lime" size="lg" loading={busy} onClick={placeBet} className="slip-place" disabled={insufficient}>
                     {insufficient ? "Add money to place bet" : multipleBets ? `Place ${betCount} bets` : "Place bet"} <ArrowRight size={17} />
                   </Button>
-                  <p className="slip-disclaimer">19X Sports events are priced by 19X and settle in your INR wallet from verified deposits. Cash out is available on eligible open tickets before settlement.</p>
+                  <p className="slip-disclaimer">19X Sports events are priced by 19X and settle in your INR wallet. Cash out is available on eligible open tickets before settlement.</p>
                 </>
               )}
             </>

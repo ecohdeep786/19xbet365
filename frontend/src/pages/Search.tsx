@@ -33,7 +33,7 @@ export function SearchPage() {
       <div className="page-hero compact-hero">
         <div className="page-shell">
           <span className="eyebrow">Search 19X</span>
-          <h1>Find your next board.</h1>
+          <h1>Search games and fixtures</h1>
           <form className="search-page-form" onSubmit={(event) => { event.preventDefault(); setParams({ q: query }); }}>
             <SearchIcon size={20} />
             <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Games, providers, teams, leagues, help articles…" autoFocus aria-label="Search 19X" />

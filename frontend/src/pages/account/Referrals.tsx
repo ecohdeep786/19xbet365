@@ -50,7 +50,7 @@ export function AccountReferrals() {
           <span className="eyebrow"><Gift size={13} /> Invite & earn cash</span>
           <h3>Your referral code</h3>
           <div className="referral-code"><strong>{code}</strong><CopyButton value={code} label="Copy code" /></div>
-          <p>Both players receive a ₹1,000 referral reward after the referred player completes their first qualifying round. Referral rewards follow the same 3× wagering rule before bank withdrawal; no cash commission is paid.</p>
+          <p>Both players receive a ₹1,000 wallet credit after the referred player completes their first qualifying round. Referral credits can be withdrawn to your bank after admin approval; no cash commission is paid.</p>
           <div className="referral-actions"><button className="btn btn-lime btn-sm" onClick={share}><Share2 size={15} /> Share invite</button><CopyButton value={shareLink} label="Copy link" /></div>
         </div>
         <div className="referral-orbit"><Users size={42} /><span>{referrals.length}</span><small>invited</small></div>

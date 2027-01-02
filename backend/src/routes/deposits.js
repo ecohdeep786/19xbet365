@@ -39,9 +39,6 @@ router.get("/:id", requireAuth, async (req, res, next) => {
 
 router.post("/", requireAuth, async (req, res, next) => {
   try {
-    if (req.account.emailVerified === false) {
-      throw Object.assign(new Error("Verify your email address before adding money. Resend the verification link from your account."), { status: 403, code: "email_verification_required" });
-    }
     const depositSettings = await getDepositSettings();
     assertDepositAvailable(depositSettings);
     const row = await createDepositOrder({
@@ -60,9 +57,6 @@ router.post("/", requireAuth, async (req, res, next) => {
 
 router.post("/:id/utr", requireAuth, async (req, res, next) => {
   try {
-    if (req.account.emailVerified === false) {
-      throw Object.assign(new Error("Verify your email address before adding money. Resend the verification link from your account."), { status: 403, code: "email_verification_required" });
-    }
     const result = await submitDepositUtr({
       id: req.params.id,
       accountId: req.account.id,

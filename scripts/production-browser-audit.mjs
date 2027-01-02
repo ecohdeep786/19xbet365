@@ -68,7 +68,7 @@ try {
   await go("/");
   await page.waitForTimeout(1200);
   const homeText = await page.locator("body").innerText();
-  check("production home shows real live sport band", /Live cricket & real scores/i.test(homeText) && /UPI QR deposits/i.test(homeText), "home band");
+  check("production home shows real live sport band", /Live cricket scores/i.test(homeText) && /UPI QR deposits/i.test(homeText), "home band");
   check("production home shows hero carousel and quick games", (await page.locator(".hero-dot").count()) === 3 && (await page.locator(".quick-game").count()) >= 6, `dots=${await page.locator(".hero-dot").count()} quick=${await page.locator(".quick-game").count()}`);
   check("home uses token terminology", !/\bcoins\b/i.test(homeText), "tokens only");
   await page.screenshot({ path: `${OUT}/home-live-band-1440.jpeg` });
@@ -102,6 +102,18 @@ try {
     check("production match centre renders all markets and 19X tracker", false, "no house match available");
   }
 
+  await go("/support");
+  await page.waitForTimeout(600);
+  const supportText = await page.locator("body").innerText();
+  check(
+    "production support page offers direct contact without sign-in",
+    /Contact 19xbet365 support/i.test(supportText)
+      && (/Chat on WhatsApp/i.test(supportText) || /Email support/i.test(supportText))
+      && /Sign in to open a ticket/i.test(supportText),
+    supportText.slice(0, 120).replace(/\n/g, " | ")
+  );
+  await page.screenshot({ path: `${OUT}/support-1440.jpeg` });
+
   if (EMAIL && PASSWORD) {
     await page.evaluate(() => fetch("/api/auth/logout", { method: "POST" }));
     await page.goto(`${BASE}/#/login`, { waitUntil: "networkidle" });
@@ -124,12 +136,12 @@ try {
 
     await go("/admin/revenue");
     const revenueText = await page.locator("body").innerText();
-    check("live admin revenue uses INR/QR copy", /UPI QR deposits are verified and credited to the player wallet in INR/i.test(revenueText) && !/sandboxed|sandbox\/manual-review/i.test(revenueText), "revenue copy");
+    check("live admin revenue uses INR/QR copy", /UPI QR deposits are verified and credited to the player wallet/i.test(revenueText) && /INR|₹/.test(revenueText) && !/sandboxed|sandbox\/manual-review/i.test(revenueText), "revenue copy");
     check("live admin revenue uses INR values", /INR|₹/.test(revenueText) && !/\bcoins\b/i.test(revenueText) && !/\btokens\b/i.test(revenueText), "INR terminology");
 
     await go("/admin/settings");
     const settingsText = await page.locator("body").innerText();
-    check("live admin settings lists enforceable operational controls", /maintenanceMode/i.test(settingsText) && /registrationsEnabled/i.test(settingsText) && /maxGameStake/i.test(settingsText) && /BANK_DETAILS_ENCRYPTION_KEY is required/i.test(settingsText) === false, "settings");
+    check("live admin settings lists enforceable operational controls", /maintenanceMode/i.test(settingsText) && /registrationsEnabled/i.test(settingsText) && /maxGameStake/i.test(settingsText) && /supportWhatsapp/i.test(settingsText) && !/withdrawalWagerMultiplier/i.test(settingsText) && /BANK_DETAILS_ENCRYPTION_KEY is required/i.test(settingsText) === false, "settings");
     check("live admin settings exposes collection QR upload", /Deposit QR & payment collection/i.test(settingsText) && /Upload QR/i.test(settingsText) && (await page.locator(".qr-upload-control").count()) > 0, "QR upload control");
     const settingsHtml = await page.locator("body").innerText();
     check("live admin settings has no placeholder UPI baked into page", !/Payment collection is being set up/i.test(settingsHtml), "settings clean");

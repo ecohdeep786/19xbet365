@@ -145,45 +145,21 @@ try {
   checks.disabledModeBlocksQr = blockedDisabled.status === 403 && blockedDisabled.data.error === "deposits_disabled";
   await admin.expect("/api/admin/settings/depositMode", { method: "PATCH", body: { value: "qr" } }, 200);
 
-  // 9. KYC + 3x wagering gate.
-  const kyc = await player.expect("/api/verification", {
-    method: "POST",
-    body: {
-      legalName: "Money Flow QA", dateOfBirth: "1994-05-12", country: "India",
-      address: "14 Meridian Street, Mumbai", documentType: "national_id", documentReference: "KYC-MONEY-QA"
-    }
-  }, 201);
-  const kycQueue = await admin.expect("/api/admin/compliance/kyc", {}, 200);
-  const kycItem = kycQueue.verifications.find((item) => item.email === playerEmail);
-  checks.kycSubmitted = Boolean(kycItem) && kyc.verification.status === "pending";
-  await admin.expect(`/api/admin/compliance/kyc/${kycItem.id}/approve`, { method: "POST", body: { note: "QA KYC approved" } }, 200);
-
-  const configBeforeWager = await player.expect("/api/withdrawals/config", {}, 200);
-  checks.wageringRequiredIsThreeTimes = configBeforeWager.config.wagerMultiplier === 3
-    && configBeforeWager.config.wagering.deposited === 750
-    && configBeforeWager.config.wagering.required === 2250
-    && configBeforeWager.config.wagering.wagered === 0
-    && configBeforeWager.config.wagering.eligible === false;
+  // 9. Admin approval is the only withdrawal gate: no KYC, no wagering requirement.
+  const legacyKyc = await player.raw("/api/verification", { method: "POST", body: {} });
+  checks.legacyVerificationRouteRemoved = legacyKyc.status === 404;
+  const configBeforeWithdrawal = await player.expect("/api/withdrawals/config", {}, 200);
+  checks.withdrawalConfigIsAdminApprovalOnly = configBeforeWithdrawal.config.enabled === true
+    && configBeforeWithdrawal.config.canRequest === true
+    && configBeforeWithdrawal.config.wagerMultiplier === undefined
+    && configBeforeWithdrawal.config.wagering === undefined
+    && configBeforeWithdrawal.config.kycStatus === undefined;
   const bankPayload = {
     amount: 500, accountHolderName: "Money Flow QA", bankName: "State Bank of India",
     accountNumber: "123456789012", confirmAccountNumber: "123456789012", ifscCode: "SBIN0001234", upiId: "moneyqa@upi"
   };
-  const earlyWithdrawal = await player.raw("/api/withdrawals", { method: "POST", body: bankPayload });
-  checks.withdrawalBlockedBeforeWagering = earlyWithdrawal.status === 403 && earlyWithdrawal.data.error === "wagering_required";
 
-  // Wager 2250 tokens (90 x 25) on Limbo at 1.2x (82.5% win chance, 99% RTP).
-  let limboRounds = 0;
-  for (let i = 0; i < 90; i += 1) {
-    await player.expect("/api/games/limbo-velocity/play", { method: "POST", body: { stake: 25, params: { target: 1.2 } } }, 201);
-    limboRounds += 1;
-  }
-  const configAfterWager = await player.expect("/api/withdrawals/config", {}, 200);
-  checks.wageringProgressTracked = configAfterWager.config.wagering.wagered === 2250
-    && configAfterWager.config.wagering.remaining === 0
-    && configAfterWager.config.wagering.eligible === true
-    && limboRounds === 90;
-
-  // 10. Bank detail validation, withdrawal request, admin approval, payout.
+  // 10. Bank detail validation, immediate withdrawal request, admin approval, payout.
   const badIfsc = await player.raw("/api/withdrawals", { method: "POST", body: { ...bankPayload, ifscCode: "BAD" } });
   checks.ifscValidated = badIfsc.status === 400 && badIfsc.data.error === "invalid_ifsc";
   const mismatch = await player.raw("/api/withdrawals", { method: "POST", body: { ...bankPayload, confirmAccountNumber: "999999999999" } });
@@ -193,6 +169,7 @@ try {
   const withdrawal = await player.expect("/api/withdrawals", { method: "POST", body: bankPayload }, 201);
   checks.withdrawalRequested = withdrawal.request.status === "pending" && withdrawal.request.method === "bank"
     && withdrawal.request.accountNumberMasked === "********9012" && withdrawal.request.bankName === "State Bank of India"
+    && withdrawal.request.wagering === undefined
     && Math.abs(withdrawal.balance - (balanceBeforeWithdrawal - 500)) < 0.01;
   const duplicatePending = await player.raw("/api/withdrawals", { method: "POST", body: { ...bankPayload, amount: 50 } });
   checks.secondPendingWithdrawalBlocked = duplicatePending.status === 400 || duplicatePending.status === 409;
@@ -205,8 +182,8 @@ try {
     && adminItem.bankDetails.accountNumber === "********9012"
     && adminItem.bankDetails.ifscCode === "SBIN0001234"
     && adminItem.bankDetails.upiId === "mo***@upi"
-    && adminItem.wagering.required === 2250 && adminItem.wagering.completed === 2250
-    && adminItem.wagering.depositTotal === 750;
+    && adminItem.wagering === undefined
+    && adminItem.kyc === undefined;
   const revealed = await admin.expect(`/api/admin/compliance/withdrawals/${withdrawal.request.id}/reveal-bank`, { method: "POST", body: { reason: "QA payout verification" } }, 200);
   checks.adminRevealShowsFullBankDetails = revealed.bankDetails?.accountNumber === "123456789012"
     && revealed.bankDetails?.upiId === "moneyqa@upi"
@@ -224,7 +201,7 @@ try {
   checks.finalBalanceMatchesLedger = Math.abs((Number(finalOverview.user.balance) - (balanceBeforeWithdrawal - 500))) < 0.01;
 
   const pass = Object.values(checks).every(Boolean);
-  console.log(JSON.stringify({ playerEmail, order1: order1.reference, order1Credited: 500, manualCredited: 250, wagerRequirement: 2250, withdrawal: 500, checks, pass }, null, 2));
+  console.log(JSON.stringify({ playerEmail, order1: order1.reference, order1Credited: 500, manualCredited: 250, withdrawal: 500, checks, pass }, null, 2));
   if (!pass) process.exitCode = 1;
 } catch (error) {
   console.error(error.stack || error.message);

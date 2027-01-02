@@ -84,7 +84,7 @@ function isoDaysAgo(days, hour = 12) {
 
 const PLAYERS = [
   { name: "Alex Rowan", email: "player@19xbet365.test", username: "alexrowan", parent: "luca", balance: 12500, level: 12, xp: 32400, daysAgo: 42, country: "United Kingdom", referral: true },
-  { name: "Sofia Lind", email: "sofia.lind@example.com", username: "sofialind", parent: "jonas", balance: 8400, daysAgo: 31, country: "Sweden", status: "suspended", suspendedReason: "Routine account review — pending ownership verification." },
+  { name: "Sofia Lind", email: "sofia.lind@example.com", username: "sofialind", parent: "jonas", balance: 8400, daysAgo: 31, country: "Sweden", status: "suspended", suspendedReason: "Routine account review." },
   { name: "Mateo Cruz", email: "mateo.cruz@example.com", username: "mateocruz", parent: "luca", balance: 19200, daysAgo: 26, country: "Spain" },
   { name: "Amara Osei", email: "amara.osei@example.com", username: "amaraosei", parent: "mira", balance: 6400, daysAgo: 22, country: "Ghana" },
   { name: "Noah Kim", email: "noah.kim@example.com", username: "noahkim", parent: "owen", balance: 22300, daysAgo: 18, country: "South Korea" },
@@ -300,7 +300,7 @@ async function main() {
     // Platform settings -------------------------------------------------------
     const settings = [
       ["platformName", "19xbet365", "Public brand name"],
-      ["platformTagline", "Play beyond the ordinary.", "Brand tagline"],
+      ["platformTagline", "Sportsbook, casino and original games.", "Brand tagline"],
       ["maintenanceMode", false, "Pauses public playable actions when enabled"],
       ["registrationsEnabled", true, "Allows new player registration"],
       ["maxGameStake", 5000, "Maximum INR stake per game round"],
@@ -315,18 +315,19 @@ async function main() {
       ["depositInstructions", "Scan the payment QR with any UPI app and pay the exact INR amount shown. Submit the UTR from your payment app. Your wallet is credited in INR once the payment is verified.", "Instructions shown on the deposit page"],
       ["depositMin", 50, "Minimum deposit amount"],
       ["depositMax", 100000, "Maximum deposit amount"],
-      ["withdrawalsEnabled", true, "Allow bank withdrawal requests after 3x wagering"],
+      ["withdrawalsEnabled", true, "Allow bank withdrawal requests (paid after admin approval)"],
       ["withdrawalMin", 500, "Minimum withdrawal request amount"],
       ["withdrawalMax", 50000, "Maximum withdrawal request amount"],
-      ["withdrawalWagerMultiplier", 3, "Times the total deposited amount that must be wagered before a bank withdrawal"],
-      ["supportEmail", "support@19xbet365.test", "Support contact"],
+      ["withdrawalWagerMultiplier", 0, "Legacy setting (unused; admin approval is the only withdrawal gate)"],
+      ["supportEmail", "support@19xbet365.test", "Support email address shown on the help and support pages"],
+      ["supportWhatsapp", "", "WhatsApp support number in international format (digits only including country code). Leave blank to show email support only."],
       ["licenseStatus", "Play responsibly · 18+", "Regulatory status shown in the footer"],
       ["thirdPartyIntegrations", "disabled", "Third-party provider connections"],
       ["realMoneyEnabled", false, "Legacy PSP rail flag (UPI QR + bank transfer flow is active)"],
       ["responsibleGaming", "enabled", "Responsible-play tooling (always enabled; session limits and reality checks are enforced server-side)"],
       ["auditRetentionDays", 2555, "Retention window for operational logs and raw payment payloads; the audit ledger is immutable and preserved"],
       ["liveUpdates", true, "WebSocket activity channel"],
-      ["kycRequired", true, "Require approved KYC before withdrawal requests"]
+      ["kycRequired", false, "Legacy setting (unused; no KYC step is required)"]
     ];
     for (const [key, value, description] of settings) {
       await client.query("INSERT INTO platform_settings (key, value, description) VALUES ($1,$2,$3)", [key, JSON.stringify(value), description]);
@@ -503,7 +504,7 @@ async function main() {
     // Support tickets --------------------------------------------------------
     const tickets = [
       { player: "alexrowan", subject: "How do I set a session reminder?", category: "responsible", priority: "normal", status: "open", messages: [["alexrowan", "I can see the daily limit but I want a reminder after a set amount of time. Where is that?"], ["luca", "Open Account → Responsible Gaming. Session reminders are in the second panel. You can choose 30, 60, or 120 minutes. Happy to help further."]] },
-      { player: "sofialind", subject: "Account review documents", category: "account", priority: "high", status: "pending", messages: [["sofialind", "My account is suspended pending verification. Which document should I upload first?"], ["owen", "Please open a secure message with our support team. For this demonstration, no identity documents are collected.", true]] },
+      { player: "sofialind", subject: "Account review", category: "account", priority: "high", status: "pending", messages: [["sofialind", "My account was suspended after a review. What do you need from me to restore access?"], ["owen", "Support will reply here with the next step for your account review.", true]] },
       { player: "noahkim", subject: "Missing round in activity", category: "games", priority: "normal", status: "resolved", messages: [["noahkim", "I played a round earlier and can’t find it in my history."], ["mira", "I found the round and confirmed the settled result. It appears in Game Activity now."]] }
     ];
     for (const t of tickets) {
@@ -547,8 +548,8 @@ async function main() {
     // Seed audit trail (hash-chained, append-only) ---------------------------
     const auditSeed = [
       { actor: "master", action: "platform.foundation_initialized", entityType: "platform", entityId: "19xbet365", summary: "19xbet365 INR wallet platform initialized with UPI QR deposit controls enabled." },
-      { actor: "master", action: "real_money.disabled", entityType: "configuration", entityId: "realMoneyEnabled", summary: "Licensed real-money operations hard-disabled pending legal, KYC/AML and payment partner sign-off." },
-      { actor: "mercer", action: "account.suspended", entityType: "account", entityId: ids.sofialind, summary: "Suspended Sofia Lind pending ownership verification." },
+      { actor: "master", action: "real_money.disabled", entityType: "configuration", entityId: "realMoneyEnabled", summary: "Licensed real-money operations hard-disabled pending legal, AML and payment partner sign-off." },
+      { actor: "mercer", action: "account.suspended", entityType: "account", entityId: ids.sofialind, summary: "Suspended Sofia Lind pending account review." },
       { actor: "owen", action: "credits.credited", entityType: "account", entityId: ids.mateocruz, summary: "Credited ₹2,500.00 to Mateo Cruz: tournament correction." },
       { actor: "chen", action: "network.branch_reviewed", entityType: "network", entityId: ids.chen, summary: "Reviewed the Chen branch hierarchy and direct-player assignments." },
       { actor: "master", action: "settings.updated", entityType: "setting", entityId: "licenseStatus", summary: "Configured platform licensing status in platform settings." },

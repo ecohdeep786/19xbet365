@@ -76,7 +76,7 @@ function productionSettings() {
     : "qr";
   return [
     ["platformName", "19xbet365", "Public brand name"],
-    ["platformTagline", "Play beyond the ordinary.", "Brand tagline"],
+    ["platformTagline", "Sportsbook, casino and original games.", "Brand tagline"],
     ["maintenanceMode", false, "Pauses public playable actions when enabled"],
     ["registrationsEnabled", true, "Allows new player registration"],
     ["maxGameStake", 5000, "Maximum INR stake per game round"],
@@ -91,18 +91,19 @@ function productionSettings() {
     ["depositInstructions", process.env.DEPOSIT_INSTRUCTIONS || "Scan the payment QR with any UPI app and pay the exact INR amount shown. Submit the UTR from your payment app. Your wallet is credited in INR once the payment is verified.", "Instructions shown on the deposit page"],
     ["depositMin", 50, "Minimum deposit amount"],
     ["depositMax", 100000, "Maximum deposit amount"],
-    ["withdrawalsEnabled", process.env.WITHDRAWALS_ENABLED !== "false", "Allow bank withdrawal requests after 3x wagering"],
+    ["withdrawalsEnabled", process.env.WITHDRAWALS_ENABLED !== "false", "Allow bank withdrawal requests (paid after admin approval)"],
     ["withdrawalMin", 500, "Minimum withdrawal request amount"],
     ["withdrawalMax", 50000, "Maximum withdrawal request amount"],
-    ["withdrawalWagerMultiplier", 3, "Times the total deposited amount that must be wagered before a bank withdrawal"],
-    ["supportEmail", config.supportEmail, "Support contact"],
+    ["withdrawalWagerMultiplier", 0, "Legacy setting (unused; admin approval is the only withdrawal gate)"],
+    ["supportEmail", config.supportEmail, "Support email address shown on the help and support pages"],
+    ["supportWhatsapp", config.supportWhatsapp, "WhatsApp support number in international format (digits only including country code). Leave blank to show email support only."],
     ["licenseStatus", process.env.LICENSE_STATUS || "Play responsibly · 18+", "Regulatory status shown in the footer"],
     ["thirdPartyIntegrations", "disabled", "Third-party provider connections"],
     ["realMoneyEnabled", false, "Legacy PSP rail flag (UPI QR + bank transfer flow is active)"],
     ["responsibleGaming", "enabled", "Responsible-play tooling (always enabled; session limits and reality checks are enforced server-side)"],
     ["auditRetentionDays", 2555, "Retention window for operational logs and raw payment payloads; the audit ledger is immutable and preserved"],
     ["liveUpdates", true, "WebSocket activity channel"],
-    ["kycRequired", true, "Require approved KYC before withdrawal requests"]
+    ["kycRequired", false, "Legacy setting (unused; no KYC step is required)"]
   ];
 }
 
@@ -228,6 +229,18 @@ async function main() {
         [key, JSON.stringify(value), description]
       );
     }
+    // Retired gating settings stay in place for history but are neutralised on
+    // existing deployments; the application no longer reads either of them.
+    await client.query(
+      `UPDATE platform_settings SET value = 'false'::jsonb,
+         description = 'Legacy setting (unused; no KYC step is required)'
+       WHERE key = 'kycRequired' AND value IS DISTINCT FROM 'false'::jsonb`
+    );
+    await client.query(
+      `UPDATE platform_settings SET value = '0'::jsonb,
+         description = 'Legacy setting (unused; admin approval is the only withdrawal gate)'
+       WHERE key = 'withdrawalWagerMultiplier' AND value IS DISTINCT FROM '0'::jsonb`
+    );
 
     for (const [slug, title, category, body] of CONTENT_PAGES) {
       await client.query(
@@ -277,7 +290,7 @@ async function main() {
         action: "platform.bootstrap_initialized",
         entityType: "platform",
         entityId: "19xbet365",
-        summary: "Production reference data initialized with Master Admin controls and UPI QR deposit settings enabled.",
+        summary: "Production reference data initialized with platform controls and UPI QR deposit settings enabled.",
         after: { catalogue: catalog.games.length, fixtures: catalog.matches.length, depositMode: process.env.DEPOSIT_MODE || "qr" },
         ip: "bootstrap"
       });
@@ -286,7 +299,7 @@ async function main() {
         action: "real_money.disabled",
         entityType: "configuration",
         entityId: "realMoneyEnabled",
-        summary: "UPI QR deposits and Master Admin approved bank withdrawals are configured through platform settings.",
+        summary: "UPI QR deposits and admin-approved bank withdrawals are configured through platform settings.",
         ip: "bootstrap"
       });
     }

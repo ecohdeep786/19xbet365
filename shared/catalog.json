@@ -3456,7 +3456,7 @@
       "theme": "lime",
       "endsAt": null,
       "cta": "Open deposit QR",
-      "terms": "UPI QR payments are credited to your wallet in INR after verification. Bank withdrawals require KYC, a 3× wagering turnover of your deposited amount and Master Admin approval.",
+      "terms": "UPI QR payments are credited to your wallet in INR after verification. Bank withdrawals are paid after admin approval.",
       "prize": "1:1 wallet credit"
     },
     {
@@ -3521,7 +3521,7 @@
       "theme": "rose",
       "endsAt": null,
       "cta": "Get your invite code",
-      "terms": "Referrals do not grant administrative access. One reward per verified new account. Reward INR credits follow the same 3× wagering rule before bank withdrawal.",
+      "terms": "Referrals do not grant administrative access. One reward per new account. Reward INR credits can be withdrawn to your bank after admin approval.",
       "prize": "1,000 INR each"
     }
   ],
@@ -3645,7 +3645,7 @@
       "slug": "coins",
       "title": "How your INR wallet works",
       "category": "Wallet",
-      "body": "Your wallet balance is held in Indian Rupees (INR). Open Add money, scan the UPI payment QR, pay the exact amount and submit the UTR. Verified payments credit the paid amount to your wallet. Every stake, payout, deposit and withdrawal is recorded in your wallet history. Bank withdrawals require KYC, a 3× wagering turnover of your total deposited amount and Master Admin approval."
+      "body": "Your wallet balance is held in Indian Rupees (INR). Open Add money, scan the UPI payment QR, pay the exact amount and submit the UTR. Verified payments credit the paid amount to your wallet. Every stake, payout, deposit and withdrawal is recorded in your wallet history. Bank withdrawals are reviewed and paid after admin approval; no identity-document step is required to request one."
     },
     {
       "slug": "placing-a-bet",
@@ -3669,13 +3669,13 @@
       "slug": "responsible-play",
       "title": "Responsible play tools",
       "category": "Safety",
-      "body": "Use Responsible Gaming in your account to set a daily wager limit, a session limit, reality-check reminders, a cool-off period or self-exclusion. Deposit only what you can afford to lose. Withdrawal eligibility requires KYC and a 3× wagering turnover of your deposited amount."
+      "body": "Use Responsible Gaming in your account to set a daily wager limit, a session limit, reality-check reminders, a cool-off period or self-exclusion. Deposit only what you can afford to lose. Bank withdrawals can be requested from your available wallet balance and are paid after admin approval."
     },
     {
       "slug": "verification",
-      "title": "Account verification and security",
+      "title": "Account security",
       "category": "Security",
-      "body": "Keep your password private. 19xbet365 staff will never ask for your password or a one-time code. You can review active sessions and sign out other devices from Security settings. Identity verification is required before a bank withdrawal can be requested."
+      "body": "Keep your password private. 19xbet365 staff will never ask for your password or a one-time code. You can enable two-factor authentication, review active sessions and sign out other devices from Security settings. No identity-document step is required to request a bank withdrawal."
     },
     {
       "slug": "referrals",
@@ -3699,7 +3699,7 @@
       "slug": "support",
       "title": "Contacting support",
       "category": "Support",
-      "body": "Open a support ticket from the Help Centre with your account email and a clear description. For security, never include your password or full bank account number in a support ticket."
+      "body": "Message support directly on WhatsApp or email from the Support page, or sign in and open a ticket with your account email and a clear description. For security, never include your password or full bank account number in a support message."
     }
   ]
 }

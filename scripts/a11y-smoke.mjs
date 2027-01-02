@@ -122,7 +122,7 @@ if (await moreButton.count()) {
 }
 
 await uiLogin("player@19xbet365.test", "19X#2026");
-for (const path of ["/account", "/account/profile", "/account/deposit", "/account/withdraw", "/account/wallet", "/account/responsible", "/account/verification", "/account/security"]) {
+for (const path of ["/account", "/account/profile", "/account/deposit", "/account/withdraw", "/account/wallet", "/account/responsible", "/account/security"]) {
   await auditRoute(path, `player ${path}`);
 }
 

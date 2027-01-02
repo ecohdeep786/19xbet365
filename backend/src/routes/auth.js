@@ -72,7 +72,7 @@ router.post("/register", loginRateLimit(), async (req, res, next) => {
   try {
     if (!config.legacyRegistrationEnabled) {
       throw Object.assign(
-        new Error("New player accounts are created with verified email sign-up. Password registration is disabled on this server."),
+        new Error("New player accounts are created through Firebase sign-up. Password registration is disabled on this server."),
         { status: 403, code: "registration_via_firebase_required" }
       );
     }
@@ -198,9 +198,8 @@ router.post("/firebase", rateLimit({
     const decoded = await verifyFirebaseIdToken(idToken);
     const email = String(decoded.email || "").trim().toLowerCase();
     if (!email) {
-      throw Object.assign(new Error("Firebase sign-in must include a verified email address."), { status: 400, code: "firebase_email_required" });
+      throw Object.assign(new Error("Firebase sign-in did not include an email address."), { status: 400, code: "firebase_email_required" });
     }
-    const verified = decoded.email_verified === true;
     const registrationSettings = await getPlatformSettings(["registrationsEnabled"]);
     const registrationsOpen = settingBool(registrationSettings.registrationsEnabled, true);
 
@@ -228,16 +227,23 @@ router.post("/firebase", rateLimit({
             throw Object.assign(new Error("This account is not available. Contact support."), { status: 403, code: "account_unavailable" });
           }
           if (row.firebase_uid && row.firebase_uid !== decoded.uid) {
-            throw Object.assign(new Error("This email is already linked to a different secure identity."), { status: 409, code: "firebase_identity_mismatch" });
+            throw Object.assign(new Error("This email is already linked to a different sign-in identity."), { status: 409, code: "firebase_identity_mismatch" });
           }
           if (row.role_code !== "player") {
-            throw Object.assign(new Error("Staff accounts must sign in with their issued password or ask Master Admin to link the identity."), { status: 403, code: "staff_firebase_link_forbidden" });
+            throw Object.assign(new Error("Staff accounts must sign in with their issued password or ask a Master Admin to link the identity."), { status: 403, code: "staff_firebase_link_forbidden" });
           }
-          if (!verified) {
-            throw Object.assign(new Error("Verify your Firebase email before linking it to an existing 19xbet365 account."), { status: 403, code: "email_verification_required" });
+          // An existing local account can only be linked to Firebase after the
+          // identity provider confirms ownership of the email address. Without
+          // that proof, an unverified Firebase sign-up with someone else's email
+          // would take over the existing player account.
+          if (!row.firebase_uid && decoded.email_verified !== true) {
+            throw Object.assign(
+              new Error("An account already exists for this email. Sign in with your existing password, or contact support."),
+              { status: 409, code: "account_exists_use_password" }
+            );
           }
           await client.query(
-            "UPDATE accounts SET firebase_uid = $1, email_verified = true, updated_at = now() WHERE id = $2",
+            "UPDATE accounts SET firebase_uid = $1, updated_at = now() WHERE id = $2",
             [decoded.uid, row.id]
           );
           await appendAudit(client, {
@@ -245,8 +251,8 @@ router.post("/firebase", rateLimit({
             action: "auth.firebase_linked",
             entityType: "account",
             entityId: row.id,
-            summary: "Firebase secure sign-in linked to an existing player account",
-            after: { provider: decoded.firebase?.sign_in_provider || "firebase", emailVerified: true },
+            summary: "Firebase sign-in linked to an existing player account",
+            after: { provider: decoded.firebase?.sign_in_provider || "firebase" },
             ip: meta.ip
           });
         } else {
@@ -262,8 +268,7 @@ router.post("/firebase", rateLimit({
             referralCode: req.body?.referralCode,
             marketingOptIn: req.body?.marketingOptIn,
             firebaseUid: decoded.uid,
-            authProvider: "firebase",
-            emailVerified: verified
+            authProvider: "firebase"
           });
           await appendAudit(client, {
             actorId: created.id,
@@ -271,7 +276,7 @@ router.post("/firebase", rateLimit({
             entityType: "account",
             entityId: created.id,
             summary: "New player registered with Firebase Authentication",
-            after: { provider: decoded.firebase?.sign_in_provider || "firebase", emailVerified: verified },
+            after: { provider: decoded.firebase?.sign_in_provider || "firebase" },
             ip: meta.ip
           });
           await client.query(
@@ -283,22 +288,19 @@ router.post("/firebase", rateLimit({
       } else if (row.status !== "active") {
         throw Object.assign(new Error("This account is not available. Contact support."), { status: 403, code: "account_unavailable" });
       } else if (String(row.email).toLowerCase() !== email) {
-        if (!verified) {
-          throw Object.assign(new Error("Verify your new email address before it can be applied to this account."), { status: 403, code: "email_verification_required" });
-        }
         const conflict = await client.query("SELECT id FROM accounts WHERE lower(email) = lower($1) AND id <> $2 LIMIT 1", [email, row.id]);
         if (conflict.rows[0]) {
           throw Object.assign(new Error("That email is already linked to another account."), { status: 409, code: "email_taken" });
         }
         const previousEmail = row.email;
-        await client.query("UPDATE accounts SET email = $1, email_verified = true, updated_at = now() WHERE id = $2", [email, row.id]);
+        await client.query("UPDATE accounts SET email = $1, updated_at = now() WHERE id = $2", [email, row.id]);
         row.email = email;
         await appendAudit(client, {
           actorId: row.id,
           action: "auth.email_changed",
           entityType: "account",
           entityId: row.id,
-          summary: "Player account email updated from verified Firebase identity",
+          summary: "Player account email updated from Firebase sign-in",
           before: { email: previousEmail },
           after: { email },
           ip: meta.ip
@@ -306,10 +308,8 @@ router.post("/firebase", rateLimit({
       }
 
       await client.query(
-        `UPDATE accounts
-         SET last_login_at = now(), updated_at = now(), email_verified = email_verified OR $1
-         WHERE id = $2`,
-        [verified, row.id]
+        "UPDATE accounts SET last_login_at = now(), updated_at = now() WHERE id = $1",
+        [row.id]
       );
       await client.query(
         `INSERT INTO login_history (account_id, email, ip, user_agent, success) VALUES ($1,$2,$3,$4,true)`,
@@ -338,8 +338,7 @@ router.post("/firebase", rateLimit({
     await setSession(res, result.user.id, req);
     res.status(result.isNew ? 201 : 200).json({
       user: publicAuth(result.user),
-      isNew: result.isNew,
-      emailVerified: result.user.emailVerified
+      isNew: result.isNew
     });
   } catch (error) {
     next(error);
@@ -618,7 +617,7 @@ router.post("/change-email", requireAuth, async (req, res, next) => {
     if (!row) throw Object.assign(new Error("Account not found."), { status: 404, code: "not_found" });
     if (row.auth_provider === "firebase") {
       throw Object.assign(
-        new Error("Your sign-in email is managed by Firebase secure sign-in. Change it from Profile & identity using re-authentication."),
+        new Error("Your sign-in email is managed by Firebase. Change it from Profile using re-authentication."),
         { status: 409, code: "firebase_email_change_required" }
       );
     }

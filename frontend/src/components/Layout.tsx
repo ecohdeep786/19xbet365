@@ -1,7 +1,7 @@
 ﻿import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   BarChart3, Bell, Cherry, ChevronDown, Club, Coins, Dices, Fish, Flame, Gamepad2, Gift, Grid3X3, Hash, HelpCircle,
-  Layers, LayoutDashboard, LayoutGrid, ListChecks, LogOut, Menu, Radio, ReceiptText, Search, ServerCog, ShieldCheck,
+  Layers, LayoutDashboard, LayoutGrid, ListChecks, LogOut, Menu, MessageCircle, Radio, ReceiptText, Search, ServerCog, ShieldCheck,
   Sparkles, Spade, Ticket, Timer, Trophy, Tv, User, WalletCards, X, Zap, ShieldAlert, Goal
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -15,6 +15,7 @@ import { BetSlipDrawer } from "./BetSlipDrawer";
 import { SportIcon } from "./SportIcon";
 import { useDialog } from "../lib/useDialog";
 import { classNames, relative, vc } from "../lib/format";
+import { supportContacts } from "../lib/support";
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
@@ -123,7 +124,8 @@ export function MaintenanceBanner() {
 
 export function Header() {
   const { user, isStaff, logout } = useAuth();
-  const { notifications, unreadCount, markAllRead, markNotificationRead, games } = useData();
+  const { notifications, unreadCount, markAllRead, markNotificationRead, games, bootstrap } = useData();
+  const contacts = supportContacts(bootstrap?.settings);
   const { selections, setOpen } = useBetSlip();
   const { push } = useToast();
   const location = useLocation();
@@ -287,6 +289,8 @@ export function Header() {
                       <Link to="/account/bets" onClick={() => setAccountOpen(false)}><Ticket size={15} /> My bets</Link>
                       <Link to="/account/activity" onClick={() => setAccountOpen(false)}><ReceiptText size={15} /> Game activity</Link>
                       <Link to="/account/security" onClick={() => setAccountOpen(false)}><ShieldCheck size={15} /> Security</Link>
+                      <Link to="/support" onClick={() => setAccountOpen(false)}><HelpCircle size={15} /> Support</Link>
+                      {contacts.whatsappUrl && <a href={contacts.whatsappUrl} target="_blank" rel="noreferrer" onClick={() => setAccountOpen(false)}><MessageCircle size={15} /> WhatsApp support</a>}
                       {isStaff && <Link to="/admin" className="admin-link" onClick={() => setAccountOpen(false)}><ShieldAlert size={15} /> Control room</Link>}
                       <button className="menu-signout" onClick={signOut}><LogOut size={15} /> Sign out</button>
                     </div>
@@ -318,12 +322,12 @@ export function Header() {
         )}
         <div className="header-ticker">
           <div className="ticker-track">
-            <span><Zap size={12} /> Server-authoritative 19X play</span>
+            <span><Zap size={12} /> {games.length || 59} playable 19X Originals</span>
             <span><Gift size={12} /> UPI QR deposits · wallet credited after verification</span>
-            <span><ShieldCheck size={12} /> Bank withdrawals after 3× wagering and admin approval</span>
-            <span><Trophy size={12} /> Altitude Week is live</span>
-            <span><Gamepad2 size={12} /> {games.length || 59} playable 19X Originals</span>
-            <span><Zap size={12} /> Server-authoritative 19X play</span>
+            <span><ShieldCheck size={12} /> Bank withdrawals paid after admin approval</span>
+            <span><Trophy size={12} /> Sportsbook, casino and fantasy</span>
+            <span><Gamepad2 size={12} /> Rounds recorded on the server</span>
+            <span><Zap size={12} /> {games.length || 59} playable 19X Originals</span>
           </div>
         </div>
       </header>
@@ -409,7 +413,7 @@ function MobileNav({ open, onClose }: { open: boolean; onClose: () => void }) {
           <Link to="/statistics" onClick={onClose}><BarChart3 size={17} /> Statistics</Link>
           <Link to="/help" onClick={onClose}><HelpCircle size={17} /> Help centre</Link>
           <Link to="/search" onClick={onClose}><Search size={17} /> Search</Link>
-          {user && <Link to="/support" onClick={onClose}><ReceiptText size={17} /> Support</Link>}
+          <Link to="/support" onClick={onClose}><ReceiptText size={17} /> Support</Link>
           {isStaff && <Link to="/admin" onClick={onClose}><ShieldAlert size={17} /> Control room</Link>}
         </div>
         <div className="mobile-auth">
@@ -428,15 +432,16 @@ function MobileNav({ open, onClose }: { open: boolean; onClose: () => void }) {
 }
 
 export function Footer() {
-  const { liveConnected } = useData();
+  const { liveConnected, bootstrap } = useData();
+  const contacts = supportContacts(bootstrap?.settings);
   return (
     <footer className="site-footer">
       <div className="footer-shell">
         <div className="footer-brand">
           <Logo />
-          <p>A real-money sportsbook, casino and original games platform. Built with server-authoritative play, UPI QR deposits, 3× wagering bank withdrawals and transparent INR wallet records.</p>
+          <p>A real-money sportsbook, casino and original games platform. UPI QR deposits, INR wallet records, and bank withdrawals paid after admin approval.</p>
           <div className="footer-trust">
-            <span><ServerCog size={15} /> Server-authoritative</span>
+            <span><ServerCog size={15} /> Rounds recorded on the server</span>
             <span><Coins size={15} /> UPI QR deposits · Indian Rupees (INR)</span>
             <span><ShieldCheck size={15} /> 18+ responsible play</span>
           </div>
@@ -462,6 +467,7 @@ export function Footer() {
           <Link to="/account/bets">Bet history</Link>
           <Link to="/account/responsible">Responsible gaming</Link>
           <Link to="/support">Support</Link>
+          {contacts.whatsappUrl && <a href={contacts.whatsappUrl} target="_blank" rel="noreferrer">WhatsApp support</a>}
         </div>
         <div className="footer-col">
           <strong>Platform</strong>
@@ -476,12 +482,12 @@ export function Footer() {
           <Link to="/terms">Terms</Link>
           <Link to="/privacy">Privacy</Link>
           <Link to="/cookies">Cookies</Link>
-          <Link to="/aml">AML & KYC</Link>
+          <Link to="/aml">AML policy</Link>
           <Link to="/bonus-terms">Bonus terms</Link>
         </div>
       </div>
       <div className="footer-bottom">
-        <span>© 2026 19xbet365. UPI QR payments are credited to your wallet after verification. Bank withdrawals require KYC, 3× wagering and admin approval.</span>
+        <span>© 2026 19xbet365. UPI QR payments are credited to your wallet after verification. Bank withdrawals are paid after admin approval.</span>
         <span className="footer-status"><span className={`status-dot ${liveConnected ? "status-active" : "status-pending"}`} /> {liveConnected ? "Live channel connected" : "API + game engine online"}</span>
       </div>
     </footer>

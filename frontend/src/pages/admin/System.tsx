@@ -64,13 +64,13 @@ export function AdminSystemPage() {
           <div className="panel-head"><span><ShieldCheck size={15} /> Platform posture</span><Badge tone="outline">INR wallet</Badge></div>
           <div className="compliance-list">
             <div><span>UPI QR deposits</span><strong className={rails.paymentMode === "disabled" ? "coral-text" : "lime-text"}>{rails.paymentMode === "qr" ? "QR collection active" : rails.paymentMode === "manual_review" ? "Manual review" : rails.paymentMode === "disabled" ? "Disabled" : rails.paymentMode || "Not configured"}</strong></div>
-            <div><span>QR verification webhook</span><strong className={rails.webhookConfigured ? "lime-text" : "amber-text"}>{rails.webhookConfigured ? "Signed webhook active" : "Manual Master Admin review"}</strong></div>
-            <div><span>Bank withdrawals</span><strong className={rails.withdrawalsEnabled ? "lime-text" : "coral-text"}>{rails.withdrawalsEnabled ? "Enabled - KYC + 3x wagering + approval" : "Disabled"}</strong></div>
+            <div><span>QR verification webhook</span><strong className={rails.webhookConfigured ? "lime-text" : "amber-text"}>{rails.webhookConfigured ? "Signed webhook active" : "Manual admin review"}</strong></div>
+            <div><span>Bank withdrawals</span><strong className={rails.withdrawalsEnabled ? "lime-text" : "coral-text"}>{rails.withdrawalsEnabled ? "Enabled - admin approval required" : "Disabled"}</strong></div>
             <div><span>Currency</span><strong className="lime-text">Indian Rupees (INR)</strong></div>
             <div><span>Licensed real-money rails</span><strong className="amber-text">Operator licensing required</strong></div>
             <div><span>Audit immutability</span><strong className="lime-text">Trigger active</strong></div>
           </div>
-          <div className="compliance-note"><Zap size={14} /> Real-money operation requires operator licensing, a KYC/AML provider and a live bank/UPI verification relay.</div>
+          <div className="compliance-note"><Zap size={14} /> Real-money operation requires operator licensing, AML compliance and a live bank/UPI verification relay.</div>
         </section>
         {control && (
           <section className="panel">
@@ -87,7 +87,7 @@ export function AdminSystemPage() {
           </section>
         )}
       </div>
-      <div className="admin-fineprint"><ShieldCheck size={14} /> Health checks are read-only. Operator licensing, KYC/AML and payment partner configuration remain the operator's responsibility.</div>
+      <div className="admin-fineprint"><ShieldCheck size={14} /> Health checks are read-only. Operator licensing, AML compliance and payment partner configuration remain the operator's responsibility.</div>
     </div>
   );
 }

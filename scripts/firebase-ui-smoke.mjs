@@ -53,7 +53,7 @@ try {
   await page.getByText("Deposit first to start playing.").waitFor({ timeout: 20000 });
   const accountText = await page.locator(".account-page").innerText();
   check("Firebase email/password signs into the player app", /player dashboard/i.test(accountText), accountText.slice(0, 120));
-  check("Unverified email banner is visible", /Verify your email to unlock money flows/.test(accountText), "banner");
+  check("No email verification banner is shown", !/verify your email/i.test(accountText) && (await page.locator(".verify-banner").count()) === 0, "no banner");
   check("Empty wallet deposit prompt is shown", /Deposit first to start playing/.test(accountText), accountText.match(/Deposit first[^\n]*/)?.[0] || "");
   await page.screenshot({ path: `${evidenceDir}/01-firebase-account.jpeg`, type: "jpeg", quality: 86 });
 
@@ -63,17 +63,11 @@ try {
   const restoredText = await page.locator(".account-page").innerText();
   check("Firebase session restores after the server session ends", /player dashboard/i.test(restoredText), restoredText.slice(0, 90));
 
-  await page.getByRole("button", { name: /I have verified/i }).click();
-  await page.locator(".verify-banner .verify-error").waitFor({ timeout: 15000 });
-  const bannerText = await page.locator(".verify-banner").innerText();
-  check("Verification check reports pending state", /not verified yet/i.test(bannerText), bannerText.replace(/\s+/g, " ").slice(0, 140));
-  await page.screenshot({ path: `${evidenceDir}/02-firebase-verification-pending.jpeg`, type: "jpeg", quality: 86 });
-
   await page.goto("http://localhost:4000/#/account/deposit", { waitUntil: "networkidle" });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(700);
   const depositText = await page.locator("body").innerText();
-  check("Deposit page keeps the verification banner", /Verify your email to unlock money flows/.test(depositText), "deposit banner");
-  await page.screenshot({ path: `${evidenceDir}/03-firebase-deposit-gate.jpeg`, type: "jpeg", quality: 86 });
+  check("Deposit page has no email verification gate", !/verify your email/i.test(depositText) && (await page.locator(".verify-banner").count()) === 0, "no gate");
+  await page.screenshot({ path: `${evidenceDir}/02-firebase-deposit-open.jpeg`, type: "jpeg", quality: 86 });
   await context.close();
 
   const signupEmail = `firebase.signup.${stamp}@qa.19xbet365.com`;
@@ -94,8 +88,8 @@ try {
   await signupPage.locator(".account-page .account-hero h1").waitFor({ timeout: 20000 });
   const signupText = await signupPage.locator(".account-page").innerText();
   check("Firebase registration creates a player session", /Firebase Signup QA/.test(signupText), signupText.slice(0, 100));
-  check("New Firebase registration shows verification gate", /Verify your email to unlock money flows/.test(signupText), "signup banner");
-  await signupPage.screenshot({ path: `${evidenceDir}/04-firebase-signup.jpeg`, type: "jpeg", quality: 86 });
+  check("New Firebase registration has no verification gate", !/verify your email/i.test(signupText) && (await signupPage.locator(".verify-banner").count()) === 0, "no banner");
+  await signupPage.screenshot({ path: `${evidenceDir}/03-firebase-signup.jpeg`, type: "jpeg", quality: 86 });
   await signupContext.close();
   const cleanup = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${firebaseKey}`, {
     method: "POST",
@@ -124,7 +118,7 @@ try {
   await legacyPage.getByText(/PLAYER DASHBOARD/i).first().waitFor({ timeout: 20000 });
   const legacyText = await legacyPage.locator(".account-page").innerText();
   check("Seeded password login still works", /player dashboard/i.test(legacyText), legacyText.slice(0, 80));
-  check("Verified seeded account has no verification banner", !/Verify your email to unlock money flows/.test(legacyText), "no banner");
+  check("Seeded account has no verification banner", !/verify your email/i.test(legacyText), "no banner");
   await legacy.close();
 
   const pass = checks.every((item) => item.pass) && consoleErrors.length === 0 && pageErrors.length === 0;

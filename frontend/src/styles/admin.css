@@ -555,7 +555,7 @@
 .admin-page { grid-template-columns: minmax(0, 1fr); }
 .admin-page > * { min-width: 0; }
 
-/* KYC and withdrawal review */
+/* Withdrawal review */
 .compliance-list { display: grid; gap: 7px; padding: 10px; }
 .compliance-row { display: grid; grid-template-columns: 1.2fr .7fr .9fr .9fr auto auto; gap: 12px; align-items: center; padding: 11px 12px; border: 1px solid var(--line); border-radius: 7px; background: rgba(255,255,255,.025); }
 .compliance-row.status-pending { border-color: rgba(240,190,80,.24); background: rgba(49,37,12,.18); }

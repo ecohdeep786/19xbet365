@@ -772,6 +772,11 @@
 .support-help-card div { flex: 1; display: grid; gap: 2px; }
 .support-help-card strong { font-size: .72rem; }
 .support-help-card span { color: var(--muted); font-size: .72rem; line-height: 1.45; }
+.support-guest { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 22px; flex-wrap: wrap; }
+.support-guest > div:first-child { display: grid; gap: 4px; max-width: 560px; }
+.support-guest h2 { font-size: 1.3rem; }
+.support-guest p { color: var(--muted); font-size: .78rem; line-height: 1.55; }
+.support-guest-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 /* Help */
 .help-hero { background: radial-gradient(600px 300px at 85% 0%, rgba(182,156,255,.1), transparent 62%), linear-gradient(160deg, rgba(17,25,43,.75), rgba(4,11,19,.2)); }

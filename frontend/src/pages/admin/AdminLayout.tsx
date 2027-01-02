@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  Activity, ArrowDownToLine, ArrowLeftRight, BadgeCheck, Bell, ChevronDown, CircleHelp, Coins, FileText, Gamepad2,
+  Activity, ArrowDownToLine, ArrowLeftRight, Banknote, Bell, ChevronDown, CircleHelp, Coins, FileText, Gamepad2,
   HeartPulse, LayoutDashboard, LifeBuoy, LockKeyhole, LogOut, Menu, Network, ScrollText,
   Settings, ShieldAlert, ShieldCheck, TrendingUp, Trophy, Users, X, type LucideIcon
 } from "lucide-react";
@@ -30,7 +30,7 @@ const NAV_GROUPS: { label: string; links: AdminNavLink[] }[] = [
       { to: "/admin/content", label: "Content & promos", icon: FileText, permission: "content.manage" },
       { to: "/admin/credits", label: "Credit activity", icon: Coins, permission: "credits.adjust" },
       { to: "/admin/deposits", label: "Deposit review", icon: ArrowDownToLine, master: true },
-      { to: "/admin/compliance", label: "KYC & withdrawals", icon: BadgeCheck, master: true },
+      { to: "/admin/compliance", label: "Bank withdrawals", icon: Banknote, master: true },
       { to: "/admin/support", label: "Support desk", icon: LifeBuoy, permission: "support.view" },
       { to: "/admin/transfers", label: "Transfers", icon: ArrowLeftRight, permission: "transfers.approve" }
     ]
@@ -95,7 +95,7 @@ export function AdminLayout() {
           })}
         </nav>
         <div className="admin-sidebar-foot">
-          <div className="admin-virtual-note"><ShieldAlert size={15} /><span>QR deposits credit 1:1 after verification. Bank withdrawals require KYC, 3x wagering and Master Admin approval.</span></div>
+          <div className="admin-virtual-note"><ShieldAlert size={15} /><span>QR deposits credit 1:1 after verification. Bank withdrawals are paid after admin approval.</span></div>
           <Link to="/" className="admin-view-site">View player site <ChevronDown size={13} /></Link>
         </div>
       </aside>

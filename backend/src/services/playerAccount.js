@@ -66,7 +66,7 @@ export async function createPlayerAccount(client, {
   await client.query(
     `INSERT INTO notifications (account_id, title, body, type, link)
      VALUES ($1,'Welcome to 19xbet365',$2,'system','/account/deposit')`,
-    [created.id, "Your account is ready. Scan the deposit QR to add money, then play any 19X game or sport. Your first bank withdrawal unlocks after 3× wagering."]
+    [created.id, "Your account is ready. Scan the deposit QR to add money, then play any 19X game or sport. Bank withdrawals are paid after admin approval."]
   );
   await client.query(
     `INSERT INTO responsible_limits (account_id, reality_check_minutes) VALUES ($1, 60) ON CONFLICT DO NOTHING`,

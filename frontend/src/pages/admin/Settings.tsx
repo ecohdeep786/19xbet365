@@ -9,16 +9,16 @@ import { classNames, dateTime } from "../../lib/format";
 interface Setting { key: string; value: unknown; description: string; updated_at: string }
 
 const GROUPS: { title: string; description: string; keys: string[] }[] = [
-  { title: "Platform identity", description: "Brand copy shown across the public site.", keys: ["platformName", "platformTagline", "supportEmail", "licenseStatus"] },
+  { title: "Platform identity", description: "Brand copy, support contacts and licence status shown on the public site.", keys: ["platformName", "platformTagline", "supportEmail", "supportWhatsapp", "licenseStatus"] },
   { title: "Operations", description: "Availability, gameplay and deposit controls.", keys: ["maintenanceMode", "registrationsEnabled", "liveUpdates", "responsibleGaming", "depositMode", "depositMin", "depositMax"] },
-  { title: "Deposit QR & payment collection", description: "Upload your real collection QR image (preferred), or configure collection UPI details, expiry and instructions.", keys: ["depositQrImageData", "depositUpiId", "depositPayeeName", "depositQrImageUrl", "depositQrExpiryMinutes", "depositInstructions"] },
-  { title: "Withdrawals", description: "Bank withdrawal range, availability, KYC and the wagering rule (default 3× total deposits).", keys: ["withdrawalsEnabled", "withdrawalMin", "withdrawalMax", "withdrawalWagerMultiplier", "kycRequired"] },
+  { title: "Deposit QR & payment collection", description: "Upload your collection QR image (preferred), or configure collection UPI details, expiry and instructions.", keys: ["depositQrImageData", "depositUpiId", "depositPayeeName", "depositQrImageUrl", "depositQrExpiryMinutes", "depositInstructions"] },
+  { title: "Withdrawals", description: "Bank withdrawal range and availability. Every request is paid after admin approval.", keys: ["withdrawalsEnabled", "withdrawalMin", "withdrawalMax"] },
   { title: "Risk controls", description: "Stake and payout caps that protect the platform and its players.", keys: ["maxSportsStake", "maxSportsPayout", "maxGameStake"] },
   { title: "Governance", description: "Operational log retention window (365-3,650 days). The audit ledger is immutable and preserved permanently.", keys: ["auditRetentionDays"] }
 ];
 
 const LOCKED = new Set(["responsibleGaming"]);
-const HIDDEN_KEYS = new Set(["realMoneyEnabled", "thirdPartyIntegrations"]);
+const HIDDEN_KEYS = new Set(["realMoneyEnabled", "thirdPartyIntegrations", "kycRequired", "withdrawalWagerMultiplier"]);
 
 async function fileToQrDataUrl(file: File): Promise<string> {
   if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) throw new Error("Upload a PNG, JPG or WebP QR image.");
@@ -100,7 +100,7 @@ export function AdminSettingsPage() {
   return (
     <div className="admin-page">
       <AdminHeader kicker="Governance" title="Platform configuration" body="Master-only controls for platform identity, operations, integrations, and audit retention. Every change is audited." actions={<><Badge tone="outline"><LockKeyhole size={12} /> Master-only</Badge><Button variant="secondary" size="sm" icon={<RefreshCcw size={15} />} onClick={load}>Refresh</Button></>} />
-      <div className="settings-warning"><ShieldAlert size={18} /><div><strong>Upload your real payment collection QR image here.</strong><span>Players see the uploaded QR on the deposit page, pay with any UPI app and submit the UTR. Master Admin verifies each payment against the collection account statement in Deposit review; an optional signed webhook can credit matching payments automatically. If no QR image is uploaded, a UPI ID configured here can generate a dynamic amount QR. Bank withdrawals unlock after <code>withdrawalWagerMultiplier</code>× total verified deposits (default 3×).</span></div></div>
+      <div className="settings-warning"><ShieldAlert size={18} /><div><strong>Upload your payment collection QR image here.</strong><span>Players see the uploaded QR on the deposit page, pay with any UPI app and submit the UTR. An admin verifies each payment against the collection account statement in Deposit review; an optional signed webhook can credit matching payments automatically. If no QR image is uploaded, a UPI ID configured here can generate a dynamic amount QR. Bank withdrawal requests are reviewed and paid after admin approval.</span></div></div>
       {loading ? <div className="settings-groups">{Array.from({ length: 3 }).map((_, index) => <div className="panel" key={index}><Skeleton className="sk-line" /><Skeleton className="sk-line" /></div>)}</div> : error ? <ErrorState message={error} onRetry={load} /> : (
         <div className="settings-groups">
           {GROUPS.map((group) => {
@@ -137,6 +137,8 @@ export function AdminSettingsPage() {
                             </div>
                             <small>PNG, JPG or WebP under 650 KB. This image is shown on the player deposit page as the payment QR.</small>
                           </div>
+                        ) : setting.key === "supportWhatsapp" ? (
+                          <Input aria-label={setting.key} inputMode="tel" value={String(value ?? "")} placeholder="e.g. 919876543210" disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value.replace(/\D/g, "").slice(0, 15))} />
                         ) : setting.key === "depositInstructions" ? (
                           <Input aria-label={setting.key} value={String(value ?? "")} disabled={locked} onChange={(event) => setDraft(setting.key, event.target.value)} />
                         ) : (

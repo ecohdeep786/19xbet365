@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { Check, Copy, Download, Mail, ShieldAlert, ShieldCheck, UserRound } from "lucide-react";
+import { Check, Download, Mail, ShieldAlert, UserRound } from "lucide-react";
 import { api } from "../../lib/api";
 import { firebaseActionSettings, firebaseErrorMessage, getFirebaseAuth } from "../../lib/firebase";
 import { useAuth } from "../../state/AuthContext";
@@ -54,12 +54,12 @@ export function AccountProfile() {
     try {
       if (user.authProvider === "firebase") {
         const auth = await getFirebaseAuth();
-        if (!auth?.currentUser) throw new Error("Sign in with your secure identity first.");
+        if (!auth?.currentUser) throw new Error("Sign in again to change your email.");
         const { EmailAuthProvider, reauthenticateWithCredential, verifyBeforeUpdateEmail } = await import("firebase/auth");
         const credential = EmailAuthProvider.credential(auth.currentUser.email || user.email, emailForm.currentPassword);
         await reauthenticateWithCredential(auth.currentUser, credential);
         await verifyBeforeUpdateEmail(auth.currentUser, newEmail, firebaseActionSettings());
-        push("Verification link sent to your new email. Open it, then sign in again with the new address.", "success", "Email change pending");
+        push("Confirmation link sent to your new email. Open it, then sign in again with the new address.", "success", "Email change pending");
       } else {
         const data = await api.changeEmail(newEmail, emailForm.currentPassword);
         updateUser(data.user);
@@ -117,8 +117,8 @@ export function AccountProfile() {
     <div className="account-subpage">
       <div className="subpage-head">
         <span className="eyebrow">Account</span>
-        <h2>Profile & identity</h2>
-        <p>Keep your display details current, manage your sign-in email, and download or close your account.</p>
+        <h2>Profile</h2>
+        <p>Manage your display details, sign-in email, data export and account closure.</p>
       </div>
       <div className="profile-grid">
         <section className="panel profile-card">
@@ -157,18 +157,10 @@ export function AccountProfile() {
           <label className="checkline"><input type="checkbox" checked={form.marketingOptIn} onChange={(event) => setForm({ ...form, marketingOptIn: event.target.checked })} /> Send me promotions and tournament news.</label>
           <div className="form-actions">
             <Button variant="lime" loading={busy} type="submit">{saved ? <><Check size={16} /> Saved</> : "Save changes"}</Button>
-            <span className="form-note">Username changes require support verification.</span>
+            <span className="form-note">Contact support to change your username.</span>
           </div>
         </form>
       </div>
-      <section className="panel identity-panel">
-        <div className="identity-icon"><ShieldCheck size={20} /></div>
-        <div>
-          <h3>Identity verification</h3>
-          <p>KYC verification is required before a bank withdrawal. Submit your legal name, date of birth, country and document reference from Identity verification; the compliance team reviews it manually. Document uploads and third-party KYC providers are not connected yet.</p>
-        </div>
-        <Badge tone="amber">Required for withdrawals</Badge>
-      </section>
       <section className="panel identity-panel">
         <div className="identity-icon"><Mail size={20} /></div>
         <div>
@@ -184,7 +176,7 @@ export function AccountProfile() {
           <h3>Change account email</h3>
           <p>
             {user.authProvider === "firebase"
-              ? "Confirm your current password. Firebase sends a verification link to the new address, then your 19xbet365 email updates when you next sign in."
+              ? "Confirm your current password. Firebase sends a confirmation link to the new address, then your 19xbet365 email updates when you next sign in."
               : "Confirm your current password to change your sign-in email."}
           </p>
           <div className="form-two-col">
@@ -205,7 +197,7 @@ export function AccountProfile() {
         <div className="identity-icon"><Download size={20} /></div>
         <div>
           <h3>Your data & privacy</h3>
-          <p>Download a machine-readable copy of your account profile, ledger, bets, game rounds, deposits, withdrawals (bank details masked), notifications and audit trail. You can close your account once your balance is zero and no bets, rounds, deposits, withdrawals or fantasy entries are open; financial records are retained for legal and audit purposes.</p>
+          <p>Download a copy of your account profile, ledger, bets, game rounds, deposits, withdrawals (bank details masked), notifications and audit trail. You can close your account once your balance is zero and no bets, rounds, deposits, withdrawals or fantasy entries are open. Financial records are retained for audit and legal purposes.</p>
         </div>
         <div className="profile-data-actions">
           <Button variant="secondary" size="sm" loading={exportBusy} onClick={downloadData} icon={<Download size={14} />}>Download my data</Button>
@@ -219,7 +211,7 @@ export function AccountProfile() {
         title="Close your 19xbet365 account"
         footer={<><Button variant="secondary" onClick={() => setCloseOpen(false)}>Cancel</Button><Button variant="danger" loading={closeBusy} disabled={closeConfirm.trim().toUpperCase() !== "CLOSE MY ACCOUNT"} onClick={closeAccount}>Close account</Button></>}
       >
-        <p className="modal-copy">This signs you out everywhere and permanently closes your account. Withdraw any remaining balance and settle open bets/entries first. Financial ledger and audit records are retained for legal and compliance purposes.</p>
+        <p className="modal-copy">This signs you out everywhere and closes your account. Withdraw any remaining balance and settle open bets/entries first. Financial ledger and audit records are retained for legal and accounting purposes.</p>
         {closeError && <div className="form-error">{closeError}</div>}
         <Field label='Type "CLOSE MY ACCOUNT" to confirm' required>
           <Input value={closeConfirm} onChange={(event) => setCloseConfirm(event.target.value)} placeholder="CLOSE MY ACCOUNT" autoComplete="off" />

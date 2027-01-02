@@ -95,10 +95,17 @@ if (email && password) {
     const settings = await request("/api/admin/settings");
     const settingValue = (key) => (settings.data?.settings || []).find((item) => item.key === key)?.value;
     const collectionMode = settingValue("depositQrImageData") ? "uploaded QR" : settingValue("depositUpiId") ? `UPI ${settingValue("depositUpiId")}` : settingValue("depositQrImageUrl") ? "QR URL" : "awaiting admin QR upload";
+    const settingKeys = (settings.data?.settings || []).map((item) => item.key);
     check(
-      "QR deposit mode and 3x withdrawal settings configured",
-      settings.status === 200 && settingValue("depositMode") === "qr" && settingValue("withdrawalWagerMultiplier") === 3 && Boolean(settingValue("depositPayeeName")),
-      `collection=${collectionMode} wager=${settingValue("withdrawalWagerMultiplier")}`
+      "QR deposit mode configured with admin-approval withdrawals",
+      settings.status === 200 && settingValue("depositMode") === "qr" && Boolean(settingValue("depositPayeeName"))
+        && !settingKeys.includes("kycRequired") && !settingKeys.includes("withdrawalWagerMultiplier"),
+      `collection=${collectionMode} retiredKeys=${settingKeys.filter((key) => /kyc|wager/i.test(key)).join(",") || "none"}`
+    );
+    check(
+      "Support contacts are configured",
+      settingKeys.includes("supportWhatsapp") && Boolean(settingValue("supportEmail")),
+      `whatsapp=${settingValue("supportWhatsapp") ? "set" : "fallback"} email=${settingValue("supportEmail") || "n/a"}`
     );
     const depositQueue = await request("/api/admin/deposits?status=pending");
     check(

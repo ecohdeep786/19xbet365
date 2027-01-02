@@ -33,7 +33,7 @@ export async function getFirebaseAuth(): Promise<Auth | null> {
 
 export function firebaseActionSettings() {
   return {
-    url: `${window.location.origin}/?emailVerified=1#/login`,
+    url: `${window.location.origin}/#/login`,
     handleCodeInApp: false
   };
 }
@@ -60,7 +60,7 @@ export function firebaseErrorMessage(error: unknown) {
     case "auth/operation-not-allowed":
       return "This sign-in method is not enabled for the Firebase project yet.";
     case "auth/unauthorized-continue-uri":
-      return "Add this website domain to the Firebase Authentication authorized domains before sending verification links.";
+      return "Add this website domain to the Firebase Authentication authorized domains before sending sign-in emails.";
     case "auth/network-request-failed":
       return "The secure identity service is unreachable. Check your connection and try again.";
     default:

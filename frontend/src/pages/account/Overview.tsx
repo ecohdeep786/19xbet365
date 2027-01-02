@@ -42,8 +42,8 @@ export function AccountOverview() {
       <div className="account-welcome">
         <div>
           <span className="eyebrow">At a glance</span>
-          <h2>Welcome back, {user?.displayName.split(" ")[0] || "player"}.</h2>
-          <p>Your wallet, open tickets, and recent rounds in one place.</p>
+          <h2>Account overview{user?.displayName ? ` · ${user.displayName.split(" ")[0]}` : ""}</h2>
+          <p>Your wallet balance, open bets and recent rounds.</p>
         </div>
         <div className="account-welcome-actions">
           <Link to="/instant" className="btn btn-primary btn-sm"><Sparkles size={15} /> Play originals</Link>
@@ -56,7 +56,7 @@ export function AccountOverview() {
           <Coins size={18} />
           <div>
             <strong>Deposit first to start playing.</strong>
-            <span>Your wallet is empty. Generate a UPI payment QR, pay with any UPI app, and your wallet is credited in INR after verification. Bank withdrawals unlock after 3× wagering.</span>
+            <span>Your wallet is empty. Generate a UPI payment QR, pay with any UPI app, and your wallet is credited in INR after verification. Bank withdrawals are paid after admin approval.</span>
             <Link to="/account/deposit" className="text-btn">Open deposit QR</Link>
           </div>
         </div>
@@ -127,7 +127,7 @@ export function AccountOverview() {
         <Link to="/account/referrals" className="quick-card"><Users size={19} /><div><strong>Referrals</strong><span>{stats.referrals} invited · {stats.rewardedReferrals} rewarded</span></div><ArrowRight size={16} /></Link>
         <Link to="/support" className="quick-card"><Bell size={19} /><div><strong>Support tickets</strong><span>{stats.openTickets} open conversation{stats.openTickets === 1 ? "" : "s"}</span></div><ArrowRight size={16} /></Link>
       </div>
-      <div className="account-fineprint"><Badge tone="outline">UPI QR</Badge> Payments are credited in INR after verified internal QR deposits. Bank withdrawals require KYC, 3× wagering and Master Admin approval.</div>
+      <div className="account-fineprint"><Badge tone="outline">UPI QR</Badge> Payments are credited in INR after QR payment verification. Bank withdrawals are paid after admin approval.</div>
     </div>
   );
 }

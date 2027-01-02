@@ -279,7 +279,7 @@ export function GamePage() {
 
             <div className="panel responsible-mini">
               <ShieldCheck size={18} />
-              <div><strong>Play with limits</strong><span>Every stake is deducted from your wallet, funded by verified UPI QR deposits. Set a daily wager limit whenever you need one.</span></div>
+              <div><strong>Play with limits</strong><span>Every stake is deducted from your wallet, funded by verified UPI QR deposits. You can set a daily wager limit in Responsible Gaming.</span></div>
               <Link to="/account/responsible" className="text-btn">Limits</Link>
             </div>
           </aside>
@@ -311,7 +311,7 @@ function GameSignIn({ gameName }: { gameName: string }) {
         <Link to="/login" state={{ from: location.pathname }} className="btn btn-primary">Sign in to play <ArrowRight size={16} /></Link>
         <Link to="/register" className="btn btn-secondary">Create account</Link>
       </div>
-      <span className="game-signin-note"><ShieldCheck size={14} /> Add money via UPI QR · wallet credited after verification · bank withdrawals after 3× wagering</span>
+      <span className="game-signin-note"><ShieldCheck size={14} /> Add money via UPI QR · wallet credited after verification · bank withdrawals paid after admin approval</span>
     </div>
   );
 }

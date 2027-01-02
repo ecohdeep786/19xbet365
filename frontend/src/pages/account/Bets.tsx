@@ -182,7 +182,7 @@ export function AccountBets() {
           </div>
         )}
       </div>
-      <div className="account-fineprint">19X Sports events are priced by 19X; stakes settle in your INR wallet from your verified deposit balance. Cash-out values are offered by 19X and lock in the displayed amount when confirmed.</div>
+      <div className="account-fineprint">19X Sports events are priced by 19X and settle in your INR wallet. Cash-out values are offered by 19X and lock in the displayed amount when confirmed.</div>
     </div>
   );
 }

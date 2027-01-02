@@ -146,7 +146,6 @@ try {
     ["/account", "account-1440"],
     ["/account/wallet", "wallet-1440"],
     ["/account/deposit", "deposit-1440"],
-    ["/account/verification", "verification-1440"],
     ["/account/withdraw", "withdraw-1440"],
     ["/account/bets", "bets-1440"],
     ["/promotions", "promotions-1440"],

@@ -22,9 +22,9 @@ evidence.anonymousDeposits = (await req("/api/deposits/config", {}, 401)).data.m
 await login("player@19xbet365.test");
 evidence.playerAdmin = (await req("/api/admin/overview", {}, 403)).data.message;
 evidence.playerDepositAdmin = (await req("/api/admin/deposits", {}, 403)).data.message;
-evidence.playerVerification = (await req("/api/verification")).data.verification.status;
+evidence.legacyVerificationRemoved = (await req("/api/verification", {}, 404)).data.message;
 evidence.playerWithdrawalConfig = Boolean((await req("/api/withdrawals/config")).data.config);
-evidence.playerComplianceDenied = (await req("/api/admin/compliance/kyc", {}, 403)).data.message;
+evidence.playerComplianceDenied = (await req("/api/admin/compliance/withdrawals", {}, 403)).data.message;
 evidence.unknownGame = (await req("/api/games/not-a-real-game/play", { method: "POST", body: JSON.stringify({ stake: 10 }) }, 404)).data.message;
 evidence.invalidStake = (await req("/api/games/astra-roulette-live/play", { method: "POST", body: JSON.stringify({ stake: 1 }) }, 400)).data.message;
 await login("admin@19xbet365.test");
@@ -43,7 +43,7 @@ evidence.adminStaffIssueDenied = (await req("/api/admin/staff", {
   body: JSON.stringify({ email: "blocked.staff@19xbet365.test", displayName: "Blocked Staff", role: "admin" })
 }, 403)).data.message;
 evidence.adminFantasyContests = (await req("/api/admin/fantasy/contests")).data.contests.length >= 0;
-evidence.adminComplianceDenied = (await req("/api/admin/compliance/kyc", {}, 403)).data.message;
+evidence.adminComplianceDenied = (await req("/api/admin/compliance/withdrawals", {}, 403)).data.message;
 evidence.adminRevenue = (await req("/api/admin/revenue")).data.scope;
 await login("sofia.lind@example.com", 403);
 evidence.suspendedLogin = "rejected";
@@ -61,7 +61,7 @@ await login(newAdminEmail, 200, created.data.credentials.temporaryPassword);
 evidence.newAdminAccounts = (await req("/api/admin/accounts?limit=5", {}, 200)).data.total >= 0;
 evidence.newAdminGames = (await req("/api/admin/games", {}, 200)).data.games.length > 0;
 evidence.newAdminFantasy = (await req("/api/admin/fantasy/contests", {}, 200)).data.contests.length >= 0;
-evidence.newAdminComplianceDenied = (await req("/api/admin/compliance/kyc", {}, 403)).data.message;
+evidence.newAdminComplianceDenied = (await req("/api/admin/compliance/withdrawals", {}, 403)).data.message;
 evidence.newAdminSettingsDenied = (await req("/api/admin/settings", {}, 403)).data.message;
 evidence.newAdminRolesDenied = (await req("/api/admin/roles", {}, 403)).data.message;
 evidence.newAdminStaffDenied = (await req("/api/admin/staff", {

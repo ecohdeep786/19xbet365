@@ -342,7 +342,7 @@ async function creditLockedDeposit(client, deposit, { reviewerId = null, source,
   });
   const reviewNote = note || (source === "webhook"
     ? "Payment verified automatically by QR notification"
-    : "Payment verified by Master Admin");
+    : "Payment verified by admin");
   const updated = await client.query(
     `UPDATE deposit_requests
      SET status = 'approved', bonus_amount = 0, reviewed_by = $1, review_note = $2, reviewed_at = now(),
@@ -594,51 +594,4 @@ export async function listPlayerDeposits(accountId, limit = 30) {
 export async function getPlayerDeposit(accountId, id) {
   const result = await query("SELECT * FROM deposit_requests WHERE account_id = $1 AND id = $2", [accountId, id]);
   return result.rows[0] || null;
-}
-
-/**
- * Turnover and deposit progress used to gate bank withdrawals.
- * Withdrawal unlocks when total wagered turnover reaches the configured
- * multiple (default 3x) of all verified deposits, and at least one deposit
- * has been made.
- */
-export async function getWageringProgress(accountId, runner = { query }) {
-  const settingsRes = await runner.query(
-    "SELECT key, value FROM platform_settings WHERE key = ANY($1::text[])",
-    [["withdrawalWagerMultiplier", "withdrawalMin", "withdrawalMax", "withdrawalsEnabled", "kycRequired"]]
-  );
-  const settings = Object.fromEntries(settingsRes.rows.map((row) => [row.key, row.value]));
-  const rawMultiplier = Number(settings.withdrawalWagerMultiplier);
-  const multiplier = Number.isFinite(rawMultiplier) && rawMultiplier >= 0 ? rawMultiplier : 3;
-  const result = await runner.query(
-    `SELECT
-       COALESCE((SELECT SUM(amount) FROM transactions WHERE account_id = $1 AND type = 'deposit'), 0) AS deposited,
-       COALESCE((SELECT SUM(bet) FROM game_rounds WHERE account_id = $1 AND status = 'settled'), 0) AS game_wagered,
-       COALESCE((SELECT SUM(stake) FROM bets WHERE account_id = $1 AND status IN ('won','lost','cashed_out')), 0) AS sports_wagered,
-       COALESCE((SELECT SUM(entry_fee) FROM fantasy_entries WHERE account_id = $1 AND status = 'settled'), 0) AS fantasy_wagered`,
-    [accountId]
-  );
-  const row = result.rows[0];
-  const deposited = round2(Number(row.deposited));
-  const wagered = round2(Number(row.game_wagered) + Number(row.sports_wagered) + Number(row.fantasy_wagered));
-  const required = round2(deposited * multiplier);
-  const remaining = Math.max(0, round2(required - wagered));
-  const hasDeposit = deposited > 0;
-  const eligible = hasDeposit && remaining <= 0;
-  return {
-    deposited,
-    multiplier,
-    required,
-    wagered,
-    remaining,
-    hasDeposit,
-    eligible,
-    gameWagered: round2(Number(row.game_wagered)),
-    sportsWagered: round2(Number(row.sports_wagered)),
-    fantasyWagered: round2(Number(row.fantasy_wagered)),
-    withdrawalsEnabled: settings.withdrawalsEnabled !== false,
-    min: round2(Number(settings.withdrawalMin || 500)),
-    max: round2(Number(settings.withdrawalMax || 50000)),
-    kycRequired: settings.kycRequired !== false
-  };
 }

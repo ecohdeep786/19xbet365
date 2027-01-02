@@ -1,14 +1,14 @@
 import { Suspense, useEffect, useRef } from "react";
 import { NavLink, Outlet, Link, useLocation } from "react-router-dom";
 import {
-  Activity, ArrowDownToLine, ArrowUpFromLine, BadgeCheck, Bell, ChevronRight, Coins, HeartHandshake, ShieldCheck, Ticket, UserRound,
+  Activity, ArrowDownToLine, ArrowUpFromLine, Bell, ChevronRight, HeartHandshake, MessageCircle, ShieldCheck, Ticket, UserRound,
   WalletCards, Users, ArrowRight, Sparkles
 } from "lucide-react";
 import { useAuth } from "../../state/AuthContext";
 import { useData } from "../../state/DataContext";
 import { Avatar, Badge, ProgressBar, Skeleton } from "../../components/UI";
-import { EmailVerificationBanner } from "../../components/EmailVerificationBanner";
 import { classNames, vc } from "../../lib/format";
+import { supportContacts } from "../../lib/support";
 
 const LINKS = [
   { to: "/account", label: "Overview", icon: Activity, end: true },
@@ -16,7 +16,6 @@ const LINKS = [
   { to: "/account/wallet", label: "Wallet & history", icon: WalletCards },
   { to: "/account/deposit", label: "Add money", icon: ArrowDownToLine },
   { to: "/account/withdraw", label: "Withdraw", icon: ArrowUpFromLine },
-  { to: "/account/verification", label: "Verification", icon: BadgeCheck },
   { to: "/account/bets", label: "My bets", icon: Ticket },
   { to: "/account/activity", label: "Game activity", icon: Sparkles },
   { to: "/account/notifications", label: "Notifications", icon: Bell },
@@ -27,7 +26,8 @@ const LINKS = [
 
 export function AccountLayout() {
   const { user } = useAuth();
-  const { unreadCount } = useData();
+  const { unreadCount, bootstrap } = useData();
+  const contacts = supportContacts(bootstrap?.settings);
   const location = useLocation();
   const navRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -79,14 +79,17 @@ export function AccountLayout() {
             ))}
           </div>
           <div className="account-nav-card support-card">
-            <div className="support-card-icon"><Coins size={18} /></div>
-            <strong>Need a hand?</strong>
-            <span>Support is open for account, game, and responsible-play questions.</span>
-            <Link to="/support" className="text-btn">Contact support <ArrowRight size={13} /></Link>
+            <div className="support-card-icon"><MessageCircle size={18} /></div>
+            <strong>Need help?</strong>
+            <span>{contacts.whatsappUrl ? "Message us on WhatsApp or open a support ticket." : "Email us or open a support ticket."}</span>
+            {contacts.whatsappUrl
+              ? <a href={contacts.whatsappUrl} target="_blank" rel="noreferrer" className="text-btn">Chat on WhatsApp <ArrowRight size={13} /></a>
+              : <a href={`mailto:${contacts.email}`} className="text-btn">Email support <ArrowRight size={13} /></a>}
+            <Link to="/support" className="text-btn">Support centre <ArrowRight size={13} /></Link>
           </div>
-          <div className="account-nav-note"><ShieldCheck size={15} /> UPI QR deposits · bank withdrawals after 3× wagering.</div>
+          <div className="account-nav-note"><ShieldCheck size={15} /> UPI QR deposits · bank withdrawals after admin approval.</div>
         </aside>
-        <main className="account-main"><EmailVerificationBanner /><Suspense fallback={<div className="route-loading account-route-loading" aria-busy="true"><Skeleton className="sk-title" /><Skeleton className="sk-line w50" /><div className="panel"><Skeleton className="sk-match-block" /></div></div>}><Outlet /></Suspense></main>
+        <main className="account-main"><Suspense fallback={<div className="route-loading account-route-loading" aria-busy="true"><Skeleton className="sk-title" /><Skeleton className="sk-line w50" /><div className="panel"><Skeleton className="sk-match-block" /></div></div>}><Outlet /></Suspense></main>
       </div>
     </div>
   );

@@ -3,7 +3,6 @@ import { query, withTransaction } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
 import { appendAudit, requestMeta } from "../lib/audit.js";
 import { lockAccount, walletTransaction } from "../services/wallet.js";
-import { getWageringProgress } from "../services/deposits.js";
 import { round2 } from "../services/gameEngine.js";
 import { decryptJson, encryptJson } from "../lib/fieldCrypto.js";
 
@@ -66,43 +65,28 @@ function serialize(row) {
     reviewedAt: row.reviewed_at,
     paidAt: row.paid_at,
     paymentReference: row.payment_reference,
-    reviewNote: row.review_note,
-    wageringRequired: Number(row.wagering_required || 0),
-    wageringCompleted: Number(row.wagering_completed || 0),
-    depositTotal: Number(row.deposit_total || 0)
+    reviewNote: row.review_note
   };
 }
 
-async function configFor(accountId) {
-  const progress = await getWageringProgress(accountId);
-  const verification = await query("SELECT status FROM account_verifications WHERE account_id=$1", [accountId]);
-  const kycStatus = verification.rows[0]?.status || "not_started";
-  const kycApproved = !progress.kycRequired || kycStatus === "approved";
+async function configFor() {
+  const result = await query(
+    "SELECT key, value FROM platform_settings WHERE key = ANY($1::text[])",
+    [["withdrawalsEnabled", "withdrawalMin", "withdrawalMax"]]
+  );
+  const settings = Object.fromEntries(result.rows.map((row) => [row.key, row.value]));
+  const enabled = settings.withdrawalsEnabled !== false;
   return {
-    enabled: progress.withdrawalsEnabled,
-    min: progress.min,
-    max: progress.max,
-    kycRequired: progress.kycRequired,
-    kycStatus,
-    wagerMultiplier: progress.multiplier,
-    wagering: {
-      deposited: progress.deposited,
-      required: progress.required,
-      wagered: progress.wagered,
-      remaining: progress.remaining,
-      hasDeposit: progress.hasDeposit,
-      eligible: progress.eligible,
-      gameWagered: progress.gameWagered,
-      sportsWagered: progress.sportsWagered,
-      fantasyWagered: progress.fantasyWagered
-    },
-    canRequest: progress.withdrawalsEnabled && kycApproved && progress.eligible
+    enabled,
+    min: round2(Number(settings.withdrawalMin || 500)),
+    max: round2(Number(settings.withdrawalMax || 50000)),
+    canRequest: enabled
   };
 }
 
 router.get("/config", requireAuth, async (req, res, next) => {
   try {
-    res.json({ config: await configFor(req.account.id) });
+    res.json({ config: await configFor() });
   } catch (error) { next(error); }
 });
 
@@ -115,26 +99,8 @@ router.get("/", requireAuth, async (req, res, next) => {
 
 router.post("/", requireAuth, async (req, res, next) => {
   try {
-    if (req.account.emailVerified === false) {
-      throw Object.assign(new Error("Verify your email address before requesting a withdrawal. Resend the verification link from your account."), { status: 403, code: "email_verification_required" });
-    }
-    const config = await configFor(req.account.id);
+    const config = await configFor();
     if (!config.enabled) throw Object.assign(new Error("Withdrawals are disabled by platform operations."), { status: 403, code: "withdrawals_disabled" });
-    if (config.kycRequired && config.kycStatus !== "approved") {
-      throw Object.assign(new Error("Complete identity verification before requesting a withdrawal."), { status: 403, code: "kyc_required" });
-    }
-    if (!config.wagering.hasDeposit) {
-      throw Object.assign(
-        new Error("Add money via UPI QR first. Withdrawals unlock after you wager 3× your deposited amount."),
-        { status: 403, code: "deposit_required", details: { wagering: config.wagering } }
-      );
-    }
-    if (!config.wagering.eligible) {
-      throw Object.assign(
-        new Error(`Wager ₹${config.wagering.remaining.toFixed(2)} more to reach the ${config.wagerMultiplier}× wagering requirement (₹${config.wagering.wagered.toFixed(2)} / ₹${config.wagering.required.toFixed(2)}).`),
-        { status: 403, code: "wagering_required", details: { wagering: config.wagering } }
-      );
-    }
     const amount = round2(Number(req.body?.amount));
     if (!Number.isFinite(amount) || amount < config.min || amount > config.max) {
       throw Object.assign(new Error(`Withdrawal amount must be between ₹${config.min} and ₹${config.max}.`), { status: 400, code: "invalid_amount" });
@@ -170,10 +136,6 @@ router.post("/", requireAuth, async (req, res, next) => {
       const account = await lockAccount(client, req.account.id);
       if (!account || account.status !== "active") throw Object.assign(new Error("This account cannot request a withdrawal."), { status: 403, code: "account_restricted" });
       if (Number(account.balance) < amount) throw Object.assign(new Error("Your wallet balance is too low for this withdrawal."), { status: 400, code: "insufficient_balance" });
-      const progress = await getWageringProgress(req.account.id, client);
-      if (!progress.hasDeposit || !progress.eligible) {
-        throw Object.assign(new Error("The 3× wagering requirement is no longer met."), { status: 403, code: "wagering_required" });
-      }
       const pending = await client.query("SELECT COUNT(*) AS count FROM withdrawal_requests WHERE account_id=$1 AND status IN ('pending','approved')", [req.account.id]);
       if (Number(pending.rows[0].count) > 0) throw Object.assign(new Error("You already have a withdrawal request awaiting review or payout."), { status: 409, code: "withdrawal_pending" });
       const balance = round2(Number(account.balance) - amount);
@@ -197,17 +159,13 @@ router.post("/", requireAuth, async (req, res, next) => {
       });
       const request = await client.query(
         `INSERT INTO withdrawal_requests
-          (account_id, amount, method, destination, destination_masked,
-           bank_details_encrypted, wagering_required, wagering_completed, deposit_total)
-         VALUES ($1,$2,'bank',$3,$4,$5,$6,$7,$8) RETURNING *`,
-        [
-          req.account.id, amount, destinationMasked, destinationMasked, encryptedBankDetails,
-          progress.required, progress.wagered, progress.deposited
-        ]
+          (account_id, amount, method, destination, destination_masked, bank_details_encrypted)
+         VALUES ($1,$2,'bank',$3,$4,$5) RETURNING *`,
+        [req.account.id, amount, destinationMasked, destinationMasked, encryptedBankDetails]
       );
       await client.query(
         "INSERT INTO notifications (account_id, title, body, type, link) VALUES ($1,$2,$3,'system',$4)",
-        [req.account.id, "Withdrawal requested", `₹${amount.toFixed(2)} withdrawal requested to ${bankName} ${destinationMasked}. Master Admin approval is required before the bank transfer is made.`, "/account/withdraw"]
+        [req.account.id, "Withdrawal requested", `₹${amount.toFixed(2)} withdrawal requested to ${bankName} ${destinationMasked}. An admin reviews the request before the bank transfer is made.`, "/account/withdraw"]
       );
       await appendAudit(client, {
         actorId: req.account.id,
@@ -217,8 +175,7 @@ router.post("/", requireAuth, async (req, res, next) => {
         summary: `Requested ₹${amount.toFixed(2)} bank withdrawal`,
         after: {
           amount, method: "bank", bankName, accountHolderName,
-          accountNumberMasked: maskAccountNumber(accountNumber), ifscCode,
-          wageringRequired: progress.required, wageringCompleted: progress.wagered, deposited: progress.deposited
+          accountNumberMasked: maskAccountNumber(accountNumber), ifscCode
         },
         ip: requestMeta(req).ip
       });
@@ -227,7 +184,7 @@ router.post("/", requireAuth, async (req, res, next) => {
     res.status(201).json({
       request: serialize(result.request),
       balance: result.balance,
-      message: "Withdrawal request submitted. After Master Admin approval the amount is transferred to your bank account."
+      message: "Withdrawal request submitted. After admin approval the amount is transferred to your bank account."
     });
   } catch (error) { next(error); }
 });

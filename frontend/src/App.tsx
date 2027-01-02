@@ -41,7 +41,6 @@ const AccountProfile = lazy(() => import("./pages/account/Profile").then((module
 const AccountWallet = lazy(() => import("./pages/account/Wallet").then((module) => ({ default: module.AccountWallet })));
 const AccountDeposit = lazy(() => import("./pages/account/Deposit").then((module) => ({ default: module.AccountDeposit })));
 const AccountWithdraw = lazy(() => import("./pages/account/Withdraw").then((module) => ({ default: module.AccountWithdraw })));
-const AccountVerification = lazy(() => import("./pages/account/Verification").then((module) => ({ default: module.AccountVerification })));
 const AccountBets = lazy(() => import("./pages/account/Bets").then((module) => ({ default: module.AccountBets })));
 const AccountActivity = lazy(() => import("./pages/account/Activity").then((module) => ({ default: module.AccountActivity })));
 const AccountNotifications = lazy(() => import("./pages/account/Notifications").then((module) => ({ default: module.AccountNotifications })));
@@ -140,7 +139,7 @@ export default function App() {
             <Route path="/game/:id" element={<GamePage />} />
             <Route path="/help" element={<HelpPage />} />
             <Route path="/help/:slug" element={<HelpPage />} />
-            <Route path="/support" element={<RequireAuth><SupportPage /></RequireAuth>} />
+            <Route path="/support" element={<SupportPage />} />
             <Route path="/about" element={<StaticPage slug="about" />} />
             <Route path="/terms" element={<StaticPage slug="terms" />} />
             <Route path="/privacy" element={<StaticPage slug="privacy" />} />
@@ -155,7 +154,6 @@ export default function App() {
               <Route path="wallet" element={<AccountWallet />} />
               <Route path="deposit" element={<AccountDeposit />} />
               <Route path="withdraw" element={<AccountWithdraw />} />
-              <Route path="verification" element={<AccountVerification />} />
               <Route path="bets" element={<AccountBets />} />
               <Route path="activity" element={<AccountActivity />} />
               <Route path="notifications" element={<AccountNotifications />} />

@@ -188,7 +188,7 @@ export function SportsPage({ mode = "all" }: { mode?: Mode }) {
 
           <div className="sports-footnote">
             <ShieldCheck size={16} />
-            <span>Prices are set by 19X Sports and settle in your account ledger. Stakes count toward the 3× wagering rule.</span>
+            <span>Prices are set by 19X Sports and settle in your INR wallet. Bank withdrawals are paid after admin approval.</span>
           </div>
         </main>
 

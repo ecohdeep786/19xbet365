@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import type { Tournament } from "../types";
-import { ArrowRight, CalendarClock, Coins, Gift, Info, ShieldCheck, Sparkles, Trophy, Users } from "lucide-react";
+import { ArrowRight, CalendarClock, Coins, Gift, Info, ShieldCheck, Trophy, Users } from "lucide-react";
 import { useData } from "../state/DataContext";
 import { Badge, Button, EmptyState, SectionHeading, Skeleton, Stat } from "../components/UI";
 import { dateShort, number, relative, vc } from "../lib/format";
@@ -14,9 +14,9 @@ export function Promotions() {
       <div className="page-hero compact-hero promo-hero">
         <div className="page-shell page-hero-inner">
           <div>
-            <span className="eyebrow">Rewards, without the fine print</span>
-            <h1>Real money.<br /><em>Real reasons to play.</em></h1>
-            <p>Scan the UPI payment QR, pay in INR, and your wallet is credited after verification. Promotions and tournament prizes add extra cash rewards, and bank withdrawals unlock after 3× wagering. The terms are written to be read.</p>
+            <span className="eyebrow">Promotions</span>
+            <h1>Promotions and<br /><em>wallet credits.</em></h1>
+            <p>Scan the UPI payment QR, pay in INR, and your wallet is credited after verification. Promotions and tournament prizes add wallet credits in INR. Bank withdrawals are paid after admin approval.</p>
             <div className="hero-actions">
               <Link to="/account/deposit" className="btn btn-lime">Open deposit QR <ArrowRight size={16} /></Link>
               <Link to="/help" className="btn btn-ghost">Promotion rules</Link>
@@ -42,7 +42,7 @@ export function Promotions() {
                   <div className="promo-prize-line"><Coins size={16} /> {promo.prize || "Cash reward"}</div>
                   <div className="promo-bottom">
                     <span className={promo.endsAt ? "promo-deadline" : "promo-deadline open"}>
-                      {promo.endsAt ? <><CalendarClock size={13} /> Ends {relative(promo.endsAt)}</> : <><Sparkles size={13} /> Always available</>}
+                      {promo.endsAt ? <><CalendarClock size={13} /> Ends {relative(promo.endsAt)}</> : <><CalendarClock size={13} /> No end date</>}
                     </span>
                     <Link to={promo.type === "welcome" ? "/account/deposit" : promo.type === "tournament" ? "/tournaments" : promo.type === "referral" ? "/account/referrals" : promo.type === "sports" ? (promo.id === "p4" ? "/account/bets" : "/sports") : "/casino"} className="promo-cta">
                       {promo.cta} <ArrowRight size={15} />
@@ -54,8 +54,8 @@ export function Promotions() {
               ))}
             </div>
             <div className="promo-info-band">
-              <div><Info size={18} /><span><strong>Real wallet credits.</strong> Verified deposit details are shown exactly as they work. Tournament prizes are credited automatically when the leaderboard settles. Bank withdrawals require KYC, a 3× wagering turnover of verified deposits and admin approval.</span></div>
-              <div><ShieldCheck size={18} /><span><strong>One account per verified player.</strong> Abuse, duplicate accounts, or attempts to manipulate outcomes are reviewed by platform operations.</span></div>
+              <div><Info size={18} /><span><strong>Wallet credits in INR.</strong> Deposits are credited after QR payment verification. Tournament prizes are credited when the leaderboard settles. Bank withdrawals are paid after admin approval.</span></div>
+              <div><ShieldCheck size={18} /><span><strong>One account per player.</strong> Abuse, duplicate accounts or attempts to manipulate outcomes are reviewed by platform operations.</span></div>
               <div><Trophy size={18} /><span><strong>Leaderboards are final after settlement.</strong> Tournament standings are calculated from settled game rounds, and finished tournaments pay the top five automatically with an audit record.</span></div>
             </div>
           </>
@@ -77,8 +77,8 @@ export function Tournaments() {
       <div className="page-hero compact-hero tournament-hero">
         <div className="page-shell page-hero-inner">
           <div>
-            <span className="eyebrow">19X tournament series</span>
-            <h1>Make the board.<br /><em>Take the pool.</em></h1>
+            <span className="eyebrow">Tournaments</span>
+            <h1>Leaderboards and<br /><em>prize pools.</em></h1>
             <p>Standings are calculated from settled 19X rounds in each tournament window. When a tournament ends, its advertised prize pool is paid automatically to the top five on the final leaderboard.</p>
           </div>
           <div className="tournament-totals">
@@ -93,7 +93,7 @@ export function Tournaments() {
           <>
             {live.length > 0 && (
               <section className="tournament-section">
-                <SectionHeading kicker="Live" title="Currently climbing" body="Completed qualifying rounds count automatically. Ties are broken by the earliest settlement time." />
+                <SectionHeading kicker="Live" title="Live standings" body="Completed qualifying rounds count automatically. Ties are broken by the earliest settlement time." />
                 <div className="tournament-list">
                   {live.map((tournament) => <TournamentCard key={tournament.id} tournament={tournament} featured />)}
                 </div>
@@ -119,11 +119,11 @@ export function Tournaments() {
             <div className="tournament-rules panel">
               <div>
                 <span className="eyebrow"><ShieldCheck size={13} /> How standings work</span>
-                <h3>Recorded, not negotiated.</h3>
+                <h3>Settled rounds only</h3>
                 <p>Only settled rounds completed inside the tournament window count. The leaderboard ranks by the highest round multiplier; ties break by earliest settlement time. When the tournament ends, the top five are paid 40% / 25% / 15% / 12% / 8% of the prize pool (normalised if fewer than five qualify).</p>
               </div>
               <ul>
-                <li><Coins size={15} /> Prize pools are paid in INR; bank withdrawals require 3× wagering.</li>
+                <li><Coins size={15} /> Prize pools are paid into your INR wallet; bank withdrawals are paid after admin approval.</li>
                 <li><Users size={15} /> One account per participant. Referral activity never grants administrative access.</li>
                 <li><CalendarClock size={15} /> Qualifying windows are fixed and shown on each event.</li>
               </ul>

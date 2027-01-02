@@ -1,8 +1,8 @@
 import type {
-  Account, AdminAccount, AdminDeposit, AdminDepositEvents, AdminDepositQueue, AdminFantasyContest, AdminFantasyDetail, AdminOverview, AdminRevenue, AdminTicket, AdminVerification, AdminWithdrawal, AuditEvent, Bet, BlackjackResponse, BootstrapData,
+  Account, AdminAccount, AdminDeposit, AdminDepositEvents, AdminDepositQueue, AdminFantasyContest, AdminFantasyDetail, AdminOverview, AdminRevenue, AdminTicket, AdminWithdrawal, AuditEvent, Bet, BlackjackResponse, BootstrapData,
   CashOutQuote, DepositConfig, DepositRequest, FantasyContest, FantasyDetail, FantasyEntry, Game, GameActivity, GameRound, Limits, Match, MatchCentreResponse, NetworkNode, Notification,
   LiveFeedResponse, LiveMatchDetailResponse, PlayerOverview, Promotion, RoleInfo, SessionInfo, SessionStatus, SupportMessage, SupportTicket, SystemHealth,
-  Tournament, Transaction, Transfer, Verification, WithdrawalConfig, WithdrawalRequest
+  Tournament, Transaction, Transfer, WithdrawalConfig, WithdrawalRequest
 } from "../types";
 
 const API_BASE = "/api";
@@ -65,7 +65,7 @@ export const api = {
     referralCode?: string; marketingOptIn?: boolean;
   }) => request<{ user: Account }>("/auth/register", { method: "POST", body: json(payload) }),
   firebaseLogin: (idToken: string, payload: { displayName?: string; referralCode?: string; marketingOptIn?: boolean } = {}) =>
-    request<{ user: Account | null; isNew?: boolean; emailVerified?: boolean; requiresTwoFactor?: boolean; challengeToken?: string; message?: string }>("/auth/firebase", {
+    request<{ user: Account | null; isNew?: boolean; requiresTwoFactor?: boolean; challengeToken?: string; message?: string }>("/auth/firebase", {
       method: "POST", body: json({ idToken, ...payload })
     }),
   verifyTwoFactor: (challengeToken: string, code: string) =>
@@ -136,9 +136,6 @@ export const api = {
   depositConfig: () => request<DepositConfig>("/deposits/config"),
   deposits: () => request<{ deposits: DepositRequest[] }>("/deposits"),
   deposit: (id: string) => request<{ deposit: DepositRequest }>(`/deposits/${id}`),
-  verification: () => request<{ verification: Verification }>("/verification"),
-  submitVerification: (payload: { legalName: string; dateOfBirth: string; country: string; address: string; documentType: string; documentReference: string }) =>
-    request<{ verification: Verification; message: string }>("/verification", { method: "POST", body: json(payload) }),
   withdrawalConfig: () => request<{ config: WithdrawalConfig }>("/withdrawals/config"),
   withdrawals: () => request<{ requests: WithdrawalRequest[] }>("/withdrawals"),
   requestWithdrawal: (payload: {
@@ -241,11 +238,6 @@ export const api = {
     request<{ refunded: number; message: string }>(`/admin/fantasy/contests/${id}/cancel`, { method: "POST" }),
   adminFantasySettle: (id: string) =>
     request<{ entries: number; totalPaid: number; message: string }>(`/admin/fantasy/contests/${id}/settle`, { method: "POST" }),
-  adminVerifications: () => request<{ verifications: AdminVerification[] }>("/admin/compliance/kyc"),
-  adminApproveVerification: (id: string, note?: string) =>
-    request<{ verification: AdminVerification; message: string }>(`/admin/compliance/kyc/${id}/approve`, { method: "POST", body: json({ note }) }),
-  adminRejectVerification: (id: string, reason: string) =>
-    request<{ verification: AdminVerification; message: string }>(`/admin/compliance/kyc/${id}/reject`, { method: "POST", body: json({ reason }) }),
   adminWithdrawals: () => request<{ requests: AdminWithdrawal[] }>("/admin/compliance/withdrawals"),
   adminApproveWithdrawal: (id: string, note?: string) =>
     request<{ request: AdminWithdrawal; message: string }>(`/admin/compliance/withdrawals/${id}/approve`, { method: "POST", body: json({ note }) }),

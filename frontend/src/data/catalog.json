@@ -72,6 +72,12 @@
       "name": "Horse Racing",
       "icon": "horse",
       "count": 84
+    },
+    {
+      "slug": "kabaddi",
+      "name": "Kabaddi",
+      "icon": "kabaddi",
+      "count": 6
     }
   ],
   "matches": [
@@ -788,6 +794,516 @@
       "oddsAway": 2.3,
       "featured": false,
       "demo": true
+    },
+    {
+      "id": "m043",
+      "sport": "kabaddi",
+      "league": "19X Pro Kabaddi",
+      "homeTeam": "Mumbai Raiders",
+      "awayTeam": "Jaipur Jaguars",
+      "startTime": "2026-12-20T14:36:23.715Z",
+      "status": "live",
+      "scoreHome": "28",
+      "scoreAway": "25",
+      "minute": "26'",
+      "oddsHome": 1.72,
+      "oddsDraw": 12,
+      "oddsAway": 2.25,
+      "featured": true,
+      "demo": true
+    },
+    {
+      "id": "m044",
+      "sport": "kabaddi",
+      "league": "19X Pro Kabaddi",
+      "homeTeam": "Delhi Warriors",
+      "awayTeam": "Pune Panthers",
+      "startTime": "2026-12-20T15:06:23.715Z",
+      "status": "live",
+      "scoreHome": "18",
+      "scoreAway": "21",
+      "minute": "22'",
+      "oddsHome": 2.45,
+      "oddsDraw": 11,
+      "oddsAway": 1.68,
+      "featured": true,
+      "demo": true
+    },
+    {
+      "id": "m045",
+      "sport": "kabaddi",
+      "league": "19X Pro Kabaddi",
+      "homeTeam": "Hyderabad Hawks",
+      "awayTeam": "Chennai Chargers",
+      "startTime": "2026-12-20T15:36:23.715Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 1.9,
+      "oddsDraw": 12,
+      "oddsAway": 1.98,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m046",
+      "sport": "kabaddi",
+      "league": "19X Pro Kabaddi",
+      "homeTeam": "Kolkata Kings",
+      "awayTeam": "Patna Pioneers",
+      "startTime": "2026-12-20T16:06:23.715Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 1.78,
+      "oddsDraw": 12.5,
+      "oddsAway": 2.14,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m047",
+      "sport": "kabaddi",
+      "league": "19X Pro Kabaddi",
+      "homeTeam": "Kochi Cobras",
+      "awayTeam": "Lucknow Lions",
+      "startTime": "2026-12-20T16:36:23.715Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 2.05,
+      "oddsDraw": 11.5,
+      "oddsAway": 1.82,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m048",
+      "sport": "kabaddi",
+      "league": "19X Pro Kabaddi",
+      "homeTeam": "Surat Strikers",
+      "awayTeam": "Nagpur Ninjas",
+      "startTime": "2026-12-20T17:06:23.715Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 1.66,
+      "oddsDraw": 13,
+      "oddsAway": 2.38,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m049",
+      "sport": "football",
+      "league": "Premier Division",
+      "homeTeam": "Eastwood United",
+      "awayTeam": "Kensington Athletic",
+      "startTime": "2026-12-20T15:01:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 1.85,
+      "oddsDraw": 3.5,
+      "oddsAway": 4.2,
+      "featured": true,
+      "demo": true
+    },
+    {
+      "id": "m050",
+      "sport": "football",
+      "league": "La Liga Nova",
+      "homeTeam": "Sevilla Sol",
+      "awayTeam": "Bilbao Norte",
+      "startTime": "2026-12-20T15:26:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 2.4,
+      "oddsDraw": 3.2,
+      "oddsAway": 3,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m051",
+      "sport": "football",
+      "league": "Bundesliga 19",
+      "homeTeam": "Munich Adler",
+      "awayTeam": "Rhine 04",
+      "startTime": "2026-12-20T15:51:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 1.55,
+      "oddsDraw": 4.2,
+      "oddsAway": 5.5,
+      "featured": true,
+      "demo": true
+    },
+    {
+      "id": "m052",
+      "sport": "football",
+      "league": "Serie Aurora",
+      "homeTeam": "Roma Stella",
+      "awayTeam": "Milano Nerazzurri",
+      "startTime": "2026-12-20T16:16:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 2.15,
+      "oddsDraw": 3.3,
+      "oddsAway": 3.4,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m053",
+      "sport": "football",
+      "league": "Ligue Etoile",
+      "homeTeam": "Paris Lumiere",
+      "awayTeam": "Lyon Rhone",
+      "startTime": "2026-12-20T16:41:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 1.7,
+      "oddsDraw": 3.8,
+      "oddsAway": 4.8,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m054",
+      "sport": "football",
+      "league": "Championship 19",
+      "homeTeam": "Northport City",
+      "awayTeam": "Riverside Rovers",
+      "startTime": "2026-12-20T17:06:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 2.05,
+      "oddsDraw": 3.3,
+      "oddsAway": 3.7,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m055",
+      "sport": "football",
+      "league": "Europa Series",
+      "homeTeam": "Lisbon Navigators",
+      "awayTeam": "Amsterdam Orange",
+      "startTime": "2026-12-20T17:31:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 2.3,
+      "oddsDraw": 3.4,
+      "oddsAway": 3,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m056",
+      "sport": "football",
+      "league": "Gulf Pro League",
+      "homeTeam": "Riyadh Falcons",
+      "awayTeam": "Jeddah Waves",
+      "startTime": "2026-12-20T17:56:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 1.62,
+      "oddsDraw": 4,
+      "oddsAway": 5,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m057",
+      "sport": "football",
+      "league": "19X India Super League",
+      "homeTeam": "Goa Coastals",
+      "awayTeam": "Kerala Spice",
+      "startTime": "2026-12-20T18:21:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 2.2,
+      "oddsDraw": 3.2,
+      "oddsAway": 3.3,
+      "featured": true,
+      "demo": true
+    },
+    {
+      "id": "m058",
+      "sport": "football",
+      "league": "19X India Super League",
+      "homeTeam": "Mumbai Marina",
+      "awayTeam": "Delhi Capitals FC",
+      "startTime": "2026-12-20T18:46:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 2.45,
+      "oddsDraw": 3.1,
+      "oddsAway": 2.95,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m059",
+      "sport": "football",
+      "league": "Copa Continental",
+      "homeTeam": "Buenos Aires Sur",
+      "awayTeam": "Montevideo Azul",
+      "startTime": "2026-12-20T19:11:33.745Z",
+      "status": "live",
+      "scoreHome": "1",
+      "scoreAway": "0",
+      "minute": "41'",
+      "oddsHome": 2,
+      "oddsDraw": 3.2,
+      "oddsAway": 3.8,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m060",
+      "sport": "football",
+      "league": "Premier Division",
+      "homeTeam": "Harbour Rangers",
+      "awayTeam": "Westbridge Town",
+      "startTime": "2026-12-20T14:36:33.745Z",
+      "status": "live",
+      "scoreHome": "1",
+      "scoreAway": "1",
+      "minute": "58'",
+      "oddsHome": 1.95,
+      "oddsDraw": 3.35,
+      "oddsAway": 3.9,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m061",
+      "sport": "cricket",
+      "league": "19X T20 League",
+      "homeTeam": "Chennai Cyclones",
+      "awayTeam": "Kolkata Kites",
+      "startTime": "2026-12-20T15:01:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 1.82,
+      "oddsDraw": null,
+      "oddsAway": 2.05,
+      "featured": true,
+      "demo": true
+    },
+    {
+      "id": "m062",
+      "sport": "cricket",
+      "league": "19X T20 League",
+      "homeTeam": "Bengaluru Blaze",
+      "awayTeam": "Punjab Panthers",
+      "startTime": "2026-12-20T15:26:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 2.1,
+      "oddsDraw": null,
+      "oddsAway": 1.78,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m063",
+      "sport": "cricket",
+      "league": "19X ODI Series",
+      "homeTeam": "India A",
+      "awayTeam": "Australia A",
+      "startTime": "2026-12-20T15:51:33.745Z",
+      "status": "live",
+      "scoreHome": "214/5",
+      "scoreAway": "188/7",
+      "minute": "38.2 ov",
+      "oddsHome": 1.58,
+      "oddsDraw": null,
+      "oddsAway": 2.35,
+      "featured": true,
+      "demo": true
+    },
+    {
+      "id": "m064",
+      "sport": "cricket",
+      "league": "19X ODI Series",
+      "homeTeam": "South Africa A",
+      "awayTeam": "New Zealand A",
+      "startTime": "2026-12-20T16:16:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 1.95,
+      "oddsDraw": null,
+      "oddsAway": 1.9,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m065",
+      "sport": "basketball",
+      "league": "19X Pro Basketball",
+      "homeTeam": "Mumbai Hoopers",
+      "awayTeam": "Delhi Dynamos BC",
+      "startTime": "2026-12-20T16:41:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 1.72,
+      "oddsDraw": null,
+      "oddsAway": 2.15,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m066",
+      "sport": "basketball",
+      "league": "EuroLeague 19",
+      "homeTeam": "Madrid Royals",
+      "awayTeam": "Athens Olympians",
+      "startTime": "2026-12-20T17:06:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 1.85,
+      "oddsDraw": null,
+      "oddsAway": 1.98,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m067",
+      "sport": "basketball",
+      "league": "19X Pro Basketball",
+      "homeTeam": "Chennai Chargers BC",
+      "awayTeam": "Pune Pioneers",
+      "startTime": "2026-12-20T17:31:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 2.2,
+      "oddsDraw": null,
+      "oddsAway": 1.7,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m068",
+      "sport": "basketball",
+      "league": "EuroLeague 19",
+      "homeTeam": "Paris Metropolitans",
+      "awayTeam": "Istanbul Bosporus",
+      "startTime": "2026-12-20T17:56:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 2.05,
+      "oddsDraw": null,
+      "oddsAway": 1.8,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m069",
+      "sport": "tennis",
+      "league": "19X Open · Men",
+      "homeTeam": "A. Mercer",
+      "awayTeam": "R. Novak",
+      "startTime": "2026-12-20T18:21:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 1.65,
+      "oddsDraw": null,
+      "oddsAway": 2.25,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m070",
+      "sport": "tennis",
+      "league": "19X Open · Men",
+      "homeTeam": "K. Tanaka",
+      "awayTeam": "L. Moreau",
+      "startTime": "2026-12-20T18:46:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 2.1,
+      "oddsDraw": null,
+      "oddsAway": 1.75,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m071",
+      "sport": "tennis",
+      "league": "19X Open · Women",
+      "homeTeam": "S. Ivanova",
+      "awayTeam": "M. Fernandez",
+      "startTime": "2026-12-20T19:11:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 1.9,
+      "oddsDraw": null,
+      "oddsAway": 1.92,
+      "featured": false,
+      "demo": true
+    },
+    {
+      "id": "m072",
+      "sport": "tennis",
+      "league": "19X Open · Women",
+      "homeTeam": "E. Okafor",
+      "awayTeam": "N. Petrov",
+      "startTime": "2026-12-20T14:36:33.745Z",
+      "status": "upcoming",
+      "scoreHome": null,
+      "scoreAway": null,
+      "minute": null,
+      "oddsHome": 2.3,
+      "oddsDraw": null,
+      "oddsAway": 1.62,
+      "featured": false,
+      "demo": true
     }
   ],
   "games": [
@@ -803,10 +1319,10 @@
       "tagline": "Ride the curve. Cash out before orbit breaks.",
       "description": "A live multiplier curve climbs from 1.00x. Cash out at any moment to bank your stake multiplied by the current value — wait too long and the round ends at zero. Every crash point is generated server-side and recorded.",
       "howTo": [
-        "Set your coin stake using the controls on the right.",
+        "Set your stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
-        "Use the history panel to see your last rounds. Settled in 19X tokens."
+        "Use the history panel to see your last rounds. Settled in your INR wallet."
       ],
       "features": [
         "Live multiplier graph",
@@ -838,10 +1354,10 @@
       "tagline": "Reveal gems, dodge the mines, take the profit.",
       "description": "A 5×5 vault hides between one and twenty-four mines. Every safe tile raises your multiplier. Cash out whenever you like — or clear the board for the maximum win.",
       "howTo": [
-        "Set your coin stake using the controls on the right.",
+        "Set your stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
-        "Use the history panel to see your last rounds. Settled in 19X tokens."
+        "Use the history panel to see your last rounds. Settled in your INR wallet."
       ],
       "features": [
         "Server-authoritative rounds",
@@ -873,10 +1389,10 @@
       "tagline": "Drop the ball. Follow the path. Find your multiplier.",
       "description": "Choose a risk profile and number of rows, then send a ball through the peg field. The landing bucket determines your payout. Paths are generated on our servers and shown after each drop.",
       "howTo": [
-        "Set your coin stake using the controls on the right.",
+        "Set your stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
-        "Use the history panel to see your last rounds. Settled in 19X tokens."
+        "Use the history panel to see your last rounds. Settled in your INR wallet."
       ],
       "features": [
         "Server-authoritative rounds",
@@ -908,10 +1424,10 @@
       "tagline": "Set your target. Roll above or below. Simple by design.",
       "description": "Roll a number between 0 and 100. Choose your target and direction to set the win chance and multiplier. The result is generated with a cryptographically secure server RNG.",
       "howTo": [
-        "Set your coin stake using the controls on the right.",
+        "Set your stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
-        "Use the history panel to see your last rounds. Settled in 19X tokens."
+        "Use the history panel to see your last rounds. Settled in your INR wallet."
       ],
       "features": [
         "Server-authoritative rounds",
@@ -943,10 +1459,10 @@
       "tagline": "One spin. Twenty-four sectors. Endless possibility.",
       "description": "One spin. Twenty-four sectors. Endless possibility. The wheel has 24 segments with multipliers from 0x to 5x. The server selects the segment for each spin and the wheel animation replays that recorded result.",
       "howTo": [
-        "Set your coin stake.",
+        "Set your stake.",
         "Spin the wheel; the server selects the winning segment.",
         "A non-zero segment credits your stake multiplied by that segment.",
-        "Review every spin in your game activity. Settled in 19X tokens."
+        "Review every spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "24-segment multiplier wheel",
@@ -979,10 +1495,10 @@
       "tagline": "Heads or tails. One call, instant result.",
       "description": "Call the coin and let it fly. A winning call returns 1.96x your stake. Rounds resolve instantly and are recorded for your activity history.",
       "howTo": [
-        "Set your coin stake using the controls on the right.",
+        "Set your stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
-        "Use the history panel to see your last rounds. Settled in 19X tokens."
+        "Use the history panel to see your last rounds. Settled in your INR wallet."
       ],
       "features": [
         "Server-authoritative rounds",
@@ -1014,10 +1530,10 @@
       "tagline": "Higher or lower? Read the card, trust your call.",
       "description": "A card is drawn and revealed. Predict whether the next card will be higher or lower. Ties lose. Volatility changes with the rank on the table.",
       "howTo": [
-        "Set your coin stake using the controls on the right.",
+        "Set your stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
-        "Use the history panel to see your last rounds. Settled in 19X tokens."
+        "Use the history panel to see your last rounds. Settled in your INR wallet."
       ],
       "features": [
         "Server-authoritative rounds",
@@ -1049,10 +1565,10 @@
       "tagline": "Pick a number. Ten possibilities. One golden draw.",
       "description": "Choose one number from zero to nine. If the draw lands on your number, the round pays 9x. Results are generated on the server and immediately auditable in your history.",
       "howTo": [
-        "Set your coin stake using the controls on the right.",
+        "Set your stake using the controls on the right.",
         "Start the round and follow the on-screen action.",
         "Cash out or let the round complete, then review the result in your activity.",
-        "Use the history panel to see your last rounds. Settled in 19X tokens."
+        "Use the history panel to see your last rounds. Settled in your INR wallet."
       ],
       "features": [
         "Server-authoritative rounds",
@@ -1084,11 +1600,11 @@
       "tagline": "Classic fruit energy with five paylines and a Nova Star wild.",
       "description": "Classic fruit energy with five paylines and a Nova Star wild. This original 19X slot has 3 reels and 5 paylines, a Nova Star wild. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 5 paylines.",
         "Nova Star substitutes for any regular symbol.",
         "Wins settle instantly on the server.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "3×3 reel grid",
@@ -1119,12 +1635,12 @@
       "rtp": 96.23,
       "volatility": "Medium",
       "tagline": "Six runners. One finish line. Pick your champion.",
-      "description": "Six runners. One finish line. Pick your champion. This is a simulated horse racing event with 6 virtual runners. The finishing order is generated by the server and the visual replay is driven by that recorded result.",
+      "description": "Six runners. One finish line. Pick your champion. A virtual horse race with 6 runners. The finishing order is generated by the server and the visual replay is driven by that recorded result.",
       "howTo": [
-        "Pick a runner and set your coin stake.",
+        "Pick a runner and set your stake.",
         "Start the event — the server generates the official finishing order.",
         "A winning pick pays its listed odds, up to 25x.",
-        "Review the official result in your game activity. Settled in 19X tokens."
+        "Review the official result in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "6 virtual runners",
@@ -1157,9 +1673,9 @@
       "description": "Pick three of ten. Three balls are drawn. Match to win. Pick 3 numbers from 1 to 10; the server draws 3. Matches pay according to the published paytable: 1 match 0.6x, 2 matches 2.5x, 3 matches 25x.",
       "howTo": [
         "Pick 3 numbers from 1 to 10.",
-        "Set your coin stake and start the draw.",
+        "Set your stake and start the draw.",
         "The server draws the winning numbers and credits any matching prize.",
-        "Review the draw in your game activity. Settled in 19X tokens."
+        "Review the draw in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "Pick 3 of 10",
@@ -1191,10 +1707,10 @@
       "tagline": "Scratch a nine-cell card and reveal a constellation of matching stars.",
       "description": "Scratch a nine-cell card and reveal a constellation of matching stars. Every card has 9 cells generated by the server. Match three or more of a prize symbol to win the best matching payout on the card.",
       "howTo": [
-        "Set your coin stake and buy a card.",
+        "Set your stake and buy a card.",
         "Scratch the cells to reveal the server-generated symbols.",
         "Match three or more of Nova Star, Lucky 7, Nova Gem to win that symbol's prize.",
-        "The best matching prize on the card is paid automatically. Settled in 19X tokens."
+        "The best matching prize on the card is paid automatically. Settled in your INR wallet."
       ],
       "features": [
         "9-cell scratch card",
@@ -1227,10 +1743,10 @@
       "tagline": "Set a target multiplier up to 100x and beat the draw.",
       "description": "Set a target multiplier up to 100x and beat the draw. Set a target between 1.2x and 100x. The server draws a result multiplier; if it is at least your target, your stake is paid at the target multiplier.",
       "howTo": [
-        "Set a target multiplier and your coin stake.",
+        "Set a target multiplier and your stake.",
         "Start the round; the server draws a result multiplier.",
         "If the result meets or exceeds your target, the target multiplier is paid.",
-        "Review the result in your game activity. Settled in 19X tokens."
+        "Review the result in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "Target multiplier from 1.2x to 100x",
@@ -1262,10 +1778,10 @@
       "tagline": "A second crash curve. Cash out before it bursts.",
       "description": "An original 19X crash game. The multiplier climbs from 1.00x and the server-generated crash point ends the round. Cash out at any time to bank the current multiplier.",
       "howTo": [
-        "Set your coin stake and optional auto cash-out.",
+        "Set your stake and optional auto cash-out.",
         "Launch the round and watch the multiplier climb.",
         "Cash out before the server-generated crash point.",
-        "Review settled rounds in your activity. Settled in 19X tokens."
+        "Review settled rounds in your activity. Settled in your INR wallet."
       ],
       "features": [
         "Server-generated crash point",
@@ -1297,10 +1813,10 @@
       "tagline": "Choose how many floors to climb. One risk multiplier for the whole climb.",
       "description": "Choose how many floors to climb. One risk multiplier for the whole climb. Choose one to 5 floors. Each floor survives with 72% probability; the payout multiplier rises with every floor you attempt.",
       "howTo": [
-        "Choose how many floors to climb and set your coin stake.",
+        "Choose how many floors to climb and set your stake.",
         "The server resolves the climb against the survival chance.",
         "Clearing all chosen floors pays 0.97x divided by the survival probability, up to 5.01x.",
-        "Review the result in your game activity. Settled in 19X tokens."
+        "Review the result in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "Up to 5 floors",
@@ -1333,11 +1849,11 @@
       "tagline": "A neon-lit five-reel city with ten paylines and eight free spins.",
       "description": "A neon-lit five-reel city with ten paylines and eight free spins. This original 19X slot has 5 reels and 10 paylines, a Neon Wild wild and a Bonus Spin scatter that awards 8 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 10 paylines.",
         "Neon Wild substitutes for any regular symbol.",
         "Land 3 or more Bonus Spin symbols anywhere to trigger 8 free spins at 2x.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "5×3 reel grid",
@@ -1371,11 +1887,11 @@
       "tagline": "Twenty-five paylines across a starlit five-reel sky.",
       "description": "Twenty-five paylines across a starlit five-reel sky. This original 19X slot has 5 reels and 25 paylines, a Shooting Star wild and a Galaxy Bonus scatter that awards 10 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 25 paylines.",
         "Shooting Star substitutes for any regular symbol.",
         "Land 3 or more Galaxy Bonus symbols anywhere to trigger 10 free spins at 2x.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "5×3 reel grid",
@@ -1409,11 +1925,11 @@
       "tagline": "Fifteen gilded paylines, a blazing wild and eight bonus spins.",
       "description": "Fifteen gilded paylines, a blazing wild and eight bonus spins. This original 19X slot has 5 reels and 15 paylines, a Flaming Crown wild and a Nova Star scatter that awards 8 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 15 paylines.",
         "Flaming Crown substitutes for any regular symbol.",
         "Land 3 or more Nova Star symbols anywhere to trigger 8 free spins at 2x.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "5×3 reel grid",
@@ -1447,11 +1963,11 @@
       "tagline": "Twenty temple paylines, firefly scatters and a spirit wild.",
       "description": "Twenty temple paylines, firefly scatters and a spirit wild. This original 19X slot has 5 reels and 20 paylines, a Temple Spirit wild and a Torch scatter that awards 8 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 20 paylines.",
         "Temple Spirit substitutes for any regular symbol.",
         "Land 3 or more Torch symbols anywhere to trigger 8 free spins at 2x.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "5×3 reel grid",
@@ -1485,11 +2001,11 @@
       "tagline": "Twelve blossom-lined paylines on four reels with ten free spins.",
       "description": "Twelve blossom-lined paylines on four reels with ten free spins. This original 19X slot has 4 reels and 12 paylines, a Gold Fan wild and a Blossom scatter that awards 10 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 12 paylines.",
         "Gold Fan substitutes for any regular symbol.",
         "Land 3 or more Blossom symbols anywhere to trigger 10 free spins at 2x.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "4×3 reel grid",
@@ -1523,11 +2039,11 @@
       "tagline": "Crack twenty encrypted lines and trigger the alarm free spins.",
       "description": "Crack twenty encrypted lines and trigger the alarm free spins. This original 19X slot has 5 reels and 20 paylines, a Hacker Mask wild and a Alarm scatter that awards 8 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 20 paylines.",
         "Hacker Mask substitutes for any regular symbol.",
         "Land 3 or more Alarm symbols anywhere to trigger 8 free spins at 2x.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "5×3 reel grid",
@@ -1561,11 +2077,11 @@
       "tagline": "Fifteen dragon paylines with a 3x multiplier across six free spins.",
       "description": "Fifteen dragon paylines with a 3x multiplier across six free spins. This original 19X slot has 5 reels and 15 paylines, a Dragon wild and a Skull scatter that awards 6 free spins at 3x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 15 paylines.",
         "Dragon substitutes for any regular symbol.",
         "Land 3 or more Skull symbols anywhere to trigger 6 free spins at 3x.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "5×3 reel grid",
@@ -1599,11 +2115,11 @@
       "tagline": "Twenty icy lines and eight frozen free spins at 2x.",
       "description": "Twenty icy lines and eight frozen free spins at 2x. This original 19X slot has 5 reels and 20 paylines, a Frost Queen wild and a Frozen Moon scatter that awards 8 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 20 paylines.",
         "Frost Queen substitutes for any regular symbol.",
         "Land 3 or more Frozen Moon symbols anywhere to trigger 8 free spins at 2x.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "5×3 reel grid",
@@ -1637,11 +2153,11 @@
       "tagline": "Ten desert paylines with a Genie wild and five bonus spins.",
       "description": "Ten desert paylines with a Genie wild and five bonus spins. This original 19X slot has 5 reels and 10 paylines, a Genie wild and a Lotus scatter that awards 5 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 10 paylines.",
         "Genie substitutes for any regular symbol.",
         "Land 3 or more Lotus symbols anywhere to trigger 5 free spins at 2x.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "5×3 reel grid",
@@ -1675,11 +2191,11 @@
       "tagline": "Twelve canopy paylines with a spirit wild and seven free spins.",
       "description": "Twelve canopy paylines with a spirit wild and seven free spins. This original 19X slot has 4 reels and 12 paylines, a Jungle Spirit wild and a Spirit Mask scatter that awards 7 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 12 paylines.",
         "Jungle Spirit substitutes for any regular symbol.",
         "Land 3 or more Spirit Mask symbols anywhere to trigger 7 free spins at 2x.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "4×3 reel grid",
@@ -1713,11 +2229,11 @@
       "tagline": "Twenty-five eclipse paylines and six 2x free spins.",
       "description": "Twenty-five eclipse paylines and six 2x free spins. This original 19X slot has 5 reels and 25 paylines, a Quetzal wild and a Eclipse Disc scatter that awards 6 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 25 paylines.",
         "Quetzal substitutes for any regular symbol.",
         "Land 3 or more Eclipse Disc symbols anywhere to trigger 6 free spins at 2x.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "5×3 reel grid",
@@ -1751,11 +2267,11 @@
       "tagline": "A fast three-reel, five-line hit with frequent neon payouts.",
       "description": "A fast three-reel, five-line hit with frequent neon payouts. This original 19X slot has 3 reels and 5 paylines, a Wild Cube wild. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 5 paylines.",
         "Wild Cube substitutes for any regular symbol.",
         "Wins settle instantly on the server.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "3×3 reel grid",
@@ -1788,11 +2304,11 @@
       "tagline": "Fifteen royal lines, a gilded joker and ten free spins.",
       "description": "Fifteen royal lines, a gilded joker and ten free spins. This original 19X slot has 5 reels and 15 paylines, a Gilded Joker wild and a Gilded Rose scatter that awards 10 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 15 paylines.",
         "Gilded Joker substitutes for any regular symbol.",
         "Land 3 or more Gilded Rose symbols anywhere to trigger 10 free spins at 2x.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "5×3 reel grid",
@@ -1826,11 +2342,11 @@
       "tagline": "Twenty titan paylines and eight free spins at a 3x multiplier.",
       "description": "Twenty titan paylines and eight free spins at a 3x multiplier. This original 19X slot has 5 reels and 20 paylines, a Titan's Wrath wild and a Gate Rune scatter that awards 8 free spins at 3x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 20 paylines.",
         "Titan's Wrath substitutes for any regular symbol.",
         "Land 3 or more Gate Rune symbols anywhere to trigger 8 free spins at 3x.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "5×3 reel grid",
@@ -1864,11 +2380,11 @@
       "tagline": "Twelve festival paylines with six 2x lantern free spins.",
       "description": "Twelve festival paylines with six 2x lantern free spins. This original 19X slot has 4 reels and 12 paylines, a Lucky Dragon wild and a Festival Drum scatter that awards 6 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 12 paylines.",
         "Lucky Dragon substitutes for any regular symbol.",
         "Land 3 or more Festival Drum symbols anywhere to trigger 6 free spins at 2x.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "4×3 reel grid",
@@ -1902,11 +2418,11 @@
       "tagline": "Ten glowing paylines and five crystal free spins.",
       "description": "Ten glowing paylines and five crystal free spins. This original 19X slot has 5 reels and 10 paylines, a Crystal Heart wild and a Cave Diamond scatter that awards 5 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 10 paylines.",
         "Crystal Heart substitutes for any regular symbol.",
         "Land 3 or more Cave Diamond symbols anywhere to trigger 5 free spins at 2x.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "5×3 reel grid",
@@ -1940,11 +2456,11 @@
       "tagline": "Twenty fiery paylines, a phoenix wild and eight 2x free spins.",
       "description": "Twenty fiery paylines, a phoenix wild and eight 2x free spins. This original 19X slot has 5 reels and 20 paylines, a Phoenix wild and a Sun Emblem scatter that awards 8 free spins at 2x. Every spin is generated and settled by the server and stored in your round history.",
       "howTo": [
-        "Set your coin stake and spin the reels.",
+        "Set your stake and spin the reels.",
         "Match paying symbols from the leftmost reel across any of the 20 paylines.",
         "Phoenix substitutes for any regular symbol.",
         "Land 3 or more Sun Emblem symbols anywhere to trigger 8 free spins at 2x.",
-        "Review every settled spin in your game activity. Settled in 19X tokens."
+        "Review every settled spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "5×3 reel grid",
@@ -1981,7 +2497,7 @@
         "Choose an outside bet, a dozen, a column or an exact number, then set your stake.",
         "Spin the server wheel; the winning number is generated once and recorded.",
         "Even-money bets pay 2x, dozens and columns pay 3x, and straight numbers pay 36x.",
-        "0 loses all outside bets but wins the zero straight. Settled in 19X tokens."
+        "0 loses all outside bets but wins the zero straight. Settled in your INR wallet."
       ],
       "features": [
         "Single-zero European wheel (0–36)",
@@ -2011,10 +2527,10 @@
       "integrationStatus": "playable_demo",
       "rtp": 95.7,
       "volatility": "Low",
-      "tagline": "An RNG table game built for 19X. Not a live dealer feed.",
-      "description": "An original 19X RNG table game. Choose a bet, play the round, and receive a server-generated result. This is not a live dealer or certified provider table.",
+      "tagline": "A classic blackjack table built for 19X.",
+      "description": "An original 19X RNG table game. Choose a bet, play the round, and receive a server-generated result.",
       "howTo": [
-        "Set your coin stake and deal a hand. Dealer stands on soft 17.",
+        "Set your stake and deal a hand. Dealer stands on soft 17.",
         "Hit, stand, double down on any first two cards, or split a pair (up to four hands).",
         "Double down doubles your stake, draws exactly one card and ends that hand. Split aces receive one card each.",
         "Blackjack pays 3:2 on the original hand; other wins pay even money; equal totals push."
@@ -2052,7 +2568,7 @@
         "Choose player, banker, tie, player pair or banker pair and set your stake.",
         "The server deals two cards to each side and applies standard third-card rules.",
         "The hand closest to 9 wins; a tie pushes player and banker bets.",
-        "Winning bets pay the displayed odds. Settled in 19X tokens."
+        "Winning bets pay the displayed odds. Settled in your INR wallet."
       ],
       "features": [
         "Eight-deck baccarat shoe",
@@ -2085,10 +2601,10 @@
       "tagline": "A game-show wheel with a 10x top segment and 24 pockets.",
       "description": "A game-show wheel with a 10x top segment and 24 pockets. The wheel has 24 segments with multipliers from 0x to 10x. The server selects the segment for each spin and the wheel animation replays that recorded result.",
       "howTo": [
-        "Set your coin stake.",
+        "Set your stake.",
         "Spin the wheel; the server selects the winning segment.",
         "A non-zero segment credits your stake multiplied by that segment.",
-        "Review every spin in your game activity. Settled in 19X tokens."
+        "Review every spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "24-segment multiplier wheel",
@@ -2121,10 +2637,10 @@
       "tagline": "Player versus dealer Texas Hold'em with a shared five-card board.",
       "description": "Player versus dealer Texas Hold'em with a shared five-card board. You receive two hole cards; five community cards and the dealer's two cards are dealt from a shuffled deck. Your best five-card hand from seven is compared with the dealer's. A win pays 1.95x; a tie pushes your ante.",
       "howTo": [
-        "Set your coin stake and deal the showdown.",
+        "Set your stake and deal the showdown.",
         "Two hole cards, a five-card board and the dealer's two cards are dealt from a single deck.",
         "Your best five-card hand from seven is compared with the dealer's.",
-        "A win pays 1.95x; a tie returns your stake. Settled in 19X tokens."
+        "A win pays 1.95x; a tie returns your stake. Settled in your INR wallet."
       ],
       "features": [
         "Player versus dealer",
@@ -2157,10 +2673,10 @@
       "tagline": "Three dice, eighteen total bets and calibrated triple payouts.",
       "description": "Three dice, eighteen total bets and calibrated triple payouts. Three dice are rolled by the server. Back big, small, odd, even, any triple, a specific triple, a single number or a total from 4 to 17. Each bet carries its own calibrated payout.",
       "howTo": [
-        "Choose a Sic Bo bet and set your coin stake.",
+        "Choose a Sic Bo bet and set your stake.",
         "The server rolls three dice and records the total.",
         "Big, small, odd and even bets lose on any triple; totals and triples settle on the exact dice.",
-        "Winning bets pay the displayed odds. Settled in 19X tokens."
+        "Winning bets pay the displayed odds. Settled in your INR wallet."
       ],
       "features": [
         "Three-dice server draw",
@@ -2196,7 +2712,7 @@
         "Choose player, banker, tie, player pair or banker pair and set your stake.",
         "The server deals two cards to each side and applies standard third-card rules.",
         "The hand closest to 9 wins; a tie pushes player and banker bets.",
-        "Winning bets pay the displayed odds. Settled in 19X tokens."
+        "Winning bets pay the displayed odds. Settled in your INR wallet."
       ],
       "features": [
         "Eight-deck baccarat shoe",
@@ -2227,12 +2743,12 @@
       "rtp": 95.44,
       "volatility": "Medium",
       "tagline": "Three virtual fixtures with home, draw and away markets.",
-      "description": "A virtual football matchday with three fixtures. Each fixture is simulated on the server with goals, a half-time score and a goal timeline. Back home, draw or away in your chosen fixture; the calibrated odds determine the payout.",
+      "description": "A virtual football matchday with three fixtures. Each fixture is generated on the server with goals, a half-time score and a goal timeline. Back home, draw or away in your chosen fixture; the calibrated odds determine the payout.",
       "howTo": [
         "Choose one of the three virtual fixtures.",
-        "Pick home, draw or away and set your coin stake.",
-        "The server simulates the 90 minutes, including half-time and goal times.",
-        "A winning pick pays the displayed odds. Settled in 19X tokens."
+        "Pick home, draw or away and set your stake.",
+        "The server generates the 90 minutes, including half-time and goal times.",
+        "A winning pick pays the displayed odds. Settled in your INR wallet."
       ],
       "features": [
         "3 virtual fixtures",
@@ -2263,12 +2779,12 @@
       "rtp": 95.47,
       "volatility": "High",
       "tagline": "Eight lanes. One electric finish.",
-      "description": "Eight lanes. One electric finish. This is a simulated speedway event with 8 virtual runners. The finishing order is generated by the server and the visual replay is driven by that recorded result.",
+      "description": "Eight lanes. One electric finish. A virtual speedway race with 8 runners. The finishing order is generated by the server and the visual replay is driven by that recorded result.",
       "howTo": [
-        "Pick a runner and set your coin stake.",
+        "Pick a runner and set your stake.",
         "Start the event — the server generates the official finishing order.",
         "A winning pick pays its listed odds, up to 32x.",
-        "Review the official result in your game activity. Settled in 19X tokens."
+        "Review the official result in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "8 virtual runners",
@@ -2298,12 +2814,12 @@
       "rtp": 96.23,
       "volatility": "High",
       "tagline": "Six hounds. One short dash.",
-      "description": "Six hounds. One short dash. This is a simulated greyhound racing event with 6 virtual runners. The finishing order is generated by the server and the visual replay is driven by that recorded result.",
+      "description": "Six hounds. One short dash. A virtual greyhound race with 6 runners. The finishing order is generated by the server and the visual replay is driven by that recorded result.",
       "howTo": [
-        "Pick a runner and set your coin stake.",
+        "Pick a runner and set your stake.",
         "Start the event — the server generates the official finishing order.",
         "A winning pick pays its listed odds, up to 25x.",
-        "Review the official result in your game activity. Settled in 19X tokens."
+        "Review the official result in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "6 virtual runners",
@@ -2333,12 +2849,12 @@
       "rtp": 95.46,
       "volatility": "Medium",
       "tagline": "Three virtual courts. Back a winner and watch the points stack up.",
-      "description": "A virtual basketball slate with three games. Each game is simulated quarter by quarter, with overtime if needed. Back the home or away side in your chosen fixture; calibrated odds determine the payout.",
+      "description": "A virtual basketball slate with three games. Each game is virtual quarter by quarter, with overtime if needed. Back the home or away side in your chosen fixture; calibrated odds determine the payout.",
       "howTo": [
         "Choose one of the three virtual games.",
-        "Pick the home or away side and set your coin stake.",
-        "The server simulates four quarters and overtime if required.",
-        "A winning pick pays the displayed odds. Settled in 19X tokens."
+        "Pick the home or away side and set your stake.",
+        "The server generates four quarters and overtime if required.",
+        "A winning pick pays the displayed odds. Settled in your INR wallet."
       ],
       "features": [
         "3 virtual games",
@@ -2368,12 +2884,12 @@
       "rtp": 95.48,
       "volatility": "Medium",
       "tagline": "Three best-of-three virtual ties. Back a player to win.",
-      "description": "A virtual tennis card with three best-of-three ties. Each match is simulated set by set, including tiebreaks. Back a player to win your chosen tie; calibrated odds determine the payout.",
+      "description": "A virtual tennis card with three best-of-three ties. Each match is virtual set by set, including tiebreaks. Back a player to win your chosen tie; calibrated odds determine the payout.",
       "howTo": [
         "Choose one of the three virtual ties.",
-        "Back a player and set your coin stake.",
-        "The server simulates the best-of-three match set by set.",
-        "A winning pick pays the displayed odds. Settled in 19X tokens."
+        "Back a player and set your stake.",
+        "The server generates the best-of-three match set by set.",
+        "A winning pick pays the displayed odds. Settled in your INR wallet."
       ],
       "features": [
         "3 virtual ties",
@@ -2405,10 +2921,10 @@
       "tagline": "Three by three. Twelve calls. One quick bingo hit.",
       "description": "Three by three. Twelve calls. One quick bingo hit. The card is 3×3 with numbers drawn from 1 to 30; the server calls 12 numbers. Complete one, two or three-plus lines for a line prize, or mark every cell for the full-house top prize.",
       "howTo": [
-        "Set your coin stake and buy a bingo card.",
+        "Set your stake and buy a bingo card.",
         "The server draws 12 numbers from 1 to 30.",
         "Complete any row, column or diagonal for a line prize; complete more lines for higher prizes.",
-        "Mark every cell for the full-house prize of 5,000x. Settled in 19X tokens."
+        "Mark every cell for the full-house prize of 5,000x. Settled in your INR wallet."
       ],
       "features": [
         "3×3 bingo card",
@@ -2441,10 +2957,10 @@
       "tagline": "A bigger neon card: four by four with twenty calls and ten win lines.",
       "description": "A bigger neon card: four by four with twenty calls and ten win lines. The card is 4×4 with numbers drawn from 1 to 40; the server calls 20 numbers. Complete one, two or three-plus lines for a line prize, or mark every cell for the full-house top prize.",
       "howTo": [
-        "Set your coin stake and buy a bingo card.",
+        "Set your stake and buy a bingo card.",
         "The server draws 20 numbers from 1 to 40.",
         "Complete any row, column or diagonal for a line prize; complete more lines for higher prizes.",
-        "Mark every cell for the full-house prize of 2,500x. Settled in 19X tokens."
+        "Mark every cell for the full-house prize of 2,500x. Settled in your INR wallet."
       ],
       "features": [
         "4×4 bingo card",
@@ -2477,10 +2993,10 @@
       "tagline": "Five cards. Hold what matters. Draw for the paytable.",
       "description": "A single-hand Jacks or Better video poker game. Receive five cards, choose which to hold, then draw replacements. Jacks or better returns the stake; premium hands pay up to 250x.",
       "howTo": [
-        "Set your coin stake and deal five cards.",
+        "Set your stake and deal five cards.",
         "Choose the cards to hold, then draw replacements.",
         "Jacks or better returns your stake; stronger hands pay up to 250x.",
-        "Review the settled hand in your game activity. Settled in 19X tokens."
+        "Review the settled hand in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "Five-card draw",
@@ -2515,7 +3031,7 @@
         "Choose red, black, zero or an exact number, then set your stake.",
         "Spin the TV wheel; the server selects the pocket.",
         "Winning colours pay 2x; zero and exact numbers pay 36x.",
-        "Review the spin in your game activity. Settled in 19X tokens."
+        "Review the spin in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "37-pocket colour wheel",
@@ -2548,10 +3064,10 @@
       "tagline": "Fire, water, earth or air. Choose your force and face the draw.",
       "description": "Fire, water, earth or air. Choose your force and face the draw. Four forces carry calibrated payouts: Fire 1.8x, Water 3.5x, Earth 7x, Air 25x. Pick one; the server draws the winning force from weights proportional to 1/payout.",
       "howTo": [
-        "Choose one elemental force and set your coin stake.",
+        "Choose one elemental force and set your stake.",
         "The server draws the winning force.",
         "If your force wins, your stake is paid at its displayed multiplier.",
-        "Review the result in your game activity. Settled in 19X tokens."
+        "Review the result in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "Four elemental picks",
@@ -2584,9 +3100,9 @@
       "description": "Fifteen virtual fixtures. Three outcomes each. One tiered pool ticket. Fifteen virtual fixtures, each with a home, draw or away result generated by the server. Choose 1, X or 2 for every fixture; six or more correct selections pay a tiered prize up to 120,000x for 15/15.",
       "howTo": [
         "Choose home, draw or away for all 15 fixtures.",
-        "Set your coin stake and submit your pool ticket.",
+        "Set your stake and submit your pool ticket.",
         "The server generates the 15 results and counts your correct selections.",
-        "Prizes follow the 6–15 correct tiers. Settled in 19X tokens."
+        "Prizes follow the 6–15 correct tiers. Settled in your INR wallet."
       ],
       "features": [
         "15 virtual fixtures",
@@ -2620,9 +3136,9 @@
       "description": "Six numbers from thirty-six. Match two or more for a tiered prize. Choose six different numbers from 1 to 36. The server draws six winning numbers; two or more matches pay a tiered prize, with 50,000x for all six.",
       "howTo": [
         "Pick six different numbers from 1 to 36.",
-        "Set your coin stake and start the draw.",
+        "Set your stake and start the draw.",
         "The server draws six winning numbers and settles matching tiers.",
-        "Review the draw in your game activity. Settled in 19X tokens."
+        "Review the draw in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "6/36 number draw",
@@ -2654,10 +3170,10 @@
       "tagline": "Scratch for gold bars and crowns in a nine-cell vault card.",
       "description": "Scratch for gold bars and crowns in a nine-cell vault card. Every card has 9 cells generated by the server. Match three or more of a prize symbol to win the best matching payout on the card.",
       "howTo": [
-        "Set your coin stake and buy a card.",
+        "Set your stake and buy a card.",
         "Scratch the cells to reveal the server-generated symbols.",
         "Match three or more of Gold Bar, Crown, Gold Coin to win that symbol's prize.",
-        "The best matching prize on the card is paid automatically. Settled in 19X tokens."
+        "The best matching prize on the card is paid automatically. Settled in your INR wallet."
       ],
       "features": [
         "9-cell scratch card",
@@ -2687,13 +3203,13 @@
       "integrationStatus": "playable_demo",
       "rtp": 95.79,
       "volatility": "Low",
-      "tagline": "A lucky nine-cell scratch card with clovers, stars and coins.",
-      "description": "A lucky nine-cell scratch card with clovers, stars and coins. Every card has 9 cells generated by the server. Match three or more of a prize symbol to win the best matching payout on the card.",
+      "tagline": "A lucky nine-cell scratch card with clovers, stars and INR.",
+      "description": "A lucky nine-cell scratch card with clovers, stars and INR. Every card has 9 cells generated by the server. Match three or more of a prize symbol to win the best matching payout on the card.",
       "howTo": [
-        "Set your coin stake and buy a card.",
+        "Set your stake and buy a card.",
         "Scratch the cells to reveal the server-generated symbols.",
         "Match three or more of Four-Leaf Clover, Lucky Star, Lucky Coin to win that symbol's prize.",
-        "The best matching prize on the card is paid automatically. Settled in 19X tokens."
+        "The best matching prize on the card is paid automatically. Settled in your INR wallet."
       ],
       "features": [
         "9-cell scratch card",
@@ -2726,10 +3242,10 @@
       "tagline": "Aim for the rarest catch on the reef.",
       "description": "Aim for the rarest catch on the reef. Six targets carry calibrated payouts from 2x to 50x. Pick a target; the server selects the catch from weights proportional to 1/payout.",
       "howTo": [
-        "Choose a target and set your coin stake.",
+        "Choose a target and set your stake.",
         "The server selects the catch.",
         "If your target is selected, your stake is paid at its displayed multiplier.",
-        "Review the result in your game activity. Settled in 19X tokens."
+        "Review the result in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "Six calibrated targets",
@@ -2761,10 +3277,10 @@
       "tagline": "Track the rarest creature through the night woods.",
       "description": "Track the rarest creature through the night woods. Six targets carry calibrated payouts from 2x to 50x. Pick a target; the server selects the catch from weights proportional to 1/payout.",
       "howTo": [
-        "Choose a target and set your coin stake.",
+        "Choose a target and set your stake.",
         "The server selects the catch.",
         "If your target is selected, your stake is paid at its displayed multiplier.",
-        "Review the result in your game activity. Settled in 19X tokens."
+        "Review the result in your game activity. Settled in your INR wallet."
       ],
       "features": [
         "Six calibrated targets",
@@ -2783,86 +3299,230 @@
       "players": 1800,
       "sortOrder": 80,
       "maxWin": "50x"
+    },
+    {
+      "id": "andar-bahar",
+      "name": "Andar Bahar",
+      "category": "live-casino",
+      "provider": "19X Originals",
+      "playable": true,
+      "integrationStatus": "playable_demo",
+      "rtp": 96.5,
+      "volatility": "Low",
+      "tagline": "One joker card. Two sides. First match takes it.",
+      "description": "The classic Indian card game rebuilt as an instant 19X table. A joker card sets the rank, then cards are dealt alternately to Andar and Bahar until one side matches the joker rank. Back Andar at 1.87x or Bahar at 1.99x; every deal is generated from a shuffled 52-card deck on the server.",
+      "howTo": [
+        "Choose Andar or Bahar and set your stake.",
+        "The server draws a joker card and deals alternately to both sides.",
+        "The first side to match the joker rank wins.",
+        "Winning picks pay the displayed multiplier. Settled in your INR wallet."
+      ],
+      "features": [
+        "Single 52-card shuffled deck",
+        "Andar 1.87x and Bahar 1.99x",
+        "Full dealt-card sequence",
+        "Server-generated result",
+        "Round history"
+      ],
+      "theme": {
+        "from": "#4a2511",
+        "to": "#1c0d05",
+        "accent": "#f4b25f",
+        "icon": "spade"
+      },
+      "badge": "INDIAN FAVOURITE",
+      "featured": true,
+      "players": 5400,
+      "sortOrder": 81,
+      "maxWin": "1.99x"
+    },
+    {
+      "id": "teen-patti",
+      "name": "Teen Patti",
+      "category": "live-casino",
+      "provider": "19X Originals",
+      "playable": true,
+      "integrationStatus": "playable_demo",
+      "rtp": 96.5,
+      "volatility": "Low",
+      "tagline": "Three cards each. Player against dealer for the pot.",
+      "description": "A fast three-card Indian showdown. Player and dealer each receive three cards from a shuffled 52-card deck and the stronger Teen Patti hand wins. Back Player or Dealer at 1.93x; an exact tie returns your stake. Trail beats pure sequence, sequence, colour, pair and high card in order.",
+      "howTo": [
+        "Choose Player or Dealer and set your stake.",
+        "The server deals three cards to each side.",
+        "Hands are ranked Trail, Pure sequence, Sequence, Colour, Pair, High card.",
+        "A winning side pays 1.93x and an exact tie returns the stake. Settled in your INR wallet."
+      ],
+      "features": [
+        "52-card shuffled deck",
+        "Player vs dealer showdown",
+        "Standard Teen Patti hand ranking",
+        "Tie returns stake",
+        "Round history"
+      ],
+      "theme": {
+        "from": "#3b1452",
+        "to": "#170821",
+        "accent": "#f59bd1",
+        "icon": "club"
+      },
+      "badge": "ORIGINAL",
+      "featured": true,
+      "players": 6200,
+      "sortOrder": 82,
+      "maxWin": "1.93x"
+    },
+    {
+      "id": "dragon-tiger",
+      "name": "Dragon Tiger",
+      "category": "live-casino",
+      "provider": "19X Originals",
+      "playable": true,
+      "integrationStatus": "playable_demo",
+      "rtp": 96.5,
+      "volatility": "Medium",
+      "tagline": "One card each. Dragon, Tiger or Tie.",
+      "description": "A single-card showdown between Dragon and Tiger. Each side receives one card from a 52-card deck; the higher rank wins, and equal ranks form a Tie. Dragon and Tiger pay 2.09x, while a winning Tie pick pays 12.55x. Every draw is recorded on the server.",
+      "howTo": [
+        "Choose Dragon, Tiger or Tie and set your stake.",
+        "The server draws one card each for Dragon and Tiger.",
+        "The higher card wins; equal ranks form a Tie.",
+        "Winning picks pay 2.09x (Dragon/Tiger) or 12.55x (Tie). Settled in your INR wallet."
+      ],
+      "features": [
+        "Single card each",
+        "Dragon and Tiger at 2.09x",
+        "Tie at 12.55x",
+        "Server-generated draw",
+        "Round history"
+      ],
+      "theme": {
+        "from": "#5a1414",
+        "to": "#1f0707",
+        "accent": "#ffb347",
+        "icon": "crown"
+      },
+      "badge": "FAST TABLE",
+      "featured": true,
+      "players": 5900,
+      "sortOrder": 83,
+      "maxWin": "12.55x"
+    },
+    {
+      "id": "seven-up-down",
+      "name": "7 Up 7 Down",
+      "category": "dice",
+      "provider": "19X Originals",
+      "playable": true,
+      "integrationStatus": "playable_demo",
+      "rtp": 96.38,
+      "volatility": "Medium",
+      "tagline": "Two dice. Will the total be up, down or exactly seven?",
+      "description": "Call the two-dice total: 7 Up (8 to 12) pays 2.31x, 7 Down (2 to 6) pays 2.31x, and an exact total of 7 pays 5.79x. Both dice are rolled by the 19X server and the result is stored in your round history.",
+      "howTo": [
+        "Choose 7 Up, 7 Down or 7 and set your stake.",
+        "The server rolls two six-sided dice.",
+        "Totals 8-12 are 7 Up, 2-6 are 7 Down, and 7 is exact Seven.",
+        "Winning picks pay 2.31x or 5.79x. Settled in your INR wallet."
+      ],
+      "features": [
+        "Two server-rolled dice",
+        "Up and Down at 2.31x",
+        "Exact Seven at 5.79x",
+        "Instant settlement",
+        "Round history"
+      ],
+      "theme": {
+        "from": "#123d3a",
+        "to": "#071b1a",
+        "accent": "#63e6d2",
+        "icon": "dice"
+      },
+      "badge": "QUICK PLAY",
+      "featured": true,
+      "players": 4700,
+      "sortOrder": 84,
+      "maxWin": "5.79x"
     }
   ],
   "promotions": [
     {
       "id": "p1",
-      "title": "Internal QR Token Deposits",
+      "title": "Instant UPI Deposits",
       "kicker": "INSTANT TOP-UP",
-      "description": "Generate a payment QR inside 19xbet365, pay the exact amount with any UPI app, and receive tokens 1:1 once the payment is verified. New players deposit first, then play.",
+      "description": "Scan the payment QR on the Deposit page, pay the exact INR amount with any UPI app, and submit the UTR. Your wallet is credited in INR once the payment is verified. New players add money first, then play.",
       "type": "welcome",
       "badge": "QR PAY",
       "theme": "lime",
       "endsAt": null,
       "cta": "Open deposit QR",
-      "terms": "Tokens are credited 1:1 after QR payment verification. Bank withdrawals require KYC, a 3x wagering turnover of your deposited amount, and Master Admin approval.",
-      "prize": "1 token = INR 1"
+      "terms": "UPI QR payments are credited to your wallet in INR after verification. Bank withdrawals are paid after admin approval.",
+      "prize": "1:1 wallet credit"
     },
     {
       "id": "p2",
       "title": "Crash Orbit: Altitude Week",
       "kicker": "TOURNAMENT · LIVE",
-      "description": "The ten highest cash-out multipliers this week share a 250,000 coin prize pool.",
+      "description": "The five highest completed Crash Orbit round multipliers this week share a 250,000 INR prize pool.",
       "type": "tournament",
       "badge": "25 HOURS LEFT",
       "theme": "cyan",
       "endsAt": "2026-11-25T13:40:00.000Z",
       "cta": "View tournament",
-      "terms": "Open to registered players aged 18+. Minimum qualifying stake 50 coins. Leaderboard is based on the highest completed cash-out multiplier.",
-      "prize": "250,000 coins"
+      "terms": "Open to registered players aged 18+. Leaderboard ranks by the highest completed round multiplier (minimum qualifying round stake ₹10). The prize pool is paid automatically to the top five when the tournament ends: 40%, 25%, 15%, 12% and 8%.",
+      "prize": "250,000 INR"
     },
     {
       "id": "p3",
-      "title": "Weekend Multiplier",
-      "kicker": "CASINO",
-      "description": "Play any 19X Originals game on Saturday or Sunday and collect a 10% coin top-up on net losses.",
-      "type": "casino",
-      "badge": "SAT & SUN",
+      "title": "System Bet Builder",
+      "kicker": "SPORTSBOOK 2.0",
+      "description": "Build 2/3, 2/4 or 3/4 system bets across 19X Sports. Every winning combination is settled as its own ticket.",
+      "type": "sports",
+      "badge": "NEW",
       "theme": "violet",
       "endsAt": "2026-11-28T12:40:00.000Z",
-      "cta": "Explore originals",
-      "terms": "Maximum top-up 1,000 tokens per day. Bonus tokens follow the same 3x wagering rule before bank withdrawal.",
-      "prize": "10% back"
+      "cta": "Open sportsbook",
+      "terms": "Each system ticket stakes the shown amount per combination. Standard 19X Sports pricing, settlement and cash-out rules apply.",
+      "prize": "Multi-ticket payouts"
     },
     {
       "id": "p4",
-      "title": "Prediction Points",
-      "kicker": "SPORTS",
-      "description": "Build a five-selection football accumulator and earn double loyalty points when all five settle as winners.",
+      "title": "Cash Out Control",
+      "kicker": "LIVE SPORTSBOOK",
+      "description": "Take an early cash-out on eligible open 19X Sports tickets. The offer moves with the live score and locks when you confirm.",
       "type": "sports",
-      "badge": "DOUBLE XP",
+      "badge": "LIVE",
       "theme": "gold",
       "endsAt": "2026-12-01T12:40:00.000Z",
-      "cta": "View football",
-      "terms": "Minimum combined odds 3.00. Token stakes only. Loyalty points are promotional.",
-      "prize": "2× XP"
+      "cta": "Open my bets",
+      "terms": "Cash out is offered at 19X discretion while markets are open. The quoted amount is credited immediately on confirmation and the ticket closes.",
+      "prize": "Early settlement"
     },
     {
       "id": "p5",
       "title": "Mines Vault: Deep Run",
       "kicker": "TOURNAMENT · STARTS SOON",
-      "description": "Clear the most tiles without a bust. The top 50 vault runners win from a 100,000 coin pool.",
+      "description": "The five highest completed Mines Vault round multipliers share a 100,000 INR prize pool.",
       "type": "tournament",
-      "badge": "STARTS FRIDAY",
+      "badge": "STARTS SOON",
       "theme": "emerald",
       "endsAt": "2026-11-26T12:40:00.000Z",
       "cta": "Open Mines Vault",
-      "terms": "Each round is recorded. Leaderboard ranks by total tiles cleared across qualifying rounds.",
-      "prize": "100,000 coins"
+      "terms": "Leaderboard ranks by the highest completed round multiplier (minimum qualifying round stake ₹10). The prize pool is paid automatically to the top five when the tournament ends: 40%, 25%, 15%, 12% and 8%.",
+      "prize": "100,000 INR"
     },
     {
       "id": "p6",
       "title": "Bring a Friend",
       "kicker": "REFERRALS",
-      "description": "Invite a friend to 19xbet365. You both receive 1,000 coins after their first game round.",
+      "description": "Invite a friend to 19xbet365. You both receive 1,000 INR after their first game round.",
       "type": "referral",
       "badge": "BOTH WIN",
       "theme": "rose",
       "endsAt": null,
       "cta": "Get your invite code",
-      "terms": "Referrals do not grant administrative access. One reward per verified new account. Reward tokens follow the 3x wagering rule before bank withdrawal.",
-      "prize": "1,000 tokens each"
+      "terms": "Referrals do not grant administrative access. One reward per new account. Reward INR credits can be withdrawn to your bank after admin approval.",
+      "prize": "1,000 INR each"
     }
   ],
   "tournaments": [
@@ -2871,8 +3531,8 @@
       "name": "Crash Orbit: Altitude Week",
       "gameId": "crash-orbit",
       "prizePool": 250000,
-      "startsAt": "2026-11-21T12:40:00.000Z",
-      "endsAt": "2026-11-25T13:40:00.000Z",
+      "startsAt": "2026-12-18T14:24:47.236Z",
+      "endsAt": "2026-12-25T14:24:47.236Z",
       "status": "live",
       "participants": 18427,
       "leaderboard": [
@@ -2903,8 +3563,8 @@
       "name": "Mines Vault: Deep Run",
       "gameId": "mines-vault",
       "prizePool": 100000,
-      "startsAt": "2026-11-26T12:40:00.000Z",
-      "endsAt": "2026-11-29T12:40:00.000Z",
+      "startsAt": "2026-12-22T14:24:47.236Z",
+      "endsAt": "2026-12-27T14:24:47.236Z",
       "status": "upcoming",
       "participants": 9320,
       "leaderboard": []
@@ -2914,8 +3574,8 @@
       "name": "Nova Fruits Harvest",
       "gameId": "nova-fruits",
       "prizePool": 75000,
-      "startsAt": "2026-11-19T12:40:00.000Z",
-      "endsAt": "2026-12-04T12:40:00.000Z",
+      "startsAt": "2026-12-17T14:24:47.236Z",
+      "endsAt": "2026-12-30T14:24:47.236Z",
       "status": "live",
       "participants": 6120,
       "leaderboard": [
@@ -2946,8 +3606,8 @@
       "name": "19X Sports Predictor",
       "gameId": null,
       "prizePool": 500000,
-      "startsAt": "2026-11-23T12:40:00.000Z",
-      "endsAt": "2026-12-06T12:40:00.000Z",
+      "startsAt": "2026-12-19T14:24:47.236Z",
+      "endsAt": "2027-01-01T14:24:47.236Z",
       "status": "live",
       "participants": 42321,
       "leaderboard": [
@@ -2979,19 +3639,19 @@
       "slug": "getting-started",
       "title": "Getting started with 19xbet365",
       "category": "Account",
-      "body": "19xbet365 is a token-based games and sports platform. Create an account, open Add tokens, generate a payment QR and pay the exact INR amount shown with any UPI app. Submit the UTR from your payment app; once the payment is verified the same number of tokens is credited to your wallet and you can play. New accounts start with an empty wallet."
+      "body": "19xbet365 is an INR wallet gaming and sports platform. Create an account, open Add money, scan the payment QR and pay the exact INR amount shown with any UPI app. Submit the UTR from your payment app; once the payment is verified the same amount is credited to your wallet in Indian Rupees and you can play. New accounts start with an empty wallet."
     },
     {
       "slug": "coins",
-      "title": "How tokens work",
+      "title": "How your INR wallet works",
       "category": "Wallet",
-      "body": "Tokens are the balance used on 19xbet365 at 1 token = INR 1. Generate a payment QR for the amount you want, pay it with UPI, and submit the UTR. Verified payments credit the paid amount to your wallet immediately. Every stake, payout, deposit and withdrawal is recorded in your wallet history. Bank withdrawals require a 3x wagering turnover of your total deposited amount and Master Admin approval."
+      "body": "Your wallet balance is held in Indian Rupees (INR). Open Add money, scan the UPI payment QR, pay the exact amount and submit the UTR. Verified payments credit the paid amount to your wallet. Every stake, payout, deposit and withdrawal is recorded in your wallet history. Bank withdrawals are reviewed and paid after admin approval; no identity-document step is required to request one."
     },
     {
       "slug": "placing-a-bet",
       "title": "Placing a sports bet",
       "category": "Sports",
-      "body": "Open any sport, choose a match, then tap one of the odds buttons to add a selection to your bet slip. Enter a stake and confirm. A single selection creates a single bet; two or more create an accumulator. All bets use tokens and are limited to demo fixtures."
+      "body": "Open Sports, choose a 19X Sports event, then tap an odds button to add a selection to your bet slip. Enter a stake and confirm. One selection places a single; two or more can be placed as an accumulator, multiple singles or a 2/3, 3/4 system where every winning combination settles as its own ticket. Eligible open tickets can be cashed out early from My bets. Stakes and returns settle in INR in your wallet."
     },
     {
       "slug": "cash-out",
@@ -3003,37 +3663,43 @@
       "slug": "provably-fair",
       "title": "How outcomes are generated",
       "category": "Fairness",
-      "body": "Playable 19X Originals rounds are generated on the server using cryptographically secure random values. The client never decides an outcome. Completed rounds are recorded in your activity history. No third-party provider session or certified live-dealer feed is connected."
+      "body": "Playable 19X Originals rounds are generated on the server using cryptographically secure random values. The client never decides an outcome. Completed rounds are recorded in your activity history and settled rounds are immutable. Real live cricket and sports scores are attributed to ESPN and kept separate from 19X Sports events."
     },
     {
       "slug": "responsible-play",
       "title": "Responsible play tools",
       "category": "Safety",
-      "body": "Use Responsible Gaming in your account to set a daily wager limit, a session reminder, a cool-off period, or a self-exclusion. Deposit only what you can afford to lose. Withdrawal eligibility requires a 3x wagering turnover of your deposited amount."
+      "body": "Use Responsible Gaming in your account to set a daily wager limit, a session limit, reality-check reminders, a cool-off period or self-exclusion. Deposit only what you can afford to lose. Bank withdrawals can be requested from your available wallet balance and are paid after admin approval."
     },
     {
       "slug": "verification",
-      "title": "Account verification and security",
+      "title": "Account security",
       "category": "Security",
-      "body": "Keep your password private. 19xbet365 staff will never ask for your password or a one-time code. You can review active sessions and sign out other devices from Security settings. Identity verification is required before a bank withdrawal can be requested."
+      "body": "Keep your password private. 19xbet365 staff will never ask for your password or a one-time code. You can enable two-factor authentication, review active sessions and sign out other devices from Security settings. No identity-document step is required to request a bank withdrawal."
     },
     {
       "slug": "referrals",
       "title": "Inviting friends",
       "category": "Account",
-      "body": "Share your referral code from your profile. Referral rewards are credited as tokens after the referred player completes their first qualifying round. Referring a player never grants administrative access."
+      "body": "Share your referral code from your profile. Referral rewards are credited as INR after the referred player completes their first qualifying round. Referring a player never grants administrative access."
     },
     {
       "slug": "providers",
-      "title": "19X Originals and certified providers",
+      "title": "19X Originals and game fairness",
       "category": "Games",
-      "body": "All 55 catalogue games are 19X Originals: slots, crash, instant, bingo, video poker, TV games, Toto, Lotto, scratch cards, fishing and RNG table games. They are generated and settled by the 19xbet365 server and can be played with tokens. No third-party provider session, live-dealer feed, or independently certified game maths is connected. Game pages state this plainly and never present an original RNG title as a certified provider game."
+      "body": "All 59 catalogue games are 19X Originals: slots, crash, instant, bingo, video poker, TV games, Toto, Lotto, scratch cards, fishing, RNG table games and Indian card favourites Andar Bahar, Teen Patti, Dragon Tiger and 7 Up 7 Down. They are generated and settled by the 19xbet365 server and played with your INR wallet. Game rules, RTP metadata and how-to-play guides are shown on every game page."
+    },
+    {
+      "slug": "sportsbook-bet-types",
+      "title": "Sportsbook bet types, live odds and cash out",
+      "category": "Sports",
+      "body": "19X Sports prices 1X2, Double Chance, Draw No Bet, totals, Both Teams to Score, team totals, odd/even and Correct Score markets on football events, plus 1X2, Double Chance, Draw No Bet and totals on other 3-way sports. Live prices move with the score and match clock. Choose Accumulator, Multiple singles or System (for example 2/3) in the bet slip; a system bet stakes the shown amount on each combination. Cash out is offered on eligible open bets in My bets and the bet slip My open bets tab, and the quoted amount is credited immediately when you confirm."
     },
     {
       "slug": "support",
       "title": "Contacting support",
       "category": "Support",
-      "body": "Open a support ticket from the Help Centre with your account email and a clear description. For security, never include your password or full bank account number in a support ticket."
+      "body": "Message support directly on WhatsApp or email from the Support page, or sign in and open a ticket with your account email and a clear description. For security, never include your password or full bank account number in a support message."
     }
   ]
 }

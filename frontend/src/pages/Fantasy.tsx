@@ -145,7 +145,7 @@ export function FantasyPage() {
             <div><strong>Captain &amp; vice</strong><span>Captain scores 2×, vice-captain 1.5×. They must be in your XI.</span></div>
             <div><strong>Settlement</strong><span>Leaderboard is ordered by points; earlier entry wins an exact score tie.</span></div>
             <div><strong>Cancellation</strong><span>If a contest is cancelled before settlement, every entry is refunded.</span></div>
-            <div><strong>Paid contests</strong><span>Entry fees are paid from your wallet, credited 1:1 from verified QR deposits. Bank withdrawals require KYC, 3× wagering and admin approval.</span></div>
+            <div><strong>Paid contests</strong><span>Entry fees are paid from your wallet balance, funded by verified UPI QR deposits. Bank withdrawals are paid after admin approval.</span></div>
           </div>
         </section>
       </div>

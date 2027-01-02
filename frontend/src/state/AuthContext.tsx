@@ -22,8 +22,6 @@ interface AuthValue {
   cancelTwoFactor: () => Promise<void>;
   register: (payload: { email: string; password: string; displayName: string; referralCode?: string; marketingOptIn?: boolean }) => Promise<Account>;
   requestPasswordReset: (email: string) => Promise<{ mode: "firebase" | "legacy"; message: string }>;
-  sendVerificationEmail: () => Promise<void>;
-  refreshEmailVerification: () => Promise<Account>;
   logout: () => Promise<void>;
   updateUser: (patch: Partial<Account>) => void;
   refresh: () => Promise<void>;
@@ -263,9 +261,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw new Error(firebaseErrorMessage(error));
       }
       if (credential) {
-        const { sendEmailVerification, updateProfile } = await import("firebase/auth");
+        const { updateProfile } = await import("firebase/auth");
         await updateProfile(credential.user, { displayName: payload.displayName }).catch(() => {});
-        await sendEmailVerification(credential.user, firebaseActionSettings()).catch(() => {});
         const data = await api.firebaseLogin(await credential.user.getIdToken(), {
           displayName: payload.displayName,
           referralCode: payload.referralCode,
@@ -303,36 +300,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { mode: "legacy" as const, message: "If that email is registered, support will assist with the reset." };
   }, []);
 
-  const sendVerificationEmail = useCallback(async () => {
-    const auth = await getFirebaseAuth();
-    if (!auth?.currentUser) throw new Error("Sign in with a verified secure identity to resend the email.");
-    const { sendEmailVerification } = await import("firebase/auth");
-    try {
-      await sendEmailVerification(auth.currentUser, firebaseActionSettings());
-    } catch (error) {
-      throw new Error(firebaseErrorMessage(error));
-    }
-  }, []);
-
-  const refreshEmailVerification = useCallback(async () => {
-    const auth = await getFirebaseAuth();
-    if (!auth?.currentUser) throw new Error("Sign in with a verified secure identity first.");
-    await auth.currentUser.reload();
-    if (!auth.currentUser.emailVerified) {
-      throw new Error("Your email is not verified yet. Open the link we sent, then try again.");
-    }
-    const data = await api.firebaseLogin(await auth.currentUser.getIdToken(true));
-    if (data.requiresTwoFactor && data.challengeToken) {
-      setPending({ challengeToken: data.challengeToken, firebase: true });
-      throw new Error("Two-factor verification is required. Sign in again with your authenticator code.");
-    }
-    if (!data.user) throw new Error("Secure sign-in did not return an account.");
-    window.localStorage.setItem(FIREBASE_SESSION_MARKER, "1");
-    setUser(data.user);
-    emitAuthEvent("login");
-    return data.user;
-  }, []);
-
   const logout = useCallback(async () => {
     if (window.localStorage.getItem(FIREBASE_SESSION_MARKER) === "1") {
       const auth = await getFirebaseAuth();
@@ -356,11 +323,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isStaff: !!user && ["master_admin", "admin", "sub_admin", "agent"].includes(user.role),
     isMaster: user?.role === "master_admin",
     login, pendingTwoFactor: pending !== null, verifyTwoFactor, cancelTwoFactor,
-    register, requestPasswordReset, sendVerificationEmail, refreshEmailVerification,
-    logout, updateUser, refresh
+    register, requestPasswordReset, logout, updateUser, refresh
   }), [
     user, loading, login, pending, verifyTwoFactor, cancelTwoFactor, register, requestPasswordReset,
-    sendVerificationEmail, refreshEmailVerification, logout, updateUser, refresh
+    logout, updateUser, refresh
   ]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -123,7 +123,7 @@ async function audit(route, name) {
   const r = report[name || route];
   console.log(`${name || route} | h1=${(r.h1 || "").slice(0, 34)} | light=${r.lightCount} low=${r.lowCount} over=${r.docOver} | ${r.light?.[0]?.el || ""}`);
 }
-const publicRoutes = ["/", "/sports", "/live", "/fantasy", "/casino", "/live-casino", "/slots", "/instant", "/bingo", "/poker", "/tv-games", "/lotto", "/toto", "/scratch-cards", "/hunting-fishing", "/other-games", "/quick-play", "/esports", "/virtuals", "/results", "/statistics", "/promotions", "/tournaments", "/search", "/help", "/about", "/terms", "/privacy", "/responsible-gaming", "/bonus-terms", "/cookies", "/aml", "/affiliates", "/login", "/register", "/forgot-password", "/game/nova-fruits", "/game/crash-orbit", "/game/seven-up-down", "/game/andar-bahar", "/game/holdem-prime", "/game/sicbo-nova", "/game/plinko-drop", "/game/keno-blitz"];
+const publicRoutes = ["/", "/sports", "/live", "/fantasy", "/casino", "/live-casino", "/slots", "/instant", "/bingo", "/poker", "/tv-games", "/lotto", "/toto", "/scratch-cards", "/hunting-fishing", "/other-games", "/quick-play", "/esports", "/virtuals", "/results", "/statistics", "/promotions", "/tournaments", "/search", "/help", "/support", "/about", "/terms", "/privacy", "/responsible-gaming", "/bonus-terms", "/cookies", "/aml", "/affiliates", "/login", "/register", "/forgot-password", "/game/nova-fruits", "/game/crash-orbit", "/game/seven-up-down", "/game/andar-bahar", "/game/holdem-prime", "/game/sicbo-nova", "/game/plinko-drop", "/game/keno-blitz"];
 for (const r of publicRoutes) await audit(r);
 // live match detail if available
 await go("/live");
@@ -140,7 +140,7 @@ await page.getByPlaceholder("Your password").fill("19X#2026");
 await page.getByRole("button", { name: /^Sign in/i }).click();
 await page.waitForTimeout(2200);
 console.log("login url", page.url(), "token?", await page.evaluate(() => !!localStorage.getItem("19x_token") || Object.keys(localStorage).join(",")));
-for (const r of ["/account", "/account/profile", "/account/wallet", "/account/deposit", "/account/withdraw", "/account/verification", "/account/bets", "/account/activity", "/account/notifications", "/account/security", "/account/referrals", "/account/responsible", "/support"]) await audit(r);
+for (const r of ["/account", "/account/profile", "/account/wallet", "/account/deposit", "/account/withdraw", "/account/bets", "/account/activity", "/account/notifications", "/account/security", "/account/referrals", "/account/responsible", "/support"]) await audit(r);
 await page.screenshot({ path: `${OUT}/audit-account-last.png` });
 
 // logout + admin

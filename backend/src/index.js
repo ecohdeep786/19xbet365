@@ -21,7 +21,6 @@ import gameRoutes from "./routes/games.js";
 import depositRoutes from "./routes/deposits.js";
 import fantasyRoutes from "./routes/fantasy.js";
 import adminFantasyRoutes from "./routes/adminFantasy.js";
-import verificationRoutes from "./routes/verification.js";
 import withdrawalRoutes from "./routes/withdrawals.js";
 import adminComplianceRoutes from "./routes/adminCompliance.js";
 import adminRoutes from "./routes/admin.js";
@@ -152,7 +151,6 @@ app.use("/api/bets", betRoutes);
 app.use("/api/games", gameRoutes);
 app.use("/api/deposits", depositRoutes);
 app.use("/api/fantasy", fantasyRoutes);
-app.use("/api/verification", verificationRoutes);
 app.use("/api/withdrawals", withdrawalRoutes);
 app.use("/api/admin/fantasy", adminFantasyRoutes);
 app.use("/api/admin/compliance", adminComplianceRoutes);
@@ -213,7 +211,7 @@ server.listen(config.port, config.host, () => {
   if (config.allowLoopbackDatabase || config.allowLocalOrigin || config.allowInsecureCookie) {
     console.warn("[19xbet365] Local rehearsal overrides are active. Do not use these flags on the public deployment.");
   }
-  console.log("[19xbet365] INR gaming platform active: internal QR deposits credit 1:1; withdrawals require KYC, 3x wagering and Master Admin approval.");
+  console.log("[19xbet365] INR gaming platform active: QR deposits are credited after verification; bank withdrawals are paid after admin approval.");
   if (config.demoSettlementEnabled) startDemoSettlementWorker();
   startFantasyWorker();
   startLiveFeedWorker();

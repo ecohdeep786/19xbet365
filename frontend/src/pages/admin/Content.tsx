@@ -106,7 +106,7 @@ export function AdminContentPage() {
               <Field label="Active"><Select value={editingPromo.active === false ? "false" : "true"} onChange={(event) => setEditingPromo({ ...editingPromo, active: event.target.value === "true" })}><option value="true">Active</option><option value="false">Inactive</option></Select></Field>
             </div>
             <Field label="Terms"><Textarea rows={4} value={editingPromo.terms} onChange={(event) => setEditingPromo({ ...editingPromo, terms: event.target.value })} /></Field>
-            <div className="admin-fineprint"><Sparkles size={14} /> Promotions award cash rewards. Promotional rewards follow the same 3× wagering rule before bank withdrawal and cannot override KYC or Master Admin payout approval.</div>
+            <div className="admin-fineprint"><Sparkles size={14} /> Promotions award wallet credits in INR. Bank withdrawals are still reviewed and paid after admin approval.</div>
           </form>
         )}
       </Modal>

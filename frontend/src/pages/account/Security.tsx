@@ -191,7 +191,7 @@ export function AccountSecurity() {
           <div className="security-card-head"><span className="security-icon"><ShieldCheck size={19} /></span><div><h3>Sign-in protection</h3><span>How 19xbet365 protects this account.</span></div><Badge tone="lime">Active</Badge></div>
           <div className="security-card-body">
             <p>Passwords are stored as salted scrypt hashes. Sessions use an HttpOnly, SameSite cookie and repeated failed sign-ins are rate limited by account and IP.</p>
-            <Badge tone="outline">Email {user?.emailVerified ? "verified" : "not yet verified"}</Badge>
+            <Badge tone="outline">HttpOnly session cookie</Badge>
           </div>
         </section>
       </div>

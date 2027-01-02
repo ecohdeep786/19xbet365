@@ -40,6 +40,7 @@ export const config = {
   legacyRegistrationEnabled: truthy(process.env.LEGACY_REGISTRATION_ENABLED, !isProduction),
   firebaseProjectId: process.env.FIREBASE_PROJECT_ID || "xbet365-ab8fb",
   supportEmail: process.env.SUPPORT_EMAIL || "support@19xbet365.com",
+  supportWhatsapp: String(process.env.SUPPORT_WHATSAPP || "").replace(/[^\d]/g, "").slice(0, 15),
   settlementIntervalMs: Math.max(10_000, Number(process.env.DEMO_SETTLEMENT_INTERVAL_MS || 60_000)),
   demoSettlementEnabled: process.env.DEMO_SETTLEMENT !== "off"
 };

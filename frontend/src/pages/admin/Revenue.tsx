@@ -34,7 +34,7 @@ export function AdminRevenuePage() {
       <AdminHeader
         kicker="Finance & risk"
         title="Revenue & risk"
-        body="Gross gaming revenue, open liability, deposits and product mix across your authorized scope. Values are shown in INR (₹). UPI QR deposits are verified and credited to the player wallet in INR; bank withdrawals are paid manually after KYC, 3× wagering and Master Admin approval."
+        body="Gross gaming revenue, open liability, deposits and product mix across your authorized scope. Values are shown in INR (₹). UPI QR deposits are verified and credited to the player wallet; bank withdrawals are paid after admin approval."
         actions={<><AdminScopePill /><Button variant="secondary" size="sm" icon={<RefreshCcw size={15} />} onClick={load}>Refresh</Button></>}
       />
       {loading ? (
@@ -83,7 +83,7 @@ export function AdminRevenuePage() {
                 <div><strong>Outcomes are immutable</strong><span>RNG rounds and settled bets cannot be edited. Staff control catalogue availability, limits and settlement — not individual results.</span></div>
                 <div><strong>Open liability is visible</strong><span>Open sports exposure is the potential return if every open bet wins. Cap it with sports stake and payout limits.</span></div>
                 <div><strong>Bonus cost is separate</strong><span>Net gaming revenue subtracts ongoing promo, referral and deposit bonuses. Welcome allocations are shown separately.</span></div>
-                <div><strong>INR wallet & compliance</strong><span>UPI QR deposits credit the player wallet in INR after verification. Bank payouts require KYC, wagering verification and Master Admin approval.</span></div>
+                <div><strong>INR wallet & payouts</strong><span>UPI QR deposits credit the player wallet in INR after verification. Bank withdrawals are reviewed and paid after admin approval.</span></div>
               </div>
             </section>
           </div>

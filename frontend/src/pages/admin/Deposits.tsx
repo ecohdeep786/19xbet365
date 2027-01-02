@@ -152,7 +152,7 @@ export function AdminDepositsPage() {
       <AdminHeader
         kicker="Operations"
         title="QR deposit verification"
-        body="Verify UPI QR payment orders before funds are credited to the wallet in INR. Matching orders are credited automatically when a signed payment notification arrives; otherwise confirm the UTR and received amount against the collection account statement. Master Admin only."
+        body="Verify UPI QR payment orders before funds are credited to the wallet in INR. Matching orders are credited automatically when a signed payment notification arrives; otherwise confirm the UTR and received amount against the collection account statement. Admin approval is the only payment gate."
         actions={<Button variant="secondary" size="sm" icon={<RefreshCcw size={15} />} onClick={refreshAll}>Refresh</Button>}
       />
 
@@ -178,7 +178,7 @@ export function AdminDepositsPage() {
       <div className={classNames("admin-callout", verification.webhookConfigured ? "verified" : "")}>
         {verification.webhookConfigured ? <Zap size={17} /> : <ShieldAlert size={17} />}
         <div>
-          <strong>{verification.webhookConfigured ? "Automatic QR verification webhook is active." : "Manual verification is active."}</strong>
+          <strong>{verification.webhookConfigured ? "Automatic QR verification webhook is active." : "Manual admin verification is active."}</strong>
           <span>
             {verification.webhookConfigured
               ? "Signed payment notifications automatically credit matching pending orders. Use manual approval only for exceptions, mismatched amounts or delayed notifications."
@@ -210,7 +210,7 @@ export function AdminDepositsPage() {
                   </div>
                   {deposit.status === "approved" && (
                     <div className="deposit-admin-meta">
-                      <span><ShieldCheck size={13} /> Credited {vc(deposit.creditedAmount || deposit.amount)} · {deposit.verificationSource === "webhook" ? "automatic verification" : "Master Admin verification"} · {deposit.verifiedAt ? dateTime(deposit.verifiedAt) : ""}</span>
+                      <span><ShieldCheck size={13} /> Credited {vc(deposit.creditedAmount || deposit.amount)} · {deposit.verificationSource === "webhook" ? "automatic verification" : "admin verification"} · {deposit.verifiedAt ? dateTime(deposit.verifiedAt) : ""}</span>
                     </div>
                   )}
                   {deposit.reviewNote && <p className="deposit-admin-note">{deposit.status === "approved" ? "Verification" : "Review"}: {deposit.reviewNote}</p>}

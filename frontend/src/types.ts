@@ -22,7 +22,6 @@ export interface Account {
   twoFactorEnabled: boolean;
   marketingOptIn: boolean;
   authProvider?: "password" | "firebase";
-  emailVerified?: boolean;
   firebaseLinked?: boolean;
   suspendedReason: string | null;
   lastLoginAt: string | null;
@@ -695,20 +694,6 @@ export interface AdminFantasyDetail {
   scores: Record<string, number>;
 }
 
-export interface Verification {
-  id?: string;
-  status: "not_started" | "pending" | "approved" | "rejected";
-  legalName: string;
-  dateOfBirth: string;
-  country: string;
-  address: string;
-  documentType: string;
-  documentReference: string;
-  reviewNote: string;
-  submittedAt: string | null;
-  reviewedAt: string | null;
-}
-
 export interface WithdrawalRequest {
   id: string;
   amount: number;
@@ -725,39 +710,13 @@ export interface WithdrawalRequest {
   paidAt: string | null;
   paymentReference: string | null;
   reviewNote: string | null;
-  wageringRequired?: number;
-  wageringCompleted?: number;
-  depositTotal?: number;
-}
-
-export interface WageringProgress {
-  deposited: number;
-  required: number;
-  wagered: number;
-  remaining: number;
-  hasDeposit: boolean;
-  eligible: boolean;
-  gameWagered?: number;
-  sportsWagered?: number;
-  fantasyWagered?: number;
 }
 
 export interface WithdrawalConfig {
   enabled: boolean;
   min: number;
   max: number;
-  kycRequired: boolean;
-  kycStatus: string;
-  wagerMultiplier: number;
-  wagering: WageringProgress;
   canRequest: boolean;
-}
-
-export interface AdminVerification extends Omit<Verification, "id"> {
-  id: string;
-  accountId: string;
-  player: string;
-  email: string;
 }
 
 export interface AdminWithdrawal extends Omit<WithdrawalRequest, "destination"> {
@@ -772,11 +731,6 @@ export interface AdminWithdrawal extends Omit<WithdrawalRequest, "destination"> 
     accountNumber: string;
     ifscCode: string | null;
     upiId: string | null;
-  };
-  wagering: {
-    required: number;
-    completed: number;
-    depositTotal: number;
   };
   reviewNote: string | null;
 }

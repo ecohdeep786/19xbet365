@@ -124,7 +124,7 @@ export function MatchCentrePage() {
             {hasDraw && <OddsButton match={match} selection="draw" value={match.odds.draw} label="X" marketLabel="1X2" />}
             <OddsButton match={match} selection="away" value={match.odds.away} label="2" marketLabel="1X2" />
             <span className="mc-hero-note">
-              {finished ? "This event is settled. See completed markets below." : "Prices update with the 19X live tracker. Stake in INR from your verified wallet."}
+              {finished ? "This event is settled. See completed markets below." : "Prices update with the 19X live tracker. Stake in INR from your wallet."}
             </span>
           </div>
         </section>

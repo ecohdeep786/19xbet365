@@ -83,7 +83,7 @@ try {
   const { context: visitorCtx, page: visitor } = await openPage("visitor");
   await go(visitor, "/#/");
   const homeText = await txt(visitor);
-  check("home renders", /Play beyond|Live right now/i.test(homeText));
+  check("home renders", /Original games|Sportsbook markets/i.test(homeText));
   check("home shows UPI QR deposit message", /UPI QR deposits|Internal QR deposits/i.test(homeText), "QR trust band");
   check("home game count still present", /59/.test(homeText));
   await shot(visitor, "01-home-visitor");
@@ -206,21 +206,15 @@ try {
   await visitor.waitForSelector(".qr-verify-state", { timeout: 10000 });
   check("second QR order awaiting manual verification", /^19X-[A-Z0-9]{8}$/.test(ref2) && ref2 !== ref1, ref2);
 
-  // 5. KYC submission.
-  await go(visitor, "/#/account/verification");
-  await visitor.getByLabel(/Full legal name/).fill("Audit Player");
-  await visitor.getByLabel(/Date of birth/).fill("1994-05-12");
-  await visitor.getByLabel(/Country/).fill("India");
-  await visitor.getByLabel(/Document type/).selectOption("national_id");
-  await visitor.getByLabel(/Residential address/).fill("14 Meridian Street, Mumbai");
-  await visitor.getByLabel(/Document reference/).fill(`KYC-AUDIT-${stamp}`);
-  await visitor.getByRole("button", { name: /Submit verification/i }).click();
-  await visitor.waitForTimeout(1000);
-  check("KYC verification submitted", /under review|pending/i.test(await txt(visitor)), (await txt(visitor)).slice(0, 120));
-  await shot(visitor, "07-kyc-pending");
+  // 5. Withdrawals are open for admin approval immediately (no KYC or wagering step).
+  await go(visitor, "/#/account/withdraw");
+  await visitor.waitForSelector(".withdrawal-form", { timeout: 15000 });
+  const withdrawReadyText = await txt(visitor);
+  check("withdraw form available without KYC or wagering", /Admin approval required/i.test(withdrawReadyText) && !/KYC|Wagering/i.test(withdrawReadyText), withdrawReadyText.slice(0, 120));
+  await shot(visitor, "07-withdraw-ready");
   await visitorCtx.close();
 
-  // 6. Admin session 1: manual QR approval + KYC approval.
+  // 6. Admin session 1: manual QR approval + compliance page has no KYC tab.
   const { context: admin1Ctx, page: admin1 } = await openPage("admin1");
   await login(admin1, "admin@19xbet365.test", "19X#2026");
   await go(admin1, "/#/admin/deposits");
@@ -243,22 +237,18 @@ try {
   check("admin manual verification credits order", /Deposit verified|credited/i.test(adminToast), adminToast.slice(0, 160));
   const queueAfter = await txt(admin1);
   const row2After = admin1.locator(".deposit-admin-row").filter({ hasText: ref2 }).first();
-  check("admin order now shows credited with verification source", /Credited/i.test(await row2After.innerText()) && /Master Admin verification/i.test(await row2After.innerText()), (await row2After.innerText()).slice(0, 180));
+  check("admin order now shows credited with verification source", /Credited/i.test(await row2After.innerText()) && /admin verification/i.test(await row2After.innerText()), (await row2After.innerText()).slice(0, 180));
   await shot(admin1, "09-admin-deposit-credited");
 
   await go(admin1, "/#/admin/compliance");
-  await admin1.getByRole("button", { name: "KYC review" }).click();
-  await admin1.waitForTimeout(500);
-  const kycRow = admin1.locator(".compliance-row").filter({ hasText: email }).first();
-  check("admin sees KYC submission", (await kycRow.count()) > 0);
-  await kycRow.getByRole("button", { name: /^Approve$/ }).click();
-  await admin1.waitForTimeout(1100);
-  check("admin approves KYC", /approved/i.test(await admin1.locator(".compliance-row").filter({ hasText: email }).first().innerText()));
-  await shot(admin1, "10-admin-kyc-approved");
+  await admin1.waitForTimeout(600);
+  const complianceText = await txt(admin1);
+  check("admin compliance page is withdrawals-only", !/KYC review/i.test(complianceText) && /Bank withdrawals|Withdrawal requests/i.test(complianceText), complianceText.slice(0, 140));
+  await shot(admin1, "10-admin-withdrawals-review");
   await admin1Ctx.close();
 
   // -------------------------------------------------------------------------
-  // 7. Player session 2: balance 2,000 -> play -> wager 3x -> request withdrawal
+  // 7. Player session 2: balance 2,000 -> play -> request bank withdrawal
   // -------------------------------------------------------------------------
   const { context: player2Ctx, page: player2 } = await openPage("player2");
   await login(player2, email, password);
@@ -336,34 +326,18 @@ try {
   check("blackjack hand settles from the table UI", /Deal again|won|Dealer|Push|Bust/i.test(`${bjStage} ${await player2.locator(".game-control-grid").innerText()}`), bjStage.slice(-160).replace(/\n/g, " | "));
   await shot(player2, "12b-blackjack");
 
-  // Wager 6,000 tokens: 120 rounds x 50 on Limbo 1.2x.
-  const beforeWagerCfg = await player2.evaluate(async () => (await (await fetch("/api/withdrawals/config")).json()).config);
-  check("wagering requirement is 3x deposits before play", beforeWagerCfg.wagerMultiplier === 3 && beforeWagerCfg.wagering.required === 6000 && beforeWagerCfg.wagering.wagered < 6000, JSON.stringify(beforeWagerCfg.wagering));
-  const limboResult = await player2.evaluate(async () => {
-    let ok = 0; let last = null;
-    for (let i = 0; i < 120; i += 1) {
-      const res = await fetch("/api/games/limbo-velocity/play", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stake: 50, params: { target: 1.2 } })
-      });
-      if (!res.ok) return { ok, error: `${res.status} ${await res.text()}` };
-      last = await res.json();
-      ok += 1;
-    }
-    return { ok, balance: last?.balance };
-  }, null);
-  check("120 limbo rounds settled for turnover", limboResult.ok === 120, JSON.stringify(limboResult));
-  const afterWagerCfg = await player2.evaluate(async () => (await (await fetch("/api/withdrawals/config")).json()).config);
-  check("3x wagering unlocks withdrawal", afterWagerCfg.wagering.eligible === true && afterWagerCfg.wagering.wagered >= 6000 && afterWagerCfg.wagering.remaining === 0 && afterWagerCfg.kycStatus === "approved", JSON.stringify(afterWagerCfg.wagering));
-  state.balanceBeforeWithdrawal = afterWagerCfg.wagering ? await player2.evaluate(async () => (await (await fetch("/api/player/overview")).json()).user.balance) : null;
+  // Admin approval is the only withdrawal gate; no wagering step is required.
+  const withdrawCfg = await player2.evaluate(async () => (await (await fetch("/api/withdrawals/config")).json()).config);
+  check("withdrawal config allows request after admin approval only", withdrawCfg.enabled === true && withdrawCfg.canRequest === true && withdrawCfg.wagerMultiplier === undefined && withdrawCfg.wagering === undefined && withdrawCfg.kycStatus === undefined, JSON.stringify(withdrawCfg));
+  state.balanceBeforeWithdrawal = await player2.evaluate(async () => (await (await fetch("/api/player/overview")).json()).user.balance);
 
-  // Withdraw page: bank form visible after requirements.
+  // Withdraw page: bank form visible immediately.
   await go(player2, "/#/account/withdraw");
   await player2.waitForTimeout(700);
   const withdrawText = await txt(player2);
-  check("withdraw page shows unlocked wagering progress", /Wagering complete/i.test(withdrawText) && /Unlocked/i.test(withdrawText), withdrawText.match(/Wagering[^\n]*/)?.[0] || "");
+  check("withdraw form available without KYC or wagering", /Admin approval required/i.test(withdrawText) && !/KYC|Wagering/i.test(withdrawText), withdrawText.slice(0, 140));
   check("withdraw form collects full bank details", /Account holder name/i.test(withdrawText) && /Bank name/i.test(withdrawText) && /Confirm account number/i.test(withdrawText) && /IFSC code/i.test(withdrawText));
-  await shot(player2, "13-withdraw-unlocked");
+  await shot(player2, "13-withdraw-ready");
 
   await player2.getByLabel(/^Amount/).fill("500");
   await player2.getByLabel(/Account holder name/i).fill(bank.holder);
@@ -412,7 +386,7 @@ try {
   await go(player2, "/#/support");
   await player2.getByRole("tab", { name: "New ticket" }).click();
   await player2.getByPlaceholder("Short summary").fill("Money flow audit ticket");
-  await player2.getByPlaceholder(/Tell us what happened/i).fill("Testing the QR deposit, wagering and bank withdrawal journey as a real player.");
+  await player2.getByPlaceholder(/Describe the issue/i).fill("Testing the QR deposit and bank withdrawal journey as a real player.");
   await player2.getByRole("button", { name: /Open ticket/i }).click();
   await player2.waitForTimeout(900);
   check("support ticket opens", /Money flow audit ticket/i.test(await txt(player2)));
@@ -440,14 +414,14 @@ try {
   await admin2.waitForTimeout(800);
   const wdRow = admin2.locator(".compliance-row").filter({ hasText: email }).first();
   const wdText = await wdRow.innerText();
-  check("admin bank details are masked by default with wagering snapshot", wdText.includes(bank.holder) && wdText.includes(bank.bankName) && wdText.includes(bank.account.slice(-4)) && !wdText.includes(bank.account) && !wdText.includes(bank.upi) && /6,000/.test(wdText), wdText.replace(/\n/g, " | ").slice(0, 240));
+  check("admin bank details are masked by default", wdText.includes(bank.holder) && wdText.includes(bank.bankName) && wdText.includes(bank.account.slice(-4)) && !wdText.includes(bank.account) && !wdText.includes(bank.upi) && /500/.test(wdText), wdText.replace(/\n/g, " | ").slice(0, 240));
   await wdRow.getByRole("button", { name: /Reveal bank details/i }).click();
   await admin2.waitForSelector(".modal", { timeout: 5000 });
   await admin2.locator(".modal").getByPlaceholder(/Verifying payout account/i).fill("Payout verification QA");
   await admin2.locator(".modal").getByRole("button", { name: /Reveal details/i }).click();
   await admin2.waitForTimeout(900);
   const wdTextRevealed = await admin2.locator(".compliance-row").filter({ hasText: email }).first().innerText();
-  check("admin sees complete bank details after audited reveal", wdTextRevealed.includes(bank.holder) && wdTextRevealed.includes(bank.bankName) && wdTextRevealed.includes(bank.account) && wdTextRevealed.includes(bank.ifsc) && wdTextRevealed.includes(bank.upi) && /6,000/.test(wdTextRevealed), wdTextRevealed.replace(/\n/g, " | ").slice(0, 240));
+  check("admin sees complete bank details after audited reveal", wdTextRevealed.includes(bank.holder) && wdTextRevealed.includes(bank.bankName) && wdTextRevealed.includes(bank.account) && wdTextRevealed.includes(bank.ifsc) && wdTextRevealed.includes(bank.upi), wdTextRevealed.replace(/\n/g, " | ").slice(0, 240));
   await shot(admin2, "19-admin-withdrawal-review");
   await admin2.locator(".compliance-row").filter({ hasText: email }).first().getByRole("button", { name: /^Approve$/ }).click();
   await admin2.waitForTimeout(1000);
@@ -471,7 +445,7 @@ try {
   check("audit trail records money-flow actions", /deposit\.credited|withdrawal\.paid|withdrawal\.approved/i.test(auditText), auditText.slice(0, 180));
   await go(admin2, "/#/admin/settings");
   const settingsText = await txt(admin2);
-  check("admin settings expose QR upload and wagering controls", /depositQrImageData/i.test(settingsText) && /withdrawalWagerMultiplier/i.test(settingsText) && /depositQrExpiryMinutes/i.test(settingsText));
+  check("admin settings expose QR upload and support contact controls", /depositQrImageData/i.test(settingsText) && /supportWhatsapp/i.test(settingsText) && /depositQrExpiryMinutes/i.test(settingsText) && !/withdrawalWagerMultiplier/i.test(settingsText));
   await go(admin2, "/#/admin");
   await admin2.waitForTimeout(600);
   check("admin command centre loads", /Command centre|Overview/i.test(await txt(admin2)));

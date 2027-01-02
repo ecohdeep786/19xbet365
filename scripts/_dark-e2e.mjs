@@ -122,7 +122,7 @@ try {
   await go("/");
   await darkCheck("home guest");
   const homeH1 = (await page.locator("h1").first().innerText().catch(() => "")).replace(/\s+/g, " ");
-  check("home hero visible", /Play beyond|More markets|Cricket, kabaddi/i.test(homeH1), homeH1.slice(0, 60));
+  check("home hero visible", /Original games|Sportsbook markets/i.test(homeH1), homeH1.slice(0, 60));
   check("guest header shows Sign in + Join", (await page.getByRole("link", { name: /Sign in/i }).count()) > 0 && (await page.getByRole("link", { name: /Join 19X/i }).count()) > 0);
   await shot("01-home-guest");
   await page.getByRole("link", { name: /Sign in/i }).first().click();
@@ -194,8 +194,7 @@ try {
   await page.waitForFunction(() => /REELS SETTLED|BONUS COMPLETE|No paying line/i.test(document.body.innerText), null, { timeout: 10000 });
   await page.waitForTimeout(600);
   const balanceAfterSpin = Number((await api("/api/player/overview")).data.user.balance);
-  const wagerAfterSpin = (await api("/api/withdrawals/config")).data.config.wagering;
-  check("slot spin settles and affects wallet/wagering", balanceAfterSpin !== balanceBeforeSpin && wagerAfterSpin.wagered > 0, `balance ${balanceBeforeSpin} -> ${balanceAfterSpin}, wagered ${wagerAfterSpin.wagered}`);
+  check("slot spin settles and affects wallet", balanceAfterSpin !== balanceBeforeSpin, `balance ${balanceBeforeSpin} -> ${balanceAfterSpin}`);
   await shot("07-game-played");
 
   // ---------- 5. Sportsbook bet slip through the UI ---------------------------
@@ -238,46 +237,17 @@ try {
   check("placed bet visible in My bets", (await page.locator(".bet-card").count()) >= 1 && (await page.locator(".bet-card").first().innerText()).includes(String(newestBet?.id || "").slice(0, 8).toUpperCase()), `cards=${await page.locator(".bet-card").count()}`);
   await shot("09-my-bets");
 
-  // ---------- 6. Withdrawal gate + KYC + full payout flow ---------------------
+  // ---------- 6. Admin-approval-only withdrawal + full payout flow -----------
+  const withdrawConfig = (await api("/api/withdrawals/config")).data.config;
+  check("withdrawal config requires admin approval only", withdrawConfig.enabled === true && withdrawConfig.canRequest === true && withdrawConfig.wagering === undefined && withdrawConfig.kycStatus === undefined, JSON.stringify(withdrawConfig));
+  const legacyKycRoute = await fetch(`${BASE}/api/admin/compliance/kyc`, { headers: { Cookie: adminCookie } });
+  check("legacy KYC admin queue removed", legacyKycRoute.status === 404, legacyKycRoute.status);
   await go("/account/withdraw");
-  await page.waitForSelector(".wager-panel", { timeout: 8000 }).catch(() => null);
-  await darkCheck("withdraw locked");
-  const lockText = await page.locator(".site-main").innerText();
-  check("withdrawals gated before wagering/KYC", /Bank withdrawal is locked|Wagering requirement/i.test(lockText) && (await page.locator(".withdrawal-form").count()) === 0, lockText.split("\n").filter((l) => /Required turnover|locked|Wagering/i.test(l)).slice(0, 2).join(" | "));
-  await shot("10-withdraw-locked");
-
-  await go("/account/verification");
-  await darkCheck("verification form");
-  await field("Full legal name").fill("Dark QA Player");
-  await field("Date of birth").fill("1994-05-12");
-  await field("Country").fill("India");
-  await field("Residential address").fill("14 Meridian Street, Mumbai");
-  await field("Document reference").fill("KYC-DARK-QA-01");
-  await page.getByRole("button", { name: /Submit verification/i }).click();
-  await page.waitForFunction(() => /pending/i.test(document.querySelector(".account-page-head")?.innerText || ""), null, { timeout: 8000 }).catch(() => null);
-  check("KYC submitted from UI", /pending/i.test(await page.locator(".account-page-head").innerText()));
-  await shot("11-kyc-pending");
-  const kycQueue = await adminReq("/api/admin/compliance/kyc");
-  const kycItem = kycQueue.verifications.find((v) => v.email === email);
-  check("KYC visible in admin queue", Boolean(kycItem), kycItem?.id);
-  await adminReq(`/api/admin/compliance/kyc/${kycItem.id}/approve`, { method: "POST", body: JSON.stringify({ note: "Dark E2E KYC approved" }) });
-
-  // Complete remaining wagering at Limbo 1.2x (server-authoritative, 99% RTP)
-  let rounds = 0;
-  for (let i = 0; i < 160; i++) {
-    const cfg = (await api("/api/withdrawals/config")).data.config.wagering;
-    if (cfg.remaining <= 0) break;
-    const play = await api("/api/games/limbo-velocity/play", { method: "POST", body: JSON.stringify({ stake: 25, params: { target: 1.2 } }) });
-    if (play.status !== 201) { check("limbo wager round", false, JSON.stringify(play.data).slice(0, 120)); break; }
-    rounds += 1;
-  }
-  const wagerDone = (await api("/api/withdrawals/config")).data.config.wagering;
-  check("3x wagering requirement completed", wagerDone.eligible === true && wagerDone.wagered >= wagerDone.required, `wagered ${wagerDone.wagered}/${wagerDone.required} in ${rounds} rounds`);
-  await go("/account/withdraw");
-  await settle(500);
+  await page.waitForSelector(".withdrawal-form", { timeout: 8000 });
+  await darkCheck("withdraw form");
   const unlocked = await page.locator(".site-main").innerText();
-  check("withdraw form unlocks after KYC + wagering", (await page.locator(".withdrawal-form").count()) === 1 && /Unlocked/i.test(unlocked), unlocked.split("\n").filter((l) => /Unlocked|Available/i.test(l)).slice(0, 2).join(" | "));
-  await shot("12-withdraw-unlocked");
+  check("withdraw form available without KYC or wagering", (await page.locator(".withdrawal-form").count()) === 1 && /Admin approval required/i.test(unlocked), unlocked.split("\n").filter((l) => /Admin approval|Request window|Available/i.test(l)).slice(0, 2).join(" | "));
+  await shot("12-withdraw-form");
 
   await field("Amount").fill("500");
   await field("Account holder name").fill("Dark QA Player");
@@ -390,7 +360,7 @@ try {
   check("mobile deposit asks for amount before QR", mDepositOrder.formTop > 0 && mDepositOrder.formTop < mDepositOrder.payTop && !mDepositOrder.balanceVisible, JSON.stringify(mDepositOrder));
   await m.screenshot({ path: `${OUT}/19-mobile-deposit.png` });
   await mgo("/account/withdraw");
-  await m.waitForSelector(".wager-panel", { timeout: 9000 });
+  await m.waitForSelector(".withdrawal-form", { timeout: 9000 });
   await mDark("withdraw");
   await m.screenshot({ path: `${OUT}/20-mobile-withdraw.png` });
   await mgo("/game/nova-fruits");

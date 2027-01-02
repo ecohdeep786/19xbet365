@@ -100,30 +100,21 @@ export function AccountWallet() {
         <div className="wallet-balance">
           <span>Available balance</span>
           <strong>{vc(user?.balance || 0)}</strong>
-          <small><ShieldCheck size={13} /> Amounts in Indian Rupees (INR) · withdrawals after KYC and 3× wagering</small>
+          <small><ShieldCheck size={13} /> Amounts in Indian Rupees (INR) · bank withdrawals paid after admin approval</small>
         </div>
         <div className="wallet-actions">
           <Link to="/account/deposit" className="btn btn-primary"><Download size={16} /> Add money</Link>
           <Link to="/account/withdraw" className="btn btn-secondary"><ArrowUpRight size={16} /> Withdraw</Link>
-          <div className="wallet-disabled-note"><Info size={14} /><span>UPI QR deposits credit the paid amount 1:1 once verified. Bank withdrawals require 3× wagering, KYC and Master Admin approval.</span></div>
+          <div className="wallet-disabled-note"><Info size={14} /><span>UPI QR deposits credit the paid amount 1:1 once verified. Bank withdrawals are paid after admin approval.</span></div>
         </div>
       </div>
 
       {withdrawalCfg && (
         <div className="wallet-wager-strip panel">
-          <div><span>Total deposited</span><strong>{vc(withdrawalCfg.wagering.deposited)}</strong></div>
-          <div><span>Wagered so far</span><strong>{vc(withdrawalCfg.wagering.wagered)}</strong></div>
-          <div><span>Required ({withdrawalCfg.wagerMultiplier}×)</span><strong>{vc(withdrawalCfg.wagering.required)}</strong></div>
-          <div>
-            <span>Withdrawal status</span>
-            <strong>
-              {withdrawalCfg.wagering.eligible
-                ? "Unlocked"
-                : withdrawalCfg.wagering.hasDeposit
-                  ? `${vc(withdrawalCfg.wagering.remaining)} wagering left`
-                  : "Deposit first"}
-            </strong>
-          </div>
+          <div><span>Bank withdrawals</span><strong>{withdrawalCfg.enabled ? "Open" : "Paused"}</strong></div>
+          <div><span>Minimum request</span><strong>{vc(withdrawalCfg.min)}</strong></div>
+          <div><span>Maximum request</span><strong>{vc(withdrawalCfg.max)}</strong></div>
+          <div><span>Payout review</span><strong>Admin approval</strong></div>
           <Link to="/account/withdraw" className="text-btn">Withdrawal page <ArrowUpRight size={13} /></Link>
         </div>
       )}

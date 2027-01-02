@@ -1379,7 +1379,11 @@ router.post("/deposits/:id/reject", requireMaster, async (req, res, next) => {
 // Settings -------------------------------------------------------------------
 router.get("/settings", requirePermission("settings.manage"), async (req, res, next) => {
   try {
-    const result = await query("SELECT key, value, description, updated_at FROM platform_settings ORDER BY key");
+    const result = await query(
+      `SELECT key, value, description, updated_at FROM platform_settings
+       WHERE key NOT IN ('kycRequired', 'withdrawalWagerMultiplier')
+       ORDER BY key`
+    );
     res.json({ settings: result.rows });
   } catch (error) {
     next(error);
@@ -1395,10 +1399,16 @@ router.patch("/settings/:key", requireMaster, async (req, res, next) => {
         throw Object.assign(new Error("Enter a positive amount."), { status: 400, code: "invalid_value" });
       }
     }
-    if (req.params.key === "withdrawalWagerMultiplier") {
-      const multiplier = Number(req.body.value);
-      if (!Number.isFinite(multiplier) || multiplier < 0 || multiplier > 100) {
-        throw Object.assign(new Error("Wagering multiplier must be between 0 and 100."), { status: 400, code: "invalid_value" });
+    if (req.params.key === "supportWhatsapp") {
+      const raw = String(req.body.value ?? "").trim();
+      if (!raw) {
+        req.body.value = "";
+      } else {
+        const digits = raw.replace(/[^\d]/g, "");
+        if (!/^\d{8,15}$/.test(digits)) {
+          throw Object.assign(new Error("Enter a WhatsApp number in international format (8 to 15 digits including country code), or leave it blank."), { status: 400, code: "invalid_value" });
+        }
+        req.body.value = digits;
       }
     }
     if (req.params.key === "depositQrExpiryMinutes") {
@@ -1432,7 +1442,7 @@ router.patch("/settings/:key", requireMaster, async (req, res, next) => {
     if (req.params.key === "realMoneyEnabled" && req.body.value !== false) {
       throw Object.assign(new Error("Licensed real-money rails are hard-disabled pending legal and payment sign-off."), { status: 403, code: "real_money_locked" });
     }
-    if (["maintenanceMode", "registrationsEnabled", "liveUpdates", "withdrawalsEnabled", "kycRequired"].includes(req.params.key)
+    if (["maintenanceMode", "registrationsEnabled", "liveUpdates", "withdrawalsEnabled"].includes(req.params.key)
       && typeof req.body.value !== "boolean") {
       throw Object.assign(new Error("This setting must be true or false."), { status: 400, code: "invalid_value" });
     }
@@ -1518,7 +1528,7 @@ router.get("/system", requirePermission("system.view"), async (req, res, next) =
         webhookConfigured: Boolean(runtimeConfig.qrWebhookSecret),
         withdrawalsEnabled,
         licensedRealMoney: false,
-        reason: "Licensed real-money operations require legal, KYC/AML and payment partner sign-off"
+        reason: "Licensed real-money operations require legal, AML and payment partner sign-off"
       },
       controlPlane: {
         maintenanceMode: settingBool(platformSettings.maintenanceMode, false),
@@ -1537,15 +1547,15 @@ router.get("/system", requirePermission("system.view"), async (req, res, next) =
         {
           name: "UPI QR deposits",
           status: depositSettings.mode === "qr" ? (runtimeConfig.qrWebhookSecret ? "operational" : "manual_review") : depositSettings.mode,
-          detail: runtimeConfig.qrWebhookSecret ? "Signed UPI webhook auto-verification active; wallet credited in INR" : "Manual Master Admin verification active; wallet credited in INR"
+          detail: runtimeConfig.qrWebhookSecret ? "Signed UPI webhook auto-verification active; wallet credited in INR" : "Manual admin verification active; wallet credited in INR"
         },
         {
           name: "Bank withdrawals",
           status: withdrawalsEnabled ? "operational" : "disabled",
-          detail: "KYC + 3x wagering turnover + Master Admin approval"
+          detail: "Admin approval required; paid by bank transfer"
         },
         { name: "Third-party providers", status: "not_configured", detail: "Integration-ready titles are disabled" },
-        { name: "Licensed real-money rails", status: "not_configured", detail: "Legal, KYC/AML and payment partner sign-off pending" }
+        { name: "Licensed real-money rails", status: "not_configured", detail: "Legal, AML and payment partner sign-off pending" }
       ]
     });
   } catch (error) {

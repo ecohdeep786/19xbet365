@@ -2,7 +2,7 @@
 import { Link } from "react-router-dom";
 import {
   ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, Clock3, Coins, Eye, Gamepad2, Radio,
-  ServerCog, ShieldCheck, Sparkles, Trophy, Zap
+  ServerCog, ShieldCheck, Trophy, Zap
 } from "lucide-react";
 import { useData } from "../state/DataContext";
 import { GameArt } from "../components/GameArt";
@@ -71,21 +71,21 @@ export function Home() {
                 <span className="live-pulse" />
                 <span>19X Originals · server-recorded rounds</span>
                 <span className="hero-kicker-divider" />
-                <span>Real money play</span>
+                <span>INR wallet</span>
               </div>
-              <h1>Play beyond<br />the <em>ordinary.</em></h1>
+              <h1>Original games,<br /><em>settled on the server.</em></h1>
               <p className="hero-lede">
-                A sportsbook, casino lobby, and original instant games in one precise arena.
-                Every 19X round is generated on our server, recorded, and settled in your wallet balance.
+                Sportsbook, casino lobby and original instant games in one account.
+                Every 19X round is generated on our server, recorded, and settled in your INR wallet.
               </p>
               <div className="hero-actions">
-                <Link to="/instant" className="btn btn-primary btn-lg">Explore originals <ArrowRight size={18} /></Link>
+                <Link to="/instant" className="btn btn-primary btn-lg">Play originals <ArrowRight size={18} /></Link>
                 <Link to="/live" className="btn btn-ghost btn-lg"><span className="live-pulse" /> Live sport & scores</Link>
               </div>
               <div className="hero-trust">
                 <span><ShieldCheck size={15} /> UPI QR deposits</span>
-                <span><ServerCog size={15} /> Server-authoritative</span>
-                <span><Eye size={15} /> Transparent limits</span>
+                <span><ServerCog size={15} /> Server-generated outcomes</span>
+                <span><Eye size={15} /> Limits and reality checks</span>
               </div>
             </div>
             <div className="hero-stage" aria-hidden="true">
@@ -116,7 +116,7 @@ export function Home() {
               <div className="floating-chip float-chip-two">
                 <ServerCog size={14} /> Rounds start on demand
               </div>
-              <div className="hero-orbit-label">SERVER<br />AUTHORITATIVE</div>
+              <div className="hero-orbit-label">19X<br />ORIGINALS</div>
             </div>
           </div>
         )}
@@ -129,18 +129,18 @@ export function Home() {
                 <span className="hero-kicker-divider" />
                 <span>Cash out · system bets · live odds</span>
               </div>
-              <h1>More markets.<br /><em>More control.</em></h1>
+              <h1>Sportsbook markets,<br /><em>system bets &amp; cash out.</em></h1>
               <p className="hero-lede">
                 Football totals, correct score, draw no bet, team totals and odd/even. Combine picks as an accumulator,
-                multiple singles or a 2/3, 3/4 system and cash out eligible open tickets early.
+                multiple singles or a 2/3, 3/4 system, and cash out eligible open tickets before settlement.
               </p>
               <div className="hero-actions">
                 <Link to="/sports" className="btn btn-primary btn-lg">Open sportsbook <ArrowRight size={18} /></Link>
                 <Link to="/account/bets" className="btn btn-ghost btn-lg"><Zap size={16} /> My bets &amp; cash out</Link>
               </div>
               <div className="hero-trust">
-                <span><ShieldCheck size={15} /> Moving live prices</span>
-                <span><ServerCog size={15} /> Match centre tracker</span>
+                <span><ShieldCheck size={15} /> Live prices</span>
+                <span><ServerCog size={15} /> Match centre</span>
                 <span><Eye size={15} /> INR wallet settlement</span>
               </div>
             </div>
@@ -171,10 +171,10 @@ export function Home() {
                 <span className="hero-kicker-divider" />
                 <span>India favourites</span>
               </div>
-              <h1>Cricket, kabaddi,<br /><em>reels &amp; more.</em></h1>
+              <h1>Cricket, kabaddi,<br /><em>football and slots.</em></h1>
               <p className="hero-lede">
-                Follow real ESPN cricket scores, bet 19X Sports across kabaddi, cricket, football and tennis,
-                then play {games.length} server-authoritative originals from ₹10 a round.
+                Follow live ESPN cricket scores, bet 19X Sports across kabaddi, cricket, football and tennis,
+                then play {games.length} original games from ₹10 a round.
               </p>
               <div className="hero-actions">
                 <Link to="/sports?sport=kabaddi" className="btn btn-primary btn-lg">Bet Kabaddi <ArrowRight size={18} /></Link>
@@ -252,7 +252,7 @@ export function Home() {
 
         <section className="quick-game-strip" aria-label="Popular games">
           <div className="quick-game-head">
-            <span className="eyebrow"><Sparkles size={13} /> Quick play</span>
+            <span className="eyebrow"><Gamepad2 size={13} /> Quick play</span>
             <Link to="/instant" className="text-btn">All {games.length} games <ArrowRight size={14} /></Link>
           </div>
           <div className="quick-game-grid">
@@ -272,9 +272,9 @@ export function Home() {
 
         <section className="home-section">
           <SectionHeading
-            kicker="In the arena"
-            title={liveMatches.length ? "In-play sports" : "Tonight's fixtures"}
-            body="Server-priced sports markets. Add a selection to your bet slip."
+            kicker="Sportsbook"
+            title={liveMatches.length ? "Live sports" : "Featured fixtures"}
+            body="19X Sports markets priced on the server. Add a selection to your bet slip."
             action={<Link to="/sports" className="section-link">All {liveMatches.length ? "live" : "fixtures"} <ArrowRight size={15} /></Link>}
           />
           <div className="home-sports-grid">
@@ -305,7 +305,7 @@ export function Home() {
             <aside className="home-rail-stack">
               <BetSlipRail />
               <div className="panel live-pulse-panel">
-                <div className="panel-head"><span><Zap size={15} /> Activity pulse</span><span className="live-tag"><span className="live-pulse" /> live</span></div>
+                <div className="panel-head"><span><Zap size={15} /> Game activity</span><span className="live-tag"><span className="live-pulse" /> live</span></div>
                 <div className="pulse-big">
                   <span>Players in originals</span>
                   <strong>{number(games.filter((game) => game.playable).reduce((sum, game) => sum + game.players, 0))}</strong>
@@ -327,8 +327,8 @@ export function Home() {
         <section className="home-section">
           <SectionHeading
             kicker="19X Originals"
-            title="Games with a fair edge"
-            body="Built in-house. Server-generated outcomes, instant settlement, and full round history."
+            title="Original games"
+            body="In-house games with server-generated outcomes, instant settlement and full round history."
             action={<Link to="/instant" className="section-link">View all originals <ArrowRight size={15} /></Link>}
           />
           <div className="game-grid featured-grid">
@@ -340,7 +340,7 @@ export function Home() {
           <div>
             <SectionHeading
               kicker="Casino lobby"
-              title="Reels, tables, and after-dark energy"
+              title="Slots, tables and live casino"
               body="Eighteen original 19X slots, all playable now."
               action={<Link to="/casino" className="section-link">Enter casino <ArrowRight size={15} /></Link>}
             />
@@ -354,8 +354,8 @@ export function Home() {
               <span className="live-chip c1" /><span className="live-chip c2" /><span className="live-chip c3" />
               <div className="live-casino-copy">
                 <Badge tone="coral"><span className="live-pulse" /> LIVE LOBBY</Badge>
-                <h3>The felt, reimagined.</h3>
-                <p>Roulette, blackjack, baccarat, and game-show style tables. Provider sessions are required before real play is enabled.</p>
+                <h3>Live casino tables</h3>
+                <p>Roulette, blackjack, baccarat and game-show style tables. Provider sessions are required before live play is enabled.</p>
                 <Link to="/live-casino" className="btn btn-secondary btn-sm">Explore live casino <ArrowRight size={15} /></Link>
               </div>
             </div>
@@ -368,8 +368,8 @@ export function Home() {
         <section className="home-section">
           <SectionHeading
             kicker="Rewards & competition"
-            title="More ways to make the board"
-            body="Tournament pools are paid automatically to the final top five. Referral credits arrive after a friend's first round; bank withdrawals require KYC, 3× wagering of deposits and admin approval."
+            title="Promotions and tournaments"
+            body="Tournament pools are paid to the final top five when standings settle. Referral credits arrive after a friend's first qualifying round. Bank withdrawals are paid after admin approval."
             action={<Link to="/promotions" className="section-link">All promotions <ArrowRight size={15} /></Link>}
           />
           <div className="promo-grid">
@@ -425,17 +425,17 @@ export function Home() {
         </section>
 
         <section className="trust-band">
-          <div><span className="trust-icon"><ShieldCheck size={19} /></span><div><strong>UPI QR deposits</strong><p>Scan the payment QR, pay the exact amount with UPI, and your wallet is credited in INR after verification. Bank withdrawals require KYC, 3× wagering and admin approval.</p></div></div>
-          <div><span className="trust-icon"><ServerCog size={19} /></span><div><strong>Server-authoritative play</strong><p>Rounds are generated and stored by the 19X game engine — never in the browser.</p></div></div>
+          <div><span className="trust-icon"><ShieldCheck size={19} /></span><div><strong>UPI QR deposits</strong><p>Scan the payment QR, pay the exact amount with UPI, and your wallet is credited in INR after verification. Bank withdrawals are paid after admin approval.</p></div></div>
+          <div><span className="trust-icon"><ServerCog size={19} /></span><div><strong>Server-generated rounds</strong><p>Rounds are generated and stored by the 19X game engine, not in the browser.</p></div></div>
           <div><span className="trust-icon"><BadgeCheck size={19} /></span><div><strong>Immutable audit trail</strong><p>Settled rounds and staff actions are hash-chained and append-only.</p></div></div>
-          <div><span className="trust-icon"><Eye size={19} /></span><div><strong>Responsible by design</strong><p>Daily limits, reality checks, cool-offs, and self-exclusion are built in.</p></div></div>
+          <div><span className="trust-icon"><Eye size={19} /></span><div><strong>Responsible play controls</strong><p>Daily limits, reality checks, cool-offs and self-exclusion are built in.</p></div></div>
         </section>
 
         <section className="responsible-cta">
           <div>
-            <span className="eyebrow">Play with a clear head</span>
-            <h2>Entertainment, not income.</h2>
-            <p>Set a limit, schedule a reality check, or take a cool-off. Your controls are always one tap away.</p>
+            <span className="eyebrow">Responsible gaming</span>
+            <h2>Play as entertainment, not income.</h2>
+            <p>Set a limit, schedule a reality check or take a cool-off from Responsible Gaming in your account.</p>
           </div>
           <div className="responsible-actions">
             <Link to="/account/responsible" className="btn btn-secondary">Set my limits</Link>
@@ -466,9 +466,9 @@ function RealLiveStrip() {
     <section className="home-live-band" aria-label="Real live sport">
       <div className="home-live-head">
         <div>
-          <span className="eyebrow"><Radio size={13} /> Real live sport · ESPN feed</span>
-          <h2>Live cricket & real scores</h2>
-          <p>Real fixtures, scorecards and ball-by-ball cricket commentary. 19X in-play sports markets stay separate in the sportsbook.</p>
+          <span className="eyebrow"><Radio size={13} /> Live sport · ESPN feed</span>
+          <h2>Live cricket scores</h2>
+          <p>Fixtures, scorecards and ball-by-ball cricket commentary. 19X in-play sports markets stay separate in the sportsbook.</p>
         </div>
         <Link to="/live" className="section-link">Open live sport <ArrowRight size={15} /></Link>
       </div>

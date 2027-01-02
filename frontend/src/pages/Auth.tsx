@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
-  ArrowRight, Check, Eye, EyeOff, Gift, LockKeyhole, Mail, ShieldCheck, Sparkles, UserRound
+  ArrowRight, Check, Eye, EyeOff, Gift, LockKeyhole, Mail, ShieldCheck, UserRound
 } from "lucide-react";
 import { useAuth } from "../state/AuthContext";
 import { useToast } from "../state/ToastContext";
@@ -14,11 +14,11 @@ function AuthShell({ children, title, kicker, body }: { children: ReactNode; tit
       <div className="auth-art">
         <div className="auth-orbit"><span className="auth-ring r1" /><span className="auth-ring r2" /><span className="auth-ring r3" /><span className="auth-core">19</span></div>
         <div className="auth-art-copy">
-          <span className="eyebrow"><Sparkles size={13} /> 19xbet365</span>
-          <h2>Your next board<br />starts here.</h2>
-          <p>Sportsbook, 59 originals, and a fully recorded wallet. Add money via UPI QR, play, and withdraw to your bank after 3× wagering.</p>
+          <span className="eyebrow">19xbet365</span>
+          <h2>Sportsbook, casino and<br />original games.</h2>
+          <p>Deposit with a UPI QR payment, play 19X Originals and sportsbook markets, and withdraw to your bank after admin approval.</p>
           <div className="auth-perks">
-            <span><ShieldCheck size={15} /> Server-authoritative play</span>
+            <span><ShieldCheck size={15} /> Recorded rounds and wallet ledger</span>
             <span><Gift size={15} /> UPI QR deposits · Indian Rupees (INR)</span>
           </div>
         </div>
@@ -33,7 +33,7 @@ function AuthShell({ children, title, kicker, body }: { children: ReactNode; tit
             <p>{body}</p>
           </div>
           {children}
-          <div className="auth-legal">By continuing you confirm you are 18 or older and accept our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>. Payments are credited after verified QR deposits; withdrawals require 3× wagering and admin approval.</div>
+          <div className="auth-legal">By continuing you confirm you are 18 or older and accept our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>. Deposits are credited after QR payment verification; bank withdrawals are paid after admin approval.</div>
         </div>
       </div>
     </main>
@@ -53,7 +53,7 @@ export function Login() {
   const [error, setError] = useState<string | null>(null);
 
   const goAfterLogin = (user: { displayName: string; role: string }) => {
-    push(`Welcome back, ${user.displayName.split(" ")[0]}.`, "success");
+    push(`Signed in as ${user.displayName.split(" ")[0]}.`, "success");
     const destination = user.role === "player" ? (location.state?.from || "/account") : "/admin";
     navigate(destination, { replace: true });
   };
@@ -93,9 +93,9 @@ export function Login() {
 
   return (
     <AuthShell
-      kicker={pendingTwoFactor ? "Two-factor authentication" : "Welcome back"}
-      title={pendingTwoFactor ? "Confirm it's you." : "Sign in to 19XBET365."}
-      body={pendingTwoFactor ? "Enter the 6-digit code from your authenticator app, or use one of your saved recovery codes." : "Your wallet, bets, saved games, and activity are waiting."}
+      kicker={pendingTwoFactor ? "Two-factor authentication" : "Sign in"}
+      title={pendingTwoFactor ? "Two-factor code" : "Sign in to 19xbet365."}
+      body={pendingTwoFactor ? "Enter the 6-digit code from your authenticator app, or use a saved recovery code." : "Use your account email or username and password."}
     >
       {pendingTwoFactor ? (
         <form className="auth-form" onSubmit={verify}>
@@ -151,7 +151,7 @@ export function Register() {
     setBusy(true);
     try {
       const user = await register({ email: form.email, password: form.password, displayName: form.displayName, referralCode: form.referralCode || undefined, marketingOptIn: form.marketingOptIn });
-      push(`Welcome to 19X, ${user.displayName.split(" ")[0]}. Generate a deposit QR to add money.`, "success", "Account created");
+      push(`Account created. Add money with a UPI QR deposit to start playing.`, "success", "Signed in");
       navigate("/account");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed.");
@@ -161,7 +161,7 @@ export function Register() {
   const strength = form.password.length >= 12 ? 3 : form.password.length >= 8 ? 2 : form.password.length ? 1 : 0;
 
   return (
-    <AuthShell kicker="New player" title="Create your 19XBET365 account." body="Start with an empty wallet. Add money via UPI QR and your wallet is credited in INR once the payment is verified.">
+    <AuthShell kicker="Register" title="Create your 19xbet365 account." body="New accounts start with an empty wallet. Add money with a UPI QR payment and your wallet is credited in INR once it is verified.">
       <form className="auth-form" onSubmit={submit}>
         <Field label="Display name" required>
           <div className="input-with-icon"><UserRound size={16} /><Input value={form.displayName} onChange={(event) => update("displayName", event.target.value)} placeholder="How should we call you?" required minLength={2} maxLength={60} /></div>
@@ -182,7 +182,7 @@ export function Register() {
           <div className="input-with-icon"><Gift size={16} /><Input value={form.referralCode} onChange={(event) => update("referralCode", event.target.value.toUpperCase())} placeholder="19X-XXXXXX" /></div>
         </Field>
         <label className="checkline"><input type="checkbox" checked={form.marketingOptIn} onChange={(event) => update("marketingOptIn", event.target.checked)} /> Send me promotions and tournament news.</label>
-        <label className="checkline"><input type="checkbox" checked={age} onChange={(event) => setAge(event.target.checked)} /> I am 18 or older and understand payments are credited from verified QR deposits and withdrawals require KYC, 3× wagering and admin approval.</label>
+        <label className="checkline"><input type="checkbox" checked={age} onChange={(event) => setAge(event.target.checked)} /> I am 18 or older. Deposits are credited after QR payment verification and bank withdrawals are paid after admin approval.</label>
         {error && <div className="form-error">{error}</div>}
         <Button variant="lime" size="lg" loading={busy} type="submit" className="full-btn">Create account <ArrowRight size={17} /></Button>
       </form>
@@ -210,7 +210,7 @@ export function ForgotPassword() {
     } finally { setBusy(false); }
   };
   return (
-    <AuthShell kicker="Account recovery" title="Reset your access." body="Enter the email on your account. Verified email accounts receive a secure reset link; other accounts are handled by support.">
+    <AuthShell kicker="Account recovery" title="Reset your password." body="Enter the email on your account. Firebase accounts receive a reset link by email; older accounts are reset with support.">
       {sent ? (
         <div className="success-panel">
           <span className="success-icon"><Check size={22} /></span>
